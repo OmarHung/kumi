@@ -129,6 +129,7 @@ describe('使用說明：章節', () => {
     const tiles = screen.getByRole('list', { name: '接下來可以看的頁面' });
     expect(within(tiles).getByRole('link', { name: /專案總覽/ })).toHaveAttribute('href', '/overview');
     expect(within(tiles).getByRole('link', { name: /命令列與整合/ })).toHaveAttribute('href', '/account/integrations');
+    expect(within(tiles).getByRole('link', { name: /學習中心/ })).toHaveAttribute('href', '/learn');
   });
 
   it('網址帶著一節的錨點時捲到那一節，焦點放到它的標題', async () => {

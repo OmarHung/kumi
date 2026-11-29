@@ -1,0 +1,130 @@
+/* 混合式的示意圖：凹下去的底上放縮小的形狀，只用設計變數，顏色只表達意義。 */
+.figure {
+  margin: var(--space-4) 0;
+}
+
+.frame,
+.waiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-sm);
+}
+
+.waiting {
+  flex-direction: row;
+  max-width: 24rem;
+}
+
+.outer {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.phase {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* 內層的看板放在「開發」這一段裡，所以那一格的框加深。 */
+.phase[data-inner='true'] {
+  border-color: var(--color-accent-solid);
+}
+
+.board {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.column[data-waiting='true'] {
+  border: 1px solid var(--color-accent-solid);
+}
+
+.columnName {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 1.5rem;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.caption {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* 文字欄窄的時候（手機）：外層兩段一列，看板的欄名可以折行，不截成「待…」。 */
+@container help-article (max-width: 34rem) {
+  .outer {
+    flex-wrap: wrap;
+  }
+
+  .phase {
+    flex-basis: calc(50% - var(--space-1));
+  }
+
+  .board {
+    gap: var(--space-1);
+  }
+
+  .column {
+    padding: var(--space-1);
+  }
+
+  .columnName {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}

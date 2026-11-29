@@ -222,6 +222,7 @@ function NextSteps() {
           { key: 'overview', icon: 'overview', title: '專案總覽', hint: '每個專案過期、停滯的有幾個', to: '/overview' },
           { key: 'knowledge', icon: 'knowledge', title: '知識庫', hint: '流程、規範、交接文件', to: '/knowledge' },
           { key: 'integrations', icon: 'link', title: '命令列與整合', hint: '接上 Claude Code、Codex', to: '/account/integrations' },
+          { key: 'learn', icon: 'learn', title: '學習中心', hint: '看板、Scrum 這些方式怎麼用在專案上', to: '/learn' },
         ]}
       />
     </HelpSection>

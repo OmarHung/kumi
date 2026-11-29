@@ -18,7 +18,8 @@ interface LearnSectionProps {
   /** 網址的錨點（`/learn/scrum#events`）。 */
   readonly id: string;
   readonly title: string;
-  readonly level: LearnLevel;
+  /** 沒有就不標（延伸閱讀、常見問題這類不分深淺的節）。 */
+  readonly level?: LearnLevel;
   /** 一章的第一節標 data-content-start（給 scripts/ui-audit.js 量高度預算）。 */
   readonly isContentStart?: boolean;
   readonly children: ReactNode;
@@ -27,7 +28,7 @@ interface LearnSectionProps {
 /** 學習中心的一節：和使用說明的一節一樣，標題上方多一行小字標出是入門、進階還是在 Kumi 裡。 */
 export function LearnSection({ id, title, level, isContentStart = false, children }: LearnSectionProps) {
   return (
-    <HelpSection id={id} title={title} kicker={LEVEL_LABELS[level]} isContentStart={isContentStart}>
+    <HelpSection id={id} title={title} kicker={level === undefined ? undefined : LEVEL_LABELS[level]} isContentStart={isContentStart}>
       {children}
     </HelpSection>
   );

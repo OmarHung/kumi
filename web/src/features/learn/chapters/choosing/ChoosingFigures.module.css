@@ -1,0 +1,64 @@
+/* 判斷圖：凹下去的底上放三列問題，每一列的答案用箭頭連到方式。只用設計變數，顏色不表達意義所以全部是中性的灰。 */
+.figure {
+  margin: var(--space-4) 0;
+}
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@container help-article (min-width: 36rem) {
+  .question {
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.ask {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-sm);
+}
+
+.when {
+  color: var(--color-text-muted);
+}
+
+.result {
+  font-weight: var(--weight-semibold);
+}

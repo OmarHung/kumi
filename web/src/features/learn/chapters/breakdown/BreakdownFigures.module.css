@@ -1,0 +1,132 @@
+/* 拆工作的示意圖：灰色、中性，只用設計變數。圖本身是 aria-hidden，意思寫在圖例與旁邊的文字。 */
+.figure {
+  margin: var(--space-4) 0;
+}
+
+.tree,
+.card,
+.sizes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.treeRow[data-level='1'] {
+  margin-left: var(--space-5);
+}
+
+.treeRow[data-level='2'] {
+  margin-left: calc(var(--space-5) * 2);
+}
+
+.kind {
+  min-width: 2.5rem;
+  color: var(--color-text-muted);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.card {
+  max-width: 26rem;
+  background: var(--color-surface-raised);
+}
+
+.cardTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.cardLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cardLabel {
+  min-width: 3.5rem;
+  color: var(--color-text-muted);
+}
+
+.cardDivider {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--color-border);
+}
+
+.sizes {
+  max-width: 26rem;
+}
+
+.sizeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sizePoints {
+  min-width: 1.5rem;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.sizeBar {
+  display: block;
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+}
+
+/* 長度照 BreakdownFigures.tsx 的 SIZES（點數 × 10%）：那邊加了點數，這裡要補一條。 */
+.sizeBar[data-points='1'] {
+  width: 10%;
+}
+
+.sizeBar[data-points='2'] {
+  width: 20%;
+}
+
+.sizeBar[data-points='3'] {
+  width: 30%;
+}
+
+.sizeBar[data-points='5'] {
+  width: 50%;
+}
+
+.sizeBar[data-points='8'] {
+  width: 80%;
+}
+
+.caption {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

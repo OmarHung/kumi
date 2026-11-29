@@ -1,0 +1,115 @@
+/* 階段式的示意圖：凹下去的底上放縮小的形狀，只用設計變數，顏色只表達意義。 */
+.figure {
+  margin: var(--space-4) 0;
+}
+
+.stairs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.stair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-width: 7rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.stair[data-step='1'] {
+  margin-left: var(--space-4);
+}
+
+.stair[data-step='2'] {
+  margin-left: calc(var(--space-4) * 2);
+}
+
+.stair[data-step='3'] {
+  margin-left: calc(var(--space-4) * 3);
+}
+
+.stair[data-step='4'] {
+  margin-left: calc(var(--space-4) * 4);
+}
+
+.stair[data-step='5'] {
+  margin-left: calc(var(--space-4) * 5);
+}
+
+.caption {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.milestone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 24rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.milestoneHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.milestoneName {
+  flex: 1;
+  font-weight: var(--weight-semibold);
+}
+
+.milestoneDue,
+.milestoneCount {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.track {
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+}
+
+.fill {
+  display: block;
+  /* 和示意圖上寫的「完成 6／8」一致（WaterfallFigures.tsx）。 */
+  width: 75%;
+  height: 100%;
+  background: var(--color-accent-solid);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}

@@ -1,0 +1,60 @@
+import type { Reference } from '../../LearnParts';
+
+/** Scrum 章的延伸閱讀；網址都已確認過。 */
+export const SCRUM_REFERENCES: readonly Reference[] = [
+  {
+    key: 'guide-zh',
+    title: 'Scrum 指南 2020（繁體中文）',
+    url: 'https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-Chinese-Traditional.pdf',
+    kind: 'pdf',
+    source: 'Scrum Guides',
+    language: '繁體中文',
+    description: 'Scrum 唯一的官方定義，繁中全文。',
+  },
+  {
+    key: 'guide-en',
+    title: 'The Scrum Guide',
+    url: 'https://scrumguides.org/scrum-guide.html',
+    kind: 'guide',
+    source: 'Scrum Guides',
+    language: '英文',
+    description: '同一份的英文原文網頁版。',
+  },
+  {
+    key: 'framework',
+    title: 'The Scrum Framework: Roles, Meetings, Artifacts',
+    url: 'https://www.mountaingoatsoftware.com/agile/scrum',
+    kind: 'article',
+    source: 'Mountain Goat Software',
+    language: '英文',
+    description: '角色、會議、產出物的整理。',
+  },
+  {
+    key: 'dod',
+    title: 'What is the Definition of Done (DoD) in Agile?',
+    url: 'https://www.atlassian.com/agile/project-management/definition-of-done',
+    kind: 'article',
+    source: 'Atlassian',
+    language: '英文',
+    description: '完成的定義是什麼、怎麼寫。',
+  },
+  {
+    key: 'wikipedia',
+    title: 'Scrum（維基百科）',
+    url: 'https://zh.wikipedia.org/zh-tw/Scrum',
+    kind: 'article',
+    source: '維基百科',
+    language: '繁體中文',
+    description: 'Scrum 的概觀與來歷。',
+  },
+  {
+    key: 'overview-video',
+    title: 'A Brief Overview of the Scrum Framework',
+    url: 'https://www.youtube.com/watch?v=gy1c4_YixCo',
+    kind: 'video',
+    source: 'Scrum.org',
+    language: '英文',
+    length: '約 2 分鐘',
+    description: 'Scrum 官方組織的短介紹。',
+  },
+];

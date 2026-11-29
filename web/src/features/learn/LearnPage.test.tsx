@@ -1,15 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { signedInAs } from '../../test/api';
 import { exampleMember } from '../../test/fixtures';
 import { currentPath, renderApp } from '../../test/renderApp';
 import { LEARN_BOOK, learnChapterPath } from './learnChapters';
-
-afterEach(() => {
-  // jsdom 本來沒有 scrollIntoView：測試放的假的要拿掉，不留到別的測試。
-  Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
-});
 
 async function openLearn(path: string, heading: string) {
   signedInAs(exampleMember);
@@ -107,6 +102,31 @@ describe('學習中心：每一章的共同規則', () => {
         .filter((link) => link.getAttribute('target') !== '_blank');
       for (const link of internal) {
         expect(link.getAttribute('href')).toMatch(/^\//);
+      }
+    },
+  );
+});
+
+describe('學習中心：章與章之間的連結', () => {
+  it.each(LEARN_BOOK.chapters.map((chapter) => [chapter.label, chapter.path] as const))(
+    '「%s」連到別章的某一節時，那一節真的存在（改了 id 不會留下壞掉的連結）',
+    async (label, path) => {
+      // Arrange：先收集這一章裡帶錨點的站內連結。
+      const view = await openLearn(path, label);
+      const targets = within(screen.getByRole('article', { name: label }))
+        .queryAllByRole('link')
+        .map((link) => link.getAttribute('href') ?? '')
+        .filter((href) => href.startsWith('/learn/') && href.includes('#'));
+      view.unmount();
+
+      // Act / Assert：一個一個打開，那一節的 id 要在。
+      for (const href of new Set(targets)) {
+        const [targetPath = '', id = ''] = href.split('#');
+        const target = LEARN_BOOK.chapters.find((chapter) => chapter.path === targetPath);
+        expect(target, href).toBeDefined();
+        const next = await openLearn(targetPath, target?.label ?? '');
+        expect(document.getElementById(id), href).not.toBeNull();
+        next.unmount();
       }
     },
   );

@@ -6,7 +6,7 @@ import { Hybrid } from './chapters/Hybrid';
 import { Kanban } from './chapters/Kanban';
 import { Scrum } from './chapters/Scrum';
 import { Waterfall } from './chapters/Waterfall';
-import { LEARN_BOOK, LEARN_LABEL, type LearnChapterKey } from './learnChapters';
+import { LEARN_BOOK, type LearnChapterKey } from './learnChapters';
 
 const CHAPTERS: Readonly<Record<LearnChapterKey, () => ReactNode>> = {
   choosing: () => <Choosing />,
@@ -22,5 +22,5 @@ const CHAPTERS: Readonly<Record<LearnChapterKey, () => ReactNode>> = {
  * 每章最後附公開、免費的延伸閱讀。版面和使用說明同一套（BookPage）；使用說明教「Kumi 怎麼用」，這裡教「專案怎麼管」。
  */
 export function LearnPage() {
-  return <BookPage book={LEARN_BOOK} chapters={CHAPTERS} selectLabel={`${LEARN_LABEL}的章節`} backLabel={`回到${LEARN_LABEL}`} />;
+  return <BookPage book={LEARN_BOOK} chapters={CHAPTERS} />;
 }

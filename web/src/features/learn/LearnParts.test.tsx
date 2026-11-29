@@ -41,6 +41,22 @@ describe('學習中心的零件', () => {
     expect(region).toHaveAttribute('id', 'roles');
   });
 
+  it('不分深淺的節（延伸閱讀）不標小字', () => {
+    // Arrange / Act
+    render(
+      <MemoryRouter>
+        <LearnSection id="references" title="延伸閱讀">
+          <p>內容</p>
+        </LearnSection>
+      </MemoryRouter>,
+    );
+
+    // Assert
+    const region = screen.getByRole('region', { name: '延伸閱讀' });
+    expect(within(region).queryByText('入門')).not.toBeInTheDocument();
+    expect(region.querySelector('p')).toHaveTextContent('內容');
+  });
+
   it('「在 Kumi 裡」是有名稱的提示，標誌是裝飾', () => {
     // Arrange / Act
     render(
@@ -74,7 +90,7 @@ describe('學習中心的零件', () => {
     render(
       <CompareTable
         caption="三種方式比一比"
-        columns={['', '看板', 'Scrum']}
+        columns={['比較項目', '看板', 'Scrum']}
         rows={[{ key: 'rhythm', cells: ['節奏', '持續流動', '固定的衝刺'] }]}
       />,
     );

@@ -1,0 +1,115 @@
+/*
+ * 看板章的示意圖：灰色的欄與卡片，只用設計變數；顏色只表達意義（超過上限用警告色）。
+ * 示意框 aria-hidden，圖例（有序清單）才是內容。
+ */
+.figure {
+  margin: var(--space-4) 0;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.column[data-over='true'] {
+  outline: 2px solid var(--color-warning);
+}
+
+.columnHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.line {
+  display: block;
+  width: 80%;
+  height: 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+}
+
+.line[data-width='short'] {
+  width: 45%;
+}
+
+.empty {
+  min-height: 1.5rem;
+}
+
+.flowHint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.legendText {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+}
+
+.compareBoard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.compareTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}

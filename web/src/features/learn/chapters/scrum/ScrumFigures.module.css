@@ -1,0 +1,149 @@
+/*
+ * Scrum 章的示意圖：灰色的形狀，只用設計變數；顏色只表達意義。
+ * 示意框 aria-hidden，圖例或文字才是內容。
+ */
+.figure {
+  margin: var(--space-4) 0;
+}
+
+.frame {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+/* 有會議的那幾天：浮起來的格子加圖示（和第 3 節同一組），不靠顏色分。 */
+.day[data-event] {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.dayLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.goal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.listHead {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.line {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+}
+
+.point {
+  color: var(--color-text-muted);
+}
+
+.sprints {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sprintRow {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bar {
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--color-success);
+}
+
+/* 長條的長度照點數（總共 20 點，和 ScrumFigures.tsx 的 SPRINTS 一致）：用屬性選擇器，不寫行內樣式。 */
+.barFill[data-points='12'] {
+  width: 60%;
+}
+
+.barFill[data-points='16'] {
+  width: 80%;
+}
+
+.barFill[data-points='18'] {
+  width: 90%;
+}

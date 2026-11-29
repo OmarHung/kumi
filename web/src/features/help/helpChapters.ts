@@ -1,4 +1,3 @@
-import type { SubNavGroup } from '../../components/SubNav/SubNav';
 import { createBook, type BookChapter } from './book';
 
 export const HELP_PATH = '/help';
@@ -22,8 +21,4 @@ export const HELP_CHAPTERS: readonly HelpChapter[] = HELP_BOOK.chapters;
 /** 網址的那一段對到哪一章；沒有那一段是第一章，不認得的是 undefined（找不到的頁）。 */
 export function findHelpChapter(segment: string | undefined): HelpChapter | undefined {
   return HELP_BOOK.find(segment);
-}
-
-export function helpNavGroups(): readonly SubNavGroup[] {
-  return HELP_BOOK.groups;
 }
