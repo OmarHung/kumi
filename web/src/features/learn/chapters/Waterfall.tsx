@@ -20,12 +20,12 @@ function WhatIs() {
         items={[
           { key: 'fit', icon: 'check', children: '範圍與合約一開始就定得下來：外包案、有驗收條款的案子' },
           { key: 'rules', icon: 'lock', children: '法規或硬體：做錯了回頭很貴，要先確認再往下' },
-          { key: 'unfit', icon: 'warning', children: '需求一直在變、要邊做邊試：不適合階段式' },
+          { key: 'unfit', icon: 'warning', children: '需求一直在變、要邊做邊試：不適合階段式（Phase-Gate）' },
         ]}
       />
       <p>
-        不適合的情況請看 <Link to={learnChapterPath('kanban')}>看板</Link> 或 <Link to={learnChapterPath('scrum')}>Scrum</Link>；
-        兩邊都要一點的看 <Link to={learnChapterPath('hybrid')}>混合式</Link>。
+        不適合的情況請看 <Link to={learnChapterPath('kanban')}>看板</Link>（Kanban）或 <Link to={learnChapterPath('scrum')}>Scrum</Link>；
+        兩邊都要一點的看 <Link to={learnChapterPath('hybrid')}>混合式</Link>（Hybrid）。
       </p>
     </LearnSection>
   );
@@ -37,17 +37,17 @@ function Phases() {
       <StepFlow
         label="前半：把要做什麼定下來"
         steps={[
-          { key: 'req', icon: 'fileDocument', title: '需求', detail: '寫下要做什麼、做到什麼算完成' },
-          { key: 'design', icon: 'edit', title: '設計', detail: '決定怎麼做，畫出結構與畫面' },
-          { key: 'dev', icon: 'table', title: '開發', detail: '照設計做出來' },
+          { key: 'req', icon: 'fileDocument', title: '需求（Requirements）', detail: '寫下要做什麼、做到什麼算完成' },
+          { key: 'design', icon: 'edit', title: '設計（Design）', detail: '決定怎麼做，畫出結構與畫面' },
+          { key: 'dev', icon: 'table', title: '開發（Development）', detail: '照設計做出來' },
         ]}
       />
       <StepFlow
         label="後半：確認做對了再交出去"
         steps={[
-          { key: 'test', icon: 'check', title: '測試', detail: '自己人先檢查，找出缺陷' },
-          { key: 'accept', icon: 'members', title: '驗收', detail: '客戶或需求方確認' },
-          { key: 'close', icon: 'stateDone', title: '結案', detail: '交付、收尾、記下學到的' },
+          { key: 'test', icon: 'check', title: '測試（Testing）', detail: '自己人先檢查，找出缺陷' },
+          { key: 'accept', icon: 'members', title: '驗收（Acceptance）', detail: '客戶或需求方確認' },
+          { key: 'close', icon: 'stateDone', title: '結案（Closure）', detail: '交付、收尾、記下學到的' },
         ]}
       />
       <KumiTip>
@@ -114,7 +114,7 @@ function Milestones() {
 
 function Schedule() {
   return (
-    <LearnSection id="schedule" title="5. 拆工作與排時程" level="advanced">
+    <LearnSection id="schedule" title="5. 拆工作與排時程（Schedule）" level="advanced">
       <IconList
         label="工作分解結構與時程"
         items={[
@@ -123,17 +123,17 @@ function Schedule() {
             icon: 'subItem',
             children: (
               <>
-                工作分解結構（WBS）：把交付物一層層拆到做得完的小塊，做法看 <Link to={learnChapterPath('breakdown', 'levels')}>拆工作與排優先</Link>
+                工作分解結構（Work Breakdown Structure，WBS）：把交付物一層層拆到做得完的小塊，做法看 <Link to={learnChapterPath('breakdown', 'levels')}>拆工作與排優先</Link>
               </>
             ),
           },
           { key: 'dates', icon: 'calendar', children: '每個項目填開始日與到期日，時程就有了' },
-          { key: 'timeline', icon: 'timeline', children: '甘特圖的用途：看每件事從哪天到哪天，Kumi 用專案的「時間軸」版面看' },
+          { key: 'timeline', icon: 'timeline', children: '甘特圖（Gantt Chart）的用途：看每件事從哪天到哪天，Kumi 用專案的「時間軸」版面看' },
         ]}
       />
       <KumiTip>
         <p>
-          Kumi 的項目之間<strong>沒有相依關係，也沒有關鍵路徑</strong>。用這幾個做法代替：
+          Kumi 的項目之間<strong>沒有相依關係（Dependency），也沒有關鍵路徑（Critical Path）</strong>。用這幾個做法代替：
         </p>
         <IconList
           label="沒有相依關係時的替代做法"
@@ -155,7 +155,7 @@ function Changes() {
       <StepFlow
         label="變更單的流程"
         steps={[
-          { key: 'raise', icon: 'add', title: '提變更單', detail: '寫下要改什麼，不直接改原需求' },
+          { key: 'raise', icon: 'add', title: '提變更單（Change Request）', detail: '寫下要改什麼，不直接改原需求' },
           { key: 'assess', icon: 'info', title: '評估', detail: '影響多大、要加多少錢與時間' },
           { key: 'decide', icon: 'check', title: '核准才做', detail: '客戶同意，排進時程' },
         ]}
@@ -234,7 +234,7 @@ function ReferencesSection() {
 export function Waterfall() {
   return (
     <>
-      <HelpLead>適合範圍和合約一開始就定得下來的案子。約 10 分鐘，讀完知道階段、關卡、里程碑怎麼用，範圍變了怎麼處理。</HelpLead>
+      <HelpLead>適合範圍和合約一開始就定得下來的案子。約 10 分鐘，讀完知道階段（Phase）、關卡（Gate）、里程碑（Milestone）怎麼用，範圍（Scope）變了怎麼處理。</HelpLead>
       <WhatIs />
       <Phases />
       <Gates />

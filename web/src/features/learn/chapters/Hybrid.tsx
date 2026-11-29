@@ -17,9 +17,9 @@ function WhatIs() {
       <IconList
         label="混合式的想法"
         items={[
-          { key: 'promise', icon: 'calendar', children: '對客戶、對老闆的承諾：講階段與日期，這部分用階段式' },
-          { key: 'daily', icon: 'board', children: '團隊每天的任務：邊做邊調整，這部分用看板或衝刺' },
-          { key: 'common', icon: 'success', children: '大多數接案與內部專案其實都是這樣，只是沒有人叫它混合式' },
+          { key: 'promise', icon: 'calendar', children: '對客戶、對老闆的承諾：講階段（Phase）與日期，這部分用階段式（Phase-Gate）' },
+          { key: 'daily', icon: 'board', children: '團隊每天的任務（Task）：邊做邊調整，這部分用看板（Kanban）或衝刺（Sprint）' },
+          { key: 'common', icon: 'success', children: '大多數接案與內部專案其實都是這樣，只是沒有人叫它混合式（Hybrid）' },
         ]}
       />
       <p>
@@ -52,8 +52,8 @@ function Agency() {
         label="接案專案從報價到上線之後"
         steps={[
           { key: 'quote', icon: 'fileDocument', title: '報價與需求確認', detail: '階段式：先談清楚才動工' },
-          { key: 'dev', icon: 'board', title: '開發中的任務', detail: '看板：每天拖卡片' },
-          { key: 'accept', icon: 'check', title: '客戶驗收', detail: '關卡：專案經理角色轉過去，客戶確認' },
+          { key: 'dev', icon: 'board', title: '開發中的任務', detail: '看板：每天拖卡片（Card）' },
+          { key: 'accept', icon: 'check', title: '客戶驗收', detail: '關卡（Gate）：專案經理角色轉過去，客戶確認' },
           { key: 'ops', icon: 'calendar', title: '上線後進客戶維運', detail: '每個月一個週期' },
         ]}
       />
@@ -62,7 +62,7 @@ function Agency() {
           label="接案專案模板裡的兩套流程"
           items={[
             { key: 'delivery', icon: 'stateInProgress', children: '「交付流程」給需求與需求變更單：需求確認、報價、設計、開發、內部驗收、客戶驗收、結案，限制轉換' },
-            { key: 'task', icon: 'board', children: '「任務流程」給任務與子任務：待辦、進行中、內部驗收、等客戶、待上線、完成，另有暫停與取消，不限制轉換（任務常常跳步）' },
+            { key: 'task', icon: 'board', children: '「任務流程」給任務與子任務（Subtask）：待辦、進行中、內部驗收、等客戶、待上線、完成，另有暫停與取消，不限制轉換（任務常常跳步）' },
             { key: 'maintenance', icon: 'projects', children: '「客戶維運」模板：所有客戶的修改、問題、資安、例行工作放同一個專案，每個月一個週期' },
           ]}
         />
@@ -158,7 +158,7 @@ function Mistakes() {
       <FaqItem question="客戶沒回覆，卡片一直停在進行中。">
         改成「等客戶」並留言提及對方，總覽的狀態橫條分得出誰在等誰；超過 14 天沒更新的照樣算進「停滯」。
       </FaqItem>
-      <FaqItem question="想要項目之間的相依關係。">
+      <FaqItem question="想要項目之間的相依關係（Dependency）。">
         Kumi 沒有。用上下層表示從屬，說明裡寫「等 WEB-12 完成才能開始」，並用里程碑表示交付點。
       </FaqItem>
     </LearnSection>

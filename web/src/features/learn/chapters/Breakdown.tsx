@@ -29,7 +29,7 @@ function Levels() {
 
 function Stories() {
   return (
-    <LearnSection id="stories" title="2. 使用者故事與驗收條件" level="basic">
+    <LearnSection id="stories" title="2. 使用者故事（User Story）與驗收條件（Acceptance Criteria）" level="basic">
       <StoryFigure />
       <p>「身為誰，我想要什麼，以便得到什麼」三句話，說清楚做給誰、為了什麼。驗收條件則是動工前先講好「怎樣才算做完」，之後才不會各說各話。</p>
       <KumiTip>
@@ -41,7 +41,7 @@ function Stories() {
 
 function Owner() {
   return (
-    <LearnSection id="owner" title="3. 一件事只有一個負責人" level="basic">
+    <LearnSection id="owner" title="3. 一件事只有一個負責人（Owner）" level="basic">
       <StepFlow
         label="一件事怎麼分工"
         steps={[
@@ -79,7 +79,7 @@ function Invest() {
 
 function Estimate() {
   return (
-    <LearnSection id="estimate" title="5. 估計：大小，不是工時" level="advanced">
+    <LearnSection id="estimate" title="5. 估計（Estimation）：大小，不是工時" level="advanced">
       <SizeFigure />
       <p>
         故事點數（Story Points）是相對的大小：這件事比那件事大幾倍。常用 1、2、3、5、8 這樣越來越稀疏的數字，因為越大的事越估不準，不必假裝精確。
@@ -87,7 +87,7 @@ function Estimate() {
       <p>規劃撲克（Planning Poker）：每個人先各自在心裡選一個點數，同時亮出來；差很多的人講理由，再重估一次，通常一兩輪就會收斂。</p>
       <KumiTip>
         <p>
-          同一個專案先約定「估計」的單位：Scrum 衝刺模板填點數，接案專案、客戶維運填小時。在項目的核心欄位「估計」填。專案頁的「規劃」頁，每個週期會顯示「估計 x／y」，看最近幾個週期完成了多少，就是團隊大概的容量；Kumi 沒有另外的燃盡圖與速度圖。
+          同一個專案先約定「估計」的單位：Scrum 衝刺模板填點數，接案專案、客戶維運填小時。在項目的核心欄位「估計」填。專案頁的「規劃」頁，每個週期會顯示「估計 x／y」，看最近幾個週期完成了多少，就是團隊大概的容量；Kumi 沒有另外的燃盡圖（Burndown Chart）與速度圖（Velocity Chart）。
         </p>
       </KumiTip>
     </LearnSection>
@@ -96,22 +96,22 @@ function Estimate() {
 
 function Priority() {
   return (
-    <LearnSection id="priority" title="6. 排優先" level="advanced">
+    <LearnSection id="priority" title="6. 排優先（Prioritization）" level="advanced">
       <Tiles
         label="MoSCoW 四類"
         tiles={[
-          { key: 'must', icon: 'warning', title: '必須', hint: '沒有它這次就算失敗' },
-          { key: 'should', icon: 'check', title: '應該', hint: '很重要，但沒有也撐得過去' },
-          { key: 'could', icon: 'add', title: '可以', hint: '有餘力再做' },
-          { key: 'wont', icon: 'stateCanceled', title: '這次不做', hint: '明確寫下來，不是忘了' },
+          { key: 'must', icon: 'warning', title: '必須', hint: 'Must Have：沒有它這次就算失敗' },
+          { key: 'should', icon: 'check', title: '應該', hint: 'Should Have：很重要，但沒有也撐得過去' },
+          { key: 'could', icon: 'add', title: '可以', hint: 'Could Have：有餘力再做' },
+          { key: 'wont', icon: 'stateCanceled', title: '這次不做', hint: 'Won\'t Have (This Time)：明確寫下來，不是忘了' },
         ]}
       />
       <p>先分類，再從「必須」開始做。「這次不做」寫下來，才不會一直被追問。</p>
       <IconList
         label="RICE 與 ICE 打分"
         items={[
-          { key: 'rice', icon: 'table', children: 'RICE：影響人數 × 影響程度 × 把握 ÷ 力氣，分數高的先做' },
-          { key: 'ice', icon: 'filter', children: 'ICE：只看影響、把握與容易程度，比較快' },
+          { key: 'rice', icon: 'table', children: 'RICE：影響人數（Reach）× 影響程度（Impact）× 把握（Confidence）÷ 力氣（Effort），分數高的先做' },
+          { key: 'ice', icon: 'filter', children: 'ICE：只看影響、把握與容易程度（Ease），比較快' },
         ]}
       />
       <KumiTip>

@@ -11,6 +11,7 @@ type DayEvent = 'plan' | 'review' | 'retro' | undefined;
 /** 會議的圖示和第 3 節「一個衝刺的節奏」同一組：看得出是哪個會議，不靠顏色。 */
 const EVENT_ICONS = { plan: 'calendar', review: 'check', retro: 'restore' } as const satisfies Record<NonNullable<DayEvent>, IconName>;
 
+// 英文附在第 3 節「一個衝刺的節奏」：那裡才是教這幾個會議的地方，圖例只是對照。
 const EVENT_NAMES: Readonly<Record<NonNullable<DayEvent>, string>> = { plan: '衝刺規劃', review: '衝刺審查', retro: '衝刺回顧' };
 
 /** 十個工作天：第一天衝刺規劃，最後兩天審查與回顧；每天都有站會，不另外標。 */
@@ -45,7 +46,7 @@ export function SprintMock() {
               {EVENT_NAMES[event]}
             </li>
           ))}
-          <li className={styles.legendItem}>空白的格子：做事的日子（每天站會）</li>
+          <li className={styles.legendItem}>空白的格子：做事的日子，每天開每日站會</li>
         </ul>
       </figcaption>
     </figure>
@@ -85,7 +86,7 @@ export function BacklogMock() {
           </li>
           <li className={styles.legendItem}>
             <Icon name="chevronRight" />
-            從上面挑到裝不下為止，旁邊的數字是故事點數
+            從上面挑到裝不下為止，旁邊的數字是故事點數（Story Points）
           </li>
         </ul>
       </figcaption>

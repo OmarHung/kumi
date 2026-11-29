@@ -13,14 +13,14 @@ import { CHOOSING_REFERENCES } from './choosing/references';
 
 function WhatIsManaged() {
   return (
-    <LearnSection id="what" title="1. 專案管理在管什麼" level="basic" isContentStart>
+    <LearnSection id="what" title="1. 專案管理（Project Management）在管什麼" level="basic" isContentStart>
       <Tiles
         label="專案管理要取捨的四件事"
         tiles={[
-          { key: 'scope', icon: 'fileDocument', title: '範圍', hint: '要做哪些事' },
+          { key: 'scope', icon: 'fileDocument', title: '範圍（Scope）', hint: '要做哪些事' },
           { key: 'time', icon: 'calendar', title: '時間', hint: '什麼時候要好' },
           { key: 'people', icon: 'members', title: '人', hint: '有誰、各有多少時間' },
-          { key: 'quality', icon: 'check', title: '品質', hint: '做到什麼程度才算完成' },
+          { key: 'quality', icon: 'check', title: '品質（Quality）', hint: '做到什麼程度才算完成' },
         ]}
       />
       <p>這四件事互相牽動：想多做一點、又不想晚交，就得加人或降低品質。專案管理就是把這些取捨攤開來，讓大家看得見、一起決定。</p>
@@ -31,7 +31,7 @@ function WhatIsManaged() {
 
 function AgileSpirit() {
   return (
-    <LearnSection id="agile" title="2. 敏捷的精神與瀑布" level="basic">
+    <LearnSection id="agile" title="2. 敏捷（Agile）的精神與瀑布（Waterfall）" level="basic">
       <IconList
         label="敏捷宣言的精神"
         items={[
@@ -41,8 +41,8 @@ function AgileSpirit() {
           { key: 'change', icon: 'move', children: '遇到變動就回應，比死守原計畫重要' },
         ]}
       />
-      <p>宣言也承認每一條的後者（流程、文件、合約、計畫）有價值，只是遇到衝突時，每一條的前者更重要。</p>
-      <HelpNote>瀑布（Waterfall）是需求、設計、製作、測試一個階段做完再做下一個。它和敏捷不是對立的兩派：蓋房子不能邊蓋邊改地基，軟體卻常常要邊做邊調。很多團隊兩種都用，見下面的「混合式」。</HelpNote>
+      <p>宣言（Agile Manifesto）也承認每一條的後者（流程、文件、合約、計畫）有價值，只是遇到衝突時，每一條的前者更重要。</p>
+      <HelpNote>瀑布是需求（Requirements）、設計（Design）、開發（Development）、測試（Testing）一個階段做完再做下一個。它和敏捷不是對立的兩派：蓋房子不能邊蓋邊改地基，軟體卻常常要邊做邊調。很多團隊兩種都用，見下面的「混合式」。</HelpNote>
     </LearnSection>
   );
 }
@@ -53,14 +53,14 @@ function Methods() {
       <Tiles
         label="四種常見的方式，點了看那一章"
         tiles={[
-          { key: 'kanban', icon: 'board', title: '看板', hint: '工作排在欄裡流動，隨時有一件做一件', to: learnChapterPath('kanban') },
+          { key: 'kanban', icon: 'board', title: '看板（Kanban）', hint: '工作排在欄（Column）裡流動（Flow），隨時有一件做一件', to: learnChapterPath('kanban') },
           { key: 'scrum', icon: 'calendar', title: 'Scrum', hint: '固定一兩週一批，批末檢視成果', to: learnChapterPath('scrum') },
-          { key: 'waterfall', icon: 'timeline', title: '階段式', hint: '一個階段結束、通過關卡才往下', to: learnChapterPath('waterfall') },
-          { key: 'hybrid', icon: 'overview', title: '混合式', hint: '大方向分階段，階段裡用週期推進', to: learnChapterPath('hybrid') },
+          { key: 'waterfall', icon: 'timeline', title: '階段式（Phase-Gate）', hint: '一個階段結束、通過關卡（Gate）才往下', to: learnChapterPath('waterfall') },
+          { key: 'hybrid', icon: 'overview', title: '混合式（Hybrid）', hint: '大方向分階段，階段裡用週期推進', to: learnChapterPath('hybrid') },
         ]}
       />
       <p>
-        不管選哪一種，都要把大目標拆成做得完的小塊、指定負責人、排好先後，這些基本功在<Link to={learnChapterPath('breakdown')}>拆工作與排優先</Link>。
+        不管選哪一種，都要把大目標拆成做得完的小塊、指定負責人（Owner）、排好先後，這些基本功在<Link to={learnChapterPath('breakdown')}>拆工作與排優先</Link>。
       </p>
     </LearnSection>
   );
@@ -74,9 +74,9 @@ function Compare() {
         columns={['比較項目', '看板', 'Scrum', '階段式', '混合式']}
         rows={[
           { key: 'rhythm', cells: ['節奏', '沒有固定週期，持續流動', '固定的週期，通常一到兩週', '一個階段接一個階段', '階段之間有關卡，階段裡用週期'] },
-          { key: 'scope', cells: ['範圍什麼時候定', '隨時可以加，排進待辦就好', '每個週期開始時定，不加會危及目標的工作', '一開始就定好，改要走變更', '大範圍先定，細節每個週期再定'] },
+          { key: 'scope', cells: ['範圍什麼時候定', '隨時可以加，排進待辦（Backlog）就好', '每個週期開始時定，不加會危及目標的工作', '一開始就定好，改要走變更（Change Request）', '大範圍先定，細節每個週期再定'] },
           { key: 'fit', cells: ['適合的工作', '維運、雜事、需求隨時進來的團隊', '要持續做出新功能的產品團隊', '範圍明確、要簽核的案子', '合約與關卡固定、內容會調整的案子'] },
-          { key: 'meetings', cells: ['要開的會', '每日短會、定期回顧（都可選）', '週期規劃、每日短會、成果檢視、回顧', '階段結束的審查會', '階段審查加每個週期的規劃與回顧'] },
+          { key: 'meetings', cells: ['要開的會', '每日站會（Daily Stand-up）、定期回顧（Retrospective），都可選', '衝刺規劃（Sprint Planning）、每日站會（Daily Scrum）、衝刺審查（Sprint Review）、衝刺回顧（Sprint Retrospective）', '階段結束的審查會', '階段審查加每個週期的規劃與回顧'] },
           { key: 'template', cells: ['在 Kumi 用哪個模板', '簡單任務看板', 'Scrum 衝刺', '需求管理、接案專案', '接案專案，再依需要加週期'] },
         ]}
       />

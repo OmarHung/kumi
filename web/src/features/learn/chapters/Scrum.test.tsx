@@ -18,12 +18,12 @@ describe('學習中心：Scrum 章', () => {
 
     // Assert
     expect(within(article).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      '1. 衝刺：固定長度的一段時間',
+      '1. 衝刺（Sprint）：固定長度的一段時間',
       '2. 三個角色',
       '3. 一個衝刺的節奏',
-      '4. 兩份待辦清單',
-      '5. 完成的定義',
-      '6. 故事點數與團隊速度',
+      '4. 兩份待辦清單（Backlog）',
+      '5. 完成的定義（Definition of Done，DoD）',
+      '6. 故事點數與團隊速度（Velocity）',
       '7. 在 Kumi 裡動手做',
       '8. 常見的錯誤',
       '延伸閱讀',
@@ -62,7 +62,7 @@ describe('學習中心：Scrum 章', () => {
 
     // Assert
     expect(within(article).getAllByRole('note', { name: '在 Kumi 裡' }).length).toBeGreaterThanOrEqual(3);
-    expect(article).toHaveTextContent('Kumi 沒有燃盡圖與速度圖');
+    expect(article).toHaveTextContent('Kumi 沒有燃盡圖（Burndown Chart）與速度圖');
   });
 
   it('延伸閱讀有六筆，影片標出長度', async () => {

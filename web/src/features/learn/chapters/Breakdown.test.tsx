@@ -21,11 +21,11 @@ describe('學習中心：拆工作與排優先', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     expect(headings).toEqual([
       '1. 由大到小拆',
-      '2. 使用者故事與驗收條件',
-      '3. 一件事只有一個負責人',
+      '2. 使用者故事（User Story）與驗收條件（Acceptance Criteria）',
+      '3. 一件事只有一個負責人（Owner）',
       '4. 拆得好不好：INVEST',
-      '5. 估計：大小，不是工時',
-      '6. 排優先',
+      '5. 估計（Estimation）：大小，不是工時',
+      '6. 排優先（Prioritization）',
       '7. 開始日與到期日',
       '8. 在 Kumi 裡動手做',
       '9. 常見的錯誤',

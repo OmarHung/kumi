@@ -20,8 +20,8 @@ describe('學習中心：怎麼選一種方式', () => {
     // Assert
     const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     expect(headings).toEqual([
-      '1. 專案管理在管什麼',
-      '2. 敏捷的精神與瀑布',
+      '1. 專案管理（Project Management）在管什麼',
+      '2. 敏捷（Agile）的精神與瀑布（Waterfall）',
       '3. 四種常見的方式',
       '4. 並排比較',
       '5. 用三個問題判斷',

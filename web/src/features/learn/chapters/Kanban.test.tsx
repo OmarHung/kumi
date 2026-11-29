@@ -18,10 +18,10 @@ describe('學習中心：看板章', () => {
 
     // Assert
     expect(within(article).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      '1. 看板長什麼樣',
-      '2. 拉式：做完一件，再拉下一件',
-      '3. 限制同時進行的工作（WIP）',
-      '4. 流動與週期時間',
+      '1. 看板（Kanban Board）長什麼樣',
+      '2. 拉式（Pull System）：做完一件，再拉下一件',
+      '3. 限制同時進行的工作（Work in Progress，WIP）',
+      '4. 流動（Flow）與週期時間（Cycle Time）',
       '5. 什麼時候適合看板',
       '6. Kumi 的看板模板',
       '7. 在 Kumi 裡動手做',

@@ -58,7 +58,7 @@ export function LayersFigure() {
         <ol className={styles.legend}>
           <li>
             <Marker n={1} />
-            <span>外層：階段與里程碑（日曆圖示），管對客戶的承諾與驗收</span>
+            <span>外層：階段與里程碑（Milestone，日曆圖示），管對客戶的承諾與驗收（Acceptance）</span>
           </li>
           <li>
             <Marker n={2} />

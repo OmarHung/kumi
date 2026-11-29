@@ -39,15 +39,15 @@ export function LevelsFigure() {
         <ol className={styles.legend}>
           <li>
             <Marker n={1} />
-            <span>史詩：一個大目標，要好幾個週期才做得完</span>
+            <span>史詩（Epic）：一個大目標，要好幾個週期才做得完</span>
           </li>
           <li>
             <Marker n={2} />
-            <span>故事：使用者得到的一件好處，一個週期內做得完</span>
+            <span>故事（User Story）：使用者得到的一件好處，一個週期內做得完</span>
           </li>
           <li>
             <Marker n={3} />
-            <span>任務：一個人幾天內做得完的一小塊工作</span>
+            <span>任務（Task）：一個人幾天內做得完的一小塊工作</span>
           </li>
         </ol>
       </figcaption>

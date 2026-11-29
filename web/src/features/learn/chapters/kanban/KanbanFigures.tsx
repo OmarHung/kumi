@@ -37,8 +37,8 @@ function MockColumn({ name, count, isOver = false, marker }: MockColumnProps) {
 }
 
 const BOARD_LEGEND: readonly { readonly n: number; readonly title: string; readonly text: ReactNode }[] = [
-  { n: 1, title: '欄', text: '每一欄是流程的一個狀態' },
-  { n: 2, title: '卡片', text: '一張卡片是一件工作' },
+  { n: 1, title: '欄（Column）', text: '每一欄是流程的一個狀態' },
+  { n: 2, title: '卡片（Card）', text: '一張卡片是一件工作' },
   { n: 3, title: '從左往右', text: '做完一步就往右移一欄，最右邊是完成' },
 ];
 

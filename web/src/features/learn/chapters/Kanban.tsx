@@ -13,7 +13,7 @@ import { KANBAN_REFERENCES } from './kanban/references';
 
 function BoardIdea() {
   return (
-    <LearnSection id="board" title="1. 看板長什麼樣" level="basic" isContentStart>
+    <LearnSection id="board" title="1. 看板（Kanban Board）長什麼樣" level="basic" isContentStart>
       <BoardMock />
       <p>看板把工作畫成一排欄，每一欄是流程的一個狀態；卡片從左往右走，走到最右邊就是做完了。看一眼就知道誰卡在哪裡。</p>
       <KumiTip>
@@ -25,16 +25,16 @@ function BoardIdea() {
 
 function Pull() {
   return (
-    <LearnSection id="pull" title="2. 拉式：做完一件，再拉下一件" level="basic">
+    <LearnSection id="pull" title="2. 拉式（Pull System）：做完一件，再拉下一件" level="basic">
       <StepFlow
         label="拉式的做法"
         steps={[
           { key: 'finish', icon: 'check', title: '手上的做完', detail: '先收尾，不急著開新的' },
-          { key: 'look', icon: 'board', title: '看待辦裡優先度最高的', detail: '最急的先拉，不挑順手的' },
+          { key: 'look', icon: 'board', title: '看待辦（Backlog）裡優先度最高的', detail: '最急的先拉，不挑順手的' },
           { key: 'pull', icon: 'move', title: '自己拉過來', detail: '有空才拉，不是被塞一堆' },
         ]}
       />
-      <p>推式是上面一次指派一堆，拉式是你有空了再自己拉。工作量跟著你的實際速度走，不會越堆越多。</p>
+      <p>推式（Push System）是上面一次指派一堆，拉式是你有空了再自己拉。工作量跟著你的實際速度走，不會越堆越多。</p>
       <KumiTip>
         Kumi 看板的欄裡照編號排，不能手動排順序。急不急用項目的「優先度」表示：在表格版面依優先度排序或篩選，找到最高的，再回看板拉。拉的時候把卡片的「負責人」設成自己，再拖到「進行中」。
       </KumiTip>
@@ -44,10 +44,10 @@ function Pull() {
 
 function Wip() {
   return (
-    <LearnSection id="wip" title="3. 限制同時進行的工作（WIP）" level="basic">
+    <LearnSection id="wip" title="3. 限制同時進行的工作（Work in Progress，WIP）" level="basic">
       <WipMock />
       <p>
-        同時進行的工作（Work in Progress，WIP）越多，每一件拖得越久，切換來切換去也很耗神。幫「進行中」訂一個上限，滿了就不再開新的，先把卡住的做完。
+        同時進行的工作越多，每一件拖得越久，切換來切換去也很耗神。幫「進行中」訂一個上限（WIP Limit），滿了就不再開新的，先把卡住的做完。
       </p>
       <KumiTip>
         Kumi 沒有 WIP 上限的功能，用團隊約定代替：例如「進行中一個人最多兩張，全隊不超過 6 張」，寫在專案的「資訊」頁（專案管理者才能編輯，看得到專案的人都能讀）。每天看板上自己數「進行中」那一欄有幾張，超過就先幫忙把卡住的做完，不開新的。
@@ -58,7 +58,7 @@ function Wip() {
 
 function Flow() {
   return (
-    <LearnSection id="flow" title="4. 流動與週期時間" level="advanced">
+    <LearnSection id="flow" title="4. 流動（Flow）與週期時間（Cycle Time）" level="advanced">
       <StepFlow
         label="一張卡片的週期時間"
         steps={[
@@ -68,7 +68,7 @@ function Flow() {
         ]}
       />
       <p>週期時間是一張卡從開始到完成花多久。Kumi 不會算週期時間，也沒有記完成的時間。</p>
-      <p>看哪一欄的卡片擠成一團，就是看瓶頸：那裡是卡住的地方。</p>
+      <p>看哪一欄的卡片擠成一團，就是看瓶頸（Bottleneck）：那裡是卡住的地方。</p>
       <KumiTip>
         直接看看板上哪一欄卡片最多、最舊。<Link to="/overview">專案總覽</Link>的「停滯」是另一件事：算 14 天沒更新的項目，點數字就看得到清單。
       </KumiTip>
@@ -182,7 +182,7 @@ function ReferencesSection() {
 export function Kanban() {
   return (
     <>
-      <HelpLead>想用最簡單的方式管工作、不想開一堆會議？讀完這一章會知道看板怎麼運作，大約 8 分鐘。</HelpLead>
+      <HelpLead>想用最簡單的方式管工作、不想開一堆會議？讀完這一章會知道看板（Kanban）怎麼運作，大約 8 分鐘。</HelpLead>
       <BoardIdea />
       <Pull />
       <Wip />
