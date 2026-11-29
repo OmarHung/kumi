@@ -1,4 +1,5 @@
 using Npgsql;
+using PmTool.Testing;
 using Testcontainers.PostgreSql;
 
 namespace PmTool.Ai.Tests;
@@ -15,8 +16,8 @@ public sealed class PostgresServer
     [OneTimeSetUp]
     public async Task StartAsync()
     {
-        // 每個測試各開一個資料庫，閒置的連線池會累積；預設的 100 條在角色與遷移的測試裡碰過上限（too many clients）。
-        _container = new PostgreSqlBuilder("postgres:18").WithCommand("-c", "max_connections=300").Build();
+        // 連線數與共享記憶體的設定在 tests/Shared/TestPostgres.cs，各測試專案共用。
+        _container = TestPostgres.CreateContainer();
         await _container.StartAsync();
     }
 

@@ -25,4 +25,9 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 測試用 PostgreSQL 容器的設定，各測試專案共用一份。 -->
+    <Compile Include="..\Shared\TestPostgres.cs" Link="Shared\TestPostgres.cs" />
+  </ItemGroup>
+
 </Project>
