@@ -30,8 +30,12 @@ public static class LiveRegistration
         services.AddSingleton<LiveSender>();
         services.AddSingleton<LiveGroupSync>();
         services.AddScoped<LiveGroupResolver>();
+        // 重新檢查連線的工作永遠註冊（跨程序的訊號與測試直接叫它），只有開關打開才在主機裡定時跑。
         services.AddSingleton<LiveConnectionRefresher>();
-        services.AddHostedService(provider => provider.GetRequiredService<LiveConnectionRefresher>());
+        if (SettingValues.ReadFlag(configuration, LiveConnectionRefresher.EnabledSetting, defaultValue: true))
+        {
+            services.AddHostedService(provider => provider.GetRequiredService<LiveConnectionRefresher>());
+        }
         services.AddSingleton<ILiveNotifier, HubLiveNotifier>();
         services.AddSingleton<INotificationObserver, LiveNotificationObserver>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IClusterSignalHandler, LiveClusterSignals>());

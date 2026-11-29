@@ -37,7 +37,8 @@ public sealed class LiveRegistrationTests
     public void NotSet_RunsTheUpdateWorkerAndTheRefresherAsHostedServices()
     {
         // Arrange：空白的設定值就是沒設，用預設的（開著）。
-        using var factory = Factory((LiveRegistration.EnabledSetting, " "), (LiveUpdateWorker.EnabledSetting, " "));
+        using var factory = Factory(
+            (LiveRegistration.EnabledSetting, " "), (LiveUpdateWorker.EnabledSetting, " "), (LiveConnectionRefresher.EnabledSetting, " "));
 
         // Act & Assert
         Assert.That(HostedLiveServices(factory), Is.EquivalentTo(new[] { typeof(LiveUpdateWorker), typeof(LiveConnectionRefresher) }));
@@ -52,6 +53,20 @@ public sealed class LiveRegistrationTests
         // Act & Assert
         Assert.That(HostedLiveServices(factory), Is.EquivalentTo(new[] { typeof(LiveConnectionRefresher) }));
         Assert.That(factory.Services.GetService<LiveConnections>(), Is.Not.Null);
+    }
+
+    [Test]
+    public void RefresherSettingFalse_KeepsTheRefresherButDoesNotRunItOnATimer()
+    {
+        // Arrange：測試主機這樣設，自己決定什麼時候重新檢查（不讓兩分鐘的計時器插在測試的步驟中間）。
+        using var factory = Factory(
+            (LiveRegistration.EnabledSetting, "true"),
+            (LiveUpdateWorker.EnabledSetting, "false"),
+            (LiveConnectionRefresher.EnabledSetting, "false"));
+
+        // Act & Assert：跨程序的訊號與測試照樣叫得到它。
+        Assert.That(HostedLiveServices(factory), Is.Empty);
+        Assert.That(factory.Services.GetService<LiveConnectionRefresher>(), Is.Not.Null);
     }
 
     [Test]

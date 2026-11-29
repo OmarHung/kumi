@@ -20,6 +20,13 @@ public sealed partial class LiveConnectionRefresher(
 {
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(2);
 
+    /// <summary>
+    /// 設定名稱。false 時不每隔 <see cref="Interval"/> 自己跑（跨程序的訊號照樣會叫它）；沒設定就是開著。
+    /// 測試主機關掉它、自己呼叫 <see cref="RunOnceAsync"/>：整套一起跑時一個測試類別會拖過兩分鐘，
+    /// 計時器插在「登出」與「測試自己檢查」中間，就先把連線斷了、測試數到 0（只在整套一起跑時偶爾失敗）。
+    /// </summary>
+    public const string EnabledSetting = "Live:Refresher:Enabled";
+
     private bool _waitingForMigrations;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
