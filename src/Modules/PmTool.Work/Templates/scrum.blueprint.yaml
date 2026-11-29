@@ -3,10 +3,13 @@
 # - 類型：史詩 → 故事 → 任務三層，缺陷掛在故事或史詩底下。史詩是跨好幾個衝刺的大主題，故事是一個衝刺內交得出來的使用者價值，
 #   任務是故事拆出來的工作；缺陷是測試或使用中發現的問題，可能屬於某個故事，也可能是整個史詩層級的問題，所以上層兩者都行。
 #   四個類型共用同一條流程，團隊只要學一次，看板上也不會因為類型不同而多出欄位。
-# - 狀態：待辦 → 進行中 → 審查中 → 完成，另有取消（canceled）。待辦是還沒開始，審查中是做完等人看過（程式審查或驗收），完成才算數。
-#   取消收下不做的項目並留下紀錄，不用刪掉。
-# - 轉換：審查沒過可以退回進行中；進行中也可以放回待辦（衝刺中途被擠掉、留到下一個衝刺）；完成後發現沒做好可以重新開啟成進行中；
-#   待辦、進行中、審查中都能取消；取消後改變主意可以放回待辦。
+# - 狀態：待辦 → 進行中 → 審查中 → 測試中 → 完成，另有取消（canceled）。待辦是還沒開始，審查中是做完等人看過程式（程式審查），
+#   測試中是審查過了、等測試或驗收，完成才算數。取消收下不做的項目並留下紀錄，不用刪掉。
+#   測試另外一個狀態（1.1.0 起）：使用者問過「為什麼沒有測試」——團隊有專門測試的人時，看板上要看得出哪幾張在等測試，
+#   測試本身照樣是完成的定義的一部分（學習中心「Scrum」那一章這樣教）。
+# - 轉換：審查沒過退回進行中；測試沒過也退回進行中（修好要再審查一次）；不用另外測的（史詩、文件類的任務）審查過了可以直接完成；
+#   進行中也可以放回待辦（衝刺中途被擠掉、留到下一個衝刺）；完成後發現沒做好可以重新開啟成進行中；
+#   待辦、進行中、審查中、測試中都能取消；取消後改變主意可以放回待辦。
 # - 欄位：故事的「驗收條件」讓團隊在動工前就講好怎樣算完成；缺陷的「嚴重度」決定先修哪一筆。
 #   故事點數不另外做欄位，用核心欄位「估計」，填故事點數；衝刺的容量與進度看的是同一個數字。
 # - 週期（衝刺）與里程碑由專案的規劃頁管理，不屬於藍圖；項目屬於哪個週期是項目自己的資料。
@@ -17,7 +20,7 @@ metadata:
   key: scrum
   name: Scrum 衝刺
   description: 給產品開發團隊。以兩週一個衝刺推進，故事拆成任務。
-  basedOn: { template: scrum, version: "1.0.0" }
+  basedOn: { template: scrum, version: "1.1.0" }
 
 fields:
   - { key: acceptance_criteria, name: 驗收條件, type: long_text }
@@ -37,18 +40,23 @@ workflows:
       - { key: todo,        name: 待辦,   category: not_started }
       - { key: in_progress, name: 進行中, category: in_progress }
       - { key: in_review,   name: 審查中, category: in_progress }
+      - { key: testing,     name: 測試中, category: in_progress }
       - { key: done,        name: 完成,   category: done }
       - { key: canceled,    name: 取消,   category: canceled }
     transitions:
       - { from: todo,        to: in_progress }
       - { from: in_progress, to: in_review }
-      - { from: in_review,   to: done }
+      - { from: in_review,   to: testing }
+      - { from: in_review,   to: done }         # 不用另外測的（史詩、文件類的任務），審查過了直接完成
       - { from: in_review,   to: in_progress }  # 審查沒過，退回
+      - { from: testing,     to: done }
+      - { from: testing,     to: in_progress }  # 測試沒過，退回
       - { from: in_progress, to: todo }         # 衝刺中途被擠掉，放回待辦
       - { from: done,        to: in_progress }  # 完成後發現沒做好，重新開啟
       - { from: todo,        to: canceled }
       - { from: in_progress, to: canceled }
       - { from: in_review,   to: canceled }
+      - { from: testing,     to: canceled }
       - { from: canceled,    to: todo }         # 改變主意，放回待辦
 
 itemTypes:
