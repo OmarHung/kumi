@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(resolve(process.cwd(), 'src/features/work-items/ItemListRow.module.css'), 'utf8');
 
 function ruleOf(selector: string): string {
-  const match = new RegExp(`^${selector.replace(/[.[\]]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css);
+  // 選擇器裡的字一律當成字面比對：正規式的特殊字元（含反斜線）全部跳脫，不只跳脫目前用到的那幾個。
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = new RegExp(`^${escaped} \\{([^}]*)\\}`, 'm').exec(css);
   expect(match, `找不到 ${selector}`).not.toBeNull();
   return match?.[1] ?? '';
 }
