@@ -1,0 +1,156 @@
+/*
+ * 學習中心多出來的零件（docs/DESIGN.md 6.2「學習中心」）：只用設計變數，顏色只表達意義（第 1 節），沒有色條、漸層與插畫。
+ * 文字欄、標題、段落的長相照使用說明（features/help/Help.module.css）。
+ */
+
+/* ---------- 在 Kumi 裡 ---------- */
+/* 凹下去的一塊：和觀念的段落分得開，但不搶標題的層級。 */
+.tip {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.tipLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/* 標誌和小字一樣高：側欄的標誌是 24px，這裡是一行小字的高度。 */
+.tipMark {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.tipBody > :first-child {
+  margin-top: 0;
+}
+
+.tipBody > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 延伸閱讀 ---------- */
+.references {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reference {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* 圖示的小方塊和圖示清單（IconList）同一種：灰底、中性的字色。 */
+.referenceIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.referenceText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.referenceLink {
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.referenceLink:hover {
+  color: var(--color-accent-hover);
+}
+
+.referenceExternal {
+  margin-left: var(--space-1);
+  vertical-align: -0.125em;
+}
+
+.referenceMeta {
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--color-text-muted);
+}
+
+.referenceDescription {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+/* ---------- 比較表 ---------- */
+/* 表格自己橫向捲動，整頁不溢出；捲動的框可以聚焦，焦點框照全域的。 */
+.tableScroll {
+  margin: var(--space-4) 0;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+/* 欄多的表格在窄的文字欄裡不擠成一字一行：給一個最小寬度，放不下就捲。 */
+.table[data-columns='3'] {
+  min-width: 30rem;
+}
+
+.table[data-columns='4'] {
+  min-width: 36rem;
+}
+
+.table[data-columns='5'] {
+  min-width: 42rem;
+}
+
+.caption {
+  padding-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.table tbody th {
+  font-weight: var(--weight-semibold);
+}

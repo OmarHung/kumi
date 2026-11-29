@@ -76,6 +76,17 @@ export function LazyHelpPage() {
   );
 }
 
+// 學習中心同樣只有要看的人才打開，延後下載（和使用說明共用版面的零件，各自一包）。
+const LearnPage = lazy(() => import('../features/learn/LearnPage').then((module) => ({ default: module.LearnPage })));
+
+export function LazyLearnPage() {
+  return (
+    <Suspense fallback={<StatusPage title="學習中心"><LoadingState label="正在載入學習中心…" /></StatusPage>}>
+      <LearnPage />
+    </Suspense>
+  );
+}
+
 export function LazyKnowledgeHomePage() {
   return (
     <Suspense fallback={<StatusPage title="知識庫"><LoadingState label="正在載入知識庫…" /></StatusPage>}>

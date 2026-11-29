@@ -23,6 +23,7 @@ import {
   CircleCheck,
   CircleDashed,
   CircleQuestionMark,
+  CirclePlay,
   CircleSlash,
   Columns3,
   CircleUserRound,
@@ -41,6 +42,7 @@ import {
   Eye,
   EyeOff,
   FolderKanban,
+  GraduationCap,
   Heading2,
   Inbox,
   Info,
@@ -124,6 +126,8 @@ const ICONS = {
   fileSpreadsheet: FileSpreadsheet,
   fileArchive: FileArchive,
   fileOther: File,
+  // 學習中心延伸閱讀裡的影片（文章、PDF 用上面的檔案圖示）。
+  video: CirclePlay,
   expand: Maximize2, // 面板展開成整頁（F 輪）
   // 項目面板的兩種樣子：右邊的側邊面板、置中的浮動視窗（標題列的切換按鈕，圖示跟著目前的樣子）。
   panelSide: PanelRight,
@@ -149,8 +153,9 @@ const ICONS = {
   sparkles: Sparkles,
   members: UsersRound,
   settings: Settings,
-  // 使用說明（側欄、快速跳轉）。
+  // 使用說明與學習中心（側欄、快速跳轉）。
   help: CircleQuestionMark,
+  learn: GraduationCap,
   // 使用說明的示意圖：時間軸版面與提及。
   timeline: ChartGantt,
   mention: AtSign,

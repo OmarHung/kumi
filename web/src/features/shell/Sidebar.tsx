@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { useProjects } from '../../api/queries';
 import { isOrganizationAdmin, useCurrentUser } from '../../auth/CurrentUser';
 import { Icon, type IconName } from '../../components/Icon/Icon';
-import { PRODUCT_NAME } from '../../config/product';
+import { BRAND_MARK_SRC, PRODUCT_NAME } from '../../config/product';
 import { cx } from '../../lib/cx';
 import { projectInfoPath } from '../work-items/itemLinks';
 import { InboxCount } from '../inbox/InboxCount';
@@ -13,9 +13,6 @@ import { useProjectPageLink } from '../projects/projectViewPreference';
 import { isSettingsHubPath } from '../settings-hub/settingsHubPages';
 import { AccountMenu } from './AccountMenu';
 import styles from './Sidebar.module.css';
-
-/** 側欄的標誌和瀏覽器分頁的圖示是同一個檔案（index.html 也指到它）：兩邊永遠一樣，改一份就好。 */
-const BRAND_MARK_SRC = '/favicon.svg';
 
 interface MainLinkProps {
   readonly to: string;
@@ -163,6 +160,7 @@ export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = '主
         </div>
         {isOrganizationAdmin(user) && <MainLink to="/people" icon="people" label="人員" />}
         <SettingsLink />
+        <MainLink to="/learn" icon="learn" label="學習中心" />
         <MainLink to="/help" icon="help" label="使用說明" />
       </nav>
       <AccountMenu />

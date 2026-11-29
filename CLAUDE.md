@@ -86,6 +86,7 @@
   - **新增端點時**：`tests/PmTool.Api.Tests/EndpointInventoryTests.cs` 把每個端點寫死在四類之一（匿名、機器憑證、只能用 Cookie、宣告了範圍），沒加進去測試會失敗。
 - `web/` 是網頁版（React、TypeScript、Vite），建置出來的靜態檔由 API 主機一起提供。
 - 使用說明（給使用者的手冊）做在網頁裡：`web/src/features/help/`，側欄最下面的「使用說明」，`/help/:chapter`，一章一個元件（`chapters/`，不是 Markdown，裡面提到的頁面是站內連結）。章裡寫的按鈕與頁面名稱要和畫面一致：改了畫面上的名稱或流程，同一個提交裡改說明；新增一章加進 `helpChapters.ts` 的組裡。
+- 學習中心（`web/src/features/learn/`，側欄「學習中心」，`/learn/:chapter`）：常見的專案管理方式，由淺入深、穿插在 Kumi 裡怎麼做，每章附公開免費的延伸閱讀；外框與零件和使用說明共用（`features/help/BookPage.tsx`、`book.ts`）。章裡講到的模板、狀態、按鈕名稱要和畫面與 `src/Modules/PmTool.Work/Templates/` 一致：改了內建模板或畫面上的名稱，同一個提交裡改學習中心。
 - 部署以容器為主。
 
 ## 規矩

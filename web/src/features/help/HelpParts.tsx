@@ -8,15 +8,18 @@ interface HelpSectionProps {
   readonly title: string;
   /** 一章的第一節標 data-content-start（給 scripts/ui-audit.js 量高度預算）。 */
   readonly isContentStart?: boolean;
+  /** 標題上方的一行小字（學習中心用來標「入門」「進階」「在 Kumi 裡」）；不在標題裡，地標的名稱只有標題。 */
+  readonly kicker?: string;
   readonly children: ReactNode;
 }
 
 /** 一章裡的一節：有名稱的 section（指到自己的 h2），報讀軟體用地標或標題都跳得到；網址帶著它的錨點時捲過來。 */
-export function HelpSection({ id, title, isContentStart = false, children }: HelpSectionProps) {
+export function HelpSection({ id, title, isContentStart = false, kicker, children }: HelpSectionProps) {
   const headingId = `${id}-heading`;
   const { sectionRef, headingRef } = useRevealWhenTargeted(id);
   return (
     <section ref={sectionRef} id={id} className={styles.section} aria-labelledby={headingId} data-content-start={isContentStart ? '' : undefined}>
+      {kicker !== undefined && <p className={styles.kicker}>{kicker}</p>}
       {/* tabIndex=-1：被錨點指到時程式把焦點放過來（Tab 不會停在標題上）。 */}
       <h2 ref={headingRef} id={headingId} tabIndex={-1}>
         {title}

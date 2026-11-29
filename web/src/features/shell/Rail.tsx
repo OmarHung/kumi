@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { useUnreadCount } from '../../api/notificationQueries';
 import { CountDescription } from '../../components/CountBadge/CountBadge';
 import { Icon, type IconName } from '../../components/Icon/Icon';
-import { PRODUCT_NAME } from '../../config/product';
+import { BRAND_MARK_SRC, PRODUCT_NAME } from '../../config/product';
 import { ariaKeyShortcuts, SHORTCUTS } from '../../lib/shortcuts';
 import { ASSISTANT_TAB_ID, closeAssistantPanel, toggleAssistantPanel } from '../assistant-panel/panelControl';
 import { useJump } from '../jump/JumpProvider';
@@ -12,9 +12,6 @@ import { RailAccountMenu } from './AccountMenu';
 import { badgeText } from './unreadBadge';
 import { useNavState } from './useNavState';
 import styles from './Rail.module.css';
-
-/** 產品標誌和側欄、瀏覽器分頁的圖示是同一個檔案。 */
-const BRAND_MARK_SRC = '/favicon.svg';
 
 interface CellContentProps {
   readonly icon: IconName;

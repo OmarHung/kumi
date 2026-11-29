@@ -43,6 +43,15 @@
   scroll-margin-top: calc(var(--page-bar-height) + var(--space-4));
 }
 
+/* 標題上方的小字：分段的提示，不是標題（學習中心的「入門」「進階」「在 Kumi 裡」）。 */
+.kicker {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--color-text-muted);
+}
+
 .article h2 {
   margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
