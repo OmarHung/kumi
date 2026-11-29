@@ -100,10 +100,11 @@ jobs:
         # （只把它標成不是測試專案不夠：coverlet 的門檻照樣檢查，沒有資料就當成 0%）。
         run: dotnet test tests/WithoutApi.slnf -c Release --no-build /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line
 
-  # API 的端到端測試（約三千多個，對真的 PostgreSQL）自己一台執行器。上限比 backend 寬：這一組還在長。
+  # API 的端到端測試（約三千多個，對真的 PostgreSQL）自己一台執行器。上限比 backend 寬：這一組還在長，
+  # 2026-11-29 第一次分開跑就 45 分鐘（本機 17 分鐘，執行器慢兩倍多）。再逼近上限就把這一組切成幾份平行跑。
   backend-api:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -125,9 +126,11 @@ jobs:
           VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 60000
         run: dotnet test tests/PmTool.Api.Tests -c Release --no-build /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line
 
+  # 網頁的測試在執行器上 2026-11-26 是 9 分鐘、11-29 已經 17 分鐘以上（檔案多了 14%，時間多了八成，執行器的快慢也不一），
+  # 20 分鐘的上限開始被撞到。
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
