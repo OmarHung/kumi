@@ -19,7 +19,8 @@ concurrency:
 # 每個動作都固定到提交的 SHA，註解是當時的版本：標籤可以被移到別的提交，SHA 不行。
 # 怎麼更新見 docs/DEPLOYMENT.md 第 7 節。
 
-# 三個工作同時跑：後端的測試最久（執行器上約 15 分鐘），和網頁、映像檔排成一列會超過上限。
+# 工作都同時跑：後端的測試最久，和網頁、映像檔排成一列會超過上限。後端再分成兩個工作：API 的測試一組就要
+# 三十分鐘上下，和其他八組擠在同一台執行器上（4 核）會超過 40 分鐘的上限（2026-11-27 起每次都被取消），所以各用一台。
 jobs:
   # 輕的一個：掃這次 PR 或 push 的差異（含中途加入又刪掉的內容），找機密與內部資訊的樣式（scripts/precommit-scan.sh）。
   # 用基準提交的掃描腳本與允許清單來掃：一次推送或 PR 沒辦法靠同時改允許清單讓自己過關。
@@ -76,13 +77,53 @@ jobs:
       - name: 建置
         run: dotnet build -c Release --no-restore
 
+      # 新增的測試專案要加進篩選檔，不然這裡默默少跑一組（API 那一組在 backend-api）。
+      - name: 測試專案都在篩選檔裡
+        run: |
+          missing=""
+          for project in tests/*/*.Tests.csproj; do
+            case "$project" in tests/PmTool.Api.Tests/*) continue ;; esac
+            grep -qF "\"$project\"" tests/WithoutApi.slnf || missing="$missing $project"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::這些測試專案沒有列在 tests/WithoutApi.slnf：$missing"
+            exit 1
+          fi
+
       # 身分與工作引擎的測試會用 Testcontainers 起一個 PostgreSQL，執行器上本來就有 Docker。
       # 覆蓋率的資料是測試程序結束時才寫出來的，測試平台預設只等 100 毫秒就強制結束它：
       # 執行器比較慢，來不及寫完的那一組覆蓋率會變成 0%（測試全過、門檻卻不過）。所以等久一點。
       - name: 測試與覆蓋率門檻
         env:
           VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 60000
-        run: dotnet test -c Release --no-build /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line
+        # API 的測試在 backend-api 跑：這裡用不含它的方案篩選檔，連它的覆蓋率門檻也不碰
+        # （只把它標成不是測試專案不夠：coverlet 的門檻照樣檢查，沒有資料就當成 0%）。
+        run: dotnet test tests/WithoutApi.slnf -c Release --no-build /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line
+
+  # API 的端到端測試（約三千多個，對真的 PostgreSQL）自己一台執行器。上限比 backend 寬：這一組還在長。
+  backend-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: 還原
+        run: dotnet restore tests/PmTool.Api.Tests
+
+      - name: 建置
+        run: dotnet build tests/PmTool.Api.Tests -c Release --no-restore
+
+      # 覆蓋率要等測試程序寫完才收，理由同 backend。
+      - name: 測試與覆蓋率門檻
+        env:
+          VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 60000
+        run: dotnet test tests/PmTool.Api.Tests -c Release --no-build /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line
 
   web:
     runs-on: ubuntu-latest

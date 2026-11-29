@@ -1,0 +1,15 @@
+{
+  "solution": {
+    "path": "../PmTool.slnx",
+    "projects": [
+      "tests/PmTool.Ai.Tests/PmTool.Ai.Tests.csproj",
+      "tests/PmTool.Blueprint.Tests/PmTool.Blueprint.Tests.csproj",
+      "tests/PmTool.Cli.Tests/PmTool.Cli.Tests.csproj",
+      "tests/PmTool.Identity.Tests/PmTool.Identity.Tests.csproj",
+      "tests/PmTool.Knowledge.Tests/PmTool.Knowledge.Tests.csproj",
+      "tests/PmTool.Notifications.Tests/PmTool.Notifications.Tests.csproj",
+      "tests/PmTool.Storage.Tests/PmTool.Storage.Tests.csproj",
+      "tests/PmTool.Work.Tests/PmTool.Work.Tests.csproj"
+    ]
+  }
+}

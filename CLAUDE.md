@@ -102,7 +102,7 @@
 - 套件版本集中在 `Directory.Packages.props`。要加套件，先確認授權是寬鬆的（MIT、Apache-2.0、BSD、ISC 這一類；GPL、AGPL、LGPL 與限制商業使用的不收），在那裡用註解寫出來。加了、升了、拿掉套件（NuGet 或 npm）之後重新產生 `THIRD-PARTY-NOTICES.txt`；套件自己沒附授權檔時腳本會失敗，把條文補進 `scripts/licenses/texts/`。
 - 不用這些套件：JsonSchema.Net（NuGet 套件帶維護費條款）、MassTransit v9、MediatR、AutoMapper、FluentAssertions v8、Duende IdentityServer。
 - 註解只寫「為什麼這樣做」，用繁體中文。
-- 身分、工作引擎的測試與 API 的端到端測試對真的 PostgreSQL（Testcontainers），透過公開介面觀察行為，不去查資料表來驗證。
+- 身分、工作引擎的測試與 API 的端到端測試對真的 PostgreSQL（Testcontainers），透過公開介面觀察行為，不去查資料表來驗證。容器一律用 `tests/Shared/TestPostgres.cs` 建（各測試專案用 `Compile Include` 連結同一份；連線數與 `/dev/shm` 的上限在那裡）：本機的 Docker 給的 `/dev/shm` 很大，CI 只有 64 MB，一個測試開一個資料庫的測試組長大之後只會在 CI 失敗。CI 的後端分兩個工作，API 的測試自己一台（`backend-api`），其他的跑 `tests/WithoutApi.slnf`：新增測試專案要加進這個篩選檔（CI 會檢查）。
 - API 的測試類別會同時跑（`tests/PmTool.Api.Tests/TestParallelism.cs`，同一個類別裡照舊一個一個跑）：每個測試自己開 `ApiFactory`，不要讓類別之間共用狀態；動到整個程序共用的東西（`Console`、環境變數、計時器的數量）的類別標 `[NonParallelizable]`。`RealStack/` 那一組共用一個 PostgreSQL，事件流看的是整個伺服器的交易，整組一個一個跑（標在 `RealStackDatabase`）。關掉的主機要能被回收（`ApiFactoryLeakTests` 盯著）：一輪開兩千多個主機，沒停的計時器或背景迴圈會抓著整個主機，記憶體越積越多、後面的測試慢好幾倍（2026-11-24 限流器的計時器就讓整套從 17 分鐘拖到 51 分鐘）；新增這類東西時要在主機關閉時停掉。
 - EF 產生的遷移檔帶 BOM 與 `#pragma warning disable`，提交前拿掉。
 - 會進資料庫的字串輸入都要擋 NUL 與控制字元：PostgreSQL 不收，沒擋就是 500。
