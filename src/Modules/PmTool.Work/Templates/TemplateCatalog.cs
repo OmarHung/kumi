@@ -49,6 +49,9 @@ internal sealed class TemplateCatalog
     private const string ResourceSuffix = ".blueprint.yaml";
     private const string ExamplesSuffix = ".examples.yaml";
 
+    /// <summary>空白專案排第一個：新增專案的對話框預設選清單的第一個，不想套流程的人不用先去翻。</summary>
+    internal const string BlankKey = "blank";
+
     private readonly FrozenDictionary<string, WorkTemplate> _templates;
 
     public TemplateCatalog(IBlueprintValidator validator)
@@ -59,12 +62,15 @@ internal sealed class TemplateCatalog
     /// <summary>用現成的模板建目錄。測試用來放進沒有內嵌的模板。</summary>
     internal TemplateCatalog(IEnumerable<WorkTemplate> loaded)
     {
-        var templates = loaded.ToArray();
+        var templates = loaded
+            .OrderBy(t => t.Key == BlankKey ? 0 : 1)
+            .ThenBy(t => t.Key, StringComparer.Ordinal)
+            .ToArray();
         _templates = templates.ToFrozenDictionary(t => t.Key, StringComparer.Ordinal);
         Summaries = [.. templates.Select(t => t.ToSummary())];
     }
 
-    /// <summary>依 key 排序，清單的順序才固定。</summary>
+    /// <summary>空白專案在最前面，其餘依 key 排序，清單的順序才固定。</summary>
     public IReadOnlyList<TemplateSummary> Summaries { get; }
 
     public WorkTemplate? Find(string key) => _templates.GetValueOrDefault(key);

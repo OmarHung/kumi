@@ -1,0 +1,34 @@
+# 內建模板「空白專案」，格式第 0 版。
+# 不想套任何現成流程的人用：一種類型、三個狀態、沒有自訂欄位，建好馬上能新增項目，其餘之後用變更集加。
+# 完全沒有類型的專案連一個項目都新增不了，所以「空白」留下最少能用的骨架。沒有範例檔：空白就是空的。
+apiVersion: blueprint/v0
+kind: ProjectBlueprint
+metadata:
+  key: blank
+  name: 空白專案
+  description: 只有「任務」一種類型與待辦、進行中、完成三個狀態，沒有自訂欄位；要什麼之後再加。
+  basedOn: { template: blank, version: "1.0.0" }
+
+fields: []
+
+workflows:
+  - key: task_flow
+    name: 任務流程
+    states:
+      - { key: todo,  name: 待辦,   category: not_started }
+      - { key: doing, name: 進行中, category: in_progress }
+      - { key: done,  name: 完成,   category: done }
+
+itemTypes:
+  - key: task
+    name: 任務
+    workflow: task_flow
+    fields: []
+
+views:
+  - { key: board, name: 看板, type: board, groupBy: state }
+  - key: all_tasks
+    name: 所有任務
+    type: table
+    columns: [title, state, assignee, due_date]
+    sort: [{ field: due_date, direction: asc }]

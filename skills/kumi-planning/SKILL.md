@@ -31,7 +31,7 @@ description: 協助使用者把業務、需求與待辦整理進 Kumi（改名�
 4. **每一項都有到期日。** 沒有日期的事排不進行事曆與時間軸，也永遠不會出現在過期清單裡，拖多久都沒人發現。工時用「估計」（預估幾小時）與自訂欄位 `actual_hours`（實際工時）。
 5. **狀態要看得出在等誰。** 「等客戶」和「內部驗收」（等自己人）分開，主管才知道該催誰。暫停的放 `backlog` 類別，仍算沒做完；不做的改成取消，不要刪掉，紀錄才留得下來。
 
-結構的細節（專案怎麼分、什麼時候開類型、狀態與欄位怎麼設、常見的錯誤）在 [references/structure.md](references/structure.md)；內建的 12 個模板在 [references/templates.md](references/templates.md)。導入或要改專案設定之前，兩份都先讀。把需求寫成項目的規則（標題、說明的格式、負責人、日期）在 [references/capture.md](references/capture.md)，記需求之前先讀。
+結構的細節（專案怎麼分、什麼時候開類型、狀態與欄位怎麼設、常見的錯誤）在 [references/structure.md](references/structure.md)；內建的 13 個模板在 [references/templates.md](references/templates.md)。導入或要改專案設定之前，兩份都先讀。把需求寫成項目的規則（標題、說明的格式、負責人、日期）在 [references/capture.md](references/capture.md)，記需求之前先讀。
 
 ## 先看系統裡已經有什麼
 

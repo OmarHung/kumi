@@ -40,7 +40,8 @@ public sealed class TemplateTests
                 Assert.That(template.Workflows, Is.Not.Empty, template.Key);
                 Assert.That(template.Workflows.SelectMany(w => w.ItemTypeNames), Is.Not.Empty, template.Key);
                 Assert.That(template.Workflows.SelectMany(w => w.StateNames), Is.Not.Empty, template.Key);
-                Assert.That(template.ExampleCount, Is.InRange(4, 8), template.Key);
+                // 空白專案就是空的，不放範例。
+                Assert.That(template.ExampleCount, template.Key == BlankKey ? Is.Zero : Is.InRange(4, 8), template.Key);
             }
         }
     }
@@ -69,7 +70,57 @@ public sealed class TemplateTests
     }
 
     // 寫死數字：加減模板是有意的決定，要連這個數字一起改，才不會誤刪或漏內嵌而沒人發現。
-    private const int ExpectedTemplateCount = 12;
+    private const int ExpectedTemplateCount = 13;
+
+    private const string BlankKey = "blank";
+
+    [Test]
+    public void ListTemplates_Blank_IsFirstAndHasOnlyTheMinimumToAddItems()
+    {
+        // Act：新增專案的對話框預設選清單的第一個，不想套流程的人不用先去翻。
+        var templates = _host.Projects.ListTemplates();
+        var blank = templates[0];
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(blank.Key, Is.EqualTo(BlankKey));
+            Assert.That(blank.Name, Is.EqualTo("空白專案"));
+            Assert.That(blank.Workflows.SelectMany(w => w.ItemTypeNames), Is.EqualTo(new[] { "任務" }));
+            Assert.That(blank.Workflows.Single().StateNames, Is.EqualTo(new[] { "待辦", "進行中", "完成" }));
+            Assert.That(blank.FieldNames, Is.Empty);
+            Assert.That(blank.Parents, Is.Empty);
+            Assert.That(blank.ExampleCount, Is.Zero);
+        }
+    }
+
+    [Test]
+    public async Task CreateProject_FromBlank_CanAddATaskRightAway()
+    {
+        // Arrange
+        var scenario = new Scenario(_host);
+        await scenario.CreateProjectAsync("BLK", BlankKey);
+
+        // Act
+        var task = await scenario.CreateTaskAsync("BLK", "第一件事");
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(task.Key, Is.EqualTo("BLK-1"));
+            Assert.That(task.State, Is.EqualTo("todo"));
+        }
+    }
+
+    [Test]
+    public void ListTemplates_AfterBlank_SortedByKey()
+    {
+        // Act
+        var keys = _host.Projects.ListTemplates().Skip(1).Select(t => t.Key).ToArray();
+
+        // Assert
+        Assert.That(keys, Is.Ordered.Using((IComparer<string>)StringComparer.Ordinal));
+    }
 
     [Test]
     public void Catalog_BuiltIn_LoadsAllTemplatesAndEveryExamplesFileBelongsToABlueprint()
@@ -247,7 +298,10 @@ public sealed class TemplateTests
             {
                 var template = catalog.Find(summary.Key)!;
                 Assert.That(template.Examples, Has.Count.EqualTo(summary.ExampleCount), summary.Key);
-                Assert.That(template.Examples, Is.Not.Empty, summary.Key);
+                if (summary.Key != BlankKey)
+                {
+                    Assert.That(template.Examples, Is.Not.Empty, summary.Key);
+                }
             }
         }
     }

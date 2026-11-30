@@ -102,7 +102,7 @@ function TemplatePicker() {
   return (
     <LearnSection id="templates" title="6. 你的工作像什麼，就用哪個模板" level="kumi">
       <IconList
-        label="十二個模板與適合的工作"
+        label="十三個模板與適合的工作"
         items={[
           { key: 'simple', icon: 'board', children: '日常待辦、小團隊追蹤事情：簡單任務看板' },
           { key: 'scrum', icon: 'calendar', children: '產品開發，每兩週一批：Scrum 衝刺' },
@@ -116,6 +116,7 @@ function TemplatePicker() {
           { key: 'design', icon: 'edit', children: '設計從探索到交付開發：設計專案' },
           { key: 'content', icon: 'mail', children: '內容排檔期、審稿、發布：行銷活動與內容行事曆' },
           { key: 'meeting', icon: 'mention', children: '會議留下決議與待辦：會議與決議追蹤' },
+          { key: 'blank', icon: 'add', children: '都不像、想從零開始：空白專案（只有任務與三個狀態，要什麼再加）' },
         ]}
       />
       <p>
