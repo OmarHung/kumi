@@ -186,4 +186,4 @@ jobs:
         with:
           context: .
           push: false
-          tags: pm-tool-api:ci
+          tags: kumi-api:ci

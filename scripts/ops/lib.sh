@@ -2,13 +2,13 @@
 # scripts/ops/ 底下在主機上跑的腳本共用的函式。由各腳本用 source 載入，不單獨執行。
 #
 # 認這兩個環境變數，才能用同一份設定另外起一套隔離的環境（測試、演練）：
-#   COMPOSE_PROJECT_NAME  compose 的專案名稱，預設 pm-tool
+#   COMPOSE_PROJECT_NAME  compose 的專案名稱，預設 kumi
 #   PMTOOL_ENV_FILE       env 檔，預設 repo 根目錄的 .env
 
 # 用這支檔案自己的位置找 repo 根目錄：在 repo 的哪個目錄下執行都一樣，也不依賴 git。
 OPS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd "$OPS_DIR/../.." && pwd -P)"
-PROJECT="${COMPOSE_PROJECT_NAME:-pm-tool}"
+PROJECT="${COMPOSE_PROJECT_NAME:-kumi}"
 ENV_FILE="${PMTOOL_ENV_FILE:-$ROOT/.env}"
 readonly OPS_DIR ROOT PROJECT ENV_FILE
 
@@ -131,7 +131,7 @@ compose() {
 
 # 印在說明裡、使用者可以直接複製的 compose 指令開頭（在 repo 根目錄執行）。
 compose_hint() {
-  if [[ "$PROJECT" == pm-tool && "$ENV_FILE" == "$ROOT/.env" ]]; then
+  if [[ "$PROJECT" == kumi && "$ENV_FILE" == "$ROOT/.env" ]]; then
     printf 'docker compose'
   else
     printf 'docker compose -p %s --env-file "%s"' "$PROJECT" "$ENV_FILE"
@@ -320,7 +320,7 @@ copy_attachments() {
 ensure_attachments_dir() {
   local dir image
   dir="$(attachments_dir)"
-  if [[ "$PROJECT" != pm-tool && "$dir" == "$ROOT/data/attachments" ]]; then
+  if [[ "$PROJECT" != kumi && "$dir" == "$ROOT/data/attachments" ]]; then
     die "專案 ${PROJECT} 的 ATTACHMENTS_DIR（${ENV_FILE}）沒設，會沿用 8080 那一套的附件資料夾 ${dir}。換成自己的目錄（見 docs/OPERATIONS.md 第 9 節）。"
   fi
   mkdir -p "$dir" || die "建不了附件資料夾 ${dir}。確認上一層的權限，或改 ATTACHMENTS_DIR。"

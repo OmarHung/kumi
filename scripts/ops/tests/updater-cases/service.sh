@@ -65,7 +65,7 @@ t_install_macos() {
   assert_contains "$(cat "$REPO/.env")" "NOEOL=1
 UPDATER_TOKEN=" "原本沒有換行的最後一行沒被黏住"
   assert_not_contains "$OUT" "kup_" "install 不印出權杖"
-  local plist="$CASE/LaunchAgents/kumi.updater.pm-tool.plist"
+  local plist="$CASE/LaunchAgents/kumi.updater.kumi.plist"
   assert_file "$plist" "plist 裝在 LaunchAgents"
   assert_contains "$(cat "$plist")" "$REPO/scripts/ops/updater.sh" "plist 指到這個安裝目錄的腳本（路徑有空白也行）"
   assert_not_contains "$(cat "$plist")" "kup_" "plist 沒有權杖"
@@ -100,10 +100,10 @@ t_install_linux() {
   FAKE_UID=1000 updater install
   assert_eq "$RC" 0 "非 root 的 install 成功"
   assert_contains "$OUT" "sudo cp" "不是 root：印出要用 sudo 做的步驟"
-  assert_contains "$OUT" "sudo systemctl enable --now kumi-updater-pm-tool.service" "印出 enable 指令"
-  assert_no_file "$CASE/systemd/kumi-updater-pm-tool.service" "不是 root 不寫 /etc"
+  assert_contains "$OUT" "sudo systemctl enable --now kumi-updater-kumi.service" "印出 enable 指令"
+  assert_no_file "$CASE/systemd/kumi-updater-kumi.service" "不是 root 不寫 /etc"
   assert_not_contains "$(calls)" "systemctl" "不是 root 不呼叫 systemctl"
-  local gen="$REPO/data/updater/kumi-updater-pm-tool.service"
+  local gen="$REPO/data/updater/kumi-updater-kumi.service"
   assert_file "$gen" "產生的 unit 在 data/updater/"
   assert_contains "$(cat "$gen")" "User=$(/usr/bin/id -un)" "以安裝目錄擁有者的帳號執行"
   assert_contains "$(cat "$gen")" "Restart=always" "Restart=always"
@@ -112,8 +112,8 @@ t_install_linux() {
   assert_eq "$(grep -c "@[A-Z_]*@" "$gen")" 0 "佔位都換掉了"
 
   FAKE_UID=0 updater install
-  assert_file "$CASE/systemd/kumi-updater-pm-tool.service" "root：複製到 systemd 資料夾"
-  assert_contains "$(calls)" "systemctl enable --now kumi-updater-pm-tool.service" "root：enable --now"
+  assert_file "$CASE/systemd/kumi-updater-kumi.service" "root：複製到 systemd 資料夾"
+  assert_contains "$(calls)" "systemctl enable --now kumi-updater-kumi.service" "root：enable --now"
 }
 
 t_install_rejects_odd_paths() {
@@ -160,13 +160,13 @@ t_prefetch() {
   printf 'format=1\nversion=0.1.0\ncommit=%s\nmin_from=0.1.0\napi=%s\nbackup=%s\n' "$(git -C "$REPO" rev-parse HEAD)" "$IMG_API" "$IMG_BACKUP" >"$FAKE_DIR/manifests/v0.1.0.txt"
   updater prefetch
   assert_eq "$RC" 0 "prefetch 成功"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-api")" "$IMG_API" "標成 compose 用的名字"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-api")" "$IMG_API" "標成 compose 用的名字"
   assert_contains "$OUT" "deploy-local.sh --no-build" "印出下一步"
   printf 'format=1\nversion=0.1.0\ncommit=%s\nmin_from=0.1.0\napi=%s\nbackup=%s\n' "$(rep 2 40)" "$IMG_API" "$IMG_BACKUP" >"$FAKE_DIR/manifests/v0.1.0.txt"
-  printf '%s' old-api >"$FAKE_DIR/images/pm-tool-api"
+  printf '%s' old-api >"$FAKE_DIR/images/kumi-api"
   updater prefetch
   assert_eq "$RC" 1 "提交不同就不拉"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-api")" old-api "映像檔沒動"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-api")" old-api "映像檔沒動"
 }
 
 t_log_rotation() {

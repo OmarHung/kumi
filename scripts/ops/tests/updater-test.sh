@@ -264,8 +264,8 @@ new_case() {
   printf 'POSTGRES_PASSWORD=pw\nPOSTGRES_APP_PASSWORD=abc123\nBACKUP_DIR=%s\nATTACHMENTS_DIR=%s\nUPDATER_TOKEN=%s\n' \
     "$FAKE_BACKUP_DIR" "$CASE/att" "$TOKEN" >"$REPO/.env"
   chmod 600 "$REPO/.env"
-  printf '%s' "old-api" >"$FAKE_DIR/images/pm-tool-api"
-  printf '%s' "old-backup" >"$FAKE_DIR/images/pm-tool-backup"
+  printf '%s' "old-api" >"$FAKE_DIR/images/kumi-api"
+  printf '%s' "old-backup" >"$FAKE_DIR/images/kumi-backup"
   printf '%s\n' "$1" >"$FAKE_DIR/server_version"
   export FAKE_DIR FAKE_LOG FAKE_BACKUP_DIR
   # 準備場景時（clone、checkout）也會經過假的 git：只留下測試本身造成的呼叫。

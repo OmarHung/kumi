@@ -1,6 +1,6 @@
 # pm-tool
 
-跨平台專案管理工具的後端與相關程式碼。產品名稱是 **Kumi**（2026-11-23 定名）：畫面、CLI 的指令 `kumi`、MCP 伺服器的名稱 `kumi`、信件、AI 助理，凡是使用者看得到的都叫 Kumi（網頁從 `web/src/config/product.ts` 的 `PRODUCT_NAME`、`COMMAND_NAME` 拿）。repo、命名空間（`PmTool.*`）、資料庫的 schema 與角色、compose 的專案、權杖前綴 `pmt_` 這些內部代號照舊叫 pm-tool／PmTool，不改；Data Protection 的應用程式名稱（`SessionAuthentication` 的 `pm-tool`）一改所有 Cookie 與加密的金鑰都會失效，絕對不能動。
+跨平台專案管理工具的後端與相關程式碼。產品名稱是 **Kumi**（2026-11-23 定名）：畫面、CLI 的指令 `kumi`、MCP 伺服器的名稱 `kumi`、信件、AI 助理，凡是使用者看得到的都叫 Kumi（網頁從 `web/src/config/product.ts` 的 `PRODUCT_NAME`、`COMMAND_NAME` 拿）。repo、命名空間（`PmTool.*`）、資料庫的 schema 與角色、權杖前綴 `pmt_` 這些內部代號照舊叫 pm-tool／PmTool，不改（compose 的專案名稱 2026-11-30 改成 `kumi`：容器、資料卷、映像檔都是 `kumi-…`、`kumi_…`）；Data Protection 的應用程式名稱（`SessionAuthentication` 的 `pm-tool`）一改所有 Cookie 與加密的金鑰都會失效，絕對不能動。
 
 這個 repo 是公開的。不公開的開發紀錄（交接文件、設計規劃書、安全性審查的報告）在另一個私人的 repo，clone 在 `internal/`（`.gitignore` 忽略它）。怎麼用它寫在下面匯入的 `internal/CLAUDE.md`。
 

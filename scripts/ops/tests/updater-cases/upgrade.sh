@@ -17,15 +17,15 @@ t_success_flow() {
   assert_file "$FAKE_BACKUP_DIR/20260101-000000-pre-upgrade.dump" "備份檔真的做了"
   local c
   c="$(calls)"
-  assert_contains "$c" "docker tag pm-tool-api pm-tool-api:kumi-rollback" "先把目前的 api 映像檔另標成 kumi-rollback"
-  assert_contains "$c" "docker tag pm-tool-backup pm-tool-backup:kumi-rollback" "backup 也標 kumi-rollback"
+  assert_contains "$c" "docker tag kumi-api kumi-api:kumi-rollback" "先把目前的 api 映像檔另標成 kumi-rollback"
+  assert_contains "$c" "docker tag kumi-backup kumi-backup:kumi-rollback" "backup 也標 kumi-rollback"
   assert_contains "$c" "docker pull $IMG_API" "用 digest 拉 api"
-  assert_contains "$c" "docker tag $IMG_API pm-tool-api" "把拉下來的標成 compose 用的名字"
+  assert_contains "$c" "docker tag $IMG_API kumi-api" "把拉下來的標成 compose 用的名字"
   assert_contains "$c" "deploy 0.2.0 --no-build" "跑的是新版的 deploy-local.sh（--no-build）"
   assert_not_contains "$c" "deploy 0.1.0" "成功時不退回"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-api")" "$IMG_API" "api 映像檔換成新的"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-api")" "$IMG_API" "api 映像檔換成新的"
   local n_tag n_dep
-  n_tag="$(grep -n 'docker tag pm-tool-api pm-tool-api:kumi-rollback' "$FAKE_LOG" | head -n 1 | cut -d: -f1)"
+  n_tag="$(grep -n 'docker tag kumi-api kumi-api:kumi-rollback' "$FAKE_LOG" | head -n 1 | cut -d: -f1)"
   n_dep="$(grep -n 'deploy 0.2.0' "$FAKE_LOG" | head -n 1 | cut -d: -f1)"
   if [[ -n "$n_tag" && -n "$n_dep" ]] && ((n_tag < n_dep)); then pass; else fail "標 rollback 在部署之前"; fi
   assert_no_file "$REPO/data/updater/lock" "做完放掉鎖"
@@ -51,8 +51,8 @@ t_ai_worker_profile() {
   : >"$FAKE_LOG"
   updater upgrade 0.2.0
   assert_eq "$(state_get runState)" succeeded "給齊就成功"
-  assert_contains "$(calls)" "docker tag $IMG_WORKER pm-tool-ai-worker" "標 ai-worker"
-  assert_contains "$(calls)" "docker tag $IMG_EGRESS pm-tool-ai-egress" "標 ai-egress"
+  assert_contains "$(calls)" "docker tag $IMG_WORKER kumi-ai-worker" "標 ai-worker"
+  assert_contains "$(calls)" "docker tag $IMG_EGRESS kumi-ai-egress" "標 ai-egress"
 }
 
 # ---------------------------------------------------------------- 測試：被拒絕的各種情形（什麼都不能動）
@@ -161,7 +161,7 @@ t_pull_failed() {
   : >"$FAKE_DIR/pull_fail"
   updater upgrade 0.2.0
   expect_rejected pull_failed "映像檔拉不下來"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-api")" old-api "映像檔沒換"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-api")" old-api "映像檔沒換"
 }
 
 t_switch_failed() {
@@ -173,7 +173,7 @@ t_switch_failed() {
   printf 'mine\n' >"$REPO/conflict.txt"
   updater upgrade 0.2.0
   expect_rejected switch_failed "checkout 被未追蹤的檔案擋住"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-api")" old-api "映像檔沒換"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-api")" old-api "映像檔沒換"
   assert_eq "$(cat "$REPO/conflict.txt")" mine "使用者的檔案還在"
 }
 
@@ -224,8 +224,8 @@ t_deploy_failed_rolls_back() {
   assert_eq "$(state_get runState)" rolled_back "已退回"
   assert_eq "$(state_get runError)" deploy_failed "錯誤代碼"
   assert_eq "$(head_tag)" v0.1.0 "工作目錄退回原本的標籤"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-api")" old-api "api 映像檔換回原本的"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-backup")" old-backup "backup 映像檔換回原本的"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-api")" old-api "api 映像檔換回原本的"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-backup")" old-backup "backup 映像檔換回原本的"
   assert_contains "$(calls)" "deploy 0.1.0 --no-build" "用舊版的 deploy-local.sh 再部署一次"
   assert_not_contains "$(calls)" "restore" "不自動還原資料"
   assert_eq "$(cat "$FAKE_DIR/server_version")" 0.1.0 "api 回報舊版"

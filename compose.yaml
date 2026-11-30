@@ -1,7 +1,7 @@
 # 本機執行：資料庫、API 主機（網頁由 API 主機一起提供）與每日備份。
 # 先把 .env.example 複製成 .env 並填上三個密碼，再執行 bash scripts/ops/deploy-local.sh，然後開 http://localhost:8080。
 # 操作手冊：docs/OPERATIONS.md。上雲端的做法另外寫在 docs/DEPLOYMENT.md，不是用這個檔案。
-name: pm-tool
+name: kumi
 
 # 每個容器的記錄都輪替：每份 10 MB、留 5 份。沒設的話 json-file 會一直長，直到磁碟滿。
 x-logging: &logging
@@ -75,7 +75,7 @@ services:
 
   api:
     # image 與 migrate 共用：先建置 api（compose build api），migrate 再用同一個映像檔。
-    image: ${COMPOSE_PROJECT_NAME:-pm-tool}-api
+    image: ${COMPOSE_PROJECT_NAME:-kumi}-api
     build:
       context: .
       dockerfile: Dockerfile
@@ -137,7 +137,7 @@ services:
   # docker compose run --rm migrate，結束代碼不是 0 就停。擁有者的連線字串與第一個擁有者的帳密只放在這裡。
   migrate:
     profiles: ["migrate"]
-    image: ${COMPOSE_PROJECT_NAME:-pm-tool}-api
+    image: ${COMPOSE_PROJECT_NAME:-kumi}-api
     # 映像檔由 api 服務建置；沒建過時直接報錯，不要去遠端拉同名的映像檔。
     pull_policy: never
     command: ["migrate"]
@@ -166,7 +166,7 @@ services:
 
   backup:
     # 資料庫的映像檔加上 age（deploy/pg-tools/Dockerfile）：pg_dump 的版本和伺服器一致，.env 填了 BACKUP_AGE_RECIPIENT 時備份先加密。
-    image: ${COMPOSE_PROJECT_NAME:-pm-tool}-backup
+    image: ${COMPOSE_PROJECT_NAME:-kumi}-backup
     build:
       context: ./deploy/pg-tools
       args:
@@ -220,7 +220,7 @@ services:
     profiles: ["ai-worker"]
     # 明確寫出映像檔的名字（和 compose 預設的 <專案>-<服務> 一樣）：一鍵升級的更新程式要把拉下來的映像檔標成這個名字，
     # 它得知道名字是什麼，不能靠預設。
-    image: ${COMPOSE_PROJECT_NAME:-pm-tool}-ai-worker
+    image: ${COMPOSE_PROJECT_NAME:-kumi}-ai-worker
     build:
       context: .
       dockerfile: deploy/ai-worker/Dockerfile
@@ -271,7 +271,7 @@ services:
   ai-egress:
     profiles: ["ai-worker"]
     # 同 ai-worker：更新程式標的名字要明確。
-    image: ${COMPOSE_PROJECT_NAME:-pm-tool}-ai-egress
+    image: ${COMPOSE_PROJECT_NAME:-kumi}-ai-egress
     build:
       context: deploy/ai-worker/egress-proxy
     init: true

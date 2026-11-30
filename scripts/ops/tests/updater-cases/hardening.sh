@@ -295,7 +295,7 @@ t_image_revision_label_mismatch() {
   printf '%s' "$(rep 9 40)" >"$FAKE_DIR/labels/$(printf '%s' "$IMG_API" | tr '/:@' '___')"
   updater upgrade 0.2.0
   expect_rejected image_mismatch "映像檔的 revision 標籤和說明檔的提交不同"
-  assert_eq "$(cat "$FAKE_DIR/images/pm-tool-api")" old-api "還沒切換：映像檔沒換"
+  assert_eq "$(cat "$FAKE_DIR/images/kumi-api")" old-api "還沒切換：映像檔沒換"
   assert_not_contains "$(calls)" "deploy " "沒有部署"
 }
 
