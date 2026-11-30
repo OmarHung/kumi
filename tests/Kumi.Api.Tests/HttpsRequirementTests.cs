@@ -293,6 +293,71 @@ public sealed class HttpsRequirementTests
     }
 
     // Staging：正式環境開了 RequireHttps 就一定要有 PublicHost，這裡有些測試正是要看沒設的時候；有設的測試自己帶。
+    // 主機上的更新程式照設計走 http://127.0.0.1:<埠>（docs/OPERATIONS.md 第 21 節）。放在反向代理後面、開了 RequireHttps 的安裝，
+    // 它的心跳經過 docker-proxy 進來，來源是 compose 網路的閘道（就是信任的代理）；轉去 https 的話更新程式永遠連不上。
+    private static readonly Dictionary<string, string?> BehindProxy = new()
+    {
+        ["Security:RequireHttps"] = "true",
+        ["ForwardedHeaders:Enabled"] = "true",
+        ["ForwardedHeaders:KnownProxies:0"] = "10.0.0.1",
+    };
+
+    [TestCase("127.0.0.1")]
+    [TestCase("::1")]
+    [TestCase("10.0.0.1")]
+    [TestCase("::ffff:10.0.0.1")]
+    public async Task UpdaterHeartbeat_OverHttpFromThisHost_IsNotRedirected(string remote)
+    {
+        // Arrange
+        using var factory = CreateFactory(BehindProxy);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/updater/heartbeat") { Content = new StringContent("protocol=1") };
+        request.Headers.Add(ApiFactory.RemoteIpHeader, remote);
+
+        // Act
+        using var response = await client.SendAsync(request);
+
+        // Assert：沒有憑證，是端點自己回的錯誤，不是轉址。
+        Assert.That(response.StatusCode, Is.Not.EqualTo(HttpStatusCode.PermanentRedirect));
+    }
+
+    [TestCase("203.0.113.5", null, TestName = "UpdaterHeartbeat_OverHttpFromElsewhere_IsRedirected(直接連進來)")]
+    [TestCase("10.0.0.1", "203.0.113.5", TestName = "UpdaterHeartbeat_OverHttpFromElsewhere_IsRedirected(經過代理轉送)")]
+    public async Task UpdaterHeartbeat_OverHttpFromElsewhere_IsRedirected(string remote, string? forwardedFor)
+    {
+        // Arrange：代理轉送進來的（帶 X-Forwarded-For）是外面的用戶端，照樣只收 https。
+        using var factory = CreateFactory(BehindProxy);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/updater/heartbeat") { Content = new StringContent("protocol=1") };
+        request.Headers.Add(ApiFactory.RemoteIpHeader, remote);
+        if (forwardedFor is not null)
+        {
+            request.Headers.Add("X-Forwarded-For", forwardedFor);
+        }
+
+        // Act
+        using var response = await client.SendAsync(request);
+
+        // Assert
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.PermanentRedirect));
+    }
+
+    [Test]
+    public async Task OtherApi_OverHttpFromThisHost_IsStillRedirected()
+    {
+        // Arrange：例外只給更新程式的端點，本機送來的其他請求照樣轉 https。
+        using var factory = CreateFactory(BehindProxy);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/session");
+        request.Headers.Add(ApiFactory.RemoteIpHeader, "127.0.0.1");
+
+        // Act
+        using var response = await client.SendAsync(request);
+
+        // Assert
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.PermanentRedirect));
+    }
+
     private static ApiFactory CreateFactory(IReadOnlyDictionary<string, string?> settings) =>
         new(FakeBlueprintValidator.Passing(), new ApiFactoryOptions { Environment = "Staging", UseTestRemoteIpHeader = true, Settings = settings });
 

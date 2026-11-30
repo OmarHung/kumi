@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http.Extensions;
 using Kumi.Api.Composition;
@@ -112,6 +113,12 @@ internal static partial class TransportSecurityPipeline
     /// <summary>平台的健康檢查常走內部的 http，轉到 https 的話它會一直以為容器壞了。</summary>
     private static readonly PathString HealthPrefix = HealthEndpoints.Route;
 
+    /// <summary>
+    /// 主機上的更新程式（scripts/ops/updater.sh）照設計走 http://127.0.0.1:&lt;埠&gt;，不經過對外的代理。
+    /// 只有從這台主機直接送來的才不轉 https（見 <see cref="IsFromThisHost"/>），外面經代理進來的照樣只收 https。
+    /// </summary>
+    private static readonly PathString UpdaterPrefix = "/v1/updater";
+
     /// <summary>讀設定並註冊；設定不合規定時在這裡就讓啟動失敗。</summary>
     public static IServiceCollection AddTransportSecurity(this IServiceCollection services, IConfiguration configuration)
     {
@@ -159,7 +166,9 @@ internal static partial class TransportSecurityPipeline
     private static Task RedirectToHttpsAsync(HttpContext context, RequestDelegate next)
     {
         var request = context.Request;
-        if (request.IsHttps || request.Path.StartsWithSegments(HealthPrefix, StringComparison.OrdinalIgnoreCase))
+        if (request.IsHttps
+            || request.Path.StartsWithSegments(HealthPrefix, StringComparison.OrdinalIgnoreCase)
+            || (request.Path.StartsWithSegments(UpdaterPrefix, StringComparison.OrdinalIgnoreCase) && IsFromThisHost(context)))
         {
             return next(context);
         }
@@ -172,5 +181,33 @@ internal static partial class TransportSecurityPipeline
         context.Response.Headers.Location = UriHelper.BuildAbsolute(
             Uri.UriSchemeHttps, host, request.PathBase, request.Path, request.QueryString);
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// 請求是不是從這台主機直接送來的：本機位址，或信任的代理本身（主機的程序連 127.0.0.1:&lt;埠&gt;，經過 docker-proxy 進來，
+    /// 來源是 compose 網路的閘道）。讀轉送的標頭排在前面：代理轉送進來的請求，這裡看到的已經是外面用戶端的位址，不算。
+    /// 不看 TrustAllProxies：那是「什麼來源都信」，不能拿來判斷是不是本機。
+    /// </summary>
+    private static bool IsFromThisHost(HttpContext context)
+    {
+        var remote = context.Connection.RemoteIpAddress;
+        if (remote is null)
+        {
+            return false;
+        }
+
+        if (remote.IsIPv4MappedToIPv6)
+        {
+            remote = remote.MapToIPv4();
+        }
+
+        if (IPAddress.IsLoopback(remote))
+        {
+            return true;
+        }
+
+        var proxy = context.RequestServices.GetRequiredService<TransportSecurity>().Proxy;
+        return proxy.Enabled
+            && (proxy.KnownProxies.Any(known => known.Equals(remote)) || proxy.KnownNetworks.Any(network => network.Contains(remote)));
     }
 }
