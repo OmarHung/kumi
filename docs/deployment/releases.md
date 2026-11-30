@@ -84,6 +84,7 @@ bash scripts/ops/deploy-local.sh --no-build
 - 專案名稱不是 `kumi` 時，`ATTACHMENTS_DIR` 也要換成自己的資料夾（例如 `./data/<專案名稱>-attachments`）：腳本把 `data/attachments` 當成預設那一套的，別的專案用它會被擋下，免得兩套共用附件。
 - 第一個擁有者已經建好的資料庫，`BOOTSTRAP_ADMIN_PASSWORD` 只是讓 compose 過得了必填的檢查（遷移時看到已經有帳號就什麼都不做），填一個隨機的值就好。
 - 改了覆寫檔要再跑一次 `bash scripts/ops/deploy-local.sh --no-build` 才生效。
+- 有 Data Protection 憑證時（`DATAPROTECTION_DIR`），**資料夾要讓 api 的 UID 1654 進得去**：從別的安裝搬過來、資料夾是 root 的 700 時，遷移會因為「讀不到憑證」停下。用 `sudo chown -R 1654 <資料夾> && sudo chmod 500 <資料夾> && sudo chmod 400 <資料夾>/<憑證>`（見 `docs/OPERATIONS.md` 第 20 節）。
 
 ### 9.5 一鍵升級與限制
 
