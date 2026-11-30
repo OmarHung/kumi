@@ -25,6 +25,17 @@ public interface IBlueprintChangeService
         Actor actor, string projectKey, string document, DocumentFormat format, ChangeSetOrigin origin, CancellationToken cancellationToken);
 
     /// <summary>
+    /// 把一份藍圖檔匯進既有的專案：以專案<b>目前</b>的版本為基準送出變更集（檔案裡的 baseVersion 不用；是別的專案匯出的也可以），
+    /// 之後照一般的變更集預覽、核准、套用。單純的藍圖或匯出檔都收；匯出檔的 migrations 照帶。
+    /// metadata 一律保留專案現在的（key、name、description、basedOn），匯入只換結構。
+    /// <paramref name="summary"/> 是 null 時用檔案裡的 summary，再沒有就是「從藍圖檔匯入」。
+    /// 檔案有問題回 <see cref="WorkErrorCodes.ChangeSetInvalid"/>（和 <see cref="ProposeAsync(Actor, string, string, DocumentFormat, CancellationToken)"/> 一樣，路徑指向檔案）；
+    /// 和目前的藍圖完全一樣時也照樣送出（沒有差異的變更集，網頁上看得出來）。需要 blueprint.propose。
+    /// </summary>
+    Task<Result<ChangeSetDetail>> ImportAsync(
+        Actor actor, string projectKey, BlueprintDocument document, string? summary, CancellationToken cancellationToken);
+
+    /// <summary>
     /// 只算、不存：驗證文件、對照目前的藍圖算差異、資料影響與擋住的原因。CLI 的 <c>pm blueprint plan</c> 與送出前的預覽用。
     /// 文件有問題回 <see cref="WorkErrorCodes.ChangeSetInvalid"/>（和 <see cref="ProposeAsync"/> 一樣）。需要 blueprint.read。
     /// </summary>

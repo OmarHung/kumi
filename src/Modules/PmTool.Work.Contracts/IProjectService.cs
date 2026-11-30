@@ -10,7 +10,8 @@ public interface IProjectService
     Task<IReadOnlyList<ProjectSummary>> ListAsync(Actor actor, CancellationToken cancellationToken);
 
     /// <summary>
-    /// 從模板開一個專案：把模板的藍圖存成第 1 版，建立者成為專案的 admin。只有組織管理員可以做。
+    /// 開一個專案：把模板、藍圖檔或來源專案的藍圖（<see cref="NewProject"/> 三選一）存成第 1 版，建立者成為專案的 admin。只有組織管理員可以做。
+    /// 藍圖檔與複製來的藍圖和模板一樣先算一次計畫，計畫的問題（例如超過上限）也回 <see cref="WorkErrorCodes.ProjectBlueprintInvalid"/>。
     /// </summary>
     Task<Result<ProjectSummary>> CreateAsync(Actor actor, NewProject project, CancellationToken cancellationToken);
 
@@ -19,6 +20,13 @@ public interface IProjectService
     /// 什麼都不寫。AI 助理的新專案建議在提出時用它先擋；使用者按「建立專案」時 <see cref="CreateAsync"/> 會再檢查一次（中間代號可能被用掉）。
     /// </summary>
     Task<Result<Unit>> CheckNewProjectAsync(Actor actor, NewProject project, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// 開專案之前預覽藍圖檔或來源專案的結構（<paramref name="document"/> 與 <paramref name="copyFrom"/> 剛好給一個），什麼都不寫。
+    /// 只有組織管理員（和開專案同一個權限）；檔案的檢查與錯誤和 <see cref="CreateAsync"/> 一樣，兩個都給或都沒給回驗證錯誤（路徑 source）。
+    /// </summary>
+    Task<Result<BlueprintPreview>> PreviewBlueprintAsync(
+        Actor actor, BlueprintDocument? document, string? copyFrom, CancellationToken cancellationToken);
 
     /// <summary>專案、它目前的藍圖與成員。看不到的專案和不存在的專案一樣回 NotFound，不透露它存在。</summary>
     Task<Result<ProjectDetail>> GetAsync(Actor actor, string projectKey, CancellationToken cancellationToken);

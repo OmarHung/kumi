@@ -410,6 +410,10 @@ public sealed class WorkspaceToolTests
             Actor actor, string projectKey, string document, DocumentFormat format, ChangeSetOrigin origin, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
+        public Task<Result<ChangeSetDetail>> ImportAsync(
+            Actor actor, string projectKey, BlueprintDocument document, string? summary, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<Result<ChangeSetPreview>> PreviewAsync(Actor actor, string projectKey, string document, DocumentFormat format, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 

@@ -1,16 +1,16 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using PmTool.Blueprint;
 using YamlDotNet.Serialization;
 
-namespace PmTool.Cli.Documents;
+namespace PmTool.Blueprint;
 
 /// <summary>
 /// 把專案目前的藍圖寫成變更集文件（baseVersion 加 blueprint）：改完直接 apply，不必另外描述差異。
 /// YAML 的第一行是 `# project: 代號`，plan 與 apply 沒給 --project 時用它。
+/// CLI 的 kumi blueprint export 與網頁的「匯出藍圖」（伺服器產生）都用這一份，兩邊匯出的檔案一模一樣、可以互相匯入。
 /// </summary>
-internal static class BlueprintExport
+public static class BlueprintExport
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

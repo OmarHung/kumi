@@ -27,4 +27,9 @@ internal sealed partial class ProjectService
         var taken = await db.Projects.AnyAsync(p => p.OrganizationId == actor.OrganizationId && p.Key == key, cancellationToken);
         return taken ? WorkFailures.ProjectKeyTaken(key) : Unit.Value;
     }
+
+    // 合約階段的空殼：由實作的工作包換掉。
+    public Task<Result<BlueprintPreview>> PreviewBlueprintAsync(
+        Actor actor, BlueprintDocument? document, string? copyFrom, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

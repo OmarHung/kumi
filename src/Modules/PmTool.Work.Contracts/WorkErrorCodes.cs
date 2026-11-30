@@ -7,6 +7,18 @@ public static class WorkErrorCodes
 
     public const string TemplateNotFound = "template.not_found";
 
+    /// <summary>新專案沒有指定藍圖的來源（模板、藍圖檔、複製專案都沒給）。路徑 source。</summary>
+    public const string ProjectSourceRequired = "project.source_required";
+
+    /// <summary>新專案的藍圖來源給了不只一個。路徑 source。</summary>
+    public const string ProjectSourceConflict = "project.source_conflict";
+
+    /// <summary>藍圖檔（或複製來的藍圖）沒有通過檢查；Details 是每一個問題，代碼是 IssueCodes 的。</summary>
+    public const string ProjectBlueprintInvalid = "project.blueprint_invalid";
+
+    /// <summary>要複製的專案不存在、看不到或沒有 blueprint.read。路徑 copyFrom。</summary>
+    public const string ProjectCopySourceNotFound = "project.copy_source_not_found";
+
     public const string ProjectNotFound = "project.not_found";
     public const string ProjectKeyInvalid = "project.key_invalid";
     public const string ProjectKeyTaken = "project.key_taken";

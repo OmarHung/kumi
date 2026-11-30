@@ -1,3 +1,4 @@
+using PmTool.Blueprint;
 using PmTool.Blueprint.Model;
 
 namespace PmTool.Work;
@@ -29,16 +30,44 @@ public sealed record TemplateWorkflowPreview(
 public sealed record TemplateParentPreview(string ItemTypeName, IReadOnlyList<string> ParentTypeNames);
 
 /// <param name="Key">專案代號，會成為項目編號的前綴（WEB-12）。格式見 <see cref="WorkRules.ProjectKeyPattern"/>。</param>
-/// <param name="Template">模板的 key。</param>
-/// <param name="IncludeExamples">一起建立模板的範例項目。模板沒有範例時忽略。</param>
-public sealed record NewProject(string Key, string Name, string Template, bool IncludeExamples = false)
+/// <param name="Template">
+/// 模板的 key。新專案的藍圖來源三選一：<see cref="Template"/>、<see cref="Blueprint"/>、<see cref="CopyFrom"/>，
+/// 一個都沒有回 <see cref="WorkErrorCodes.ProjectSourceRequired"/>，超過一個回 <see cref="WorkErrorCodes.ProjectSourceConflict"/>（路徑都是 source）。
+/// </param>
+/// <param name="IncludeExamples">一起建立模板的範例項目。模板沒有範例、或來源不是模板時忽略。</param>
+public sealed record NewProject(string Key, string Name, string? Template, bool IncludeExamples = false)
 {
+    /// <summary>
+    /// 從藍圖檔開專案：單純的藍圖或匯出檔都收（<see cref="PmTool.Blueprint.BlueprintImport"/>），檔案裡的 baseVersion 與 migrations 不用。
+    /// metadata 的 key、name 換成這個專案的，description 與 basedOn 照檔案。檔案有問題回 <see cref="WorkErrorCodes.ProjectBlueprintInvalid"/>，
+    /// Details 是每一個問題（代碼是 IssueCodes 的、路徑指向檔案）。
+    /// </summary>
+    public BlueprintDocument? Blueprint { get; init; }
+
+    /// <summary>
+    /// 複製這個專案目前的藍圖（只有結構：成員、項目、說明都不帶）。要看得到它、而且有 blueprint.read；
+    /// 不符合和不存在一樣回 <see cref="WorkErrorCodes.ProjectCopySourceNotFound"/>（路徑 copyFrom）。封存的專案也可以複製。
+    /// </summary>
+    public string? CopyFrom { get; init; }
+
     /// <summary>
     /// 一起寫進去的專案說明（通常是選好的說明格式的內容），在建立專案的同一個交易裡存，更新的人是建立者。
     /// null 或整段空白就是不寫。和改說明同一套檢查（<see cref="IProjectDescriptionService.SetAsync"/>），路徑是 description，和代號、名稱的問題一次回齊。
     /// </summary>
     public string? Description { get; init; }
 }
+
+/// <summary>藍圖檔的原文。網頁上傳的檔案、CLI 讀的檔案都原樣送來，伺服器用和變更集同一份讀法讀。</summary>
+public sealed record BlueprintDocument(string Text, DocumentFormat Format);
+
+/// <summary>
+/// 新專案的藍圖預覽（從藍圖檔或複製專案），形狀和 <see cref="TemplateSummary"/> 的預覽部分一樣，網頁用同一個元件畫。
+/// </summary>
+/// <param name="Name">藍圖 metadata 的名稱（檔案或來源專案取的，建立時會換成新專案的名稱）。</param>
+public sealed record BlueprintPreview(
+    string Name, string? Description,
+    IReadOnlyList<TemplateWorkflowPreview> Workflows, IReadOnlyList<TemplateParentPreview> Parents,
+    IReadOnlyList<string> FieldNames);
 
 /// <param name="MyRole">呼叫者在這個專案的角色。組織管理員即使不是專案成員也看得到專案，這時是 null。</param>
 public sealed record ProjectSummary(

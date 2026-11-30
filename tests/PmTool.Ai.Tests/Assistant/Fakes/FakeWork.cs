@@ -90,6 +90,10 @@ internal sealed class FakeProjectService : IProjectService
     public Task<Result<ProjectSummary>> CreateAsync(Actor actor, NewProject project, CancellationToken cancellationToken) =>
         Task.FromResult(OnCreate(actor, project));
 
+    public Task<Result<BlueprintPreview>> PreviewBlueprintAsync(
+        Actor actor, BlueprintDocument? document, string? copyFrom, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<Result<Unit>> CheckNewProjectAsync(Actor actor, NewProject project, CancellationToken cancellationToken) =>
         Task.FromResult(OnCheckNewProject(actor, project));
 
@@ -154,6 +158,10 @@ internal sealed class FakeBlueprintChangeService : IBlueprintChangeService
         _proposals.Add(new ProposeCall(actor, projectKey, document, format, origin));
         return Task.FromResult(OnPropose(document));
     }
+
+    public Task<Result<ChangeSetDetail>> ImportAsync(
+        Actor actor, string projectKey, BlueprintDocument document, string? summary, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 
     public Task<Result<ChangeSetPreview>> PreviewAsync(
         Actor actor, string projectKey, string document, DocumentFormat format, CancellationToken cancellationToken)

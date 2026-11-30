@@ -54,6 +54,10 @@ internal sealed class FakeProjectService : IProjectService
 
     public Func<Actor, NewProject, Result<Unit>> OnCheckNewProject { get; set; } = (_, _) => Unit.Value;
 
+    public Task<Result<BlueprintPreview>> PreviewBlueprintAsync(
+        Actor actor, BlueprintDocument? document, string? copyFrom, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<Result<Unit>> CheckNewProjectAsync(Actor actor, NewProject project, CancellationToken cancellationToken) =>
         Task.FromResult(OnCheckNewProject(actor, project));
 

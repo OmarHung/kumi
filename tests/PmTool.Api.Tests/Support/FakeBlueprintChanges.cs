@@ -68,6 +68,10 @@ internal sealed class FakeBlueprintChangeService : IBlueprintChangeService
         return Task.FromResult(OnPropose(call));
     }
 
+    public Task<Result<ChangeSetDetail>> ImportAsync(
+        Actor actor, string projectKey, BlueprintDocument document, string? summary, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<Result<ChangeSetPreview>> PreviewAsync(
         Actor actor, string projectKey, string document, DocumentFormat format, CancellationToken cancellationToken)
     {

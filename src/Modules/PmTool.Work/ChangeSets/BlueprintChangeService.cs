@@ -72,6 +72,11 @@ internal sealed class BlueprintChangeService(
         return ChangeSetReader.Compose(access, inserted.Value, access.Schema, request, plan, evaluation);
     }
 
+    // 合約階段的空殼：由實作的工作包換掉。
+    public Task<Result<ChangeSetDetail>> ImportAsync(
+        Actor actor, string projectKey, BlueprintDocument document, string? summary, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
     public async Task<Result<ChangeSetPreview>> PreviewAsync(
         Actor actor, string projectKey, string document, DocumentFormat format, CancellationToken cancellationToken)
     {

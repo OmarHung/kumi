@@ -186,6 +186,10 @@ internal sealed class WritableProjectService : IProjectService
 
     public Task<Result<ProjectSummary>> CreateAsync(Actor actor, NewProject project, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+    public Task<Result<BlueprintPreview>> PreviewBlueprintAsync(
+        Actor actor, BlueprintDocument? document, string? copyFrom, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<Result<Unit>> CheckNewProjectAsync(Actor actor, NewProject project, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<Result<ProjectMember>> SetMemberAsync(Actor actor, string projectKey, Guid personId, string role, CancellationToken cancellationToken) =>

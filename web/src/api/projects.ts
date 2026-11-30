@@ -1,5 +1,7 @@
 import { apiRequest } from './http';
 import type {
+  BlueprintPreview,
+  BlueprintPreviewRequest,
   Member,
   NewProjectRequest,
   Project,
@@ -16,9 +18,25 @@ export function listProjects(signal?: AbortSignal): Promise<readonly Project[]> 
   return apiRequest<readonly Project[]>('/v1/projects', { signal });
 }
 
-/** 成功時回 201。代號重複、格式不對等問題放在錯誤的 details，path 是 key、name 或 template。 */
+/**
+ * 成功時回 201。代號重複、格式不對等問題放在錯誤的 details，path 是 key、name、template、source、copyFrom 或 description；
+ * 藍圖檔的問題是 422 `project.blueprint_invalid`，details 的 code 是藍圖的問題代碼、path 指向檔案裡的位置（以 / 開頭）。
+ */
 export function createProject(request: NewProjectRequest): Promise<Project> {
   return apiRequest<Project>('/v1/projects', { method: 'POST', body: request });
+}
+
+/** 開專案前預覽藍圖檔或來源專案的結構，什麼都不寫。錯誤和 createProject 一樣（只有組織管理員能用）。 */
+export function previewProjectBlueprint(request: BlueprintPreviewRequest, signal?: AbortSignal): Promise<BlueprintPreview> {
+  return apiRequest<BlueprintPreview>('/v1/projects/blueprint-preview', { method: 'POST', body: request, signal });
+}
+
+/**
+ * 下載專案藍圖的網址（GET，Cookie 驗證，回附件）。內容和 `kumi blueprint export` 一樣，可以再匯入。
+ * 要 blueprint.read，沒有時是 403。
+ */
+export function blueprintExportUrl(projectKey: string, format: 'yaml' | 'json'): string {
+  return `${projectPath(projectKey)}/blueprint/export?format=${format}`;
 }
 
 /** 專案不存在或看不到時丟出 404 `project.not_found`。 */

@@ -27,7 +27,8 @@ internal sealed class ProjectProposalCreator(
             return new Failure(FailureKind.Invalid, AiErrorCodes.MessageInvalid, "新專案的代號、名稱、模板或說明裡有不能用的控制字元。");
         }
 
-        var newProject = new NewProject(draft.Key.Trim(), draft.Name.Trim(), draft.Template.Trim(), draft.IncludeExamples)
+        var templateKey = draft.Template.Trim();
+        var newProject = new NewProject(draft.Key.Trim(), draft.Name.Trim(), templateKey, draft.IncludeExamples)
         {
             Description = string.IsNullOrWhiteSpace(draft.Description) ? null : draft.Description,
         };
@@ -38,7 +39,7 @@ internal sealed class ProjectProposalCreator(
         }
 
         // 檢查過了才存：模板一定找得到，顯示名稱存下來給卡片用（之後模板改名也不影響這張卡片）。
-        var template = templates.List().FirstOrDefault(t => t.Key == newProject.Template);
+        var template = templates.List().FirstOrDefault(t => t.Key == templateKey);
         var row = new ProjectProposalRow
         {
             Id = Guid.CreateVersion7(),
@@ -47,8 +48,8 @@ internal sealed class ProjectProposalCreator(
             ConversationId = draft.ConversationId,
             Key = newProject.Key,
             Name = newProject.Name,
-            Template = newProject.Template,
-            TemplateName = template?.Name ?? newProject.Template,
+            Template = templateKey,
+            TemplateName = template?.Name ?? templateKey,
             IncludeExamples = draft.IncludeExamples,
             Description = newProject.Description,
             Status = ProjectProposalRow.PendingStatus,

@@ -1,5 +1,5 @@
 import { apiRequest } from './http';
-import type { ChangeSet, ChangeSetDetail, ChangeSetRequest } from './types';
+import type { BlueprintFile, ChangeSet, ChangeSetDetail, ChangeSetRequest } from './types';
 
 function changeSetsPath(projectKey: string): string {
   return `/v1/projects/${encodeURIComponent(projectKey)}/changesets`;
@@ -17,6 +17,20 @@ function changeSetPath(projectKey: string, number: number): string {
  */
 export function proposeChangeSet(projectKey: string, request: ChangeSetRequest): Promise<ChangeSetDetail> {
   return apiRequest<ChangeSetDetail>(changeSetsPath(projectKey), { method: 'POST', body: request });
+}
+
+/** POST /v1/projects/{key}/changesets/import 的內文。summary 沒給時用檔案裡的，再沒有是「從藍圖檔匯入」。 */
+export interface ImportBlueprintRequest {
+  readonly blueprint: BlueprintFile;
+  readonly summary?: string;
+}
+
+/**
+ * 把藍圖檔匯進既有的專案：以專案目前的版本為基準送出變更集（檔案的 baseVersion 不用），成功回 201 與變更集，之後照一般的變更集核准。
+ * 檔案有問題是 422 `changeset.invalid`（details 的 path 指向檔案）；沒有 blueprint.propose 是 403。
+ */
+export function importBlueprintChangeSet(projectKey: string, request: ImportBlueprintRequest): Promise<ChangeSetDetail> {
+  return apiRequest<ChangeSetDetail>(`${changeSetsPath(projectKey)}/import`, { method: 'POST', body: request });
 }
 
 /** 專案的變更集，新的在前。需要 blueprint.read。 */

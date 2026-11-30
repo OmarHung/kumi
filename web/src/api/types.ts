@@ -87,11 +87,30 @@ export interface Project {
   readonly archivedAt: Instant | null;
 }
 
+/** 藍圖檔的原文：上傳的檔案原樣送出，伺服器讀（單純的藍圖或匯出檔都收）。 */
+export interface BlueprintFile {
+  readonly text: string;
+  readonly format: 'yaml' | 'json';
+}
+
+/** 從藍圖檔或複製專案開專案前的預覽（POST /v1/projects/blueprint-preview），形狀和模板的預覽一樣。 */
+export type BlueprintPreview = Pick<Template, 'name' | 'description' | 'workflows' | 'parents' | 'fields'>;
+
+/** 藍圖預覽的請求：blueprint 與 copyFrom 剛好給一個。 */
+export interface BlueprintPreviewRequest {
+  readonly blueprint?: BlueprintFile;
+  readonly copyFrom?: string;
+}
+
+/** 新專案的藍圖來源三選一：template、blueprint、copyFrom（沒給或給了兩個以上是 422，path 是 source）。 */
 export interface NewProjectRequest {
   readonly key: string;
   readonly name: string;
-  readonly template: string;
-  /** 一起建立模板的範例項目；模板沒有範例時後端忽略。 */
+  readonly template?: string;
+  readonly blueprint?: BlueprintFile;
+  /** 複製這個專案目前的藍圖（只有結構）。 */
+  readonly copyFrom?: string;
+  /** 一起建立模板的範例項目；模板沒有範例、或來源不是模板時後端忽略。 */
   readonly includeExamples?: boolean;
   /** 專案說明的初始內容（說明格式的內容）；不套用格式就不送。 */
   readonly description?: string;
