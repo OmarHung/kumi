@@ -18,6 +18,9 @@ internal static class UpgradeTestApi
 
     public const string UpgradeRoute = "/v1/system/upgrade";
 
+    /// <summary>測試主機回報的目前版本。</summary>
+    public static readonly ServerBuildInfo CurrentBuild = new(new SemanticVersion(0, 1, 0), null, null, ServerBuildInfo.LocalBuild, false);
+
     public static ApiFactory CreateFactory(
         bool withToken = true, FakeFeedHandler? feed = null, CapturingLoggerProvider? logs = null, Action<IServiceCollection>? configure = null,
         string? deployedAt = null)
@@ -47,6 +50,11 @@ internal static class UpgradeTestApi
                 Settings = settings,
                 ConfigureServices = services =>
                 {
+                    // 目前的版本固定成 0.1.0：測試裡的「新版本」（0.2.0、0.3.0…）都以它為準，不跟著專案檔的版號走，
+                    // 不然每次發版升版號，這些測試就會把要升的版本當成不是新版。
+                    services.RemoveAll<ServerBuildInfo>();
+                    services.AddSingleton(CurrentBuild);
+
                     if (feed is not null)
                     {
                         services.AddHttpClient(ReleaseFeed.ClientName).ConfigurePrimaryHttpMessageHandler(() => feed);
