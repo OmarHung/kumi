@@ -81,6 +81,7 @@ bash scripts/ops/deploy-local.sh --no-build
 **放在反向代理後面的主機**（主機上的 nginx 或 Caddy 做 HTTPS，轉到 `127.0.0.1:<PMTOOL_PORT>`）：`compose.yaml` 是給一台主機自用的，對外網址、HTTPS、信任的代理這些設定放在安裝目錄的 `compose.override.yaml`（從 `deploy/host/compose.override.example.yaml` 複製來改）。`scripts/ops/` 的腳本有這個檔案時一律在 `compose.yaml` 之後讀它（`lib.sh` 的 `compose()`），它不進版控，一鍵升級切到新的標籤時留著。連接埠、api 與備份的記憶體上限、附件與備份的資料夾照舊用 `.env`（`PMTOOL_PORT`、`API_MEM_LIMIT`、`BACKUP_MEM_LIMIT`、`ATTACHMENTS_DIR`、`BACKUP_DIR`）。
 
 - 專案名稱不是 `pm-tool` 時（例如從舊的安裝換過來、要沿用原本的資料卷），每個指令前面都要帶 `COMPOSE_PROJECT_NAME=<名稱>`；更新程式裝成服務時會把它寫進服務的設定（`updater.sh install` 時帶著它）。資料庫的資料卷名稱是 `<專案名稱>_db-data`。
+- 專案名稱不是 `pm-tool` 時，`ATTACHMENTS_DIR` 也要換成自己的資料夾（例如 `./data/<專案名稱>-attachments`）：腳本把 `data/attachments` 當成預設 `pm-tool` 那一套的，別的專案用它會被擋下，免得兩套共用附件。
 - 第一個擁有者已經建好的資料庫，`BOOTSTRAP_ADMIN_PASSWORD` 只是讓 compose 過得了必填的檢查（遷移時看到已經有帳號就什麼都不做），填一個隨機的值就好。
 - 改了覆寫檔要再跑一次 `bash scripts/ops/deploy-local.sh --no-build` 才生效。
 
