@@ -53,6 +53,7 @@ internal static class ApiRoutes
             .MapPeopleEndpoints()
             .MapAuditEndpoints()
             .MapStorageEndpoints()
+            .MapSystemVersionEndpoints()
             .MapAccountEndpoints()
             .MapAccessTokenEndpoints()
             .MapOAuthAccountEndpoints()

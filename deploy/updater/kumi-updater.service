@@ -1,0 +1,21 @@
+# Kumi 更新程式的 systemd 範本（scripts/ops/updater.sh install 會把 @…@ 換成這一套的值）。
+# 不放任何權杖：UPDATER_TOKEN 只在 .env 裡，腳本自己讀。
+# 以安裝目錄的擁有者執行（要能用 docker 與寫 git 工作目錄），不是 root。
+# 升級完腳本會自己結束，Restart=always 讓 systemd 用 git 換好的新版腳本重啟它。
+[Unit]
+Description=Kumi updater (@PROJECT@)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@ROOT@
+Environment=COMPOSE_PROJECT_NAME=@PROJECT@
+Environment="PMTOOL_ENV_FILE=@ENV_FILE@"
+ExecStart=/bin/bash "@ROOT@/scripts/ops/updater.sh" run
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

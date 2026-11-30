@@ -93,6 +93,20 @@ list_recent_pre_deploys() {
   ((shown > 0)) || printf '     （沒有 pre-deploy 備份）\n'
 }
 
+# 把這次建置的版本資訊交給 compose（api 的 build.args 收，Dockerfile 寫進映像檔，伺服器據以回報「目前的版本」）。
+# 不是 git 目錄時是空的。--no-build 時用不到（映像檔已經建好或拉好），匯出也無害。
+export_build_info() {
+  local commit="" date="" dirty=false
+  if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    commit="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+    date="$(git -C "$ROOT" log -1 --format=%cI 2>/dev/null || true)"
+    if [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null || true)" ]]; then
+      dirty=true
+    fi
+  fi
+  export KUMI_SOURCE_COMMIT="$commit" KUMI_SOURCE_DATE="$date" KUMI_SOURCE_DIRTY="$dirty" KUMI_BUILD=local
+}
+
 explain_failure() {
   local url="$1"
   printf '\n' >&2
@@ -129,6 +143,7 @@ main() {
   # 附件的資料夾要在 api 與 backup 起來之前建好、api 的使用者寫得進去（第一次部署會建立 data/attachments）。
   ensure_attachments_dir
   PRE_DEPLOY_BACKUP=""
+  export_build_info
 
   info "專案 ${PROJECT}，設定檔 $ENV_FILE"
   if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then

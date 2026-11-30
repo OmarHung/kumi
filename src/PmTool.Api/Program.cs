@@ -11,6 +11,7 @@ using PmTool.Api.OAuth;
 using PmTool.Api.RateLimiting;
 using PmTool.Api.Responses;
 using PmTool.Api.Security;
+using PmTool.Api.Upgrades;
 using PmTool.Blueprint;
 
 // 最先裝：之後任何一步丟出沒接住的例外，程序都用結束代碼離開，平台才會重啟它（理由見 CrashExit）。
@@ -33,6 +34,7 @@ builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IBlueprintValidator>(_ => BlueprintValidator.CreateDefault());
 builder.Services.AddModules(builder.Configuration);
 builder.Services.AddCliDownloads(builder.Configuration);
+builder.Services.AddUpgrades(builder.Configuration);
 builder.Services.AddClusterSignals(builder.Configuration);
 builder.Services.AddLive(builder.Configuration);
 builder.Services.AddOAuthServer();
@@ -87,6 +89,7 @@ app.MapSessionEndpoints();
 app.MapSignedInEndpoints();
 app.MapCliLoginTokenEndpoint();
 app.MapHostAgentWorkerEndpoints();
+app.MapUpdaterEndpoints();
 app.MapLive();
 app.MapOAuthEndpoints();
 app.MapMcpEndpoint();

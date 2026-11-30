@@ -2,6 +2,7 @@
 # 一眼看出這一套好不好：服務、就緒、最新的排程備份是幾小時前、備份的份數與大小、磁碟剩餘空間、
 # api 過去 24 小時的 Error／Critical 筆數。有問題時列出來，結束代碼是 1。
 # 附件：資料夾裡幾個、多大；備份目錄裡幾個；還沒備份到的幾個（超過一天的算問題）；最近一次附件複製有沒有失敗。
+# 更新程式：有沒有設定、服務在不在跑、安裝的版本、上一次的升級。
 # 用法：bash scripts/ops/status.sh
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -222,6 +223,8 @@ main() {
   show_backups
   show_attachments
   show_errors
+  info ""
+  show_updater
   info ""
   if [[ -n "$PROBLEMS" ]]; then
     info "有問題："

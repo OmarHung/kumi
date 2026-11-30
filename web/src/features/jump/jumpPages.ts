@@ -48,6 +48,7 @@ const SETTINGS_HUB_ICONS: Readonly<Record<SettingsHubPageKey, IconName>> = {
   'storage-usage': 'settings',
   'ai-settings': 'sparkles',
   'host-agents': 'sparkles',
+  'system-version': 'settings',
 };
 
 /**

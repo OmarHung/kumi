@@ -1,0 +1,108 @@
+import { useId, useState } from 'react';
+import type { ReleaseInfo, ReleaseStatus } from '../../api/systemVersion';
+import { useCheckSystemVersion } from '../../api/systemVersion';
+import { errorMessage } from '../../api/http';
+import { Button } from '../../components/Button/Button';
+import { FormAlert } from '../../components/FormAlert/FormAlert';
+import { Icon } from '../../components/Icon/Icon';
+import { Markdown } from '../../components/Markdown/Markdown';
+import { Notice } from '../../components/Notice/Notice';
+import { SettingsSection } from '../../components/SettingsSection/SettingsSection';
+import { formatInstant, formatRelativeTime } from '../../domain/time';
+import { isNavigableUrl } from '../../lib/navigableUrl';
+import { CHECK_ERROR_TEXT } from './systemVersionText';
+import styles from './SystemVersion.module.css';
+
+const NO_MENTIONS: ReadonlyMap<string, string> = new Map();
+
+function ReleaseItem({ release, isInitiallyOpen }: { readonly release: ReleaseInfo; readonly isInitiallyOpen: boolean }) {
+  const [isOpen, setIsOpen] = useState(isInitiallyOpen);
+  const bodyId = useId();
+  return (
+    <li className={styles.release}>
+      <div className={styles.releaseHeader}>
+        <h3 className={styles.releaseTitle}>{release.name === '' ? `Kumi ${release.version}` : release.name}</h3>
+        <span className={styles.note}>{`${release.version}・${formatInstant(release.publishedAt)}`}</span>
+        {isNavigableUrl(release.url) && (
+          <a href={release.url} target="_blank" rel="noreferrer">
+            {`在 GitHub 上看 ${release.version}`}
+          </a>
+        )}
+      </div>
+      <div>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={isOpen}
+          aria-controls={bodyId}
+          onClick={() => {
+            setIsOpen((open) => !open);
+          }}
+        >
+          <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} />
+          {isOpen ? `收合 ${release.version} 的說明` : `展開 ${release.version} 的說明`}
+        </Button>
+      </div>
+      <div id={bodyId} hidden={!isOpen}>
+        {isOpen && (release.notes.trim() === '' ? <p className={styles.note}>這一版沒有寫說明。</p> : <Markdown text={release.notes} mentionNames={NO_MENTIONS} hasAttachments={false} linkHosts="always" />)}
+      </div>
+    </li>
+  );
+}
+
+function Status({ releases, current }: { readonly releases: ReleaseStatus; readonly current: string }) {
+  if (!releases.checkEnabled) {
+    return <Notice tone="info" role="none">版本檢查已關閉（設定 Updates__CheckEnabled=false），不會問 GitHub 有沒有新版，也不能一鍵升級。</Notice>;
+  }
+  if (releases.checkError !== null) {
+    return <Notice tone="warning" role="none">{CHECK_ERROR_TEXT[releases.checkError]}</Notice>;
+  }
+  if (releases.checkedAt === null) {
+    return <p className={styles.note}>還沒有檢查過。伺服器啟動一分鐘後會自動檢查，也可以按「立即檢查」。</p>;
+  }
+  if (releases.newer.length === 0) {
+    return <p>{`目前的 ${current} 已經是最新版本。`}</p>;
+  }
+  return (
+    <>
+      <Notice tone="info" role="none">{`有 ${String(releases.newer.length)} 個比 ${current} 新的版本。`}</Notice>
+      <ul className={styles.releases} aria-label="新版本">
+        {releases.newer.map((release, index) => (
+          <ReleaseItem key={release.version} release={release} isInitiallyOpen={index === 0} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** 新版本：上次檢查的時間、「立即檢查」、比目前新的每一版（說明用 Markdown，可以收合）。 */
+export function ReleasesSection({ releases, current, now }: { readonly releases: ReleaseStatus; readonly current: string; readonly now: number }) {
+  const check = useCheckSystemVersion();
+  const checkedText = releases.checkedAt === null ? '還沒檢查過' : `上次檢查：${formatRelativeTime(releases.checkedAt, now)}（${formatInstant(releases.checkedAt)}）`;
+  return (
+    <SettingsSection title="新版本" description={<p>Kumi 每 12 小時向 GitHub 查一次有沒有新的發行版；查詢不帶任何你們的資料。</p>}>
+      <div className={styles.stack}>
+        <div className={styles.actions}>
+          <Button
+            disabled={!releases.checkEnabled || check.isPending}
+            onClick={() => {
+              check.mutate();
+            }}
+          >
+            {check.isPending ? '檢查中…' : '立即檢查'}
+          </Button>
+          <span className={styles.note}>{checkedText}</span>
+        </div>
+        <FormAlert message={check.isError ? errorMessage(check.error) : null} />
+        <Status releases={releases} current={current} />
+        {isNavigableUrl(releases.releasesUrl) && (
+          <p className={styles.note}>
+            <a href={releases.releasesUrl} target="_blank" rel="noreferrer">
+              在 GitHub 上看所有發行版
+            </a>
+          </p>
+        )}
+      </div>
+    </SettingsSection>
+  );
+}

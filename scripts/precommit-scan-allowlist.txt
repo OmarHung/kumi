@@ -34,7 +34,8 @@ tests/PmTool.Work.Tests/Projects/DescriptionTemplateTests.cs       private-key  
 tests/PmTool.Work.Tests/Projects/ProjectDescriptionTests.cs        private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
 
 # 測試：假的權杖（43 個同一個字元）
-tests/**    kumi-token       (?:pmt|pmr|kha|kjt)_(.)\1{42}
+tests/**    kumi-token       (?:pmt|pmr|kha|kjt|kup)_(.)\1{42}
+scripts/ops/tests/**    kumi-token       kup_(.)\1{42}
 
 # 測試：範例的私有網段（測位址檢查、信任的代理）、假的內部主機名、假的使用者路徑、假的帳密
 tests/**    private-ip       10\.(?:0\.0\.\d{1,3}|1\.2\.3|200\.0\.1|255\.255\.255)|172\.(?:16\.0\.1|31\.255\.255)|192\.168\.(?:0\.5|1\.1|1\.10)

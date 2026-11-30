@@ -27,7 +27,7 @@ jobs:
   # 基準裡還沒有支援指定允許清單的腳本時（第一次推送這個改動），退回用這次檢出的版本。
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     # 每個提交各自一組、不取消：就算整個 workflow 的排隊規則改了，每一次推送的掃描也不會被取代。
     concurrency:
       group: scan-${{ github.sha }}
@@ -58,6 +58,11 @@ jobs:
             echo "基準裡沒有可用的掃描腳本，改用這次檢出的版本。"
           fi
           KUMI_SCAN_ALLOWLIST="${tool_dir}/allowlist.txt" bash "${tool_dir}/scan.sh" --diff "${BASE_SHA}"
+
+      # 主機更新程式（版本檢查與一鍵升級）的測試：假的 docker、curl、launchctl、systemctl 加真的暫存 git repo，不需要 Docker 或網路。
+      # 和掃描同一個工作：都是純 shell、一分鐘內跑完，不值得另外佔一台執行器。
+      - name: 更新程式的測試
+        run: bash scripts/ops/tests/updater-test.sh
 
   backend:
     runs-on: ubuntu-latest

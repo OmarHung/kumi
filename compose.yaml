@@ -79,6 +79,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # 伺服器自己回報的版本資訊（提交、提交時間、有沒有未提交的修改、是發行版還是本機建置）。
+      # scripts/ops/deploy-local.sh 建置前匯出；直接 docker compose build 沒設時是空的、建置別名是 local。
+      args:
+        KUMI_SOURCE_COMMIT: ${KUMI_SOURCE_COMMIT:-}
+        KUMI_SOURCE_DATE: ${KUMI_SOURCE_DATE:-}
+        KUMI_SOURCE_DIRTY: ${KUMI_SOURCE_DIRTY:-false}
+        KUMI_BUILD: ${KUMI_BUILD:-local}
     depends_on:
       db:
         condition: service_healthy
@@ -106,6 +113,13 @@ services:
       # 附件的容量上限（GiB，0 是不限）：組織的總量、每個人過去 24 小時的上傳量。見 docs/DEPLOYMENT.md 第 1.6 節。
       Attachments__Quota__OrganizationGiB: ${ATTACHMENT_QUOTA_ORGANIZATION_GIB:-20}
       Attachments__Quota__PersonDailyGiB: ${ATTACHMENT_QUOTA_PERSON_DAILY_GIB:-2}
+      # 版本檢查與一鍵升級（docs/OPERATIONS.md 第 21 節）。只有 api 要：migrate 不問 GitHub，也不認更新程式。
+      # UPDATER_TOKEN 是主機更新程式（scripts/ops/updater.sh）的機器憑證；空的時候 api 不開那組端點，網頁說「沒有設定」。
+      Updates__UpdaterToken: ${UPDATER_TOKEN:-}
+      Updates__CheckEnabled: ${UPDATES_CHECK_ENABLED:-true}
+      Updates__Repository: ${UPDATES_REPOSITORY:-OmarHung/kumi}
+      # 演練時指到假的伺服器；平常不用設。
+      Updates__ApiBaseUrl: ${UPDATES_API_BASE_URL:-https://api.github.com}
     volumes:
       # 和資料庫的資料卷一樣不放在 Docker 的資料卷裡：docker compose down -v 刪不到它。
       - ${ATTACHMENTS_DIR:-./data/attachments}:/data/attachments
@@ -202,6 +216,9 @@ services:
   # 第一次使用：擁有者在網頁新增主機代理，再 docker compose exec -it ai-worker kumi host pair；登入用 kumi host login。
   ai-worker:
     profiles: ["ai-worker"]
+    # 明確寫出映像檔的名字（和 compose 預設的 <專案>-<服務> 一樣）：一鍵升級的更新程式要把拉下來的映像檔標成這個名字，
+    # 它得知道名字是什麼，不能靠預設。
+    image: ${COMPOSE_PROJECT_NAME:-pm-tool}-ai-worker
     build:
       context: .
       dockerfile: deploy/ai-worker/Dockerfile
@@ -251,6 +268,8 @@ services:
   # 要連新的網域：改 deploy/ai-worker/egress-proxy/allowed-domains.txt，docker compose restart ai-egress（docs/OPERATIONS.md 第 17 節）。
   ai-egress:
     profiles: ["ai-worker"]
+    # 同 ai-worker：更新程式標的名字要明確。
+    image: ${COMPOSE_PROJECT_NAME:-pm-tool}-ai-egress
     build:
       context: deploy/ai-worker/egress-proxy
     init: true

@@ -20,6 +20,7 @@ public sealed class EndpointInventoryTests
     // 型別是 internal，測試專案看不到：用型別名稱從端點的 metadata 找。
     private const string RequirementTypeName = "TokenScopeRequirement";
     private const string HostAgentTypeName = "HostAgentEndpoint";
+    private const string UpdaterTypeName = "UpdaterEndpoint";
 
     private static readonly string[] Anonymous =
     [
@@ -50,6 +51,7 @@ public sealed class EndpointInventoryTests
         "POST /v1/host-agent/logins/claim",
         "POST /v1/host-agent/logins/{loginId:guid}/complete",
         "POST /v1/host-agent/pair",
+        "POST /v1/updater/heartbeat",
     ];
 
     private static readonly string[] CookieOnly =
@@ -73,6 +75,7 @@ public sealed class EndpointInventoryTests
         "DELETE /v1/projects/{projectKey}/assistant/conversations/{conversationId:guid}",
         "DELETE /v1/projects/{projectKey}/members/{personId:guid}",
         "DELETE /v1/projects/{projectKey}/saved-views/{viewId:guid}",
+        "DELETE /v1/system/upgrade",
         "GET /v1/account/ai-connections",
         "GET /v1/account/email-notifications",
         "GET /v1/account/local-agents",
@@ -113,6 +116,7 @@ public sealed class EndpointInventoryTests
         "GET /v1/projects/{projectKey}/assistant/conversations/{conversationId:guid}",
         "GET /v1/projects/{projectKey}/saved-views",
         "GET /v1/storage-usage",
+        "GET /v1/system/version",
         "PATCH /v1/ai/host/agents/{agentId:guid}",
         "PATCH /v1/knowledge/spaces/{spaceKey}/pages/{number}",
         "POST /v1/account/ai-connections",
@@ -180,6 +184,8 @@ public sealed class EndpointInventoryTests
         "POST /v1/projects/{projectKey}/assistant/conversations",
         "POST /v1/projects/{projectKey}/assistant/conversations/{conversationId:guid}/messages",
         "POST /v1/projects/{projectKey}/saved-views",
+        "POST /v1/system/upgrade",
+        "POST /v1/system/version/check",
         "PUT /v1/account/ai-connections/{connectionId:guid}",
         "PUT /v1/account/email-notifications",
         "PUT /v1/account/password",
@@ -203,7 +209,7 @@ public sealed class EndpointInventoryTests
 
     [Test]
     public void MachineCredentialEndpoints_AreExactlyTheKnownList() =>
-        AssertList(EndpointKind.MachineCredential, MachineCredential, "主機代理的機器憑證（HostCredentials 中介軟體驗證）");
+        AssertList(EndpointKind.MachineCredential, MachineCredential, "機器憑證（主機代理的 kha_ 由 HostCredentials 中介軟體驗證，更新程式的 kup_ 由心跳端點自己驗證）");
 
     [Test]
     public void CookieOnlyEndpoints_AreExactlyTheKnownList() =>
@@ -281,7 +287,7 @@ public sealed class EndpointInventoryTests
         {
             var requiresSignIn = endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null && endpoint.Metadata.GetMetadata<IAllowAnonymous>() is null;
             var hasScope = endpoint.Metadata.Any(item => item.GetType().Name == RequirementTypeName);
-            var isMachine = endpoint.Metadata.Any(item => item.GetType().Name == HostAgentTypeName);
+            var isMachine = endpoint.Metadata.Any(item => item.GetType().Name is HostAgentTypeName or UpdaterTypeName);
             var kind = (isMachine, requiresSignIn, hasScope) switch
             {
                 (true, _, _) => EndpointKind.MachineCredential,

@@ -47,6 +47,7 @@ const HUB_OPTIONS_OWNER_BEFORE_PROJECT = [
   '儲存空間 組織設定',
   'AI 助理設定 組織設定',
   'AI 助理主機代理 組織設定',
+  '版本與升級 組織設定',
 ];
 
 describe('快速跳轉：打開與關上', () => {
@@ -175,7 +176,7 @@ describe('快速跳轉：combobox', () => {
     expect(input).toHaveAttribute('aria-expanded', 'true');
     expect(input).toHaveAttribute('aria-autocomplete', 'list');
     const groups = within(listbox).getAllByRole('group');
-    expect(groups.map((group) => within(group).getAllByRole('option').length)).toEqual([1, 2, 15]);
+    expect(groups.map((group) => within(group).getAllByRole('option').length)).toEqual([1, 2, 16]);
     expect(within(listbox).getByRole('group', { name: '最近看過' })).toHaveTextContent('AGY-3 首頁設計稿');
     expect(within(listbox).getByRole('group', { name: '專案' })).toBeInTheDocument();
     expect(within(listbox).getByRole('group', { name: '頁面' })).toBeInTheDocument();

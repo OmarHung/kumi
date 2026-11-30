@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using PmTool.Api.OAuth;
 using PmTool.Api.RateLimiting;
 using PmTool.Api.Responses;
+using PmTool.Api.Upgrades;
 using PmTool.Identity;
 
 namespace PmTool.Api.Security;
@@ -51,7 +52,8 @@ internal sealed class AccessTokenHandler(
         }
 
         // 主機代理的機器憑證與工具授權不是任何人的身分（HostCredentials 自己驗證）：在這裡一律匿名，也不算失敗。
-        if (HostCredentials.IsMachineCredential(secret))
+        // 主機更新程式的憑證（kup_）同理：由它自己的端點驗證，在這裡也是匿名、不算失敗。
+        if (HostCredentials.IsMachineCredential(secret) || secret.StartsWith(UpgradeRules.UpdaterTokenPrefix, StringComparison.Ordinal))
         {
             return AuthenticateResult.NoResult();
         }

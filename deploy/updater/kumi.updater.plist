@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Kumi 更新程式的 launchd 範本（scripts/ops/updater.sh install 會把 @…@ 換成這一套的值，裝到 ~/Library/LaunchAgents/）。
+  不放任何權杖：UPDATER_TOKEN 只在 .env 裡，腳本自己讀。
+  跑在登入的使用者底下（LaunchAgent），所以這個帳號要登入、Docker Desktop 要在跑。
+  升級完腳本會自己結束，KeepAlive 讓 launchd 馬上用 git 換好的新版腳本重啟它。
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>@LABEL@</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>@ROOT@/scripts/ops/updater.sh</string>
+    <string>run</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>@ROOT@</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>COMPOSE_PROJECT_NAME</key>
+    <string>@PROJECT@</string>
+    <key>PMTOOL_ENV_FILE</key>
+    <string>@ENV_FILE@</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>@STATE_DIR@/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>@STATE_DIR@/launchd.log</string>
+</dict>
+</plist>

@@ -143,6 +143,8 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
 
         // 跨程序的訊號預設不經過資料庫（模組是假的，沒有資料庫可以連）；要測的用 Settings 打開。
         builder.UseSetting(PmTool.Api.Cluster.ClusterRegistration.EnabledSetting, "false");
+        // 版本檢查預設關著：測試不該去連 GitHub。要測的在 Settings 打開，並換掉 ReleaseFeed.ClientName 的 handler。
+        builder.UseSetting(PmTool.Api.Upgrades.UpdatesOptions.CheckEnabledSetting, "false");
         builder.UseSetting(WebHostDefaults.WebRootKey, WebRoot);
         foreach (var (key, value) in _options.Settings)
         {

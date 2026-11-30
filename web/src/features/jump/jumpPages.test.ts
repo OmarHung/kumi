@@ -69,12 +69,13 @@ describe('jumpPages', () => {
     expect(pages.map((page) => page.action)).toContainEqual({ kind: 'navigate', to: '/people' });
   });
 
-  it('擁有者四個組織的設定頁都有，主機 AI 代理只有擁有者', () => {
+  it('擁有者四個組織的設定頁都有，主機 AI 代理與版本與升級只有擁有者', () => {
     // Arrange、Act
     const pages = jumpPages({ user: exampleOwner, project: null });
 
     // Assert
-    expect(pages.at(-3)).toMatchObject({ label: 'AI 助理主機代理', action: { kind: 'navigate', to: '/ai-settings/host' } });
+    expect(pages.at(-4)).toMatchObject({ label: 'AI 助理主機代理', action: { kind: 'navigate', to: '/ai-settings/host' } });
+    expect(pages.at(-3)).toMatchObject({ label: '版本與升級', action: { kind: 'navigate', to: '/system' } });
   });
 
   it('在專案裡、看得到設定：設定、成員、變更集，旁邊寫出是哪個專案', () => {

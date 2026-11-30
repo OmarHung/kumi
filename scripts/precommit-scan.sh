@@ -148,7 +148,7 @@ my ($allow_path, $self_allow, $terms_path, $tip) = @ARGV;
 
 # --- 樣式 ---
 my @pat = (
-  ["kumi-token",     qr/\b(?:pmt|pmr|kha|kjt)_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/],
+  ["kumi-token",     qr/\b(?:pmt|pmr|kha|kjt|kup)_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/],
   ["private-key",    qr/-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/],
   ["age-secret-key", qr/AGE-SECRET-KEY-1[0-9A-Z]{58}/],
   ["anthropic-key",  qr/sk-ant-(?:api|admin)\d\d-[A-Za-z0-9_-]{80,}/],

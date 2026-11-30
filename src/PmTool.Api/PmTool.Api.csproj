@@ -1,5 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <!-- 伺服器自己的版本，和 kumi CLI 的版號分開（internal/HANDOFF-server-upgrade.md 第 3 節）。 -->
+    <Version>0.1.0</Version>
+    <!-- 可以直接升級過來的最舊版本：發行時寫進 kumi-release.txt 的 min_from。 -->
+    <KumiMinUpgradeFrom>0.1.0</KumiMinUpgradeFrom>
+    <!-- 由 Dockerfile 的建置參數帶進來；沒帶就是本機建置。提交編號走標準的 SourceRevisionId（InformationalVersion 的 + 後面）。 -->
+    <KumiBuild Condition="'$(KumiBuild)' == ''">local</KumiBuild>
+    <KumiSourceDate Condition="'$(KumiSourceDate)' == ''"></KumiSourceDate>
+    <KumiSourceDirty Condition="'$(KumiSourceDirty)' == ''">false</KumiSourceDirty>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>KumiBuild</_Parameter1>
+      <_Parameter2>$(KumiBuild)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>KumiSourceDate</_Parameter1>
+      <_Parameter2>$(KumiSourceDate)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>KumiSourceDirty</_Parameter1>
+      <_Parameter2>$(KumiSourceDirty)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
   <ItemGroup>
     <!-- 範圍這類「出錯要封閉」的內部型別，測試要直接釘住它的預設值。 -->
     <InternalsVisibleTo Include="PmTool.Api.Tests" />

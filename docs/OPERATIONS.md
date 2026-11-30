@@ -15,6 +15,7 @@
 | 確認備份讀得回來（不碰正在用的） | `bash scripts/ops/restore-drill.sh` |
 | 把資料換回某份備份 | `bash scripts/ops/restore.sh backups/<檔名>` |
 | 看錯誤的細節 | `bash scripts/ops/errors.sh` |
+| 看更新程式的狀態、在主機上直接升級 | `bash scripts/ops/updater.sh status`、`bash scripts/ops/updater.sh upgrade <版本>`（第 21 節） |
 
 ## 1. 第一次啟動
 
@@ -685,3 +686,76 @@ mkdir -m 700 ~/kumi-secrets
 ### 換憑證
 
 定期換（沒有外流）：用**同一個密碼**產生新的 PFX，新的當成 `DATAPROTECTION_CERT_FILE`、舊的檔名填 `DATAPROTECTION_PREVIOUS_CERT_FILE`（放在同一個 `DATAPROTECTION_DIR` 裡），再 `deploy-local.sh --no-build`。舊憑證留到 97 天之後（金鑰有效期 90 天加工作階段的絕對期限 7 天）；不確定就一直留著。憑證外流的做法照 `docs/DEPLOYMENT.md` 第 1.4 節的 B（上面「立刻換成加密的」那一段就是它的本機版）。
+
+## 21. 版本檢查與一鍵升級
+
+組織擁有者在網頁的「設定 → 版本與升級」看得到目前的版本與有沒有新版，按「升級」之後，由**主機上、不在容器裡**的更新程式（`scripts/ops/updater.sh`）執行。api 容器不碰 Docker、拿不到擁有者的密碼，依舊唯讀；它只在網頁上記下「擁有者要升到哪一版」，更新程式每 10 秒來問一次。
+
+**api 只能決定「升到哪一版」，不能決定裝什麼**：更新程式從 api 只拿一個版本號（嚴格檢查格式），其他的都自己向 GitHub 確認：
+
+- 說明檔 `kumi-release.txt`（從 GitHub Release 的下載網址拿）寫著那一版的提交、可以從哪一版升上來（`min_from`）、四個映像檔的 digest。
+- 映像檔一律用 digest 拉；git 標籤 `v<版本>` 的提交要和說明檔的 `commit` 一樣；版本一定要比目前安裝的新。
+- 所以被攻破的 api 最多讓它升到一個真的發行過、比較新的版本，不能降版、不能裝別的東西。更新程式不 `eval`、不 `source` 任何從網路來的內容；curl 只收 https（本機的 api 例外）、有逾時與大小上限；權杖經標準輸入交給 curl，不出現在任何指令列。
+
+### 能不能升級：安裝目錄的四種狀態
+
+安裝目錄要是 **git clone、停在發行版的標籤上、追蹤的檔案沒有修改**（`git describe --exact-match` 是 `vX.Y.Z`）。更新程式每次心跳都回報狀態，網頁照它顯示：
+
+| 狀態 | 意思 | 怎麼辦 |
+|---|---|---|
+| `ready` | 可以升級 | |
+| `not_git` | 不是 git clone（例如下載的壓縮檔） | 改用 `git clone`，再 `git checkout --detach v<版本>` |
+| `not_release` | 不在發行版的標籤上（例如開發用的工作目錄，8080 就是） | 8080 照舊用 `deploy-local.sh` 手動更新；要用一鍵升級就另外 clone 一份、停在標籤上 |
+| `dirty` | 追蹤的檔案有修改 | `git status` 看是什麼；不要的用 `git restore` 丟掉。未追蹤的檔案（`.env`、`data/`）不算 |
+
+### 設定（一次）
+
+1. 在安裝目錄執行 `bash scripts/ops/updater.sh install`。它做三件事：產生機器憑證（`kup_` 開頭，寫進 `.env` 的 `UPDATER_TOKEN`，不印出來，`.env` 的權限不變）、裝服務、印出下一步。
+   - **macOS**：裝成 launchd 的 LaunchAgent（`~/Library/LaunchAgents/kumi.updater.<專案>.plist`，`KeepAlive`），跑在登入的使用者底下：這個帳號要登入、Docker Desktop 要開著（第 8 節）。記錄在 `data/updater/`。
+   - **Linux**：systemd 的 unit（`Restart=always`，以安裝目錄擁有者的帳號執行，不是 root）。不是 root 時只印出要用 sudo 做的三步（複製、`daemon-reload`、`enable --now`），設定檔已經產生在 `data/updater/`。
+2. 讓 api 拿到權杖：`bash scripts/ops/deploy-local.sh --no-build`。
+3. `bash scripts/ops/updater.sh status` 確認服務在跑；約 10 秒後網頁顯示更新程式在線。
+
+第一次安裝或小主機不想自己建置時：`bash scripts/ops/updater.sh prefetch` 把目前標籤那一版的映像檔拉下來、標成 compose 用的名字，再 `deploy-local.sh --no-build`。
+
+`.env` 的相關設定（都有註解在 `.env.example`）：`UPDATER_TOKEN`、`UPDATER_API_URL`（預設 `http://127.0.0.1:` 加 `PMTOOL_PORT`）、`UPDATER_RELEASE_BASE_URL`、`UPDATER_GIT_REMOTE`（預設 `origin`）、`UPDATER_ALLOW_INSECURE`（只有演練）、`UPDATES_CHECK_ENABLED`（api 每 12 小時問一次 GitHub，設 `false` 關掉；關掉時網頁不能一鍵升級）。
+
+### 平常怎麼用
+
+1. 網頁「版本與升級」看到新版，讀發行說明，按「升級」。
+2. 更新程式依序做：**preflight**（安裝目錄、說明檔、版本、`min_from`）→ **backup**（`pre-upgrade` 備份，失敗就什麼都不動）→ **fetch**（抓標籤）→ **pull**（先把目前的映像檔另外標成 `<名稱>:kumi-rollback`，再用 digest 拉）→ **switch**（`git checkout --detach`、把映像檔標成 compose 用的名字）→ **deploy**（新版的 `deploy-local.sh --no-build`：遷移、換容器、等就緒）→ **verify**（api 回報的版本要等於目標，最多等 60 秒）。
+3. 做完（不管成敗）更新程式的程序就結束，由 launchd／systemd 換成新版的腳本重啟。api 會在升級中短暫不能用（遷移與換容器的幾十秒到一兩分鐘）。
+4. 不經網頁也能升：`bash scripts/ops/updater.sh upgrade 0.2.0`，流程一樣。
+
+升級會做兩份備份：更新程式的 `pre-upgrade`，以及 `deploy-local.sh` 自己的 `pre-deploy`。**要還原時選 `pre-upgrade` 那份**（網頁與 `updater.sh status` 都顯示檔名）。
+
+### 失敗時看哪裡
+
+- 網頁的「版本與升級」顯示上一次執行的結果與錯誤代碼；主機上看 `bash scripts/ops/updater.sh status`（`status.sh` 也會列出，上一次失敗算問題）與記錄 `data/updater/updater.log`（超過 1 MiB 換檔）。
+- **被拒絕（`rejected`）：什麼都沒有改。** 代碼：`install_not_ready`（上表）、`busy`（另一個升級或部署正在跑）、`manifest_unavailable`／`manifest_invalid`／`version_mismatch`（說明檔下載不到、格式不對、版本不同）、`not_newer`、`upgrade_path_unsupported`（目前的版本比 `min_from` 舊，要先手動升到中間的版本）、`fetch_failed`、`commit_mismatch`（標籤的提交和說明檔不同：不要升，通知發行的人）、`backup_failed`、`pull_failed`、`switch_failed`（`git checkout` 被擋，通常是未追蹤的檔案；已經切回原本的）。
+- **`rolled_back`（`deploy_failed`、`verify_failed`）：新版沒成功，程式已經退回**：checkout 回原本的標籤、`kumi-rollback` 標回去、再 `deploy-local.sh --no-build`。**資料不會自動還原**：新版已經跑過的遷移不會退回（寫遷移要讓上一版還能用）。舊版用得起來就沒事；舊版跟不上，要自己還原。
+- **`failed`（`rollback_failed`、`interrupted`）：要人處理。** `interrupted` 是更新程式執行到一半被停掉（例如主機重開），狀態不明，不自動退回。先 `bash scripts/ops/status.sh`、`git describe --tags`、`docker compose ps` 看停在哪。
+
+### 手動退回
+
+自動退回失敗，或升完才發現新版有問題時（假設要回 `0.1.0`）：
+
+```
+git checkout --detach v0.1.0
+docker tag pm-tool-api:kumi-rollback pm-tool-api
+docker tag pm-tool-backup:kumi-rollback pm-tool-backup
+bash scripts/ops/deploy-local.sh --no-build
+```
+
+`kumi-rollback` 是**最近一次**升級前的映像檔（用了 ai-worker profile 的還有 `pm-tool-ai-worker`、`pm-tool-ai-egress`）；不是最近一次的，改用 `prefetch` 的做法拉那一版（先 checkout 到它的標籤）。專案不是 `pm-tool` 時，名字是 `<專案>-api`。
+
+舊版跟不上資料表時，連資料一起退回：`bash scripts/ops/restore.sh backups/<…-pre-upgrade.dump>`（第 6 節），選**那一次升級前**的 `pre-upgrade`。還原會丟掉升級之後寫入的資料。
+
+### 限制
+
+- 只有 macOS 與 Linux 主機（沒做 Windows）；雲端（Cloud Run）不能一鍵升級，網頁只顯示版本（做法見 `docs/DEPLOYMENT.md`）。
+- 一律要擁有者按，沒有自動升級；等待中的要求 120 秒沒被更新程式接手就作廢。
+- 只有一個 api 程序：等待中的要求存在 api 的記憶體，api 重啟就沒了，再按一次。
+- 沒有驗證映像檔的建置來源證明（attestation）：靠說明檔（來自 GitHub Release）的 digest 與標籤提交的比對。
+- macOS 的 LaunchAgent 要登入才跑；沒登入、Docker Desktop 沒開時不會升級，也不會誤動。
+- `deploy-local.sh` 是從工作目錄建置的開發用腳本；一鍵升級用的是它的 `--no-build`，不改它的其他行為。

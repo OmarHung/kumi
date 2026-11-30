@@ -46,7 +46,24 @@ COPY schemas/ schemas/
 # AI 助理的系統提示內嵌「結構怎麼決定」與「需求怎麼寫成項目」的建議，和 CLI 的代理共用同一份原文（PmTool.Ai.csproj）。
 COPY skills/kumi-planning/references/structure.md skills/kumi-planning/references/capture.md skills/kumi-planning/references/
 COPY src/ src/
-RUN dotnet publish src/PmTool.Api/PmTool.Api.csproj -c Release --no-restore -o /app/publish -p:UseAppHost=false
+# 版本資訊（internal/HANDOFF-server-upgrade.md 第 3 節）：放在 publish 前一行，值變了不會讓還原的快取失效。
+# 值先檢查格式，不合就讓建置失敗：這些值會寫進組件，網頁的「版本與升級」頁會顯示。
+ARG KUMI_SOURCE_COMMIT=
+ARG KUMI_SOURCE_DATE=
+ARG KUMI_SOURCE_DIRTY=false
+ARG KUMI_BUILD=local
+# 不用 grep 的 ^…$：值裡面有換行時，只要其中一行合格就會通過。改成 tr 刪掉允許的字元後只能剩下結尾的哨兵 x（換行會留下來；$(…) 會吃掉結尾的換行，所以要補哨兵）。
+RUN set -eu; \
+    fail() { echo "$1" >&2; exit 1; }; \
+    [ "$(printf '%sx' "$KUMI_SOURCE_COMMIT" | tr -d '0-9a-f')" = x ] && { [ "${#KUMI_SOURCE_COMMIT}" -eq 0 ] || [ "${#KUMI_SOURCE_COMMIT}" -eq 40 ]; } \
+        || fail "KUMI_SOURCE_COMMIT 要是 40 碼小寫十六進位或空的"; \
+    [ "$(printf '%sx' "$KUMI_SOURCE_DATE" | tr -d '0-9T:+.Z-')" = x ] && [ "${#KUMI_SOURCE_DATE}" -le 40 ] \
+        || fail "KUMI_SOURCE_DATE 只能有 0-9T:+-Z.，最多 40 個字"; \
+    case "$KUMI_SOURCE_DIRTY" in true|false) ;; *) fail "KUMI_SOURCE_DIRTY 只能是 true 或 false";; esac; \
+    case "$KUMI_BUILD" in release|local) ;; *) fail "KUMI_BUILD 只能是 release 或 local";; esac; \
+    dotnet publish src/PmTool.Api/PmTool.Api.csproj -c Release --no-restore -o /app/publish -p:UseAppHost=false \
+        -p:SourceRevisionId="$KUMI_SOURCE_COMMIT" -p:KumiBuild="$KUMI_BUILD" \
+        -p:KumiSourceDate="$KUMI_SOURCE_DATE" -p:KumiSourceDirty="$KUMI_SOURCE_DIRTY"
 
 # kumi 的執行檔階段：伺服器提供登入後下載的 macOS／Windows 單一執行檔（internal/HANDOFF-cli-downloads.md）。
 # 用建置機器本身的平台跑：輸出和映像檔的平台無關，在 Mac 上建 amd64 的映像檔時這一段不必經過模擬。

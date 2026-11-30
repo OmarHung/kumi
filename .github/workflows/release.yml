@@ -1,0 +1,241 @@
+name: release
+
+# 推 vX.Y.Z 標籤時建發行版：四個多平台（amd64、arm64）映像檔推到 ghcr.io、附建置來源證明，再建 GitHub Release
+# 並附 kumi-release.txt（主機的更新程式靠它確認要拉哪些映像檔，格式見 docs/DEPLOYMENT.md 第 9 節）。
+# 怎麼發一版：docs/DEPLOYMENT.md 第 9 節。推標籤和推 main 一樣，要 repo 擁有者當次同意。
+on:
+  push:
+    tags: ["v*"]
+
+# 預設什麼權限都沒有；每個工作各自要它需要的。
+permissions: {}
+
+# 一個標籤一組，不取消：發行做到一半被取消會留下只有部分映像檔的版本。
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+# 每個動作都固定到提交的 SHA，註解是當時的版本（更新方式見 docs/DEPLOYMENT.md 第 7.2 節，新增的動作也要列進去）。
+jobs:
+  # 發行之前的檢查：標籤、程式裡的版本、main、發行說明要一致。沒有寫入權限。
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      commit: ${{ steps.check.outputs.commit }}
+      source_date: ${{ steps.check.outputs.source_date }}
+      min_from: ${{ steps.check.outputs.min_from }}
+      registry: ${{ steps.check.outputs.registry }}
+    steps:
+      # 要判斷標籤的提交是不是 main 的祖先，需要完整的歷史。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 檢查標籤、版本與發行說明
+        id: check
+        env:
+          TAG: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$*"; exit 1; }
+
+          # 版本號每一段是不以 0 開頭的十進位數字（0 本身可以），和 api 的 UpgradeRules 同一個規則。
+          version_re='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+          [[ "$TAG" =~ ^v(${version_re})$ ]] || fail "標籤「$TAG」不是 v主.次.修。"
+          version="${TAG#v}"
+
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "提交編號不是 40 碼小寫十六進位。"
+          git rev-parse --verify --quiet "${COMMIT}^{commit}" >/dev/null || fail "找不到提交 $COMMIT。"
+
+          csproj="src/PmTool.Api/PmTool.Api.csproj"
+          project_version="$(sed -n -E 's|^[[:space:]]*<Version>([^<]*)</Version>[[:space:]]*$|\1|p' "$csproj" | head -n 1)"
+          [[ "$project_version" == "$version" ]] || fail "標籤是 $version，$csproj 的 <Version> 是「${project_version}」。"
+
+          min_from="$(sed -n -E 's|^[[:space:]]*<KumiMinUpgradeFrom>([^<]*)</KumiMinUpgradeFrom>[[:space:]]*$|\1|p' "$csproj" | head -n 1)"
+          [[ "$min_from" =~ ^${version_re}$ ]] || fail "$csproj 的 <KumiMinUpgradeFrom>「${min_from}」不是 主.次.修。"
+
+          # 發行的內容一定要已經在 main 上（經過 main 的檢查）。
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$COMMIT" origin/main || fail "標籤的提交 $COMMIT 不在 main 上。"
+
+          notes="docs/releases/${version}.md"
+          [[ -s "$notes" ]] || fail "$notes 不存在或是空的。"
+          if grep -qF '（一句話說一件事）' "$notes"; then
+            fail "$notes 還是 prepare.sh 產生的範本，先寫完。"
+          fi
+
+          source_date="$(git log -1 --format=%cI "$COMMIT")"
+          [[ "$source_date" =~ ^[0-9T:+Z.-]+$ ]] || fail "提交時間「$source_date」的格式不對。"
+
+          # ghcr.io 的路徑一律小寫。
+          owner="$(printf '%s' "$REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          [[ "$owner" =~ ^[a-z0-9-]+$ ]] || fail "repo 擁有者「$owner」的格式不對。"
+
+          {
+            echo "version=$version"
+            echo "commit=$COMMIT"
+            echo "source_date=$source_date"
+            echo "min_from=$min_from"
+            echo "registry=ghcr.io/$owner"
+          } >> "$GITHUB_OUTPUT"
+
+  # 四個映像檔各建一次。只有這個工作能寫套件庫、簽發證明。
+  images:
+    needs: verify
+    runs-on: ubuntu-latest
+    # ai-worker 的建置階段不是 $BUILDPLATFORM，arm64 那一份在 QEMU 下跑 dotnet，會很慢。
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: kumi-api
+            context: .
+            dockerfile: Dockerfile
+          - name: kumi-backup
+            context: deploy/pg-tools
+            dockerfile: deploy/pg-tools/Dockerfile
+          - name: kumi-ai-worker
+            context: .
+            dockerfile: deploy/ai-worker/Dockerfile
+          - name: kumi-ai-egress
+            context: deploy/ai-worker/egress-proxy
+            dockerfile: deploy/ai-worker/egress-proxy/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 建置參數：值在 verify 檢查過格式。backup 的基底從 compose.yaml 的 x-postgres-image 讀（和 scripts/ops/lib.sh 同一個寫法）。
+      - name: 建置參數
+        id: args
+        env:
+          IMAGE_NAME: ${{ matrix.name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          SOURCE_DATE: ${{ needs.verify.outputs.source_date }}
+        run: |
+          set -euo pipefail
+          args=""
+          case "$IMAGE_NAME" in
+            kumi-api)
+              args="KUMI_BUILD=release
+          KUMI_SOURCE_COMMIT=${COMMIT}
+          KUMI_SOURCE_DATE=${SOURCE_DATE}
+          KUMI_SOURCE_DIRTY=false"
+              ;;
+            kumi-backup)
+              line="$(grep -m 1 -E '^x-postgres-image:' compose.yaml || true)"
+              postgres_image="${line##* }"
+              [[ "$postgres_image" =~ ^postgres:[^@[:space:]]+@sha256:[0-9a-f]{64}$ ]] \
+                || { echo "::error::compose.yaml 的 x-postgres-image 格式不對。"; exit 1; }
+              args="POSTGRES_IMAGE=${postgres_image}"
+              ;;
+          esac
+          {
+            echo "build_args<<ARGS_EOF"
+            echo "$args"
+            echo "ARGS_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 建置並推送
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ needs.verify.outputs.registry }}/${{ matrix.name }}:${{ needs.verify.outputs.version }}
+          build-args: ${{ steps.args.outputs.build_args }}
+          # 證明交給下面的 attest-build-provenance；不讓映像檔的 index 多出 unknown/unknown 的項目。
+          provenance: false
+          sbom: false
+          # 授權：Kumi License 不在 SPDX 清單裡，用 SPDX 的自訂參照 LicenseRef-Kumi（內容是 repo 根目錄的 LICENSE）。
+          labels: |
+            org.opencontainers.image.title=${{ matrix.name }}
+            org.opencontainers.image.version=${{ needs.verify.outputs.version }}
+            org.opencontainers.image.revision=${{ needs.verify.outputs.commit }}
+            org.opencontainers.image.created=${{ needs.verify.outputs.source_date }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=LicenseRef-Kumi
+
+      - name: 建置來源證明
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ needs.verify.outputs.registry }}/${{ matrix.name }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: 存下 digest
+        env:
+          IMAGE_NAME: ${{ matrix.name }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::建置沒有回傳正確的 digest。"; exit 1; }
+          mkdir -p digests
+          printf '%s\n' "$DIGEST" > "digests/${IMAGE_NAME}.digest"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.name }}
+          path: digests/${{ matrix.name }}.digest
+          if-no-files-found: error
+          retention-days: 7
+
+  # 四個映像檔都推好才建 Release。只有這個工作能寫 repo 的內容（Release）。
+  release:
+    needs: [verify, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+
+      - name: 建立 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          MIN_FROM: ${{ needs.verify.outputs.min_from }}
+          REGISTRY: ${{ needs.verify.outputs.registry }}
+        run: |
+          set -euo pipefail
+          bash scripts/release/write-manifest.sh "$VERSION" "$COMMIT" "$MIN_FROM" digests "$REGISTRY" > kumi-release.txt
+          cat kumi-release.txt
+          gh release create "v${VERSION}" --verify-tag \
+            --title "Kumi ${VERSION}" \
+            --notes-file "docs/releases/${VERSION}.md" \
+            kumi-release.txt

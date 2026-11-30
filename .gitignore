@@ -51,6 +51,9 @@ mono_crash.*
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
+# 發行流程的腳本與說明（scripts/release、docs/releases）不是建置輸出。
+!/scripts/release/
+!/docs/releases/
 x64/
 x86/
 [Ww][Ii][Nn]32/

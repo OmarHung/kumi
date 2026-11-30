@@ -243,3 +243,6 @@ export const LazyAiSettingsPage = lazy(() =>
 export const LazyHostAgentsPage = lazy(() =>
   import('../features/host-agents/HostAgentsPage').then((module) => ({ default: module.HostAgentsPage })),
 );
+export const LazySystemVersionPage = lazy(() =>
+  import('../features/system-version/SystemVersionPage').then((module) => ({ default: module.SystemVersionPage })),
+);

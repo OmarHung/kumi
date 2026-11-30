@@ -53,12 +53,12 @@ describe('設定中心：次導覽', () => {
     expect(within(nav).queryByRole('link', { name: 'AI 助理主機代理' })).not.toBeInTheDocument();
   });
 
-  it('擁有者五項組織的都有，主機 AI 代理在最後', async () => {
+  it('擁有者五項組織的都有，主機 AI 代理與版本與升級在最後', async () => {
     // Arrange / Act
     const { nav } = await openHubNav(exampleOwner);
 
     // Assert
-    expect(linkNames(nav)).toEqual([...PERSONAL, ...ORGANIZATION, 'AI 助理主機代理']);
+    expect(linkNames(nav)).toEqual([...PERSONAL, ...ORGANIZATION, 'AI 助理主機代理', '版本與升級']);
   });
 
   it('目前所在的那一項標 aria-current="page"，其他都沒有', async () => {

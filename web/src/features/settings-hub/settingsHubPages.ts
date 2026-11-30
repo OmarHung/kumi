@@ -13,7 +13,8 @@ export type SettingsHubPageKey =
   | 'email-settings'
   | 'storage-usage'
   | 'ai-settings'
-  | 'host-agents';
+  | 'host-agents'
+  | 'system-version';
 
 export type SettingsHubAccess = 'everyone' | 'admin' | 'owner';
 
@@ -48,6 +49,7 @@ export const SETTINGS_HUB_PAGES: readonly SettingsHubPage[] = [
   { key: 'storage-usage', path: '/storage-usage', label: '儲存空間', group: 'organization', access: 'admin', variant: 'reading' },
   { key: 'ai-settings', path: '/ai-settings', label: 'AI 助理設定', group: 'organization', access: 'admin', variant: 'reading' },
   { key: 'host-agents', path: '/ai-settings/host', label: 'AI 助理主機代理', group: 'organization', access: 'owner', variant: 'reading' },
+  { key: 'system-version', path: '/system', label: '版本與升級', group: 'organization', access: 'owner', variant: 'reading' },
 ];
 
 /** 說明格式的新增與編輯頁不在設定中心的版面裡（填滿畫面的編輯器），但側欄的「設定」照樣是目前所在。 */
@@ -55,7 +57,7 @@ const DESCRIPTION_TEMPLATE_EDIT_PREFIX = '/description-templates/';
 
 export function canSeeSettingsHubPage(page: SettingsHubPage, user: SessionUser): boolean {
   if (page.access === 'everyone') return true;
-  // 主機 AI 代理只有組織擁有者管（管理員看不到入口；後端也一律 403）。
+  // 主機 AI 代理與版本升級只有組織擁有者管（管理員看不到入口；後端也一律 403）。
   if (page.access === 'owner') return user.role === 'owner';
   return user.role === 'owner' || user.role === 'admin';
 }

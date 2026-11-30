@@ -32,4 +32,14 @@ public static class ApiErrorCodes
 
     /// <summary>伺服器沒有這個平台的 kumi 執行檔（404）。</summary>
     public const string CliPackageNotFound = "cli.package_not_found";
+
+    // 後台的版本檢查與升級（internal/HANDOFF-server-upgrade.md 第 5.1 節）。
+    public const string SystemOwnerOnly = "system.owner_only";
+    public const string SystemVersionInvalid = "system.version_invalid";
+    public const string SystemUpdaterNotConfigured = "system.updater_not_configured";
+    public const string SystemUpdaterOffline = "system.updater_offline";
+    public const string SystemInstallNotReady = "system.install_not_ready";
+    public const string SystemUpgradeInProgress = "system.upgrade_in_progress";
+    public const string SystemReleaseUnknown = "system.release_unknown";
+    public const string SystemUpgradeAlreadyStarted = "system.upgrade_already_started";
 }
