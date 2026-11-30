@@ -7,6 +7,7 @@ import { PageBar } from '../../components/PageBar/PageBar';
 import { PageLayout } from '../../components/PageLayout/PageLayout';
 import { validateDraft } from '../../domain/settingsValidation';
 import { useArrivalNotice } from '../../lib/useArrivalNotice';
+import { useIsCompact } from '../../lib/useMediaQuery';
 import { ArchivedNotice } from '../projects/ArchivedNotice';
 import { useProjectPageLink } from '../projects/projectViewPreference';
 import { changeSetsPath, settingsPlaceOf, type SettingsSection } from '../work-items/itemLinks';
@@ -38,10 +39,15 @@ interface SettingsBarProps {
  * 頁面的標題（h1）是「設定」；分頁標題帶上區塊（documentTitle），瀏覽紀錄與好幾個分頁才分得出是哪一區（docs/DESIGN.md 8.3）。
  */
 function SettingsBar({ detail, section, headingRef, unsentChangeCount, onImported }: SettingsBarProps) {
-  const actions = (
+  const isCompact = useIsCompact();
+  const changeSets = changeSetsPath(detail.project.key);
+  // 窄螢幕兩個收成一顆「更多」，頁列的標題才放得下（見 BlueprintFileMenu 的 changeSetsLink）。
+  const actions = isCompact ? (
+    <BlueprintFileMenu detail={detail} changeSetsLink={changeSets} unsentChangeCount={unsentChangeCount} onImported={onImported} />
+  ) : (
     <>
       <BlueprintFileMenu detail={detail} unsentChangeCount={unsentChangeCount} onImported={onImported} />
-      <Link to={changeSetsPath(detail.project.key)} className={buttonClassName('secondary')}>
+      <Link to={changeSets} className={buttonClassName('secondary')}>
         所有變更集
       </Link>
     </>

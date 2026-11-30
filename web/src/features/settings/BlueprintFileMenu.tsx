@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { blueprintExportUrl } from '../../api/projects';
 import type { ProjectDetail } from '../../api/types';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
+import { IconButton } from '../../components/IconButton/IconButton';
 import { Menu, type MenuItem } from '../../components/Menu/Menu';
 import { downloadFromUrl } from '../blueprint-file/downloadFromUrl';
 import { ImportBlueprintDialog } from './ImportBlueprintDialog';
@@ -25,6 +27,11 @@ function menuItems(detail: ProjectDetail, onImport: () => void): readonly MenuIt
 
 interface BlueprintFileMenuProps {
   readonly detail: ProjectDetail;
+  /**
+   * 窄螢幕：「所有變更集」也收進來，觸發鈕換成「更多」圖示鈕。
+   * 兩顆有字的按鈕在 390px 把頁列的標題擠成「設..」（2026-11-30 實測），收成一顆圖示鈕標題才放得下。
+   */
+  readonly changeSetsLink?: string;
   /** 設定頁草稿裡還沒送出的修改有幾項（匯入對話框要提醒這些不會一起送）。 */
   readonly unsentChangeCount: number;
   readonly onImported: (changeSetNumber: number) => void;
@@ -34,22 +41,34 @@ interface BlueprintFileMenuProps {
  * 設定頁頁列的「藍圖檔」：匯出（YAML、JSON，和 `kumi blueprint export` 同一份格式，可以再匯入）與從藍圖檔匯入。
  * 沒有任何一項（沒有對應的權限）時不畫。
  */
-export function BlueprintFileMenu({ detail, unsentChangeCount, onImported }: BlueprintFileMenuProps) {
+export function BlueprintFileMenu({ detail, changeSetsLink, unsentChangeCount, onImported }: BlueprintFileMenuProps) {
   const [isImporting, setIsImporting] = useState(false);
-  const items = menuItems(detail, () => { setIsImporting(true); });
+  const navigate = useNavigate();
+  const fileItems = menuItems(detail, () => { setIsImporting(true); });
+  const items: readonly MenuItem[] =
+    changeSetsLink === undefined
+      ? fileItems
+      : [
+          { key: 'changesets', label: '所有變更集', icon: 'table', onSelect: () => { void navigate(changeSetsLink); } },
+          ...fileItems.map((item, index) => (index === 0 ? { ...item, startsGroup: true } : item)),
+        ];
   if (items.length === 0) return null;
   return (
     <>
       <Menu
-        menuLabel="藍圖檔"
+        menuLabel={changeSetsLink === undefined ? '藍圖檔' : '設定的更多動作'}
         align="end"
         items={items}
-        renderTrigger={(trigger) => (
-          <Button {...trigger}>
-            藍圖檔
-            <Icon name="chevronDown" />
-          </Button>
-        )}
+        renderTrigger={(trigger) =>
+          changeSetsLink === undefined ? (
+            <Button {...trigger}>
+              藍圖檔
+              <Icon name="chevronDown" />
+            </Button>
+          ) : (
+            <IconButton {...trigger} icon="more" label="設定的更多動作" />
+          )
+        }
       />
       {isImporting && (
         <ImportBlueprintDialog

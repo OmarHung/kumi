@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { failure, signedInAs } from '../../test/api';
 import { serveBlueprintImport } from '../../test/blueprintImport';
 import { makeChangeSet, makeChangeSetDetail, serveChangeSet, serveChangeSets } from '../../test/changesets';
@@ -315,5 +315,36 @@ describe('設定頁：從藍圖檔匯入', () => {
     const alert = await within(dialog).findByRole('alert');
     expect(within(alert).getByText('整份檔案')).toBeInTheDocument();
     expect(alert).toHaveTextContent('文件是空的。');
+  });
+});
+
+describe('設定頁：窄螢幕的頁列', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('「藍圖檔」與「所有變更集」收成一顆「更多」，所有變更集在選單裡、點了導到變更集清單', async () => {
+    // Arrange：兩顆有字的按鈕在 390px 會把標題擠成「設..」。
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 48rem)',
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const view = renderSettings();
+    const trigger = await screen.findByRole('button', { name: '設定的更多動作' });
+
+    // Act
+    await view.user.click(trigger);
+    const menu = await screen.findByRole('menu', { name: '設定的更多動作' });
+    const labels = within(menu).getAllByRole('menuitem').map((item) => item.textContent);
+    await view.user.click(within(menu).getByRole('menuitem', { name: '所有變更集' }));
+
+    // Assert
+    expect(labels).toEqual(['所有變更集', '匯出 YAML', '匯出 JSON', '從藍圖檔匯入…']);
+    expect(screen.queryByRole('link', { name: '所有變更集' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(currentPath(view.router)).toBe('/projects/SMK/changesets');
+    });
   });
 });
