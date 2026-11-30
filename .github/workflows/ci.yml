@@ -64,6 +64,10 @@ jobs:
       - name: 更新程式的測試
         run: bash scripts/ops/tests/updater-test.sh
 
+      # 維運腳本共用的 compose()：有主機自己的 compose.override.yaml 時一起讀。
+      - name: 維運腳本的 compose 測試
+        run: bash scripts/ops/tests/lib-compose-test.sh
+
       # 發行腳本（write-manifest.sh、prepare.sh）的測試：純 shell，不需要網路。
       - name: 發行腳本的測試
         run: bash scripts/release/tests/release-test.sh

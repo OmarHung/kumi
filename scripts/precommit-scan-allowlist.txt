@@ -19,6 +19,7 @@ docs/DEPLOYMENT.md                          private-ip       10\.0\.0\.0
 docs/OPERATIONS.md                          internal-host    docker\.internal
 docs/OPERATIONS.md                          volumes-path     [/]Volumes[/]
 docs/deployment/vm.md                       private-ip       172\.30\.0\.\d{1,3}
+deploy/host/compose.override.example.yaml   private-ip       172\.30\.0\.[01]
 src/PmTool.Api/Security/ProxySettings.cs    private-ip       10\.0\.0\.[01]
 docs/CLI.md                                 url-credential   :\/\/帳號:密碼@
 src/PmTool.Cli/Settings/Credentials.cs      url-credential   :\/\/帳號:密碼@

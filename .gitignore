@@ -528,3 +528,6 @@ monday-import-report*.json
 
 # 不公開的開發紀錄（交接文件、規劃書、審查報告）是另一個私人的 repo，clone 在這裡；見 CLAUDE.md。
 /internal
+
+# 主機自己的 compose 覆寫檔（反向代理、對外網址這類只屬於那台主機的設定），見 docs/deployment/releases.md 第 9.4 節。
+/compose.override.yaml

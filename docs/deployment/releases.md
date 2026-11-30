@@ -78,6 +78,12 @@ bash scripts/ops/deploy-local.sh --no-build
 
 `prefetch` 從這一版的 `kumi-release.txt` 取得 digest、驗過之後拉下四個映像檔，標成 compose 用的名字；`--no-build` 讓 `deploy-local.sh` 照常備份、遷移、啟動、等就緒，但不建置。要用一鍵升級再照 `docs/OPERATIONS.md` 第 21 節裝更新程式。
 
+**放在反向代理後面的主機**（主機上的 nginx 或 Caddy 做 HTTPS，轉到 `127.0.0.1:<PMTOOL_PORT>`）：`compose.yaml` 是給一台主機自用的，對外網址、HTTPS、信任的代理這些設定放在安裝目錄的 `compose.override.yaml`（從 `deploy/host/compose.override.example.yaml` 複製來改）。`scripts/ops/` 的腳本有這個檔案時一律在 `compose.yaml` 之後讀它（`lib.sh` 的 `compose()`），它不進版控，一鍵升級切到新的標籤時留著。連接埠、api 與備份的記憶體上限、附件與備份的資料夾照舊用 `.env`（`PMTOOL_PORT`、`API_MEM_LIMIT`、`BACKUP_MEM_LIMIT`、`ATTACHMENTS_DIR`、`BACKUP_DIR`）。
+
+- 專案名稱不是 `pm-tool` 時（例如從舊的安裝換過來、要沿用原本的資料卷），每個指令前面都要帶 `COMPOSE_PROJECT_NAME=<名稱>`；更新程式裝成服務時會把它寫進服務的設定（`updater.sh install` 時帶著它）。資料庫的資料卷名稱是 `<專案名稱>_db-data`。
+- 第一個擁有者已經建好的資料庫，`BOOTSTRAP_ADMIN_PASSWORD` 只是讓 compose 過得了必填的檢查（遷移時看到已經有帳號就什麼都不做），填一個隨機的值就好。
+- 改了覆寫檔要再跑一次 `bash scripts/ops/deploy-local.sh --no-build` 才生效。
+
 ### 9.5 一鍵升級與限制
 
 - 升級由組織擁有者在後台「版本與升級」按下，主機上的更新程式執行：先備份、拉映像檔、換版、部署，失敗就退回程式（資料不自動還原）。步驟、狀態與出問題怎麼辦都在 `docs/OPERATIONS.md` 第 21 節。

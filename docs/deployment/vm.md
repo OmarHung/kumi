@@ -4,7 +4,7 @@
 
 ### 3.3 VM 加 docker compose 加反向代理
 
-VM 上另外寫一份 compose（不是 repo 裡的 `compose.yaml`，那份是本機自用的，自己帶資料庫、只綁 127.0.0.1）。
+VM 上另外寫一份 compose（不是 repo 裡的 `compose.yaml`，那份是本機自用的，自己帶資料庫、只綁 127.0.0.1）。要用後台的一鍵升級時不照這一節：改用 `docs/deployment/releases.md` 第 9.4 節的「從發行版安裝」，資料庫跟著 compose 放在同一台主機，反向代理的設定寫在 `compose.override.yaml`（Cloud SQL 這類外部資料庫的部署沒有一鍵升級）。
 
 目錄（`chmod 700`）：
 

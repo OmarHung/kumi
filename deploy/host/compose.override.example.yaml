@@ -1,0 +1,31 @@
+# 放在反向代理（主機上的 nginx、Caddy）後面、從發行版安裝的主機用的覆寫檔範例。
+# 複製成安裝目錄（repo 根目錄）的 compose.override.yaml 再改：scripts/ops/ 的腳本（deploy-local.sh、備份、還原、
+# 更新程式）有這個檔案時，會在 compose.yaml 之後一起讀它，後讀的蓋過前面的。它不進版控（.gitignore），
+# 一鍵升級切到新的標籤時留著。見 docs/deployment/releases.md 第 9.4 節。
+#
+# 連接埠、記憶體上限（api、備份）、附件與備份的資料夾用 .env 設（PMTOOL_PORT、API_MEM_LIMIT、BACKUP_MEM_LIMIT、
+# ATTACHMENTS_DIR、BACKUP_DIR），這裡只放 .env 設不到的。
+
+services:
+  api:
+    environment:
+      # 使用者用 https 連進來；Cookie 換成 __Host- 開頭、只走 HTTPS。
+      Security__RequireHttps: "true"
+      # 對外的網址（不含 https://）：OAuth、MCP 的網址與 AI 供應商看到的來源都用它。
+      Security__PublicHost: kumi.example.com
+      # 主機的代理連 127.0.0.1:<PMTOOL_PORT>，經過 docker-proxy 進來，api 看到的來源是 compose 網路的閘道。
+      # 只信任這一個位址帶來的 X-Forwarded-For，閘道要和下面固定的子網段一致。
+      ForwardedHeaders__Enabled: "true"
+      ForwardedHeaders__KnownProxies__0: 172.30.0.1
+
+  # 和別的服務共用、記憶體小的主機：資料庫也設上限（compose.yaml 只替 api 與備份設了）。
+  db:
+    mem_limit: 256m
+
+networks:
+  default:
+    ipam:
+      config:
+        # 固定子網段，閘道才固定是上面信任的那一個。挑主機上沒在用的（docker network inspect 看現有的）。
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1

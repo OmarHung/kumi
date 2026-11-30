@@ -115,9 +115,15 @@ compose() {
     KUMI_DEPLOYED_AT="$(current_deployed_at)"
     export KUMI_DEPLOYED_AT
   fi
+  # 主機自己的覆寫檔（不進版控）：放在反向代理後面的主機要的設定（對外網址、HTTPS、信任的代理、固定的子網段、
+  # 比較小的記憶體上限）寫在這裡。一鍵升級切到新的標籤時它留著，新版的 compose.yaml 照樣疊上它。
+  local files=(--file "$ROOT/compose.yaml")
+  if [[ -f "$ROOT/compose.override.yaml" ]]; then
+    files+=(--file "$ROOT/compose.override.yaml")
+  fi
   docker compose \
     --project-directory "$ROOT" \
-    --file "$ROOT/compose.yaml" \
+    "${files[@]}" \
     --project-name "$PROJECT" \
     --env-file "$ENV_FILE" \
     "$@"
