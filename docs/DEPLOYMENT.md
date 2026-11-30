@@ -344,6 +344,9 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 | `Cluster__Signals__Enabled` | `true` | api 程序之間用 PostgreSQL 的 `LISTEN/NOTIFY` 互相通知（第 1.10 節）。每個程序多一條資料庫連線；連線池的代理不能轉 `LISTEN` 時關掉。 |
 | `Cli__PackagesPath` | `/app/cli` | 放 kumi 執行檔的資料夾（第 1.11 節）。資料夾不存在或是空的，就是不提供下載。 |
 | `Ai__AllowPrivateEndpoints` | `false` | 組織的 AI 連線（OpenAI 相容端點）能不能連到私有網段、本機與 link-local 的位址（第 1.8 節）。自架的模型服務在內網時才打開；成員自己的 AI 帳號不受影響，一律不准。 |
+| `Updates__CheckEnabled` | `true` | 要不要每 12 小時問 GitHub Releases 有沒有新版（網頁的「版本與升級」）。不帶任何使用者或組織的資料；關掉時網頁不能一鍵升級。 |
+| `Updates__DeployedAt` | 無 | 這一版部署的時間（ISO 8601，例如 `2026-11-30T07:40:00Z`），網頁顯示成「更新時間」。本機的 `deploy-local.sh` 會自己帶；Cloud Run 要的話每次部署加 `--update-env-vars Updates__DeployedAt=$(date -u +%Y-%m-%dT%H:%M:%SZ)`，沒設時顯示「不明」。格式不對啟動失敗。 |
+| `Updates__UpdaterToken` | 無 | 主機更新程式的機器憑證（`kup_` 開頭）。只有用 `scripts/ops/updater.sh` 一鍵升級的安裝才設（`docs/OPERATIONS.md` 第 21 節）；雲端不用。 |
 | `TZ` | UTC | 只影響記錄裡的時間，例如 `Asia/Taipei`。 |
 
 - 設定不合規定時，啟動直接失敗，訊息說得出是哪個設定。例如打開了 `ForwardedHeaders__Enabled` 卻沒有任何信任的代理、網段格式錯、憑證讀不到或密碼錯、角色名稱不合規定、`DataProtection__RequireCertificate=true` 卻沒有憑證、正式環境打開 `Security__RequireHttps` 卻沒有 `Security__PublicHost`、`Attachments__Quota__*` 不是 0 以上的整數。

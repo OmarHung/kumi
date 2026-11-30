@@ -6,7 +6,7 @@ internal sealed record SystemVersionData(CurrentVersionData Current, ReleasesDat
     public static SystemVersionData From(
         ServerBuildInfo build, UpdatesOptions options, ReleaseSnapshot snapshot, UpdaterStatus status) =>
         new(
-            new CurrentVersionData(build.Version.ToString(), build.Commit, build.SourceDate, build.Build, build.IsDirty),
+            new CurrentVersionData(build.Version.ToString(), build.Commit, build.SourceDate, build.Build, build.IsDirty, options.DeployedAt),
             new ReleasesData(
                 options.CheckEnabled,
                 snapshot.CheckedAt,
@@ -24,7 +24,8 @@ internal sealed record SystemVersionData(CurrentVersionData Current, ReleasesDat
         [.. snapshot.Releases.Where(release => release.Parsed > current)];
 }
 
-internal sealed record CurrentVersionData(string Version, string? Commit, string? SourceDate, string Build, bool Dirty);
+/// <param name="UpdatedAt">上一次部署（更新）的時間，見 <see cref="UpdatesOptions.DeployedAt"/>；沒設是 null。</param>
+internal sealed record CurrentVersionData(string Version, string? Commit, string? SourceDate, string Build, bool Dirty, DateTimeOffset? UpdatedAt);
 
 internal sealed record ReleasesData(
     bool CheckEnabled,

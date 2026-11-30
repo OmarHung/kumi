@@ -161,6 +161,9 @@ main() {
 
   # 映像檔在遷移之前已經全部建好（run_migrations），這裡不再建一次：建兩次只是白等，還讓「建置失敗但 api 已經停了」的窗口回來。
   step "啟動（docker compose up --no-build -d）"
+  # 「版本與升級」頁的「更新時間」：換容器的這一刻。每次部署都會換 api 的容器（值變了），重開機、容器自己重啟則不會。
+  export KUMI_DEPLOYED_AT
+  KUMI_DEPLOYED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   compose up --no-build -d || die "docker compose up 失敗（見上面的訊息），服務可能停在一半。修好之後再跑一次這支腳本；資料在部署前的備份裡：${PRE_DEPLOY_BACKUP:-（第一次部署，沒有備份）}"
   # backup 的腳本是從 repo 掛進去的，設定沒變時 up 不會重建它，跑著的迴圈還是舊版的腳本。重新啟動才會換成新版。
   # 它啟動時只檢查一次，最新的排程備份還不到 BACKUP_INTERVAL_HOURS 就不會多做一份。

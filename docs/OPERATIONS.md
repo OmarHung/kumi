@@ -726,7 +726,7 @@ mkdir -m 700 ~/kumi-secrets
 
 1. 網頁「版本與升級」看到新版，讀發行說明，按「升級」。
 2. 更新程式依序做：**preflight**（安裝目錄、說明檔、版本、`min_from`）→ **backup**（`pre-upgrade` 備份，失敗就什麼都不動）→ **fetch**（抓標籤）→ **pull**（先把目前的映像檔另外標成 `<名稱>:kumi-rollback`，再用 digest 拉）→ **switch**（`git checkout --detach`、把映像檔標成 compose 用的名字）→ **deploy**（新版的 `deploy-local.sh --no-build`：遷移、換容器、等就緒）→ **verify**（api 回報的版本要等於目標，最多等 60 秒）。
-3. 做完（不管成敗）更新程式的程序就結束，由 launchd／systemd 換成新版的腳本重啟。api 會在升級中短暫不能用（遷移與換容器的幾十秒到一兩分鐘）。
+3. 做完（不管成敗）更新程式的程序就結束，由 launchd／systemd 換成新版的腳本重啟。網頁「目前的版本」的**更新時間**是 `deploy-local.sh` 換容器的那一刻（它匯出 `KUMI_DEPLOYED_AT`，api 讀 `Updates__DeployedAt`），所以手動跑 `deploy-local.sh` 也會更新它，重開機或容器自己重啟則不會；其他腳本（例如 `restore.sh`）換容器時沿用原本的值。api 會在升級中短暫不能用（遷移與換容器的幾十秒到一兩分鐘）。
 4. 不經網頁也能升：`bash scripts/ops/updater.sh upgrade 0.2.0`，流程一樣，但有人在場，所以不受下面「網頁的要求才有的限制」約束。
 
 **網頁的要求才有的限制**（被擋下的要求只用心跳報一次 `rejected`，不改狀態檔，網頁上看得到原因）：

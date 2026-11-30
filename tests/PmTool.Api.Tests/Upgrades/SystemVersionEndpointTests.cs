@@ -52,8 +52,24 @@ public sealed class SystemVersionEndpointTests
             Assert.That(data["current"]!["version"]!.GetValue<string>(), Is.EqualTo("0.1.0"));
             Assert.That(data["current"]!["build"]!.GetValue<string>(), Is.EqualTo("local"));
             Assert.That(data["current"]!["dirty"]!.GetValue<bool>(), Is.False);
+            Assert.That(data["current"]!["updatedAt"], Is.Null);
             Assert.That(response.Headers.CacheControl?.NoStore, Is.True);
         }
+    }
+
+    [Test]
+    public async Task Get_DeployedAtSet_ReturnsItAsTheUpdateTimeInUtc()
+    {
+        // Arrange：deploy-local.sh 部署時把當下的時間交給 api（Updates:DeployedAt）
+        using var factory = CreateFactory(deployedAt: "2026-11-30T15:40:00+08:00");
+        using var client = await OwnerAsync(factory);
+
+        // Act
+        using var response = await client.GetAsync(VersionRoute);
+        var current = (await DataAsync(response))["current"]!;
+
+        // Assert
+        Assert.That(current["updatedAt"]!.GetValue<DateTimeOffset>(), Is.EqualTo(new DateTimeOffset(2026, 11, 30, 7, 40, 0, TimeSpan.Zero)));
     }
 
     [Test]

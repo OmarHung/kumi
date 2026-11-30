@@ -19,6 +19,8 @@ export interface CurrentVersion {
   readonly build: BuildKind;
   /** 建置時工作目錄有未提交的修改。 */
   readonly dirty: boolean;
+  /** 上一次部署（更新）的時間：deploy-local.sh 換容器的那一刻，重開機不會改到它。沒設是 null。 */
+  readonly updatedAt: Instant | null;
 }
 
 export interface ReleaseInfo {

@@ -42,7 +42,7 @@ export function updaterOf(overrides: Partial<UpdaterStatus> = {}): UpdaterStatus
 export function systemVersionOf(overrides: { readonly current?: Partial<SystemVersion['current']>; readonly releases?: Partial<SystemVersion['releases']>; readonly updater?: Partial<UpdaterStatus> } = {}): SystemVersion {
   const newer = [exampleRelease('0.2.0'), exampleRelease('0.1.5', { notes: '修正：範例問題。' })];
   return {
-    current: { version: '0.1.0', commit: COMMIT, sourceDate: '2026-11-20T10:00:00+08:00', build: 'release', dirty: false, ...overrides.current },
+    current: { version: '0.1.0', commit: COMMIT, sourceDate: '2026-11-20T10:00:00+08:00', build: 'release', dirty: false, updatedAt: '2026-11-30T07:40:00Z', ...overrides.current },
     releases: { checkEnabled: true, checkedAt: AT, checkError: null, releasesUrl: 'https://github.com/example/kumi/releases', latest: newer[0] ?? null, newer, ...overrides.releases },
     updater: updaterOf(overrides.updater),
   };

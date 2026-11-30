@@ -19,12 +19,18 @@ internal static class UpgradeTestApi
     public const string UpgradeRoute = "/v1/system/upgrade";
 
     public static ApiFactory CreateFactory(
-        bool withToken = true, FakeFeedHandler? feed = null, CapturingLoggerProvider? logs = null, Action<IServiceCollection>? configure = null)
+        bool withToken = true, FakeFeedHandler? feed = null, CapturingLoggerProvider? logs = null, Action<IServiceCollection>? configure = null,
+        string? deployedAt = null)
     {
         var settings = new Dictionary<string, string?>();
         if (withToken)
         {
             settings[UpdatesOptions.UpdaterTokenSetting] = UpdaterToken;
+        }
+
+        if (deployedAt is not null)
+        {
+            settings[UpdatesOptions.DeployedAtSetting] = deployedAt;
         }
 
         if (feed is not null)

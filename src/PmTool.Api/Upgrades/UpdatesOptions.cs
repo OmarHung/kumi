@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using PmTool.Api.Composition;
 
@@ -8,7 +9,12 @@ namespace PmTool.Api.Upgrades;
 /// 設定錯了要在部署時就知道，不要等到第一次檢查才發現，也不要默默當成預設值。
 /// </summary>
 /// <param name="UpdaterToken">null 是沒設：更新程式的端點回 404，網頁說「沒有設定」。</param>
-public sealed partial record UpdatesOptions(bool CheckEnabled, string Repository, Uri ApiBaseUrl, string? UpdaterToken)
+/// <param name="DeployedAt">
+/// 上一次部署（更新）的時間，UTC；null 是沒設。由 scripts/ops/deploy-local.sh 在換容器之前交給 api（一鍵升級最後也是跑它），
+/// 所以重開機、容器自己重啟都不會改到它；網頁的「更新時間」。
+/// </param>
+public sealed partial record UpdatesOptions(
+    bool CheckEnabled, string Repository, Uri ApiBaseUrl, string? UpdaterToken, DateTimeOffset? DeployedAt = null)
 {
     public const string CheckEnabledSetting = "Updates:CheckEnabled";
 
@@ -17,6 +23,8 @@ public sealed partial record UpdatesOptions(bool CheckEnabled, string Repository
     public const string ApiBaseUrlSetting = "Updates:ApiBaseUrl";
 
     public const string UpdaterTokenSetting = "Updates:UpdaterToken";
+
+    public const string DeployedAtSetting = "Updates:DeployedAt";
 
     private const string DefaultRepository = "OmarHung/kumi";
 
@@ -60,6 +68,25 @@ public sealed partial record UpdatesOptions(bool CheckEnabled, string Repository
             SettingValues.ReadFlag(configuration, CheckEnabledSetting, defaultValue: true),
             repository,
             baseUrl,
-            token);
+            token,
+            ReadDeployedAt(configuration));
+    }
+
+    private static DateTimeOffset? ReadDeployedAt(IConfiguration configuration)
+    {
+        var text = SettingValues.ReadText(configuration, DeployedAtSetting);
+        if (text is null)
+        {
+            return null;
+        }
+
+        // 只收 ISO 8601 的日期時間（腳本寫的是 date -u +%Y-%m-%dT%H:%M:%SZ）；沒帶時區的當成 UTC。
+        if (!text.Contains('T', StringComparison.Ordinal)
+            || !DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var deployedAt))
+        {
+            throw new InvalidOperationException($"{DeployedAtSetting} 要是 ISO 8601 的日期時間（例如 2026-11-30T07:40:00Z），現在是「{text}」。");
+        }
+
+        return deployedAt;
     }
 }

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { formatInstant } from '../../domain/time';
 import { signedInAs } from '../../test/api';
 import { exampleMember, exampleOwner } from '../../test/fixtures';
 import { renderApp } from '../../test/renderApp';
@@ -64,35 +65,37 @@ describe('版本與升級：誰看得到', () => {
 });
 
 describe('版本與升級：目前的版本', () => {
-  it('發行版：版本號、前 7 碼提交、日期', async () => {
+  it('發行版：版本號與更新時間，不顯示提交、建置', async () => {
     // Arrange / Act
-    await openSystemVersion();
+    await openSystemVersion(systemVersionOf({ current: { updatedAt: '2026-11-30T07:40:00Z' } }));
 
     // Assert
     const region = screen.getByRole('region', { name: '目前的版本' });
     expect(within(region).getByText('Kumi 0.1.0')).toBeInTheDocument();
-    expect(within(region).getByText('發行版')).toBeInTheDocument();
-    expect(within(region).getByText(COMMIT.slice(0, 7))).toBeInTheDocument();
-    expect(within(region).queryByText(COMMIT)).not.toBeInTheDocument();
-    expect(within(region).queryByText('有未提交的修改')).not.toBeInTheDocument();
+    expect(within(region).getByText('更新時間')).toBeInTheDocument();
+    expect(within(region).getByText(formatInstant('2026-11-30T07:40:00Z'))).toBeInTheDocument();
+    expect(within(region).queryByText(COMMIT.slice(0, 7))).not.toBeInTheDocument();
+    expect(within(region).queryByText('提交')).not.toBeInTheDocument();
+    expect(within(region).queryByText('建置')).not.toBeInTheDocument();
+    expect(within(region).queryByText(/本機建置/)).not.toBeInTheDocument();
   });
 
-  it('本機建置有未提交的修改：標出來', async () => {
+  it('本機建置：版本號下面一行說明；有未提交的修改也寫出來', async () => {
     // Arrange / Act
     await openSystemVersion(systemVersionOf({ current: { build: 'local', dirty: true } }));
 
     // Assert
     const region = screen.getByRole('region', { name: '目前的版本' });
-    expect(within(region).getByText('本機建置')).toBeInTheDocument();
-    expect(within(region).getByText('有未提交的修改')).toBeInTheDocument();
+    expect(within(region).getByText(/本機建置/)).toBeInTheDocument();
+    expect(within(region).getByText(/有未提交的修改/)).toBeInTheDocument();
   });
 
-  it('沒有提交與日期：寫「不明」', async () => {
+  it('沒有更新時間：寫「不明」', async () => {
     // Arrange / Act
-    await openSystemVersion(systemVersionOf({ current: { commit: null, sourceDate: null } }));
+    await openSystemVersion(systemVersionOf({ current: { updatedAt: null } }));
 
     // Assert
-    expect(within(screen.getByRole('region', { name: '目前的版本' })).getAllByText('不明')).toHaveLength(2);
+    expect(within(screen.getByRole('region', { name: '目前的版本' })).getByText('不明')).toBeInTheDocument();
   });
 });
 

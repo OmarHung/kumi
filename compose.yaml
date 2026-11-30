@@ -120,6 +120,8 @@ services:
       Updates__Repository: ${UPDATES_REPOSITORY:-OmarHung/kumi}
       # 演練時指到假的伺服器；平常不用設。
       Updates__ApiBaseUrl: ${UPDATES_API_BASE_URL:-https://api.github.com}
+      # 網頁的「更新時間」：scripts/ops/deploy-local.sh 換容器之前匯出當下的時間（UTC）。直接 docker compose up 時是空的，網頁顯示「不明」。
+      Updates__DeployedAt: ${KUMI_DEPLOYED_AT:-}
     volumes:
       # 和資料庫的資料卷一樣不放在 Docker 的資料卷裡：docker compose down -v 刪不到它。
       - ${ATTACHMENTS_DIR:-./data/attachments}:/data/attachments

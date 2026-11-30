@@ -72,9 +72,3 @@ export function runErrorText(code: string): string {
 export const STALLED_UPDATER_TEXT = '主機更新程式沒有回應：這次升級可能卡住了。到主機執行 bash scripts/ops/updater.sh status 查看。';
 export const VOIDED_REQUEST_TEXT = '主機沒有接手這次升級（逾時作廢）。確認主機的更新程式在跑，再重新送出。';
 export const WATCH_TIMEOUT_TEXT = '沒有收到結果，請到主機執行 bash scripts/ops/updater.sh status 查看。';
-
-export const SHORT_COMMIT_LENGTH = 7;
-
-export function shortCommit(commit: string): string {
-  return commit.slice(0, SHORT_COMMIT_LENGTH);
-}

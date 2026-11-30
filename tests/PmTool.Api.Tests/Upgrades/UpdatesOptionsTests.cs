@@ -25,6 +25,7 @@ public sealed class UpdatesOptionsTests
             Assert.That(options.Repository, Is.EqualTo("OmarHung/kumi"));
             Assert.That(options.ApiBaseUrl.AbsoluteUri, Is.EqualTo("https://api.github.com/"));
             Assert.That(options.UpdaterToken, Is.Null);
+            Assert.That(options.DeployedAt, Is.Null);
             Assert.That(options.ReleasesPageUrl, Is.EqualTo("https://github.com/OmarHung/kumi/releases"));
         }
     }
@@ -48,6 +49,28 @@ public sealed class UpdatesOptionsTests
             Assert.That(options.UpdaterToken, Is.EqualTo(ValidToken));
         }
     }
+
+    [TestCase("2026-11-30T15:40:00+08:00")]
+    [TestCase("2026-11-30T07:40:00Z")]
+    public void Read_DeployedAt_IsKeptInUtc(string value)
+    {
+        // Act
+        var options = UpdatesOptions.Read(Config((UpdatesOptions.DeployedAtSetting, value)));
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(options.DeployedAt, Is.EqualTo(new DateTimeOffset(2026, 11, 30, 7, 40, 0, TimeSpan.Zero)));
+            Assert.That(options.DeployedAt!.Value.Offset, Is.EqualTo(TimeSpan.Zero));
+        }
+    }
+
+    [TestCase("yesterday")]
+    [TestCase("2026-13-01T00:00:00Z")]
+    [TestCase("1700000000")]
+    public void Read_BadDeployedAt_Throws(string value) =>
+        Assert.That(() => UpdatesOptions.Read(Config((UpdatesOptions.DeployedAtSetting, value))),
+            Throws.InvalidOperationException.With.Message.Contains(UpdatesOptions.DeployedAtSetting));
 
     [TestCase("no-slash")]
     [TestCase("a/b/c")]

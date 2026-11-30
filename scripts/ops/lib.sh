@@ -97,7 +97,24 @@ env_get() {
   printf '%s' "${value:-$default}"
 }
 
+readonly DEPLOYED_AT_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+
+# 正在跑的 api 容器上的「更新時間」（compose.yaml 的 Updates__DeployedAt）；沒有或格式不對是空的。
+current_deployed_at() {
+  local value
+  value="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "${PROJECT}-api-1" 2>/dev/null |
+    sed -n 's/^Updates__DeployedAt=//p' | head -n 1)"
+  [[ "$value" =~ $DEPLOYED_AT_PATTERN ]] && printf '%s' "$value"
+  return 0
+}
+
 compose() {
+  # 只有 deploy-local.sh 會設新的更新時間；其他會換 api 容器的（例如 restore.sh 的 up）沿用現在的，
+  # 不然值變成空的，網頁的「更新時間」就成了「不明」。
+  if [[ -z "${KUMI_DEPLOYED_AT+set}" ]]; then
+    KUMI_DEPLOYED_AT="$(current_deployed_at)"
+    export KUMI_DEPLOYED_AT
+  fi
   docker compose \
     --project-directory "$ROOT" \
     --file "$ROOT/compose.yaml" \

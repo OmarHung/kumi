@@ -18,6 +18,7 @@ public sealed class UpgradeRegistrationTests
     [TestCase(UpdatesOptions.ApiBaseUrlSetting, "ftp://example.test")]
     [TestCase(UpdatesOptions.UpdaterTokenSetting, "kup_too-short")]
     [TestCase(UpdatesOptions.CheckEnabledSetting, "perhaps")]
+    [TestCase(UpdatesOptions.DeployedAtSetting, "yesterday")]
     public void Startup_BadUpdatesSetting_FailsTheHostStart(string key, string value)
     {
         // Arrange
