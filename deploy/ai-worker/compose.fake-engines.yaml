@@ -1,7 +1,7 @@
 # 演練用的覆寫檔：把假引擎（deploy/ai-worker/fake-engines）掛進 ai-worker，不用真的登入供應商、不花任何額度。
 # 假引擎真的用工作的權杖打 /mcp，再依提示的關鍵字（藍圖、讀、搜尋、提出、慢一點）呼叫工具。只給測試與演練，不要用在正式環境。
 #
-#   COMPOSE_PROJECT_NAME=pmtool-aiw docker compose --env-file <演練的 env> \
+#   COMPOSE_PROJECT_NAME=kumi-aiw docker compose --env-file <演練的 env> \
 #     -f compose.yaml -f deploy/ai-worker/compose.fake-engines.yaml --profile ai-worker up -d --build ai-worker
 #
 # 假引擎的起始登入狀態：FAKE_CLAUDE_AUTH／FAKE_CODEX_AUTH（api、subscription、none，預設 none）；

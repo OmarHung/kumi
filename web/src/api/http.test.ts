@@ -43,7 +43,7 @@ describe('apiRequest', () => {
     const seen = vi.fn<(csrf: string | null, credentials: RequestCredentials) => void>();
     server.use(
       http.get('/v1/projects', ({ request }) => {
-        seen(request.headers.get('X-PmTool-Csrf'), request.credentials);
+        seen(request.headers.get('X-Kumi-Csrf'), request.credentials);
         return HttpResponse.json({ success: true, data: [], error: null });
       }),
     );

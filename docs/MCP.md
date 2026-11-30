@@ -35,7 +35,7 @@ codex mcp login kumi
 到網頁「設定 → 命令列與整合」的「存取權杖」建一把權杖（範圍只勾要用的），用標頭帶：
 
 ```bash
-claude mcp add --transport http kumi https://pm.example.com/mcp --header "Authorization: Bearer pmt_…"
+claude mcp add --transport http kumi https://pm.example.com/mcp --header "Authorization: Bearer kmt_…"
 ```
 
 ## 在網頁的 AI 助理裡用（本機代理）

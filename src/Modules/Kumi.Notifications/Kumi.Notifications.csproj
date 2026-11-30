@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Kumi.Http\Kumi.Http.csproj" />
+    <ProjectReference Include="..\Kumi.Identity.Contracts\Kumi.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\Kumi.Notifications.Contracts\Kumi.Notifications.Contracts.csproj" />
+    <ProjectReference Include="..\Kumi.Work.Contracts\Kumi.Work.Contracts.csproj" />
+    <InternalsVisibleTo Include="Kumi.Notifications.Tests" />
+  </ItemGroup>
+
+</Project>

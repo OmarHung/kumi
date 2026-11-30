@@ -23,7 +23,7 @@ const RESOURCE_LABELS: Readonly<Record<ChangeResource, string>> = {
 };
 
 /**
- * 文件裡的屬性名稱轉成看得懂的說法（伺服器比對的屬性見 PmTool.Blueprint 的 BlueprintDiffer）。
+ * 文件裡的屬性名稱轉成看得懂的說法（伺服器比對的屬性見 Kumi.Blueprint 的 BlueprintDiffer）。
  * 清單型的（states、options…）在 ORDER_LABELS；有自己句子的（名稱、狀態的類別、欄位的型別與幣別、類型的欄位）在 propertyText。
  */
 const PROPERTY_LABELS: Readonly<Record<string, string>> = {

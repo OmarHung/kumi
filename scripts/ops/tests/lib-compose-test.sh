@@ -37,7 +37,7 @@ run_compose() {
   rm -f "$TMP/args"
   (
     export PATH="$TMP/bin:/usr/bin:/bin"
-    unset COMPOSE_PROJECT_NAME PMTOOL_ENV_FILE KUMI_DEPLOYED_AT
+    unset COMPOSE_PROJECT_NAME KUMI_ENV_FILE KUMI_DEPLOYED_AT
     # shellcheck source=/dev/null
     source "$ROOT_DIR/scripts/ops/lib.sh"
     compose ps

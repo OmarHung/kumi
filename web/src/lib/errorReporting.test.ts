@@ -406,7 +406,7 @@ describe('網頁的錯誤回報：送到伺服器', () => {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'X-PmTool-Csrf': '1',
+        'X-Kumi-Csrf': '1',
       },
       body: JSON.stringify(report),
     });

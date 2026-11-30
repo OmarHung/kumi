@@ -9,7 +9,7 @@ VM 上另外寫一份 compose（不是 repo 裡的 `compose.yaml`，那份是本
 目錄（`chmod 700`）：
 
 ```
-pmtool/
+kumi/
   compose.yaml
   Caddyfile            （或 nginx.conf，第 5 節）
   api.env              （chmod 600，祕密）
@@ -29,15 +29,15 @@ pmtool/
 `api.env`（Cloud SQL 加 proxy）：
 
 ```
-ConnectionStrings__Database=Host=cloudsql-proxy;Port=5432;Database=pmtool;Username=pmtool_app;Password=<密碼>;SSL Mode=Disable
+ConnectionStrings__Database=Host=cloudsql-proxy;Port=5432;Database=kumi;Username=kumi_app;Password=<密碼>;SSL Mode=Disable
 DataProtection__CertificatePassword=<PFX 的密碼>
 ```
 
 `migrate.env`：
 
 ```
-ConnectionStrings__Migrations=Host=cloudsql-proxy;Port=5432;Database=pmtool;Username=pmtool;Password=<密碼>;SSL Mode=Disable
-Database__RuntimeRole=pmtool_app
+ConnectionStrings__Migrations=Host=cloudsql-proxy;Port=5432;Database=kumi;Username=kumi;Password=<密碼>;SSL Mode=Disable
+Database__RuntimeRole=kumi_app
 Bootstrap__OrganizationName=<組織名稱>
 Bootstrap__AdminName=<你的名字>
 Bootstrap__AdminEmail=<你的 Email>
@@ -49,10 +49,10 @@ Bootstrap__AdminPassword=<至少 10 個字元>
 `compose.yaml`：代理與 api 都用固定的 IP，api 才能只信任代理那一個 IP。
 
 ```yaml
-name: pmtool
+name: kumi
 
 x-api: &api
-  image: <區域>-docker.pkg.dev/<專案>/pmtool/api:<TAG>
+  image: <區域>-docker.pkg.dev/<專案>/kumi/api:<TAG>
   env_file: [api.env]
   # 用 Cloud SQL Auth Proxy 才要。其他雲的資料庫直連的話，刪掉這兩行與下面的 cloudsql-proxy 服務。
   depends_on: [cloudsql-proxy]
@@ -303,7 +303,7 @@ server {
 ```
 sudo tee /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh >/dev/null <<'EOF'
 #!/bin/sh
-docker compose -f /<路徑>/pmtool/compose.yaml exec -T proxy nginx -s reload
+docker compose -f /<路徑>/kumi/compose.yaml exec -T proxy nginx -s reload
 EOF
 sudo chmod 755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
 sudo certbot renew --dry-run

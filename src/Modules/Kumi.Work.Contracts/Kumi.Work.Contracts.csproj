@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Kumi.Work</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Kumi.Abstractions\Kumi.Abstractions.csproj" />
+    <ProjectReference Include="..\Kumi.Blueprint\Kumi.Blueprint.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -8,7 +8,7 @@ import { LayersFigure, WaitingMock } from './hybrid/HybridFigures';
 
 /*
  * 混合式：外層階段與里程碑、內層看板。接案專案與客戶維運的狀態與類型名稱照
- * src/Modules/PmTool.Work/Templates/*.blueprint.yaml；改了模板，這裡一起改。
+ * src/Modules/Kumi.Work/Templates/*.blueprint.yaml；改了模板，這裡一起改。
  */
 
 function WhatIs() {

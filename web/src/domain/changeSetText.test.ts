@@ -58,7 +58,7 @@ describe('差異轉成句子', () => {
     expect(describeBlueprintChange(input, context)).toBe(expected);
   });
 
-  // 伺服器比對的每一種資源的屬性（PmTool.Blueprint 的 BlueprintDiffer，對照 project-blueprint.schema.json）。
+  // 伺服器比對的每一種資源的屬性（Kumi.Blueprint 的 BlueprintDiffer，對照 project-blueprint.schema.json）。
   const COMPARED_PROPERTIES: readonly (readonly [ChangeResource, readonly string[]])[] = [
     ['metadata', ['name', 'description', 'basedOn']],
     ['field', ['name', 'type', 'description', 'currency', 'options']],

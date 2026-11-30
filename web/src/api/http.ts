@@ -3,7 +3,7 @@ import { parseEnvelope, type ApiErrorDetail } from './envelope';
 export type { ApiErrorDetail } from './envelope';
 
 /** 後端要求會改資料的請求帶這個標頭；為了簡單，所有請求都帶。 */
-export const CSRF_HEADER = 'X-PmTool-Csrf';
+export const CSRF_HEADER = 'X-Kumi-Csrf';
 
 /** 前端自己產生的錯誤代碼，和後端的代碼分開，避免撞名。 */
 export const ClientErrorCodes = {

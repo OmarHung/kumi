@@ -148,7 +148,7 @@ load_config() {
   TOKEN="$(env_get UPDATER_TOKEN)"
   ALLOW_INSECURE=0
   [[ "$(env_get UPDATER_ALLOW_INSECURE)" != 1 ]] || ALLOW_INSECURE=1
-  API_URL="$(env_get UPDATER_API_URL "http://127.0.0.1:$(env_get PMTOOL_PORT 8080)")"
+  API_URL="$(env_get UPDATER_API_URL "http://127.0.0.1:$(env_get KUMI_PORT 8080)")"
   API_URL="${API_URL%/}"
   BASE_URL="$(env_get UPDATER_RELEASE_BASE_URL "$DEFAULT_RELEASE_BASE_URL")"
   BASE_URL="${BASE_URL%/}"

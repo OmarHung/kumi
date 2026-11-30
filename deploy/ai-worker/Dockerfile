@@ -1,5 +1,5 @@
 # 主機 AI 代理的 worker（internal/HANDOFF-host-agent.md 第 8 節）：kumi host run 加上 Claude Code 與 Codex。
-# 從專案根目錄建置：docker build -f deploy/ai-worker/Dockerfile -t pmtool-aiw .
+# 從專案根目錄建置：docker build -f deploy/ai-worker/Dockerfile -t kumi-aiw .
 # 映像檔裡不放任何憑證：機器憑證（/home/kumi/.kumi-host）與引擎的登入（/home/kumi/engine-claude、/home/kumi/engine-codex）都存在資料卷，由 kumi host pair／login 在主機上產生。
 # 基底映像檔固定到 digest（多平台的 index），標籤只是給人看的；怎麼更新見 docs/DEPLOYMENT.md 第 7 節。
 
@@ -8,18 +8,18 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
-COPY src/PmTool.Cli/PmTool.Cli.csproj src/PmTool.Cli/
-COPY src/Modules/PmTool.Blueprint/PmTool.Blueprint.csproj src/Modules/PmTool.Blueprint/
-RUN dotnet restore src/PmTool.Cli/PmTool.Cli.csproj
+COPY src/Kumi.Cli/Kumi.Cli.csproj src/Kumi.Cli/
+COPY src/Modules/Kumi.Blueprint/Kumi.Blueprint.csproj src/Modules/Kumi.Blueprint/
+RUN dotnet restore src/Kumi.Cli/Kumi.Cli.csproj
 COPY schemas/ schemas/
-# kumi licenses 把這三份內嵌進執行檔（PmTool.Cli.csproj）；少了建置會失敗。
+# kumi licenses 把這三份內嵌進執行檔（Kumi.Cli.csproj）；少了建置會失敗。
 COPY LICENSE NOTICE THIRD-PARTY-NOTICES.txt ./
-# kumi skill install 把 skills/ 內嵌進執行檔（PmTool.Cli.csproj）；少了建置會失敗。
+# kumi skill install 把 skills/ 內嵌進執行檔（Kumi.Cli.csproj）；少了建置會失敗。
 COPY skills/ skills/
-COPY src/PmTool.Cli/ src/PmTool.Cli/
-COPY src/Modules/PmTool.Blueprint/ src/Modules/PmTool.Blueprint/
+COPY src/Kumi.Cli/ src/Kumi.Cli/
+COPY src/Modules/Kumi.Blueprint/ src/Modules/Kumi.Blueprint/
 # 產生 kumi 這個啟動檔（apphost），ENTRYPOINT 直接用它。
-RUN dotnet publish src/PmTool.Cli/PmTool.Cli.csproj -c Release --no-restore -o /app -p:UseAppHost=true
+RUN dotnet publish src/Kumi.Cli/Kumi.Cli.csproj -c Release --no-restore -o /app -p:UseAppHost=true
 
 # node 與 npm：只為了裝兩個引擎的 CLI。從固定 digest 的 node 映像檔複製（glibc 版，和下面的執行環境相容）。
 # Node.js 24（2026-11-24 查的）

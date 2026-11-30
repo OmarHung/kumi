@@ -114,7 +114,7 @@ describe('送出與串流', () => {
       expect(reply.sent).toHaveLength(1);
     });
     expect(reply.sent[0]?.body).toEqual({ text: '你好', selection: CLAUDE_SELECTION, itemKey: null, attachmentIds: [] });
-    expect(reply.sent[0]?.headers.get('X-PmTool-Csrf')).toBe('1');
+    expect(reply.sent[0]?.headers.get('X-Kumi-Csrf')).toBe('1');
   });
 
   it('工具一列一列、進行中接「…中」；提出變更集後有卡片連到變更集頁', async () => {

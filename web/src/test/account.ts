@@ -22,7 +22,7 @@ interface AccountOptions {
   readonly accessTokens?: number;
 }
 
-// 和後端一樣（src/Modules/PmTool.Identity/AccountService.cs、PersonInput.cs）。
+// 和後端一樣（src/Modules/Kumi.Identity/AccountService.cs、PersonInput.cs）。
 const PASSWORD_INCORRECT = '目前的密碼不正確。';
 
 interface Issue {
@@ -133,7 +133,7 @@ export function tokenOf(overrides: Partial<AccessToken> = {}): AccessToken {
   return {
     tokenId: '11111111-1111-4111-8111-111111111111',
     name: '範例權杖',
-    displayPrefix: 'pmt_Ab12',
+    displayPrefix: 'kmt_Ab12',
     scopes: DEFAULT_SCOPES,
     createdAt: '2026-11-01T02:00:00Z',
     lastUsedAt: null,
@@ -215,7 +215,7 @@ export function serveAccessTokens(initial: readonly AccessToken[] = []): AccessT
         return failure(409, 'access_token.limit_reached', `最多只能同時有 ${String(TOKEN_ACTIVE_MAX)} 把還能用的存取權杖，請先撤銷不用的。`);
       }
       counter += 1;
-      secret = `pmt_Zz${String(counter).padStart(2, '0')}example-secret-value-never-shown-again`;
+      secret = `kmt_Zz${String(counter).padStart(2, '0')}example-secret-value-never-shown-again`;
       const days = body.expiresInDays as number;
       const token = tokenOf({
         tokenId: `00000000-0000-4000-8000-${String(counter).padStart(12, '0')}`,

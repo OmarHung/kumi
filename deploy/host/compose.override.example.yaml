@@ -3,7 +3,7 @@
 # 更新程式）有這個檔案時，會在 compose.yaml 之後一起讀它，後讀的蓋過前面的。它不進版控（.gitignore），
 # 一鍵升級切到新的標籤時留著。見 docs/deployment/releases.md 第 9.4 節。
 #
-# 連接埠、記憶體上限（api、備份）、附件與備份的資料夾用 .env 設（PMTOOL_PORT、API_MEM_LIMIT、BACKUP_MEM_LIMIT、
+# 連接埠、記憶體上限（api、備份）、附件與備份的資料夾用 .env 設（KUMI_PORT、API_MEM_LIMIT、BACKUP_MEM_LIMIT、
 # ATTACHMENTS_DIR、BACKUP_DIR），這裡只放 .env 設不到的。
 
 services:
@@ -13,7 +13,7 @@ services:
       Security__RequireHttps: "true"
       # 對外的網址（不含 https://）：OAuth、MCP 的網址與 AI 供應商看到的來源都用它。
       Security__PublicHost: kumi.example.com
-      # 主機的代理連 127.0.0.1:<PMTOOL_PORT>，經過 docker-proxy 進來，api 看到的來源是 compose 網路的閘道。
+      # 主機的代理連 127.0.0.1:<KUMI_PORT>，經過 docker-proxy 進來，api 看到的來源是 compose 網路的閘道。
       # 只信任這一個位址帶來的 X-Forwarded-For，閘道要和下面固定的子網段一致。
       ForwardedHeaders__Enabled: "true"
       ForwardedHeaders__KnownProxies__0: 172.30.0.1

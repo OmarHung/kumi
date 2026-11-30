@@ -46,7 +46,7 @@ export const MAX_PASSWORD = 128;
 
 type Action = 'disable' | 'enable' | 'password' | 'role' | 'profile';
 
-/** 訊息照後端（src/Modules/PmTool.Identity/AccountAdministration.cs）：停用、重新啟用、重設密碼各自一套。 */
+/** 訊息照後端（src/Modules/Kumi.Identity/AccountAdministration.cs）：停用、重新啟用、重設密碼各自一套。 */
 const MESSAGES: Readonly<Record<Action, { readonly notAdmin: string; readonly ownerOnly: string; readonly self: string }>> = {
   disable: {
     notAdmin: '只有組織的擁有者或管理員可以停用帳號。',

@@ -4,7 +4,7 @@ import styles from './HostAgents.module.css';
 
 /**
  * 主機上要執行的指令（docker compose exec -it ai-worker kumi host pair／login <引擎>）。worker 回報的說明與來源的狀態
- * 是伺服器給的一句話，指令夾在中間（src/PmTool.Cli/Host/HostEngineProbe.cs），網頁認出來另外畫：不改 CLI 的文字，舊版的 worker 也一樣。
+ * 是伺服器給的一句話，指令夾在中間（src/Kumi.Cli/Host/HostEngineProbe.cs），網頁認出來另外畫：不改 CLI 的文字，舊版的 worker 也一樣。
  */
 const COMMAND_PATTERN = new RegExp(`docker compose exec -it ai-worker ${COMMAND_NAME} host (?:pair|login [a-z-]+)`, 'g');
 

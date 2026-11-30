@@ -10,11 +10,11 @@ import { renderApp } from '../../test/renderApp';
 import { chooseOption, openOptions } from '../../test/select';
 import { server } from '../../test/server';
 
-const LAPTOP = tokenOf({ tokenId: '11111111-1111-4111-8111-111111111111', name: '我的筆電', displayPrefix: 'pmt_Ab12' });
+const LAPTOP = tokenOf({ tokenId: '11111111-1111-4111-8111-111111111111', name: '我的筆電', displayPrefix: 'kmt_Ab12' });
 const CI = tokenOf({
   tokenId: '22222222-2222-4222-8222-222222222222',
   name: 'CI 唯讀',
-  displayPrefix: 'pmt_Cd34',
+  displayPrefix: 'kmt_Cd34',
   scopes: ['items:read', 'blueprint:read'],
   createdAt: '2026-10-01T02:00:00Z',
   // 遠未來：測試不隨日期變成「已過期」。
@@ -23,7 +23,7 @@ const CI = tokenOf({
 const OLD = tokenOf({
   tokenId: '33333333-3333-4333-8333-333333333333',
   name: '舊的',
-  displayPrefix: 'pmt_Ef56',
+  displayPrefix: 'kmt_Ef56',
   scopes: ['items:write'],
   createdAt: '2020-01-01T02:00:00Z',
   lastUsedAt: '2020-01-02T02:00:00Z',
@@ -80,7 +80,7 @@ describe('我的帳號：存取權杖的清單', () => {
     // Assert
     expect(within(section).queryByRole('table')).not.toBeInTheDocument();
     expect(rows[0]).toHaveTextContent('我的筆電');
-    expect(rows[0]).toHaveTextContent('開頭：pmt_Ab12…');
+    expect(rows[0]).toHaveTextContent('開頭：kmt_Ab12…');
     expect(rows[0]).toHaveTextContent('範圍：全部');
     expect(rows[0]).toHaveTextContent('2026/11/01 建立');
     expect(rows[0]).toHaveTextContent('還沒用過');
@@ -90,7 +90,7 @@ describe('我的帳號：存取權杖的清單', () => {
     expect(rows[1]).toHaveTextContent('2099/12/31 到期');
     expect(rows[2]).toHaveTextContent('範圍：修改項目');
     expect(rows[2]).toHaveTextContent('2020/06/01 到期 已過期');
-    expect(within(rows[0] as HTMLElement).getByRole('button', { name: '撤銷「我的筆電」（pmt_Ab12…）' })).toBeInTheDocument();
+    expect(within(rows[0] as HTMLElement).getByRole('button', { name: '撤銷「我的筆電」（kmt_Ab12…）' })).toBeInTheDocument();
   });
 
   it('有 createdFrom 的寫「從 203.0.113.5 建立」；null（舊的權杖）不顯示', async () => {
@@ -149,10 +149,10 @@ describe('我的帳號：存取權杖的清單（窄螢幕也一樣）', () => {
     expect(within(section).queryByRole('table')).not.toBeInTheDocument();
     const [row] = within(list).getAllByRole('listitem');
     expect(row).toHaveTextContent('CI 唯讀');
-    expect(row).toHaveTextContent('開頭：pmt_Cd34…');
+    expect(row).toHaveTextContent('開頭：kmt_Cd34…');
     expect(row).toHaveTextContent('範圍：讀取項目、讀取設定');
     expect(row).toHaveTextContent('2099/12/31 到期');
-    expect(within(row as HTMLElement).getByRole('button', { name: '撤銷「CI 唯讀」（pmt_Cd34…）' })).toBeInTheDocument();
+    expect(within(row as HTMLElement).getByRole('button', { name: '撤銷「CI 唯讀」（kmt_Cd34…）' })).toBeInTheDocument();
   });
 });
 
@@ -160,7 +160,7 @@ describe('我的帳號：撤銷存取權杖', () => {
   it('確認之後撤銷，那一列不在了，焦點到「建立存取權杖」', async () => {
     // Arrange
     const { user, section, backend } = await openTokens();
-    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（pmt_Ab12…）' }));
+    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（kmt_Ab12…）' }));
     const dialog = await screen.findByRole('dialog', { name: '撤銷「我的筆電」？' });
 
     // Act
@@ -177,7 +177,7 @@ describe('我的帳號：撤銷存取權杖', () => {
   it('Esc 關上、不送出，焦點回到那一列的「撤銷」', async () => {
     // Arrange
     const { user, section, backend } = await openTokens();
-    const button = await within(section).findByRole('button', { name: '撤銷「我的筆電」（pmt_Ab12…）' });
+    const button = await within(section).findByRole('button', { name: '撤銷「我的筆電」（kmt_Ab12…）' });
     await user.click(button);
     await screen.findByRole('dialog', { name: '撤銷「我的筆電」？' });
 
@@ -202,7 +202,7 @@ describe('我的帳號：撤銷存取權杖', () => {
       await gate;
       return ok(LAPTOP);
     }));
-    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（pmt_Ab12…）' }));
+    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（kmt_Ab12…）' }));
     const dialog = await screen.findByRole('dialog', { name: '撤銷「我的筆電」？' });
     await user.click(within(dialog).getByRole('button', { name: '撤銷權杖' }));
 
@@ -227,7 +227,7 @@ describe('我的帳號：撤銷存取權杖', () => {
     // Arrange
     const { user, section } = await openTokens();
     server.use(http.delete('/v1/account/tokens/:tokenId', () => failure(404, 'access_token.not_found', '找不到這把存取權杖。')));
-    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（pmt_Ab12…）' }));
+    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（kmt_Ab12…）' }));
     const dialog = await screen.findByRole('dialog', { name: '撤銷「我的筆電」？' });
     server.use(http.get('/v1/account/tokens', () => ok([CI, OLD])));
 
@@ -245,7 +245,7 @@ describe('我的帳號：撤銷存取權杖', () => {
     // Arrange
     const { user, section } = await openTokens();
     server.use(http.delete('/v1/account/tokens/:tokenId', () => failure(500, 'server.error', '伺服器出了問題。')));
-    const button = await within(section).findByRole('button', { name: '撤銷「我的筆電」（pmt_Ab12…）' });
+    const button = await within(section).findByRole('button', { name: '撤銷「我的筆電」（kmt_Ab12…）' });
     await user.click(button);
     const dialog = await screen.findByRole('dialog', { name: '撤銷「我的筆電」？' });
 
@@ -262,15 +262,15 @@ describe('我的帳號：撤銷存取權杖', () => {
 
   it('同名的兩把靠開頭分：按鈕的名稱與確認的說明都帶開頭', async () => {
     // Arrange
-    const twin = tokenOf({ tokenId: '44444444-4444-4444-8444-444444444444', name: '我的筆電', displayPrefix: 'pmt_Zz99' });
+    const twin = tokenOf({ tokenId: '44444444-4444-4444-8444-444444444444', name: '我的筆電', displayPrefix: 'kmt_Zz99' });
     const { user, section } = await openTokens([LAPTOP, twin]);
 
     // Act
-    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（pmt_Zz99…）' }));
+    await user.click(await within(section).findByRole('button', { name: '撤銷「我的筆電」（kmt_Zz99…）' }));
 
     // Assert
     const dialog = await screen.findByRole('dialog', { name: '撤銷「我的筆電」？' });
-    expect(dialog).toHaveTextContent('開頭 pmt_Zz99…');
+    expect(dialog).toHaveTextContent('開頭 kmt_Zz99…');
     expect(within(section).getAllByRole('button', { name: /^撤銷「我的筆電」/ })).toHaveLength(2);
   });
 });

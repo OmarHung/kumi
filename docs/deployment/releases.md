@@ -17,7 +17,7 @@
 
 ### 9.1 發一版
 
-1. 在 `main` 上、工作目錄乾淨：`bash scripts/release/prepare.sh <版本>`（例如 `0.2.0`）。它檢查版本要比 `src/PmTool.Api/PmTool.Api.csproj` 現在的 `<Version>` 新、把它改掉、沒有 `docs/releases/<版本>.md` 就建一份範本。它不提交、不打標籤、不推送。
+1. 在 `main` 上、工作目錄乾淨：`bash scripts/release/prepare.sh <版本>`（例如 `0.2.0`）。它檢查版本要比 `src/Kumi.Api/Kumi.Api.csproj` 現在的 `<Version>` 新、把它改掉、沒有 `docs/releases/<版本>.md` 就建一份範本。它不提交、不打標籤、不推送。
 2. 寫完 `docs/releases/<版本>.md`：給自架的人看，這一版有什麼、升級時要手動做什麼。這個 repo 是公開的，不寫內部資訊。這一版不能從舊版直接升級時，改同一個 csproj 的 `<KumiMinUpgradeFrom>`。
 3. 跑完整的檢查（`dotnet test`、`web/` 的檢查），提交：`chore: 發行 <版本>`。
 4. 打加註解的標籤：`git tag -a v<版本> -m "Kumi <版本>"`。
@@ -78,7 +78,7 @@ bash scripts/ops/deploy-local.sh --no-build
 
 `prefetch` 從這一版的 `kumi-release.txt` 取得 digest、驗過之後拉下四個映像檔，標成 compose 用的名字；`--no-build` 讓 `deploy-local.sh` 照常備份、遷移、啟動、等就緒，但不建置。要用一鍵升級再照 `docs/OPERATIONS.md` 第 21 節裝更新程式。
 
-**放在反向代理後面的主機**（主機上的 nginx 或 Caddy 做 HTTPS，轉到 `127.0.0.1:<PMTOOL_PORT>`）：`compose.yaml` 是給一台主機自用的，對外網址、HTTPS、信任的代理這些設定放在安裝目錄的 `compose.override.yaml`（從 `deploy/host/compose.override.example.yaml` 複製來改）。`scripts/ops/` 的腳本有這個檔案時一律在 `compose.yaml` 之後讀它（`lib.sh` 的 `compose()`），它不進版控，一鍵升級切到新的標籤時留著。連接埠、api 與備份的記憶體上限、附件與備份的資料夾照舊用 `.env`（`PMTOOL_PORT`、`API_MEM_LIMIT`、`BACKUP_MEM_LIMIT`、`ATTACHMENTS_DIR`、`BACKUP_DIR`）。
+**放在反向代理後面的主機**（主機上的 nginx 或 Caddy 做 HTTPS，轉到 `127.0.0.1:<KUMI_PORT>`）：`compose.yaml` 是給一台主機自用的，對外網址、HTTPS、信任的代理這些設定放在安裝目錄的 `compose.override.yaml`（從 `deploy/host/compose.override.example.yaml` 複製來改）。`scripts/ops/` 的腳本有這個檔案時一律在 `compose.yaml` 之後讀它（`lib.sh` 的 `compose()`），它不進版控，一鍵升級切到新的標籤時留著。連接埠、api 與備份的記憶體上限、附件與備份的資料夾照舊用 `.env`（`KUMI_PORT`、`API_MEM_LIMIT`、`BACKUP_MEM_LIMIT`、`ATTACHMENTS_DIR`、`BACKUP_DIR`）。
 
 - compose 的專案名稱預設是 `kumi`（容器、資料卷、映像檔都用它當前綴，資料庫的資料卷是 `kumi_db-data`）。要用別的名稱時，每個指令前面都帶 `COMPOSE_PROJECT_NAME=<名稱>`；更新程式裝成服務時會把它寫進服務的設定（`updater.sh install` 時帶著它）。
 - 專案名稱不是 `kumi` 時，`ATTACHMENTS_DIR` 也要換成自己的資料夾（例如 `./data/<專案名稱>-attachments`）：腳本把 `data/attachments` 當成預設那一套的，別的專案用它會被擋下，免得兩套共用附件。

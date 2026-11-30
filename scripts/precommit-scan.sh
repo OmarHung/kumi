@@ -1,7 +1,7 @@
 #!/bin/bash
 # 提交前的掃描：關閉警告的寫法、BOM、看不見的字元、過大的檔案、寫死的密碼、不是 example 的網域，
 # 以及機密與內部資訊的樣式（權杖、私鑰、私有與共享網段的位址、本機的路徑、內部的主機名）。
-# 權杖那幾種（私鑰、各家金鑰、JWT 等）和 src/Shared/PmTool.Abstractions/SecretText.cs 是同一組，改了任何一邊要同步另一邊；
+# 權杖那幾種（私鑰、各家金鑰、JWT 等）和 src/Shared/Kumi.Abstractions/SecretText.cs 是同一組，改了任何一邊要同步另一邊；
 # 路徑、位址、主機名只有這裡掃。
 # 前面幾項有輸出不一定是錯，逐項看過再決定；最後一項（機密、內部資訊）有命中就以非 0 結束。
 # 結束代碼：0 乾淨、1 有命中、2 掃描本身出錯（沒有 perl、允許清單讀不到或格式錯、git 讀不出內容）。
@@ -148,7 +148,7 @@ my ($allow_path, $self_allow, $terms_path, $tip) = @ARGV;
 
 # --- 樣式 ---
 my @pat = (
-  ["kumi-token",     qr/\b(?:pmt|pmr|kha|kjt|kup)_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/],
+  ["kumi-token",     qr/\b(?:kmt|kmr|kha|kjt|kup)_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/],
   ["private-key",    qr/-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/],
   ["age-secret-key", qr/AGE-SECRET-KEY-1[0-9A-Z]{58}/],
   ["anthropic-key",  qr/sk-ant-(?:api|admin)\d\d-[A-Za-z0-9_-]{80,}/],

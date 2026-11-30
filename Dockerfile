@@ -24,26 +24,26 @@ WORKDIR /src
 
 # 先只複製專案檔與共用設定做還原。原始碼改動不會讓這一層失效，套件不必每次重抓。
 COPY global.json Directory.Build.props Directory.Packages.props ./
-COPY src/PmTool.Api/PmTool.Api.csproj src/PmTool.Api/
-COPY src/Modules/PmTool.Ai.Contracts/PmTool.Ai.Contracts.csproj src/Modules/PmTool.Ai.Contracts/
-COPY src/Modules/PmTool.Ai/PmTool.Ai.csproj src/Modules/PmTool.Ai/
-COPY src/Shared/PmTool.Abstractions/PmTool.Abstractions.csproj src/Shared/PmTool.Abstractions/
-COPY src/Shared/PmTool.Http/PmTool.Http.csproj src/Shared/PmTool.Http/
-COPY src/Shared/PmTool.Storage/PmTool.Storage.csproj src/Shared/PmTool.Storage/
-COPY src/Modules/PmTool.Blueprint/PmTool.Blueprint.csproj src/Modules/PmTool.Blueprint/
-COPY src/Modules/PmTool.Identity.Contracts/PmTool.Identity.Contracts.csproj src/Modules/PmTool.Identity.Contracts/
-COPY src/Modules/PmTool.Identity/PmTool.Identity.csproj src/Modules/PmTool.Identity/
-COPY src/Modules/PmTool.Knowledge.Contracts/PmTool.Knowledge.Contracts.csproj src/Modules/PmTool.Knowledge.Contracts/
-COPY src/Modules/PmTool.Knowledge/PmTool.Knowledge.csproj src/Modules/PmTool.Knowledge/
-COPY src/Modules/PmTool.Notifications.Contracts/PmTool.Notifications.Contracts.csproj src/Modules/PmTool.Notifications.Contracts/
-COPY src/Modules/PmTool.Notifications/PmTool.Notifications.csproj src/Modules/PmTool.Notifications/
-COPY src/Modules/PmTool.Work.Contracts/PmTool.Work.Contracts.csproj src/Modules/PmTool.Work.Contracts/
-COPY src/Modules/PmTool.Work/PmTool.Work.csproj src/Modules/PmTool.Work/
-RUN dotnet restore src/PmTool.Api/PmTool.Api.csproj
+COPY src/Kumi.Api/Kumi.Api.csproj src/Kumi.Api/
+COPY src/Modules/Kumi.Ai.Contracts/Kumi.Ai.Contracts.csproj src/Modules/Kumi.Ai.Contracts/
+COPY src/Modules/Kumi.Ai/Kumi.Ai.csproj src/Modules/Kumi.Ai/
+COPY src/Shared/Kumi.Abstractions/Kumi.Abstractions.csproj src/Shared/Kumi.Abstractions/
+COPY src/Shared/Kumi.Http/Kumi.Http.csproj src/Shared/Kumi.Http/
+COPY src/Shared/Kumi.Storage/Kumi.Storage.csproj src/Shared/Kumi.Storage/
+COPY src/Modules/Kumi.Blueprint/Kumi.Blueprint.csproj src/Modules/Kumi.Blueprint/
+COPY src/Modules/Kumi.Identity.Contracts/Kumi.Identity.Contracts.csproj src/Modules/Kumi.Identity.Contracts/
+COPY src/Modules/Kumi.Identity/Kumi.Identity.csproj src/Modules/Kumi.Identity/
+COPY src/Modules/Kumi.Knowledge.Contracts/Kumi.Knowledge.Contracts.csproj src/Modules/Kumi.Knowledge.Contracts/
+COPY src/Modules/Kumi.Knowledge/Kumi.Knowledge.csproj src/Modules/Kumi.Knowledge/
+COPY src/Modules/Kumi.Notifications.Contracts/Kumi.Notifications.Contracts.csproj src/Modules/Kumi.Notifications.Contracts/
+COPY src/Modules/Kumi.Notifications/Kumi.Notifications.csproj src/Modules/Kumi.Notifications/
+COPY src/Modules/Kumi.Work.Contracts/Kumi.Work.Contracts.csproj src/Modules/Kumi.Work.Contracts/
+COPY src/Modules/Kumi.Work/Kumi.Work.csproj src/Modules/Kumi.Work/
+RUN dotnet restore src/Kumi.Api/Kumi.Api.csproj
 
 # schemas/ 要放在和 repo 相同的相對位置：藍圖模組用萬用字元內嵌 Schema，路徑對不到時建置不會失敗，只會內嵌零個檔案。
 COPY schemas/ schemas/
-# AI 助理的系統提示內嵌「結構怎麼決定」與「需求怎麼寫成項目」的建議，和 CLI 的代理共用同一份原文（PmTool.Ai.csproj）。
+# AI 助理的系統提示內嵌「結構怎麼決定」與「需求怎麼寫成項目」的建議，和 CLI 的代理共用同一份原文（Kumi.Ai.csproj）。
 COPY skills/kumi-planning/references/structure.md skills/kumi-planning/references/capture.md skills/kumi-planning/references/
 COPY src/ src/
 # 版本資訊（internal/HANDOFF-server-upgrade.md 第 3 節）：放在 publish 前一行，值變了不會讓還原的快取失效。
@@ -61,7 +61,7 @@ RUN set -eu; \
         || fail "KUMI_SOURCE_DATE 只能有 0-9T:+-Z.，最多 40 個字"; \
     case "$KUMI_SOURCE_DIRTY" in true|false) ;; *) fail "KUMI_SOURCE_DIRTY 只能是 true 或 false";; esac; \
     case "$KUMI_BUILD" in release|local) ;; *) fail "KUMI_BUILD 只能是 release 或 local";; esac; \
-    dotnet publish src/PmTool.Api/PmTool.Api.csproj -c Release --no-restore -o /app/publish -p:UseAppHost=false \
+    dotnet publish src/Kumi.Api/Kumi.Api.csproj -c Release --no-restore -o /app/publish -p:UseAppHost=false \
         -p:SourceRevisionId="$KUMI_SOURCE_COMMIT" -p:KumiBuild="$KUMI_BUILD" \
         -p:KumiSourceDate="$KUMI_SOURCE_DATE" -p:KumiSourceDirty="$KUMI_SOURCE_DIRTY"
 
@@ -72,20 +72,20 @@ RUN set -eu; \
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb AS cli
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
-COPY src/PmTool.Cli/PmTool.Cli.csproj src/PmTool.Cli/
-COPY src/Modules/PmTool.Blueprint/PmTool.Blueprint.csproj src/Modules/PmTool.Blueprint/
+COPY src/Kumi.Cli/Kumi.Cli.csproj src/Kumi.Cli/
+COPY src/Modules/Kumi.Blueprint/Kumi.Blueprint.csproj src/Modules/Kumi.Blueprint/
 # 三個平台各還原一次：各平台的執行環境套件（每個約 70 MB）留在這一層，原始碼改動時不必重抓。
 RUN for rid in osx-arm64 osx-x64 win-x64; do \
-      dotnet restore src/PmTool.Cli/PmTool.Cli.csproj -r "$rid" -p:SelfContained=true -p:PublishSingleFile=true; \
+      dotnet restore src/Kumi.Cli/Kumi.Cli.csproj -r "$rid" -p:SelfContained=true -p:PublishSingleFile=true; \
     done
 COPY schemas/ schemas/
-# kumi licenses 把這三份內嵌進執行檔（PmTool.Cli.csproj）；少了建置會失敗。
+# kumi licenses 把這三份內嵌進執行檔（Kumi.Cli.csproj）；少了建置會失敗。
 COPY LICENSE NOTICE THIRD-PARTY-NOTICES.txt ./
-# kumi skill install 把 skills/ 內嵌進執行檔（PmTool.Cli.csproj）；少了建置會失敗。
+# kumi skill install 把 skills/ 內嵌進執行檔（Kumi.Cli.csproj）；少了建置會失敗。
 COPY skills/ skills/
 COPY scripts/cli/build-packages.sh scripts/cli/
-COPY src/PmTool.Cli/ src/PmTool.Cli/
-COPY src/Modules/PmTool.Blueprint/ src/Modules/PmTool.Blueprint/
+COPY src/Kumi.Cli/ src/Kumi.Cli/
+COPY src/Modules/Kumi.Blueprint/ src/Modules/Kumi.Blueprint/
 RUN bash scripts/cli/build-packages.sh /out
 
 # 執行階段：只有 ASP.NET Core 執行環境，以非 root 身分執行，程式檔屬於 root，執行身分改不動它們。
@@ -103,4 +103,4 @@ COPY LICENSE NOTICE THIRD-PARTY-NOTICES.txt ./
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 USER $APP_UID
-ENTRYPOINT ["dotnet", "PmTool.Api.dll"]
+ENTRYPOINT ["dotnet", "Kumi.Api.dll"]

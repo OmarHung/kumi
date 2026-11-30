@@ -3,24 +3,24 @@
 #
 # 認這兩個環境變數，才能用同一份設定另外起一套隔離的環境（測試、演練）：
 #   COMPOSE_PROJECT_NAME  compose 的專案名稱，預設 kumi
-#   PMTOOL_ENV_FILE       env 檔，預設 repo 根目錄的 .env
+#   KUMI_ENV_FILE       env 檔，預設 repo 根目錄的 .env
 
 # 用這支檔案自己的位置找 repo 根目錄：在 repo 的哪個目錄下執行都一樣，也不依賴 git。
 OPS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd "$OPS_DIR/../.." && pwd -P)"
 PROJECT="${COMPOSE_PROJECT_NAME:-kumi}"
-ENV_FILE="${PMTOOL_ENV_FILE:-$ROOT/.env}"
+ENV_FILE="${KUMI_ENV_FILE:-$ROOT/.env}"
 readonly OPS_DIR ROOT PROJECT ENV_FILE
 
 # compose.yaml 裡寫死的資料庫名稱與使用者。這幾個常數給載入這個檔案的腳本用。
 # shellcheck disable=SC2034
-readonly DB_NAME=pmtool
+readonly DB_NAME=kumi
 # 資料表的擁有者：遷移、備份、還原用它。
 # shellcheck disable=SC2034
-readonly DB_USER=pmtool
+readonly DB_USER=kumi
 # 執行用的角色（api 平常用它連線）。名稱也寫在 compose.yaml 與 app-role.psql 裡，三個地方要一樣。
 # shellcheck disable=SC2034
-readonly APP_DB_USER=pmtool_app
+readonly APP_DB_USER=kumi_app
 # 建立執行用的角色、設定它的密碼的 SQL。deploy-local.sh 每次部署都跑（全新的與既有的資料庫都一樣）。
 # shellcheck disable=SC2034
 readonly APP_ROLE_SQL="$ROOT/deploy/postgres/app-role.psql"
@@ -162,7 +162,7 @@ attachments_dir() {
 backup_attachments_dir() {
   printf '%s/attachments' "$(backup_dir)"
 }
-readonly ATTACHMENTS_STATE_FILE=.pmtool-attachments-status
+readonly ATTACHMENTS_STATE_FILE=.kumi-attachments-status
 
 # api 容器的使用者（Dockerfile 的 APP_UID）：附件資料夾要讓它寫得進去。
 readonly APP_UID=1654
@@ -184,7 +184,7 @@ db_volume_exists() {
 }
 
 # 備份目錄的標記檔：寫著這個目錄屬於哪個 compose 專案。backup-loop.sh 用同一個檔名。
-readonly BACKUP_MARKER=.pmtool-project
+readonly BACKUP_MARKER=.kumi-project
 
 # 備份目錄標記的專案名稱；目錄或標記不存在時什麼都不印。
 backup_dir_owner() {
@@ -254,15 +254,15 @@ human_size() {
 }
 
 # 備份目錄裡的備份（.dump，開了加密是 .dump.age），新的在前：每行「修改時間（秒）<tab>檔名」。
-# 只看排程備份時帶 scheduled；暫存檔（.pmtool-*.partial）一律不算。
+# 只看排程備份時帶 scheduled；暫存檔（.kumi-*.partial）一律不算。
 list_backups() {
   local which="${1:-all}" dir path name
   dir="$(backup_dir)"
   [[ -d "$dir" ]] || return 0
-  for path in "$dir"/pmtool-*.dump "$dir"/pmtool-*.dump.age; do
+  for path in "$dir"/kumi-*.dump "$dir"/kumi-*.dump.age; do
     [[ -f "$path" ]] || continue
     name="${path##*/}"
-    if [[ "$which" == scheduled && ! "$name" =~ ^pmtool-[0-9]{8}-[0-9]{6}[.]dump([.]age)?$ ]]; then
+    if [[ "$which" == scheduled && ! "$name" =~ ^kumi-[0-9]{8}-[0-9]{6}[.]dump([.]age)?$ ]]; then
       continue
     fi
     printf '%s\t%s\n' "$(file_mtime "$path")" "$name"
@@ -335,7 +335,7 @@ ensure_attachments_dir() {
 }
 
 attachments_dir_writable() {
-  docker run --rm --user "${APP_UID}:${APP_UID}" -v "$1:/d" --entrypoint bash "$2" -c 'f=/d/.pmtool-write-test.$$; : >"$f" && rm -f -- "$f"' >/dev/null 2>&1
+  docker run --rm --user "${APP_UID}:${APP_UID}" -v "$1:/d" --entrypoint bash "$2" -c 'f=/d/.kumi-write-test.$$; : >"$f" && rm -f -- "$f"' >/dev/null 2>&1
 }
 
 # api 對主機開的網址。先問 compose 實際的連接埠，問不到才用設定值。
@@ -345,7 +345,7 @@ api_url() {
   if [[ -n "$published" ]]; then
     printf 'http://%s' "$published"
   else
-    printf 'http://127.0.0.1:%s' "$(env_get PMTOOL_PORT 8080)"
+    printf 'http://127.0.0.1:%s' "$(env_get KUMI_PORT 8080)"
   fi
 }
 
@@ -390,8 +390,8 @@ random_secret() {
 #          另外算，不併進前一個數字；舊版記成 Error 的網頁回報也算在後者
 #   list   列出每一筆的細節；網頁回報的另外帶出 Kind、ErrorMessage、Path
 # 空的資料庫第一次啟動時，EF Core 會在確認遷移紀錄表還不存在時記兩筆 Error，那是預期中的，不算。
-# 網頁回報的錯誤的類別與屬性名稱來自 src/PmTool.Api/Endpoints/ClientErrorEndpoints.cs。
-readonly CLIENT_ERROR_CATEGORY=PmTool.Api.ClientErrors
+# 網頁回報的錯誤的類別與屬性名稱來自 src/Kumi.Api/Endpoints/ClientErrorEndpoints.cs。
+readonly CLIENT_ERROR_CATEGORY=Kumi.Api.ClientErrors
 readonly API_LOG_PROGRAM='
 import json, sys
 

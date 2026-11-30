@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:pm-tool:blueprint:v0:project-blueprint",
+  "$id": "urn:kumi:blueprint:v0:project-blueprint",
   "title": "專案藍圖（第 0 版）",
   "description": "描述一個專案怎麼運作的設定。資源都是平的清單，彼此用 key 引用，沒有巢狀遞迴。這份 Schema 只管結構；key 的格式、引用是否存在、數量上限由伺服器的語意驗證負責，所以這裡刻意不寫 pattern、長度與數值範圍。",
   "type": "object",

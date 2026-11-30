@@ -20,22 +20,22 @@ docs/OPERATIONS.md                          internal-host    docker\.internal
 docs/OPERATIONS.md                          volumes-path     [/]Volumes[/]
 docs/deployment/vm.md                       private-ip       172\.30\.0\.\d{1,3}
 deploy/host/compose.override.example.yaml   private-ip       172\.30\.0\.[01]
-src/PmTool.Api/Security/ProxySettings.cs    private-ip       10\.0\.0\.[01]
+src/Kumi.Api/Security/ProxySettings.cs    private-ip       10\.0\.0\.[01]
 docs/CLI.md                                 url-credential   :\/\/帳號:密碼@
-src/PmTool.Cli/Settings/Credentials.cs      url-credential   :\/\/帳號:密碼@
+src/Kumi.Cli/Settings/Credentials.cs      url-credential   :\/\/帳號:密碼@
 
 # 測試：私鑰的標頭（測「會擋下私鑰」，只有標頭、沒有金鑰本體）
-tests/PmTool.Ai.Tests/ProjectChangeProposals/ProjectChangeProposalCreateTests.cs  private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Ai.Tests/Actions/DescriptionTemplates/DescriptionTemplateActionTests.cs  private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Ai.Tests/Actions/Knowledge/KnowledgePageActionTests.cs  private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Api.Tests/RealStack/ProjectDescriptionFlowTests.cs    private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Knowledge.Tests/Pages/PageCreationTests.cs            private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Knowledge.Tests/Pages/PageUpdateTests.cs              private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Work.Tests/Projects/DescriptionTemplateTests.cs       private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Work.Tests/Projects/ProjectDescriptionTests.cs        private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Ai.Tests/ProjectChangeProposals/ProjectChangeProposalCreateTests.cs  private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Ai.Tests/Actions/DescriptionTemplates/DescriptionTemplateActionTests.cs  private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Ai.Tests/Actions/Knowledge/KnowledgePageActionTests.cs  private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Api.Tests/RealStack/ProjectDescriptionFlowTests.cs    private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Knowledge.Tests/Pages/PageCreationTests.cs            private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Knowledge.Tests/Pages/PageUpdateTests.cs              private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Work.Tests/Projects/DescriptionTemplateTests.cs       private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Work.Tests/Projects/ProjectDescriptionTests.cs        private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
 
 # 測試：假的權杖（43 個同一個字元）
-tests/**    kumi-token       (?:pmt|pmr|kha|kjt|kup)_(.)\1{42}
+tests/**    kumi-token       (?:kmt|kmr|kha|kjt|kup)_(.)\1{42}
 scripts/ops/tests/**    kumi-token       kup_(.)\1{42}
 
 # 測試：範例的私有網段（測位址檢查、信任的代理）、假的內部主機名、假的使用者路徑、假的帳密
@@ -52,17 +52,17 @@ deploy/ai-worker/libexec/*                  linux-home-path  [/]home[/]kumi[/]
 docs/OPERATIONS.md                          linux-home-path  [/]home[/]kumi[/]
 
 # 位址檢查：雲端中繼資料服務的固定位址與共享位址網段（CGNAT）的邊界值，是「要擋下」的範例
-src/Shared/PmTool.Http/PublicAddressGuard.cs  link-local-ip  169\.254\.169\.254
+src/Shared/Kumi.Http/PublicAddressGuard.cs  link-local-ip  169\.254\.169\.254
 tests/**    link-local-ip    169\.254\.169\.254
 tests/**    cgnat-ip         100\.(?:64\.0\.1|127\.255\.255)
 
 # 測試：假的使用者路徑
 tests/**    windows-home-path  C:[\\]Users[\\]someone[\\]
-tests/PmTool.Knowledge.Tests/Pages/PageBodySecretTests.cs          private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
-tests/PmTool.Notifications.Tests/EmailPrivateHostSettingsTests.cs   private-ip     172\.17\.0\.2|10\.1\.2\.3
-tests/PmTool.Notifications.Tests/EmailPrivateHostSettingsTests.cs   internal-host  (?:relay\.)?corp\.internal
-tests/PmTool.Notifications.Tests/MailKitFailureMessageTests.cs      private-ip     10\.9\.9\.9
-tests/PmTool.Notifications.Tests/MailKitFailureMessageTests.cs      internal-host  (?:gateway\.)?corp\.internal
+tests/Kumi.Knowledge.Tests/Pages/PageBodySecretTests.cs          private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Notifications.Tests/EmailPrivateHostSettingsTests.cs   private-ip     172\.17\.0\.2|10\.1\.2\.3
+tests/Kumi.Notifications.Tests/EmailPrivateHostSettingsTests.cs   internal-host  (?:relay\.)?corp\.internal
+tests/Kumi.Notifications.Tests/MailKitFailureMessageTests.cs      private-ip     10\.9\.9\.9
+tests/Kumi.Notifications.Tests/MailKitFailureMessageTests.cs      internal-host  (?:gateway\.)?corp\.internal
 
 # 出口代理的設定：它要拒絕的私有網段（CIDR 的起點，不是真的主機位址）
 deploy/ai-worker/egress-proxy/squid.conf    private-ip       (?:10\.0\.0\.0|172\.16\.0\.0|192\.168\.0\.0)

@@ -19,7 +19,7 @@ readonly DRILL_DB="${DRILL_PREFIX}-db"
 readonly DRILL_API="${DRILL_PREFIX}-api"
 readonly API_IMAGE="${PROJECT}-api"
 readonly DB_START_TIMEOUT_SECONDS=90
-readonly DUMP_IN_CONTAINER=/tmp/pmtool-drill.dump
+readonly DUMP_IN_CONTAINER=/tmp/kumi-drill.dump
 
 # 演練的 api 用的附件資料夾：固定的暫存路徑（帶專案名稱），--down 才找得到、刪得掉。
 drill_attachments_dir() {
@@ -97,13 +97,13 @@ newest_backup() {
 
 start_db() {
   local deadline
-  docker network create --label "pmtool.drill=${PROJECT}" "$DRILL_NETWORK" >/dev/null
+  docker network create --label "kumi.drill=${PROJECT}" "$DRILL_NETWORK" >/dev/null
   DRILL_DB_PASSWORD="$(random_secret)"
   # 密碼放在子 shell 的環境變數裡，用「-e 名稱」帶進去：不會出現在指令列（ps 看得到）上，
   # 也不會影響之後的 compose 指令（compose 讀設定時 shell 的環境變數優先）。
   (
     export POSTGRES_PASSWORD="$DRILL_DB_PASSWORD"
-    docker run -d --name "$DRILL_DB" --network "$DRILL_NETWORK" --label "pmtool.drill=${PROJECT}" \
+    docker run -d --name "$DRILL_DB" --network "$DRILL_NETWORK" --label "kumi.drill=${PROJECT}" \
       -e POSTGRES_DB="$DB_NAME" -e POSTGRES_USER="$DB_USER" -e POSTGRES_PASSWORD \
       --log-opt max-size=10m --log-opt max-file=5 \
       "$DRILL_DB_IMAGE" >/dev/null
@@ -116,7 +116,7 @@ start_db() {
   done
 }
 
-# --no-privileges：演練的資料庫沒有執行用的角色 pmtool_app，備份裡授予它的權限（GRANT）會讓還原失敗。
+# --no-privileges：演練的資料庫沒有執行用的角色 kumi_app，備份裡授予它的權限（GRANT）會讓還原失敗。
 # 演練的 api 用超級使用者連線，用不到那些權限。
 restore_into_drill() {
   local file="$1" identity
@@ -176,7 +176,7 @@ start_api() {
   quota_person="$(env_get ATTACHMENT_QUOTA_PERSON_DAILY_GIB 2)"
   # 和部署一樣先跑一次 migrate、再起 api（api 的環境裡沒有 Migrations 的連線字串）。
   # 連線字串裡有密碼，一樣在子 shell 裡用「-e 名稱」帶進去。
-  # 兩個連線都用演練資料庫的超級使用者、不設 Database__RuntimeRole：演練的資料庫沒有 pmtool_app，也不需要。
+  # 兩個連線都用演練資料庫的超級使用者、不設 Database__RuntimeRole：演練的資料庫沒有 kumi_app，也不需要。
   # 不設第一個擁有者（Bootstrap:*）：備份裡已經有帳號，用原本的帳號登入。
   # 還原出來的資料裡有寄信設定，背景的寄信工作會照著寄：演練的 api 一律把它關掉。
   # 記錄格式與工作階段的金鑰都不用設：JSON 記錄是正式環境的預設，金鑰存在（演練的）資料庫裡。
@@ -184,7 +184,7 @@ start_api() {
     export ConnectionStrings__Database="Host=${DRILL_DB};Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DRILL_DB_PASSWORD}"
     export ConnectionStrings__Migrations="$ConnectionStrings__Database"
     info "跑一次 migrate（和部署一樣）……"
-    if ! docker run --rm --network "$DRILL_NETWORK" --label "pmtool.drill=${PROJECT}" \
+    if ! docker run --rm --network "$DRILL_NETWORK" --label "kumi.drill=${PROJECT}" \
       -e ASPNETCORE_ENVIRONMENT=Production \
       -e ConnectionStrings__Database \
       -e ConnectionStrings__Migrations \
@@ -195,7 +195,7 @@ start_api() {
       "$API_IMAGE" migrate >/dev/null 2>&1; then
       die "演練的 migrate 失敗（結束代碼不是 0）。演練的容器會清掉。"
     fi
-    docker run -d --name "$DRILL_API" --network "$DRILL_NETWORK" --label "pmtool.drill=${PROJECT}" \
+    docker run -d --name "$DRILL_API" --network "$DRILL_NETWORK" --label "kumi.drill=${PROJECT}" \
       -p "127.0.0.1:${port}:8080" \
       --read-only --tmpfs /tmp:size=256m --cap-drop ALL --security-opt no-new-privileges:true \
       -e ASPNETCORE_ENVIRONMENT=Production \
@@ -282,7 +282,7 @@ main() {
   info ""
   info "演練的網頁：${DRILL_URL}"
   info "用原本的帳號登入（只看，不要在這裡改資料：演練的資料用完就丟）。"
-  info "請用 127.0.0.1 開，不要用 localhost：Cookie 不分連接埠，用 localhost 登入會把 localhost:$(env_get PMTOOL_PORT 8080) 那一套的登入蓋掉。"
+  info "請用 127.0.0.1 開，不要用 localhost：Cookie 不分連接埠，用 localhost 登入會把 localhost:$(env_get KUMI_PORT 8080) 那一套的登入蓋掉。"
   info "看完清掉：bash scripts/ops/restore-drill.sh --down"
 }
 

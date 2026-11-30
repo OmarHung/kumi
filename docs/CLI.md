@@ -23,14 +23,14 @@
 需要 .NET 10 SDK。在 repo 根目錄：
 
 ```bash
-dotnet pack src/PmTool.Cli -c Release -o ./nupkg
-dotnet tool install --global PmTool.Cli --add-source ./nupkg
+dotnet pack src/Kumi.Cli -c Release -o ./nupkg
+dotnet tool install --global Kumi.Cli --add-source ./nupkg
 kumi --version
 ```
 
-更新時把 `install` 換成 `update`（`kumi update` 只更新從網頁下載的執行檔）。移除：先 `kumi uninstall --skip executable`（撤銷權杖、拿掉 MCP 與 skill、刪設定，見下面的「移除」），再 `dotnet tool uninstall --global PmTool.Cli`。
+更新時把 `install` 換成 `update`（`kumi update` 只更新從網頁下載的執行檔）。移除：先 `kumi uninstall --skip executable`（撤銷權杖、拿掉 MCP 與 skill、刪設定，見下面的「移除」），再 `dotnet tool uninstall --global Kumi.Cli`。
 
-不想裝到全域，可以裝到一個資料夾：`dotnet tool install PmTool.Cli --tool-path ~/tools/kumi --add-source ./nupkg`，執行 `~/tools/kumi/kumi`。
+不想裝到全域，可以裝到一個資料夾：`dotnet tool install Kumi.Cli --tool-path ~/tools/kumi --add-source ./nupkg`，執行 `~/tools/kumi/kumi`。
 
 ### 更新
 
@@ -49,7 +49,9 @@ kumi update --check    # 只看有沒有新版
 - 換好之後（0.13.0 起），本機代理正在跑的話：開機自動啟動的背景程序（macOS）用 `launchctl kickstart -k` 照啟動項目重開一次，等到新的程序拿到鎖才算數（印「背景的本機代理已經用新版重新啟動。」）；在跑的程序記憶體裡還是舊版，向伺服器登記的版本也是舊的，不重開的話網頁會一直說要更新。在終端機視窗裡的 `kumi agent start` 只提醒你到那個視窗按 Ctrl-C 再開；Windows 的背景程序還不會自動重開，提醒你登出再登入；沒在跑的不替你開。重開失敗只警告（建議 `kumi agent status`、`kumi agent restart`），不讓更新失敗。0.12.0 以前的 `kumi update` 不會重開，更新完請自己執行一次 `kumi agent restart`。
 - `--json`：`{ "current", "latest", "updateAvailable", "updated", "standalone", "skillsUpdated", "agentRestart" }`（伺服器沒有提供下載時 `latest` 是 `null`；`skillsUpdated` 是這次有沒有順便更新 skill；`agentRestart` 是本機代理怎麼了：`restarted`、`not_running`、`foreground`、`unsupported`、`failed`，沒有換檔案時是 `null`）。
 
-**從舊版的 `pm` 升級**（2026-11-23 產品定名 Kumi，指令從 `pm` 改成 `kumi`）：套件名稱還是 `PmTool.Cli`，照上面 `update` 一次，`pm` 就換成 `kumi`。不用重新登入：設定檔還在舊的 `~/.config/pm-tool/` 時照樣讀；環境變數的舊名 `PM_SERVER`、`PM_TOKEN`、`PM_ALLOW_INSECURE` 也照樣認得，新舊都有時用 `KUMI_*`。
+**伺服器 0.2.0 起權杖前綴改成 `kmt_`**（2026-11-30 內部代號全面改成 Kumi）：舊版 kumi 只認 `pmt_`，連不上新的伺服器，也不能 `kumi update`；請到網頁「設定 → 命令列與整合」重新下載，再 `kumi setup` 重新登入。
+
+**從舊版的 `pm` 升級**（2026-11-23 產品定名 Kumi，指令從 `pm` 改成 `kumi`）：用 `dotnet tool` 裝的，套件名稱 2026-11-30 從 `PmTool.Cli` 改成 `Kumi.Cli`：先 `dotnet tool uninstall --global PmTool.Cli`（或你用的 `--tool-path`），再照上面裝 `Kumi.Cli`。從網頁下載的單一執行檔不受影響。不用重新登入：設定檔還在舊的 `~/.config/pm-tool/` 時照樣讀；環境變數的舊名 `PM_SERVER`、`PM_TOKEN`、`PM_ALLOW_INSECURE` 也照樣認得，新舊都有時用 `KUMI_*`。
 
 ### 移除（kumi uninstall，0.12.0 起）
 
@@ -155,7 +157,7 @@ kumi auth logout --revoke   # 不問：一併撤銷伺服器上的權杖，並�
 
 - 設定檔：`$XDG_CONFIG_HOME/kumi/config.json`，沒設時是 `~/.config/kumi/config.json`（舊版登入過、新的還沒有時，照樣用舊的 `pm-tool/config.json`，之後也存回那裡）。裡面有權杖。Unix 上檔案權限是 600（只有你讀寫），資料夾 700；讀設定檔時發現別人（群組或其他使用者）讀得到，會收緊成 600（資料夾 700，只動名叫 `kumi` 或 `pm-tool` 的資料夾）並在標準錯誤警告，因為裡面的權杖在那之前可能被看過；**Windows 上 `kumi` 不另外設權限**，靠的是設定檔放在你的使用者資料夾底下（`%USERPROFILE%\.config`），其他一般帳號讀不到；共用的電腦請改用環境變數。
 - 環境變數優先於設定檔：`KUMI_SERVER`（伺服器網址）、`KUMI_TOKEN`（權杖）。`--server` 又優先於 `KUMI_SERVER`。改名前的 `PM_SERVER`、`PM_TOKEN` 也認得，新舊都有時用新的；錯誤訊息會說是哪一個變數。
-- `KUMI_TOKEN` 與設定檔裡的權杖，不是 `pmt_` 開頭、或中間有空白，`kumi` 在送出之前就報錯（結束代碼 2），不會把一段亂碼當成憑證送出去。
+- `KUMI_TOKEN` 與設定檔裡的權杖，不是 `kmt_` 開頭、或中間有空白，`kumi` 在送出之前就報錯（結束代碼 2），不會把一段亂碼當成憑證送出去。
 - 設定檔裡的權杖只會送給當初登入的那個伺服器。用 `--server` 指向別的伺服器時，要用 `KUMI_TOKEN` 另外給權杖。
 - 伺服器網址不能帶帳號與密碼（`https://帳號:密碼@主機`），一律拒絕。
 - **伺服器不是 `https` 時，`kumi` 預設拒絕**（結束代碼 2、什麼都不送），因為權杖會在網路上明文傳送。本機（`localhost`、`127.0.0.1`、`::1`）的 `http` 不受影響，也不警告。真的要用（例如公司內網的測試機），加 `--insecure`，或設環境變數 `KUMI_ALLOW_INSECURE=1`；這時每次執行都會在送出之前把警告寫到標準錯誤（加了 `--json` 也一樣，標準輸出仍是乾淨的 JSON）。
@@ -516,7 +518,7 @@ env:
   KUMI_SERVER: https://pm.example.com
   KUMI_TOKEN: ${{ secrets.KUMI_TOKEN }}
 steps:
-  - run: dotnet tool install --global PmTool.Cli --add-source ./nupkg
+  - run: dotnet tool install --global Kumi.Cli --add-source ./nupkg
   - run: kumi blueprint validate -f blueprint/agy.yaml
   - run: kumi blueprint plan -f blueprint/agy.yaml      # 有資料影響會停在這裡（3）
   - run: kumi blueprint apply -f blueprint/agy.yaml --summary "CI 套用 ${{ github.sha }}"

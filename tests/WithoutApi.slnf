@@ -1,15 +1,15 @@
 {
   "solution": {
-    "path": "../PmTool.slnx",
+    "path": "../Kumi.slnx",
     "projects": [
-      "tests/PmTool.Ai.Tests/PmTool.Ai.Tests.csproj",
-      "tests/PmTool.Blueprint.Tests/PmTool.Blueprint.Tests.csproj",
-      "tests/PmTool.Cli.Tests/PmTool.Cli.Tests.csproj",
-      "tests/PmTool.Identity.Tests/PmTool.Identity.Tests.csproj",
-      "tests/PmTool.Knowledge.Tests/PmTool.Knowledge.Tests.csproj",
-      "tests/PmTool.Notifications.Tests/PmTool.Notifications.Tests.csproj",
-      "tests/PmTool.Storage.Tests/PmTool.Storage.Tests.csproj",
-      "tests/PmTool.Work.Tests/PmTool.Work.Tests.csproj"
+      "tests/Kumi.Ai.Tests/Kumi.Ai.Tests.csproj",
+      "tests/Kumi.Blueprint.Tests/Kumi.Blueprint.Tests.csproj",
+      "tests/Kumi.Cli.Tests/Kumi.Cli.Tests.csproj",
+      "tests/Kumi.Identity.Tests/Kumi.Identity.Tests.csproj",
+      "tests/Kumi.Knowledge.Tests/Kumi.Knowledge.Tests.csproj",
+      "tests/Kumi.Notifications.Tests/Kumi.Notifications.Tests.csproj",
+      "tests/Kumi.Storage.Tests/Kumi.Storage.Tests.csproj",
+      "tests/Kumi.Work.Tests/Kumi.Work.Tests.csproj"
     ]
   }
 }

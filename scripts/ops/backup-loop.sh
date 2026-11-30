@@ -5,27 +5,27 @@
 #                              超過 BACKUP_INTERVAL_HOURS 小時就做一份，再只留最新的 BACKUP_KEEP 份排程備份。
 #   backup-loop.sh --once 標籤  馬上做一份帶標籤的備份就結束，標準輸出只印檔名（給 backup-now.sh 用）。
 #
-# 檔名：pmtool-YYYYMMDD-HHMMSS.dump（排程）或 pmtool-YYYYMMDD-HHMMSS-標籤.dump（手動、部署前、還原前）。
+# 檔名：kumi-YYYYMMDD-HHMMSS.dump（排程）或 kumi-YYYYMMDD-HHMMSS-標籤.dump（手動、部署前、還原前）。
 # 設了 BACKUP_AGE_RECIPIENT（age 的公鑰）時，檔名再加 .age（.dump.age）：資料在寫進備份目錄之前就加密，目錄裡不會出現明文的資料庫備份。
 # 附件不加密（見 docs/OPERATIONS.md 第 3 節）。私鑰不在這個容器裡：備份只需要公鑰，還原才要私鑰。
 # 連線用 PGHOST、PGUSER、PGDATABASE、PGPASSWORD 這幾個 PostgreSQL 的標準環境變數；
 # 附件：pg_dump 成功後，把唯讀掛進來的 /attachments 增量複製到 /backups/attachments/（copy-missing.sh：只補新的、永遠不刪），
 # 複製失敗這一份備份就算失敗。附件不算在 BACKUP_KEEP 的清理裡。
-# PMTOOL_PROJECT 是 compose 的專案名稱，用來確認備份目錄是這一套的（見 claim_dir）。
+# KUMI_PROJECT 是 compose 的專案名稱，用來確認備份目錄是這一套的（見 claim_dir）。
 set -euo pipefail
 
 readonly DIR=/backups
-readonly SCHEDULED_PATTERN='^pmtool-[0-9]{8}-[0-9]{6}[.]dump([.]age)?$'
+readonly SCHEDULED_PATTERN='^kumi-[0-9]{8}-[0-9]{6}[.]dump([.]age)?$'
 readonly LABEL_PATTERN='^[a-z0-9][a-z0-9-]{0,31}$'
 # 暫存檔超過這麼久還在，就是之前被中斷的備份留下來的：手動備份可能正在寫，所以不能一看到就刪。
 readonly STALE_PARTIAL_MINUTES=180
 # 寫著這個目錄屬於哪個 compose 專案。主機上的腳本（scripts/ops/lib.sh）用同一個檔名。
-readonly MARKER="$DIR/.pmtool-project"
+readonly MARKER="$DIR/.kumi-project"
 # 附件的來源（唯讀掛進來）與備份裡的位置。status.sh 用同樣的名字。
 readonly ATTACHMENTS_SRC=/attachments
 readonly ATTACHMENTS_DST="$DIR/attachments"
 # 最近一次附件複製的結果：一行「時間（秒）<tab>ok 或 failed<tab>複製幾個<tab>說明」。status.sh 讀它。
-readonly ATTACHMENTS_STATE="$DIR/.pmtool-attachments-status"
+readonly ATTACHMENTS_STATE="$DIR/.kumi-attachments-status"
 
 current_tmp=""
 verify_fifo=""
@@ -60,7 +60,7 @@ human_size() {
 # 排程備份，新的在前：每行「修改時間（秒）<tab>檔名」。用修改時間而不是檔名排序，時區改過也不會排錯。
 list_scheduled() {
   local mtime name
-  find "$DIR" -maxdepth 1 -type f \( -name 'pmtool-*.dump' -o -name 'pmtool-*.dump.age' \) -printf '%T@\t%f\n' |
+  find "$DIR" -maxdepth 1 -type f \( -name 'kumi-*.dump' -o -name 'kumi-*.dump.age' \) -printf '%T@\t%f\n' |
     while IFS=$'\t' read -r mtime name; do
       if [[ "$name" =~ $SCHEDULED_PATTERN ]]; then
         printf '%s\t%s\n' "${mtime%%.*}" "$name"
@@ -152,11 +152,11 @@ dump_encrypted() {
 make_backup() {
   local label="$1" name errors size extension=dump
   [[ -z "${BACKUP_AGE_RECIPIENT:-}" ]] || extension=dump.age
-  name="pmtool-$(date '+%Y%m%d-%H%M%S')${label:+-$label}.$extension"
+  name="kumi-$(date '+%Y%m%d-%H%M%S')${label:+-$label}.$extension"
   # 同一秒做了兩份同標籤的（例如連按兩次）：等一秒換個名字，不蓋掉前一份。
   while [[ -e "$DIR/$name" ]]; do
     sleep 1
-    name="pmtool-$(date '+%Y%m%d-%H%M%S')${label:+-$label}.$extension"
+    name="kumi-$(date '+%Y%m%d-%H%M%S')${label:+-$label}.$extension"
   done
   current_tmp="$DIR/.$name.partial"
   errors="$(mktemp)" || { log "備份失敗：建不了暫存檔。"; return 1; }
@@ -201,7 +201,7 @@ prune_scheduled() {
 
 remove_stale_partials() {
   local path partials
-  partials="$(find "$DIR" -maxdepth 1 -type f -name '.pmtool-*.partial' -mmin "+$STALE_PARTIAL_MINUTES")"
+  partials="$(find "$DIR" -maxdepth 1 -type f -name '.kumi-*.partial' -mmin "+$STALE_PARTIAL_MINUTES")"
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
     if rm -f -- "$path"; then
@@ -245,17 +245,17 @@ on_exit() {
 # 清理把兩套合起來只留 BACKUP_KEEP 份，一套看到另一套很新的備份就不做自己的。
 # 所以目錄裡放一個寫著專案名稱的標記檔：沒有就寫上自己的，是別的專案的就拒絕。
 claim_dir() {
-  local project="${PMTOOL_PROJECT:-}" owner=""
-  [[ -n "$project" ]] || fail_config "沒有 PMTOOL_PROJECT：compose.yaml 的 backup 服務要帶它（專案名稱）。"
+  local project="${KUMI_PROJECT:-}" owner=""
+  [[ -n "$project" ]] || fail_config "沒有 KUMI_PROJECT：compose.yaml 的 backup 服務要帶它（專案名稱）。"
   if [[ -f "$MARKER" ]]; then
     IFS= read -r owner <"$MARKER" || true
     [[ "$owner" == "$project" ]] ||
       fail_config "備份目錄（BACKUP_DIR）是專案「${owner}」的，這一套是「${project}」。兩套共用一個備份目錄，備份會混在一起、互相清掉。把這一套 env 檔的 BACKUP_DIR 換成自己的目錄（見 docs/OPERATIONS.md 第 9 節），再重新啟動 backup 服務。"
     return 0
   fi
-  printf '%s\n' "$project" >"$MARKER" || fail_config "寫不進備份目錄的標記檔 .pmtool-project。"
+  printf '%s\n' "$project" >"$MARKER" || fail_config "寫不進備份目錄的標記檔 .kumi-project。"
   chmod 600 "$MARKER"
-  log "備份目錄標記成專案 ${project} 的（.pmtool-project）。"
+  log "備份目錄標記成專案 ${project} 的（.kumi-project）。"
 }
 
 # 公鑰寫錯時，每一份備份都會失敗：啟動時就用它加密一小段資料試一次，錯了直接停下來，不要等到第一份備份。

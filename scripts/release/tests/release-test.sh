@@ -103,9 +103,9 @@ echo "prepare.sh"
 # 在暫存的複本上跑：腳本從自己的位置找 repo 的根目錄，所以複本裡的檔案才是被改的。
 make_fake_repo() {
   local dir="$1" version="$2"
-  mkdir -p "$dir/scripts/release" "$dir/src/PmTool.Api"
+  mkdir -p "$dir/scripts/release" "$dir/src/Kumi.Api"
   cp "$ROOT/scripts/release/lib.sh" "$ROOT/scripts/release/prepare.sh" "$dir/scripts/release/"
-  cat >"$dir/src/PmTool.Api/PmTool.Api.csproj" <<CSPROJ
+  cat >"$dir/src/Kumi.Api/Kumi.Api.csproj" <<CSPROJ
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <Version>$version</Version>
@@ -114,13 +114,13 @@ make_fake_repo() {
 </Project>
 CSPROJ
 }
-fake_version() { sed -n -E 's|^.*<Version>([^<]*)</Version>.*$|\1|p' "$1/src/PmTool.Api/PmTool.Api.csproj"; }
+fake_version() { sed -n -E 's|^.*<Version>([^<]*)</Version>.*$|\1|p' "$1/src/Kumi.Api/Kumi.Api.csproj"; }
 
 repo="$WORK/repo"; make_fake_repo "$repo" 0.1.0
 PREPARE="$repo/scripts/release/prepare.sh"
 expect_ok "新的版本" bash "$PREPARE" 0.2.0
 check "csproj 的 <Version> 改成新版" test "$(fake_version "$repo")" = "0.2.0"
-check "不動 KumiMinUpgradeFrom" grep -q '<KumiMinUpgradeFrom>0.1.0<' "$repo/src/PmTool.Api/PmTool.Api.csproj"
+check "不動 KumiMinUpgradeFrom" grep -q '<KumiMinUpgradeFrom>0.1.0<' "$repo/src/Kumi.Api/Kumi.Api.csproj"
 check "建了發行說明的範本" test -s "$repo/docs/releases/0.2.0.md"
 check "印出下一步（標籤）" grep -q 'git tag -a v0.2.0' "$WORK/out"
 
@@ -130,13 +130,13 @@ expect_ok "已有發行說明" bash "$PREPARE" 0.3.0
 check "不覆蓋既有的發行說明" test "$(cat "$repo/docs/releases/0.3.0.md")" = "我寫好的內容"
 
 # 壞的輸入：失敗而且不改檔案。
-before="$(cat "$repo/src/PmTool.Api/PmTool.Api.csproj")"
+before="$(cat "$repo/src/Kumi.Api/Kumi.Api.csproj")"
 expect_fail "和現在一樣的版本" bash "$PREPARE" 0.3.0
 expect_fail "比現在舊的版本" bash "$PREPARE" 0.2.5
 expect_fail "格式不對" bash "$PREPARE" 0.4
 expect_fail "帶 v" bash "$PREPARE" v0.4.0
 expect_fail "沒有參數" bash "$PREPARE"
-check "失敗時不改 csproj" test "$(cat "$repo/src/PmTool.Api/PmTool.Api.csproj")" = "$before"
+check "失敗時不改 csproj" test "$(cat "$repo/src/Kumi.Api/Kumi.Api.csproj")" = "$before"
 
 # 數字比較不是字串比較。
 repo2="$WORK/repo2"; make_fake_repo "$repo2" 0.9.0
@@ -144,11 +144,11 @@ expect_ok "0.10.0 比 0.9.0 新" bash "$repo2/scripts/release/prepare.sh" 0.10.0
 repo3="$WORK/repo3"; make_fake_repo "$repo3" 0.10.0
 expect_fail "0.9.0 比 0.10.0 舊" bash "$repo3/scripts/release/prepare.sh" 0.9.0
 
-repo4="$WORK/repo4"; make_fake_repo "$repo4" 0.1.0; sed -i.bak '/<Version>/d' "$repo4/src/PmTool.Api/PmTool.Api.csproj"
+repo4="$WORK/repo4"; make_fake_repo "$repo4" 0.1.0; sed -i.bak '/<Version>/d' "$repo4/src/Kumi.Api/Kumi.Api.csproj"
 expect_fail "csproj 沒有 <Version>" bash "$repo4/scripts/release/prepare.sh" 0.2.0
 
 # 腳本不碰 git：複本不是 git 目錄也跑得起來（上面都是），而且不留下暫存檔。
-leftovers=("$repo"/src/PmTool.Api/PmTool.Api.csproj.*)
+leftovers=("$repo"/src/Kumi.Api/Kumi.Api.csproj.*)
 check "不留下暫存檔" test ! -e "${leftovers[0]}"
 
 echo

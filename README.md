@@ -134,7 +134,7 @@ itemTypes:
   - { key: bug, name: 缺陷, workflow: bug_flow, fields: [severity] }
 ```
 
-<sub>節錄自內建的「缺陷追蹤」模板，完整的在 [`src/Modules/PmTool.Work/Templates/`](src/Modules/PmTool.Work/Templates/)。</sub>
+<sub>節錄自內建的「缺陷追蹤」模板，完整的在 [`src/Modules/Kumi.Work/Templates/`](src/Modules/Kumi.Work/Templates/)。</sub>
 
 - 藍圖可以帶著走：專案設定頁或 `kumi blueprint export` 匯出成檔案，新增專案時選「藍圖檔」或「複製專案」就照它開，也能匯進既有的專案（送成一份變更集，照樣先預覽、再核准）。網頁與命令列匯出的檔案一模一樣，可以互相匯入。
 
@@ -216,7 +216,7 @@ kumi blueprint import -f web.yaml --project OPS     # 匯進另一個專案，�
 
 ## 架構
 
-模組化單體：每個模組一個專案、自己的 `DbContext`、自己的 schema 與遷移，模組之間只透過 `*.Contracts` 的公開介面互相使用；`src/PmTool.Api` 是唯一的組合根，也負責提供網頁的靜態檔。
+模組化單體：每個模組一個專案、自己的 `DbContext`、自己的 schema 與遷移，模組之間只透過 `*.Contracts` 的公開介面互相使用；`src/Kumi.Api` 是唯一的組合根，也負責提供網頁的靜態檔。
 
 ```mermaid
 flowchart LR
@@ -259,15 +259,15 @@ flowchart LR
 
 ```
 schemas/blueprint/v0/     藍圖格式第 0 版：兩份 JSON Schema 與範例
-src/PmTool.Api/           ASP.NET Core 主機，唯一的組合根；也負責提供網頁的靜態檔
-src/PmTool.Cli/           命令列工具 kumi，只透過公開的 API 與權杖操作
+src/Kumi.Api/           ASP.NET Core 主機，唯一的組合根；也負責提供網頁的靜態檔
+src/Kumi.Cli/           命令列工具 kumi，只透過公開的 API 與權杖操作
 src/Modules/              各模組，每個模組一個專案；*.Contracts 是模組對外的介面
-  PmTool.Blueprint/       藍圖的讀取、驗證與計畫（純邏輯，不碰資料庫與網路）
-  PmTool.Identity/        組織、人員、登入、存取權杖、OAuth
-  PmTool.Work/            專案、藍圖版本、成員、工作項目、事件流
-  PmTool.Notifications/   關注、通知、收件匣、Email 通知
-  PmTool.Ai/              AI 設定、助理、本機代理與主機 AI 代理
-  PmTool.Knowledge/       知識庫的空間與頁面
+  Kumi.Blueprint/       藍圖的讀取、驗證與計畫（純邏輯，不碰資料庫與網路）
+  Kumi.Identity/        組織、人員、登入、存取權杖、OAuth
+  Kumi.Work/            專案、藍圖版本、成員、工作項目、事件流
+  Kumi.Notifications/   關注、通知、收件匣、Email 通知
+  Kumi.Ai/              AI 設定、助理、本機代理與主機 AI 代理
+  Kumi.Knowledge/       知識庫的空間與頁面
 src/Shared/               各模組共用的基本型別、HTTP 與檔案儲存
 web/                      網頁版（React、TypeScript、Vite）
 skills/                   給 AI 代理用的 skill
@@ -300,7 +300,7 @@ Dockerfile、compose.yaml   容器映像檔與本機執行的設定
 
 ## 開發
 
-需要 .NET SDK 10（版本鎖在 [`global.json`](global.json)）、Node 24、Docker（身分、工作引擎與端到端的測試會用 Testcontainers 起一個 PostgreSQL）。產品名稱是 Kumi，repo 裡的程式代號照舊是 pm-tool／PmTool（命名空間、資料庫的 schema 這些）。
+需要 .NET SDK 10（版本鎖在 [`global.json`](global.json)）、Node 24、Docker（身分、工作引擎與端到端的測試會用 Testcontainers 起一個 PostgreSQL）。產品與程式代號都叫 Kumi（命名空間 `Kumi.*`、資料庫 `kumi`）。
 
 ```bash
 dotnet build
@@ -321,7 +321,7 @@ npm run typecheck && npm run lint && npm run test:coverage && npm run build
 
 ```bash
 dotnet tool restore
-dotnet ef migrations add <名稱> --project src/Modules/PmTool.Work --output-dir Persistence/Migrations
+dotnet ef migrations add <名稱> --project src/Modules/Kumi.Work --output-dir Persistence/Migrations
 ```
 
 產生出來的檔案帶 BOM 與 `#pragma warning disable`，提交前要拿掉（這個 repo 不允許關閉警告）。送出前要過的檢查與程式的規矩見 [CONTRIBUTING.md](CONTRIBUTING.md)。

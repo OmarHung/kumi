@@ -8,7 +8,7 @@ import { docToMarkdown, markdownToDoc } from './markdown/markdownDoc';
 
 const GUID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const PERSON = '3b241101-e2bb-4255-8caf-4136c566a962';
-const TEMPLATE_DIRECTORY = resolve(process.cwd(), '../src/Modules/PmTool.Work/Templates/Descriptions');
+const TEMPLATE_DIRECTORY = resolve(process.cwd(), '../src/Modules/Kumi.Work/Templates/Descriptions');
 
 // 合約 4.1、4.2 的每一種節點與標記至少出現一次，加上正規化的例子（4.5）。
 const SAMPLES: readonly (readonly [string, string])[] = [

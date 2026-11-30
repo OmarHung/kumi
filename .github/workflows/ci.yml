@@ -95,7 +95,7 @@ jobs:
         run: |
           missing=""
           for project in tests/*/*.Tests.csproj; do
-            case "$project" in tests/PmTool.Api.Tests/*) continue ;; esac
+            case "$project" in tests/Kumi.Api.Tests/*) continue ;; esac
             grep -qF "\"$project\"" tests/WithoutApi.slnf || missing="$missing $project"
           done
           if [ -n "$missing" ]; then
@@ -128,16 +128,16 @@ jobs:
           global-json-file: global.json
 
       - name: 還原
-        run: dotnet restore tests/PmTool.Api.Tests
+        run: dotnet restore tests/Kumi.Api.Tests
 
       - name: 建置
-        run: dotnet build tests/PmTool.Api.Tests -c Release --no-restore
+        run: dotnet build tests/Kumi.Api.Tests -c Release --no-restore
 
       # 覆蓋率要等測試程序寫完才收，理由同 backend。
       - name: 測試與覆蓋率門檻
         env:
           VSTEST_TESTHOST_SHUTDOWN_TIMEOUT: 60000
-        run: dotnet test tests/PmTool.Api.Tests -c Release --no-build /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line
+        run: dotnet test tests/Kumi.Api.Tests -c Release --no-build /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line
 
   # 網頁的測試在執行器上 2026-11-26 是 9 分鐘、11-29 已經 17 分鐘以上（檔案多了 14%，時間多了八成，執行器的快慢也不一），
   # 20 分鐘的上限開始被撞到。

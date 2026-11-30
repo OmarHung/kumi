@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:pm-tool:blueprint:v0:changeset",
+  "$id": "urn:kumi:blueprint:v0:changeset",
   "title": "變更集請求（第 0 版）",
   "description": "模板、設定畫面、CLI、AI 四個入口送出的共同單位：想要的藍圖全文，加上資料搬移的指示。差異由伺服器對照 baseVersion 算出來，送出的人不必自己描述改了什麼。",
   "type": "object",
@@ -12,7 +12,7 @@
       "description": "這份修改以專案藍圖的第幾版為基準。新專案填 0。伺服器上的目前版本不同時會拒絕，要重新產生。"
     },
     "summary": { "type": "string", "description": "給核准者看的一句話說明。" },
-    "blueprint": { "$ref": "urn:pm-tool:blueprint:v0:project-blueprint" },
+    "blueprint": { "$ref": "urn:kumi:blueprint:v0:project-blueprint" },
     "migrations": { "$ref": "#/$defs/migrations" }
   },
   "$defs": {

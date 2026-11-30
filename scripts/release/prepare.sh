@@ -1,12 +1,12 @@
 #!/bin/bash
-# 準備發行一版：檢查版本號、改 src/PmTool.Api/PmTool.Api.csproj 的 <Version>、沒有發行說明就建一份範本，
+# 準備發行一版：檢查版本號、改 src/Kumi.Api/Kumi.Api.csproj 的 <Version>、沒有發行說明就建一份範本，
 # 然後印出接下來的步驟。它不提交、不打標籤、不推送：推送要先經過 repo 擁有者當次同意（docs/deployment/releases.md）。
 # 用法：bash scripts/release/prepare.sh <版本>   （例如 0.2.0，不帶 v）
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-CSPROJ="$ROOT/src/PmTool.Api/PmTool.Api.csproj"
+CSPROJ="$ROOT/src/Kumi.Api/Kumi.Api.csproj"
 
 [[ $# -eq 1 ]] || release_die "用法：prepare.sh <版本>（例如 0.2.0）"
 version="$1"
@@ -44,7 +44,7 @@ else
 
 ## 可以直接升級過來的最舊版本
 
-見這一版的 \`kumi-release.txt\` 裡的 \`min_from\`（來自 \`src/PmTool.Api/PmTool.Api.csproj\` 的 \`<KumiMinUpgradeFrom>\`）。
+見這一版的 \`kumi-release.txt\` 裡的 \`min_from\`（來自 \`src/Kumi.Api/Kumi.Api.csproj\` 的 \`<KumiMinUpgradeFrom>\`）。
 NOTES
   notes_state="建了 docs/releases/$version.md 的範本，要自己寫完。"
 fi
@@ -55,7 +55,7 @@ $notes_state
 
 接下來（這支腳本不會替你做）：
   1. 寫完 docs/releases/$version.md（不能是範本原樣）。
-  2. 這一版若不能從舊版直接升級，改 src/PmTool.Api/PmTool.Api.csproj 的 <KumiMinUpgradeFrom>。
+  2. 這一版若不能從舊版直接升級，改 src/Kumi.Api/Kumi.Api.csproj 的 <KumiMinUpgradeFrom>。
   3. 跑完整的檢查（dotnet test、web 的檢查），確認在 main 上、工作目錄是乾淨的。
   4. 提交：git commit -am "chore: 發行 $version"（記得 git add docs/releases/$version.md）。
   5. 打標籤：git tag -a v$version -m "Kumi $version"

@@ -21,7 +21,7 @@ const OUTPUT = path.join(ROOT, 'THIRD-PARTY-NOTICES.txt');
 const TEXTS = path.join(ROOT, 'scripts/licenses/texts');
 const NUGET_CACHE = process.env.NUGET_PACKAGES ?? path.join(os.homedir(), '.nuget/packages');
 // 只列會散布出去的：API（連同它引用的模組）與 CLI。測試專案的套件不進映像檔。
-const NUGET_PROJECTS = ['src/PmTool.Api/PmTool.Api.csproj', 'src/PmTool.Cli/PmTool.Cli.csproj'];
+const NUGET_PROJECTS = ['src/Kumi.Api/Kumi.Api.csproj', 'src/Kumi.Cli/Kumi.Cli.csproj'];
 const LICENSE_FILE = /^((un)?licen[sc]e|copying)/i;
 const NOTICE_FILE = /^(notice|third-party-notices)/i;
 const NODE_MODULES = 'node_modules/';

@@ -22,7 +22,7 @@ output=$(cd "$output" && pwd)
 
 # 從腳本的位置找 repo 根目錄：容器裡沒有 .git，不能用 git rev-parse。
 cd "$(dirname "$0")/../.."
-project=src/PmTool.Cli/PmTool.Cli.csproj
+project=src/Kumi.Cli/Kumi.Cli.csproj
 
 version=$(dotnet msbuild "$project" -getProperty:Version -nologo | tr -d '[:space:]')
 if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then

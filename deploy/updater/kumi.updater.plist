@@ -27,7 +27,7 @@
     <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <key>COMPOSE_PROJECT_NAME</key>
     <string>@PROJECT@</string>
-    <key>PMTOOL_ENV_FILE</key>
+    <key>KUMI_ENV_FILE</key>
     <string>@ENV_FILE@</string>
   </dict>
   <key>RunAtLoad</key>

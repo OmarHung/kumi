@@ -1,6 +1,6 @@
 using Testcontainers.PostgreSql;
 
-namespace PmTool.Testing;
+namespace Kumi.Testing;
 
 /// <summary>
 /// 測試用的 PostgreSQL 容器，各測試專案以連結的方式共用這一份（csproj 的 Compile Include），設定只改一處。

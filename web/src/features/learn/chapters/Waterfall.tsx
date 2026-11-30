@@ -8,7 +8,7 @@ import { MilestoneMock, PhaseStairs } from './waterfall/WaterfallFigures';
 
 /*
  * 階段式（瀑布）：每一節先放圖，文字只留一兩行。接案專案、需求管理、發行與上線檢查的狀態與欄位名稱
- * 照 src/Modules/PmTool.Work/Templates/*.blueprint.yaml；改了模板，這裡一起改。
+ * 照 src/Modules/Kumi.Work/Templates/*.blueprint.yaml；改了模板，這裡一起改。
  */
 
 function WhatIs() {

@@ -49,7 +49,7 @@
 
 - 還沒有資料庫，所以沒有「部署前的備份」，腳本會說它跳過了。
 - 附件的資料夾（`data/attachments`）由腳本建立，並確認 api 的使用者寫得進去（見第 3 節的「附件」）。
-- 執行用的角色 `pmtool_app` 由 `deploy-local.sh` 在啟動 api 之前建立或更新（`deploy/postgres/app-role.psql`），全新的資料庫也一樣。所以第一次啟動也要用 `deploy-local.sh`，不要直接 `docker compose up`。
+- 執行用的角色 `kumi_app` 由 `deploy-local.sh` 在啟動 api 之前建立或更新（`deploy/postgres/app-role.psql`），全新的資料庫也一樣。所以第一次啟動也要用 `deploy-local.sh`，不要直接 `docker compose up`。
 - backup 服務一起來就做第一份排程備份。這時資料庫可能還是空的，沒關係，24 小時後會有下一份。
 - 第一個擁有者只在資料庫裡還沒有任何帳號時建立。之後改 `.env` 裡的 `BOOTSTRAP_*` 不會有作用。
 
@@ -66,13 +66,13 @@ bash scripts/ops/deploy-local.sh
 
 1. 備份一份，標籤 `pre-deploy`。備份失敗就停下來，什麼都不更新。
    資料庫沒在跑（例如之前 `docker compose down` 過），但資料還在時，它會先只啟動資料庫、備份，才往下做。
-2. 只啟動（或換新）資料庫，確保執行用的角色 `pmtool_app` 在、密碼和 `.env` 的 `POSTGRES_APP_PASSWORD` 一樣。可以重跑：角色已經在就只把密碼設回來。
+2. 只啟動（或換新）資料庫，確保執行用的角色 `kumi_app` 在、密碼和 `.env` 的 `POSTGRES_APP_PASSWORD` 一樣。可以重跑：角色已經在就只把密碼設回來。
 3. 建置新的 api 映像檔（`docker compose build api`；`--no-build` 時跳過）。
-4. **遷移**：停下 api，跑一次 `docker compose run --rm migrate`。`migrate` 是只跑一次的服務（同一個映像檔、`dotnet PmTool.Api.dll migrate`）：遷移資料表、把讀寫的權限授予 `pmtool_app`、資料庫裡還沒有帳號時建立第一個擁有者，做完就結束，不常駐，`docker compose up` 也不會帶起它。**結束代碼不是 0 就停在這裡**，不啟動新的 api；腳本印出 migrate 最後 40 行記錄，說明 api 是停著的、資料在部署前的備份裡。
+4. **遷移**：停下 api，跑一次 `docker compose run --rm migrate`。`migrate` 是只跑一次的服務（同一個映像檔、`dotnet Kumi.Api.dll migrate`）：遷移資料表、把讀寫的權限授予 `kumi_app`、資料庫裡還沒有帳號時建立第一個擁有者，做完就結束，不常駐，`docker compose up` 也不會帶起它。**結束代碼不是 0 就停在這裡**，不啟動新的 api；腳本印出 migrate 最後 40 行記錄，說明 api 是停著的、資料在部署前的備份裡。
 5. `docker compose up -d`：換掉有變動的容器。
 6. 等 `/health/ready` 回應，最多 180 秒。
 
-**為什麼遷移要分開**：擁有者的連線字串（`pmtool`，能改資料表結構）與第一個擁有者的密碼（`BOOTSTRAP_ADMIN_PASSWORD`）只在 `migrate` 的環境裡；`api` 只有執行用的角色 `pmtool_app` 的連線、`Database__MigrateOnStartup=false`。api 被攻破時，拿到的環境變數改不了資料表結構，也不含第一個擁有者的密碼。代價：**不能直接 `docker compose up`**：新版有沒套用的遷移時，api 起得來但 `/health/ready` 回 503、記一筆 Error 說要跑 migrate。永遠用 `deploy-local.sh`；要手動跑遷移：`docker compose run --rm --no-deps migrate`。
+**為什麼遷移要分開**：擁有者的連線字串（`kumi`，能改資料表結構）與第一個擁有者的密碼（`BOOTSTRAP_ADMIN_PASSWORD`）只在 `migrate` 的環境裡；`api` 只有執行用的角色 `kumi_app` 的連線、`Database__MigrateOnStartup=false`。api 被攻破時，拿到的環境變數改不了資料表結構，也不含第一個擁有者的密碼。代價：**不能直接 `docker compose up`**：新版有沒套用的遷移時，api 起得來但 `/health/ready` 回 503、記一筆 Error 說要跑 migrate。永遠用 `deploy-local.sh`；要手動跑遷移：`docker compose run --rm --no-deps migrate`。
 
 **容器硬化**（`api` 與 `backup`）：唯讀的根檔案系統（`read_only`）、`/tmp` 是記憶體的 tmpfs、`cap_drop: [ALL]`、`no-new-privileges`、程序數與記憶體的上限；要寫的只有附件資料夾（api）、備份目錄（backup）與 `/tmp`。上限可以在 `.env` 調：`API_MEM_LIMIT`（預設 1g，api 平常用不到 200 MB）、`API_PIDS_LIMIT`（512）、`BACKUP_MEM_LIMIT`（512m）、`BACKUP_PIDS_LIMIT`（128）；api 一直被 OOM 殺掉（`docker inspect` 的 `OOMKilled`）才調高。`backup` 在 Linux 上要多兩個 capability（`DAC_OVERRIDE`、`FOWNER`）才讀得到 api 的使用者建的附件、改得了備份目錄的權限，macOS 的 Docker Desktop 不看檔案的擁有者，用不到。`db` 只加 `no-new-privileges`：PostgreSQL 的映像檔要以 root 起來再降權，拿掉 capability 會起不來。
 
@@ -97,20 +97,20 @@ bash scripts/ops/deploy-local.sh --no-build
 
 這一版起 api 不再自己遷移，也拿不到擁有者的密碼。第一次更新過來時照平常那樣跑 `bash scripts/ops/deploy-local.sh`，不用改 `.env`：
 
-- 多一步「遷移」：既有的資料庫已經遷移過、`pmtool_app` 的權限也都在，`migrate` 很快跑完（沒有新的遷移就什麼都不改，只把權限再授予一次）。第一個擁有者已經存在，`BOOTSTRAP_*` 不會有作用。
+- 多一步「遷移」：既有的資料庫已經遷移過、`kumi_app` 的權限也都在，`migrate` 很快跑完（沒有新的遷移就什麼都不改，只把權限再授予一次）。第一個擁有者已經存在，`BOOTSTRAP_*` 不會有作用。
 - backup 的映像檔改成自建的（資料庫的映像檔加 `age`，`deploy/pg-tools/Dockerfile`），第一次要 `apt` 安裝一次，需要網路；backup 與 api 的容器各重建一次，資料不受影響。
 - 之後 `docker compose up -d --no-build`（例如 `down` 之後把容器叫回來）仍然可以：遷移只在有新版本時才需要。
 - 從這一版退回舊版：舊版的 api 會自己遷移，也需要擁有者的連線字串，退回前先 `git switch --detach <舊的提交>` 再跑 `deploy-local.sh`，舊的 `compose.yaml` 會把它們補回去。
 
 ### 從兩個角色之前的版本更新過來（只有一次）
 
-這一版起，api 平常用執行用的角色 `pmtool_app` 連資料庫，工作階段 Cookie 的金鑰改存在資料庫裡。第一次更新過來時：
+這一版起，api 平常用執行用的角色 `kumi_app` 連資料庫，工作階段 Cookie 的金鑰改存在資料庫裡。第一次更新過來時：
 
 1. 先在 `.env` 加上 `POSTGRES_APP_PASSWORD`（`openssl rand -hex 24` 產生）。沒加的話 `deploy-local.sh` 會停下來說明。
 2. 跑 `bash scripts/ops/deploy-local.sh`。會看到：
    - 資料庫的容器重建一次：PostgreSQL 的映像檔固定到 digest（可能順便換成比較新的 18 小版本，小版本不用搬資料），健康檢查也改成用 TCP 問。執行用的角色不是靠初始化的目錄建的，而是由 `deploy-local.sh` 在啟動 api 之前建立。資料在資料卷裡，不受影響。
-   - 「資料庫與執行用的角色」這一步建立 `pmtool_app`。
-   - 遷移（現在由 `migrate` 做）把讀寫的權限授予 `pmtool_app`。
+   - 「資料庫與執行用的角色」這一步建立 `kumi_app`。
+   - 遷移（現在由 `migrate` 做）把讀寫的權限授予 `kumi_app`。
 3. **每個人要重新登入一次**：舊的金鑰在 `api-keys` 資料卷裡，新版不讀它，換到資料庫裡的新金鑰之後，舊的 Cookie 都解不開。
 4. 確認新版正常、大家都重新登入過之後，舊的資料卷可以手動刪掉（只刪這一個，資料庫的資料卷不要動）：
 
@@ -124,16 +124,16 @@ bash scripts/ops/deploy-local.sh --no-build
 
 - 它在 Docker 的資料卷外面：`docker compose down -v` 刪不到它。刪掉整個 repo 資料夾就會一起刪掉。
 - 目錄權限 700、檔案 600。檔案預設沒有加密，裡面是真實資料；要加密看下面的「備份加密」。
-- **權限擋不住這台 Mac 的其他帳號**：repo 放在外接碟上時，macOS 預設用「忽略擁有者」（`noowners`）掛載外接碟，這台 Mac 上每個本機帳號都被當成擁有者。要更嚴格，把備份放在內接碟的家目錄底下，`.env` 寫絕對路徑（不能用 `~`），例如 `BACKUP_DIR=/Users/<你的帳號>/kumi-backups`。換目錄之後把舊的備份搬過去（`rsync -a backups/ /Users/<你的帳號>/kumi-backups/`，`.pmtool-project` 也會一起過去），再讓 backup 服務換上新的目錄：`docker compose up -d --no-build backup`。
+- **權限擋不住這台 Mac 的其他帳號**：repo 放在外接碟上時，macOS 預設用「忽略擁有者」（`noowners`）掛載外接碟，這台 Mac 上每個本機帳號都被當成擁有者。要更嚴格，把備份放在內接碟的家目錄底下，`.env` 寫絕對路徑（不能用 `~`），例如 `BACKUP_DIR=/Users/<你的帳號>/kumi-backups`。換目錄之後把舊的備份搬過去（`rsync -a backups/ /Users/<你的帳號>/kumi-backups/`，`.kumi-project` 也會一起過去），再讓 backup 服務換上新的目錄：`docker compose up -d --no-build backup`。
 - 被 git 忽略，不會進版控。
-- 目錄裡的 `.pmtool-project` 寫著這個目錄屬於哪一套（例如 `kumi`）。不要刪，也不要讓兩套共用一個目錄（見第 9 節）。
+- 目錄裡的 `.kumi-project` 寫著這個目錄屬於哪一套（例如 `kumi`）。不要刪，也不要讓兩套共用一個目錄（見第 9 節）。
 
-**附件的檔案也在備份裡**：項目與知識庫頁面上傳的檔案放在同一個附件資料夾（下面「附件」），不在資料庫裡，所以備份分兩部分：資料庫是 `pmtool-*.dump`，檔案是同一個目錄底下的 `attachments/`。
+**附件的檔案也在備份裡**：項目與知識庫頁面上傳的檔案放在同一個附件資料夾（下面「附件」），不在資料庫裡，所以備份分兩部分：資料庫是 `kumi-*.dump`，檔案是同一個目錄底下的 `attachments/`。
 
 - 每次備份在 `pg_dump` 成功之後，把附件資料夾增量複製到 `backups/attachments/`：只複製還沒有的檔案（檔案建好之後不會改，所以不用比內容）。第二次以後很快。
 - **永遠不刪**：附件在網頁上被刪掉、或這份備份之後才被刪掉，備份裡的檔案都照舊留著。所以 `attachments/` 不算在「留最新 14 份」裡，只會愈來愈大；真的想清，自己確認過之後手動刪。
 - 複製失敗（磁碟滿了、權限不對）時，**這一份備份算失敗**：剛做好的 dump 刪掉、記一筆錯誤，下一次檢查（一小時後）再試；`status.sh` 在「附件」那段會列出來。只有資料庫、沒有檔案的備份，還原之後會有點得開卻找不到檔案的附件，所以不留。
-- 備份目錄裡的 `.pmtool-attachments-status` 記著最近一次複製的結果，給 `status.sh` 讀，不要刪。
+- 備份目錄裡的 `.kumi-attachments-status` 記著最近一次複製的結果，給 `status.sh` 讀，不要刪。
 - 每份 dump 和 `attachments/` 不是同一個時間點：`attachments/` 是「到最近一次備份為止出現過的所有檔案」。資料庫裡的每一列，它的檔案都早在 `pg_dump` 之前就寫好了，所以一般來說 `attachments/` 裡都有。唯一的例外：檔案上傳之後、在「`pg_dump` 之後、複製之前」這一小段時間就被刪掉（同一個備份週期內剛傳就刪），它從沒被備份到，那一份 dump 還原後會有資料列、沒有檔案（下載 404）。
 
 **附件**：
@@ -145,7 +145,7 @@ bash scripts/ops/deploy-local.sh --no-build
   - 自己建資料夾的話：`mkdir -p data/attachments`，Linux 再 `sudo chown 1654:1654 data/attachments`。**不要讓 Docker 自己建**（掛載點不存在時它會建成 root 的，api 就寫不進去）。
 - backup 服務把這個資料夾**唯讀**掛到 `/attachments`：備份只複製、改不了附件。
 
-**檔名**：`pmtool-YYYYMMDD-HHMMSS.dump` 是排程備份；`pmtool-YYYYMMDD-HHMMSS-標籤.dump` 是帶標籤的（`manual` 手動、`pre-deploy` 部署前、`pre-restore` 還原前）。時間用 `.env` 的 `TZ`。開了備份加密（下面）的檔名後面多一個 `.age`（`….dump.age`）；加密前後的備份可以並存，保留份數、清理、`status.sh`、`restore.sh`、`restore-drill.sh` 都一起算。
+**檔名**：`kumi-YYYYMMDD-HHMMSS.dump` 是排程備份；`kumi-YYYYMMDD-HHMMSS-標籤.dump` 是帶標籤的（`manual` 手動、`pre-deploy` 部署前、`pre-restore` 還原前）。時間用 `.env` 的 `TZ`。開了備份加密（下面）的檔名後面多一個 `.age`（`….dump.age`）；加密前後的備份可以並存，保留份數、清理、`status.sh`、`restore.sh`、`restore-drill.sh` 都一起算。
 
 **自動備份**：`backup` 服務每小時檢查一次，最新的排程備份超過 24 小時（`BACKUP_INTERVAL_HOURS`）就做一份。
 
@@ -167,7 +167,7 @@ bash scripts/ops/deploy-local.sh --no-build
   2. `.env` 加 `BACKUP_AGE_RECIPIENT=age1…`（公鑰；備份容器只拿得到公鑰，私鑰不在容器裡），再 `bash scripts/ops/deploy-local.sh --no-build`（backup 服務會重新啟動）。公鑰寫錯時 backup 服務啟動就失敗並說明，不會等到第一份備份。
   3. `bash scripts/ops/status.sh` 的「備份加密」那一行會寫「開著」；`bash scripts/ops/backup-now.sh` 做一份，檔名是 `….dump.age`。
   4. **馬上演練一次還原**（第 5 節）：`BACKUP_AGE_IDENTITY_FILE=$HOME/kumi-backup-key.txt bash scripts/ops/restore-drill.sh`。沒演練過，等於不知道私鑰對不對。
-- **還原要私鑰**：`restore.sh`、`restore-drill.sh` 碰到 `.age` 的備份時，要在執行時設 `BACKUP_AGE_IDENTITY_FILE=<私鑰檔的絕對路徑>`（`BACKUP_AGE_IDENTITY_FILE=$HOME/kumi-backup-key.txt bash scripts/ops/restore.sh backups/<檔名>.dump.age`）。私鑰只在這個指令的環境變數裡，不寫進 `.env`。解密在一次性的容器裡做（用 backup 的映像檔，主機上不用裝 age），私鑰唯讀掛進去（`--mount type=bind,…,readonly`，路徑不存在時直接失敗，不會被 Docker 悄悄建成資料夾）、不開網路，明文只走管線送進資料庫的容器，**不寫到主機的磁碟**。精確地說：還原時資料庫的容器裡會有一份明文的暫存檔（`/tmp/pmtool-restore.dump`，在容器的可寫層，不在資料卷也不在備份目錄），讀過一遍、還原完成就刪掉；中途失敗時 `restore.sh` 也會在結束時刪（刪不掉時，容器重建就沒了）。
+- **還原要私鑰**：`restore.sh`、`restore-drill.sh` 碰到 `.age` 的備份時，要在執行時設 `BACKUP_AGE_IDENTITY_FILE=<私鑰檔的絕對路徑>`（`BACKUP_AGE_IDENTITY_FILE=$HOME/kumi-backup-key.txt bash scripts/ops/restore.sh backups/<檔名>.dump.age`）。私鑰只在這個指令的環境變數裡，不寫進 `.env`。解密在一次性的容器裡做（用 backup 的映像檔，主機上不用裝 age），私鑰唯讀掛進去（`--mount type=bind,…,readonly`，路徑不存在時直接失敗，不會被 Docker 悄悄建成資料夾）、不開網路，明文只走管線送進資料庫的容器，**不寫到主機的磁碟**。精確地說：還原時資料庫的容器裡會有一份明文的暫存檔（`/tmp/kumi-restore.dump`，在容器的可寫層，不在資料卷也不在備份目錄），讀過一遍、還原完成就刪掉；中途失敗時 `restore.sh` 也會在結束時刪（刪不掉時，容器重建就沒了）。
 - **開了加密之後，舊的明文 `.dump` 怎麼處理**：加密只管「開了之後新做的」備份，目錄裡以前的 `.dump` 還是明文，不會自己消失，也不會被自動清成加密的（`BACKUP_KEEP` 的清理只算同一種格式：明文的那 14 份要等到比較新的明文備份把它們擠掉才會刪，開了加密之後不會再有新的明文，所以它們會一直留著）。`status.sh` 會在加密開著、目錄裡還有明文 `.dump` 時列一行「提醒」。處理方式（照順序）：
   1. 確認新的加密備份能還原（上面第 4 步的演練做過了）。
   2. 還需要保留的舊備份（例如某個 `pre-deploy`）：用公鑰加密成 `.dump.age`，確認讀得回來，再刪掉明文：
@@ -233,7 +233,7 @@ bash scripts/ops/restore-drill.sh --with-api
 - **用 `127.0.0.1`，不要用 `localhost`。** Cookie 不分連接埠，用 `localhost:8081` 登入會把 `localhost:8080` 的登入蓋掉。
 - **附件**：演練的 api 用自己的一份附件資料夾，放在暫存目錄（`$TMPDIR/<專案>-drill-attachments`，macOS 是 `/var/folders/…`），從備份目錄的 `attachments/` 複製來；演練的 api 的 `Attachments__Directory` 指到它，不碰正在用的那個資料夾。可以在演練的網頁上打開附件，確認備份裡的檔案真的讀得到。`--down` 時一起刪掉。
 - 它用 `deploy-local.sh` 建好的 API 映像檔（`kumi-api`）。找不到時會叫你先建置。流程和部署一樣：先跑一次 `migrate`（用演練資料庫的超級使用者）、再起 api（`MigrateOnStartup=false`，也套用唯讀根目錄、`cap_drop`、`no-new-privileges`），所以演練也驗證了「備份能被新版遷移、api 在硬化的條件下能跑」。
-- 演練的資料庫沒有 `pmtool_app`，演練的 api 兩個連線都用演練資料庫的超級使用者。
+- 演練的資料庫沒有 `kumi_app`，演練的 api 兩個連線都用演練資料庫的超級使用者。
 - 8081 被占用時換一個：`DRILL_PORT=8099 bash scripts/ops/restore-drill.sh --with-api`。
 - 看完清掉：
 
@@ -251,7 +251,7 @@ bash scripts/ops/restore.sh backups/<檔名>
 
 - 它先把備份檔複製進資料庫的容器、從頭到尾讀過一遍。讀不完就停下來，什麼都不動。備份是 `.dump.age` 時，要設 `BACKUP_AGE_IDENTITY_FILE`（第 3 節），解密後直接送進資料庫的容器。
 - 接著說明要做什麼，要你打出專案名稱（`kumi`）確認。打錯就什麼都不做。
-- 順序：先替現況備份一份（`pre-restore`）→ 停 api 與 backup → 刪掉並重建資料庫 → 還原 → 跑 `migrate`（把舊版備份升到目前的資料表結構、把權限授予 `pmtool_app`；api 不再自己遷移，沒有這一步它讀不了剛還原的資料庫）→ 作廢所有的登入 → 把 `backups/attachments/` 的檔案補回附件資料夾 → 啟動 api 與 backup → 等就緒。
+- 順序：先替現況備份一份（`pre-restore`）→ 停 api 與 backup → 刪掉並重建資料庫 → 還原 → 跑 `migrate`（把舊版備份升到目前的資料表結構、把權限授予 `kumi_app`；api 不再自己遷移，沒有這一步它讀不了剛還原的資料庫）→ 作廢所有的登入 → 把 `backups/attachments/` 的檔案補回附件資料夾 → 啟動 api 與 backup → 等就緒。
 - 備份之後新增或修改的資料都會不見。
 - **附件的檔案**：還原只「補」不「換」：備份目錄裡有、附件資料夾裡沒有的檔案複製回去；已經有的不覆蓋，什麼都不刪。
   - 資料庫退回備份的樣子之後，備份之後才上傳的附件沒有資料列了，它們的檔案還留在資料夾裡，是沒人用的孤兒檔案，只佔空間（不會被網頁看到）。要不要清由你決定；因為備份會持續複製，這些檔案多半也已經在 `backups/attachments/` 裡（`pre-restore` 那一步也會複製一次）。
@@ -270,8 +270,8 @@ bash scripts/ops/restore.sh backups/<檔名>
 
 還原與演練都不還原備份裡的權限（`pg_restore --no-privileges`）：
 
-- 演練的資料庫沒有 `pmtool_app` 這個角色，備份裡授予它的權限（GRANT）會讓還原失敗。
-- 真的還原時，權限由 `restore.sh` 還原後跑的 `migrate` 重新授予 `pmtool_app`，和備份是哪一版做的、當時有沒有這個角色都無關。
+- 演練的資料庫沒有 `kumi_app` 這個角色，備份裡授予它的權限（GRANT）會讓還原失敗。
+- 真的還原時，權限由 `restore.sh` 還原後跑的 `migrate` 重新授予 `kumi_app`，和備份是哪一版做的、當時有沒有這個角色都無關。
 
 還原到**新的**資料庫伺服器（演練、換機器、上雲）時，事件流自己處理交易編號：
 
@@ -311,14 +311,14 @@ bash scripts/ops/errors.sh --since 2h    # 也可以寫 30m、2026-11-17T09:00
 
 ## 9. 換連接埠、另起一套隔離的環境
 
-`.env` 的 `PMTOOL_PORT` 可以換網頁的連接埠。
+`.env` 的 `KUMI_PORT` 可以換網頁的連接埠。
 
 要另外起一套完全隔離的環境（測試、試新版本），用自己的專案名稱、env 檔、連接埠與**備份目錄**。所有腳本都認這兩個環境變數：
 
 ```
-cp .env.example /tmp/pmtool-test.env
-# 編輯它：填三個密碼，PMTOOL_PORT=8090，BACKUP_DIR=/tmp/pmtool-test-backups，ATTACHMENTS_DIR=/tmp/pmtool-test-attachments
-export COMPOSE_PROJECT_NAME=pmtool-test PMTOOL_ENV_FILE=/tmp/pmtool-test.env
+cp .env.example /tmp/kumi-test.env
+# 編輯它：填三個密碼，KUMI_PORT=8090，BACKUP_DIR=/tmp/kumi-test-backups，ATTACHMENTS_DIR=/tmp/kumi-test-attachments
+export COMPOSE_PROJECT_NAME=kumi-test KUMI_ENV_FILE=/tmp/kumi-test.env
 bash scripts/ops/deploy-local.sh
 bash scripts/ops/status.sh
 ```
@@ -326,16 +326,16 @@ bash scripts/ops/status.sh
 用完整套刪掉（只刪這一套，不碰 8080 那一套）：
 
 ```
-docker compose -p pmtool-test --env-file /tmp/pmtool-test.env down -v
-unset COMPOSE_PROJECT_NAME PMTOOL_ENV_FILE
+docker compose -p kumi-test --env-file /tmp/kumi-test.env down -v
+unset COMPOSE_PROJECT_NAME KUMI_ENV_FILE
 ```
 
 - **備份目錄一定要換**（`BACKUP_DIR`）。沿用預設的 `./backups` 會和 8080 那一套共用：測試的備份寫進正式的目錄、清理把兩套合起來只留 14 份、一套看到另一套很新的備份就不做自己的、演練與還原也可能拿到另一套的備份。
 - **附件資料夾也要換**（`ATTACHMENTS_DIR`）。沿用預設的 `./data/attachments` 會讓測試的 api 寫進 8080 那一套的檔案；專案名稱不是 `kumi` 又沒設 `ATTACHMENTS_DIR` 時，`deploy-local.sh` 與 `backup-now.sh` 會直接拒絕。
-- 所以每個備份目錄裡都有 `.pmtool-project`，寫著它屬於哪一套。目錄還沒有這個檔案時，第一個用到它的那一套會寫上自己的名字（8080 那一套的 `backups/` 會被標成 `kumi`）。之後別的專案用到這個目錄，backup 服務、`backup-now.sh`、`restore-drill.sh`、`restore.sh`、`deploy-local.sh` 都會拒絕，並說明要換 `BACKUP_DIR`；`status.sh` 會把它列成問題。
-- `COMPOSE_PROJECT_NAME` 預設 `kumi`，`PMTOOL_ENV_FILE` 預設 repo 根目錄的 `.env`。
+- 所以每個備份目錄裡都有 `.kumi-project`，寫著它屬於哪一套。目錄還沒有這個檔案時，第一個用到它的那一套會寫上自己的名字（8080 那一套的 `backups/` 會被標成 `kumi`）。之後別的專案用到這個目錄，backup 服務、`backup-now.sh`、`restore-drill.sh`、`restore.sh`、`deploy-local.sh` 都會拒絕，並說明要換 `BACKUP_DIR`；`status.sh` 會把它列成問題。
+- `COMPOSE_PROJECT_NAME` 預設 `kumi`，`KUMI_ENV_FILE` 預設 repo 根目錄的 `.env`。
 - 想測附件的備份、還原，不需要 api 真的會上傳：把檔案直接放進這一套的 `ATTACHMENTS_DIR`（例如 `mkdir -p $ATTACHMENTS_DIR/ab && echo x > $ATTACHMENTS_DIR/ab/0001`），再跑 `backup-now.sh`、`status.sh`、`restore.sh`、`restore-drill.sh --with-api`。映像檔用現有的就好：`docker tag kumi-api:latest <專案>-api:latest`，然後 `deploy-local.sh --no-build`。
-- 演練的連接埠用 `DRILL_PORT`（預設 8081），可以放在 env 檔或環境變數裡。演練的容器與網路都帶專案名稱當前綴（`pmtool-test-drill-…`）。
+- 演練的連接埠用 `DRILL_PORT`（預設 8081），可以放在 env 檔或環境變數裡。演練的容器與網路都帶專案名稱當前綴（`kumi-test-drill-…`）。
 
 ## 10. 這一套還缺什麼
 
@@ -353,26 +353,26 @@ unset COMPOSE_PROJECT_NAME PMTOOL_ENV_FILE
 
 | 角色 | 密碼（`.env`） | 誰用 | 能做什麼 |
 |---|---|---|---|
-| `pmtool` | `POSTGRES_PASSWORD` | `migrate`（只跑一次的遷移服務）、backup 服務、`restore.sh` | 資料表的擁有者，本機也是超級使用者；api 的環境裡沒有它 |
-| `pmtool_app` | `POSTGRES_APP_PASSWORD` | api 平常的每一個請求 | 只能讀寫資料：不能改資料表結構、不能建資料庫與角色 |
+| `kumi` | `POSTGRES_PASSWORD` | `migrate`（只跑一次的遷移服務）、backup 服務、`restore.sh` | 資料表的擁有者，本機也是超級使用者；api 的環境裡沒有它 |
+| `kumi_app` | `POSTGRES_APP_PASSWORD` | api 平常的每一個請求 | 只能讀寫資料：不能改資料表結構、不能建資料庫與角色 |
 
-- api 被攻破時，用的是 `pmtool_app`，改不了資料表結構。
-- 讀寫的權限不是手動給的：每次 `migrate`（`deploy-local.sh` 與 `restore.sh` 都會跑）遷移完，把每個模組的資料表授予 `pmtool_app`（`Database__RuntimeRole`）。
-- **換 `pmtool_app` 的密碼**：改 `.env` 的 `POSTGRES_APP_PASSWORD`，再跑 `bash scripts/ops/deploy-local.sh --no-build`。它會更新資料庫裡的密碼，再換掉 api 的容器（只重建 api：`POSTGRES_APP_PASSWORD` 現在只在 api 的環境裡，資料庫的容器不受影響）。
+- api 被攻破時，用的是 `kumi_app`，改不了資料表結構。
+- 讀寫的權限不是手動給的：每次 `migrate`（`deploy-local.sh` 與 `restore.sh` 都會跑）遷移完，把每個模組的資料表授予 `kumi_app`（`Database__RuntimeRole`）。
+- **換 `kumi_app` 的密碼**：改 `.env` 的 `POSTGRES_APP_PASSWORD`，再跑 `bash scripts/ops/deploy-local.sh --no-build`。它會更新資料庫裡的密碼，再換掉 api 的容器（只重建 api：`POSTGRES_APP_PASSWORD` 現在只在 api 的環境裡，資料庫的容器不受影響）。
 - **`POSTGRES_PASSWORD` 不要直接改**：它只在資料庫第一次建立時設定，之後改 `.env` 不會改到資料庫裡的密碼，api 的遷移與備份反而會連不上。
 
 ## 12. 換一台機器
 
 把整套搬到另一台機器（或重灌）時，資料在三個地方，三個都要帶走：
 
-1. 資料庫：用最新的備份還原（`backups/pmtool-*.dump`）。
+1. 資料庫：用最新的備份還原（`backups/kumi-*.dump`）。
 2. **附件的檔案**：`backups/attachments/`（備份裡的）或 `data/attachments/`（正在用的），兩個都帶最保險；只帶一個的話帶 `backups/attachments/`，它是「出現過的所有檔案」。
 3. `.env`（密碼，不進版控）。
 
 做法：
 
 1. 新機器安裝 Docker Desktop、clone 這個 repo、放好 `.env`。
-2. 把舊機器的 `backups/` 整個複製到新機器的 `backups/`（保留修改時間：`rsync -a`），`.pmtool-project` 也一起過去。
+2. 把舊機器的 `backups/` 整個複製到新機器的 `backups/`（保留修改時間：`rsync -a`），`.kumi-project` 也一起過去。
 3. 在新機器跑一次 `bash scripts/ops/deploy-local.sh`（全新的資料庫，會建立空的 `data/attachments/`）。
 4. `bash scripts/ops/restore.sh backups/<最新的那份>`：資料庫還原之後，`backups/attachments/` 的檔案自動補進 `data/attachments/`。
 5. 打開網頁，隨便開幾個附件確認讀得到；跑 `bash scripts/ops/status.sh`。
@@ -393,7 +393,7 @@ unset COMPOSE_PROJECT_NAME PMTOOL_ENV_FILE
 **寄不出去時**：
 
 1. 看「寄信設定」頁上方：有「上次寄送失敗（時間）：原因」就照原因處理（帳號密碼、主機、連接埠）。頁面上的原因是整理過的分類，對方主機回的原文在 `errors.sh` 看得到的記錄裡。改好存起來，下一輪（30 秒內）就會再試；沒改的話，失敗後會等 1、2、5、10、30 分鐘再試。
-2. `bash scripts/ops/errors.sh`：寄送的錯誤與警告在 `PmTool.Notifications` 開頭的類別。某一個收件人被拒收（信箱不存在、地址不對）只會略過那個人，記一筆 Warning，不影響別人。
+2. `bash scripts/ops/errors.sh`：寄送的錯誤與警告在 `Kumi.Notifications` 開頭的類別。某一個收件人被拒收（信箱不存在、地址不對）只會略過那個人，記一筆 Warning，不影響別人。
 3. 還原到新的機器、或弄丟 DataProtection 的金鑰之後，設定頁可能顯示「存的密碼解不開，請重新輸入」：重新輸入密碼存起來。
 
 **在本機試寄信**（不寄到真的信箱）：起一個 Mailpit，接在演練的網路上，設定頁選「其他 SMTP」、主機填容器名稱、587、不加密：
@@ -401,9 +401,9 @@ unset COMPOSE_PROJECT_NAME PMTOOL_ENV_FILE
 Mailpit 的容器在私有網段，演練要帶 `DRILL_EMAIL_ALLOW_PRIVATE_HOSTS=true` 起（`DRILL_EMAIL_ALLOW_PRIVATE_HOSTS=true bash scripts/ops/restore-drill.sh --with-api`），不然設定頁不給存。
 
 ```
-docker run -d --name pmtool-mailpit --network <演練的網路，例如 kumi-drill> -p 127.0.0.1:8026:8025 \
+docker run -d --name kumi-mailpit --network <演練的網路，例如 kumi-drill> -p 127.0.0.1:8026:8025 \
   -e MP_SMTP_BIND_ADDR=0.0.0.0:587 axllent/mailpit:v1.29
-# 收到的信在 http://127.0.0.1:8026 看；用完 docker rm -f pmtool-mailpit
+# 收到的信在 http://127.0.0.1:8026 看；用完 docker rm -f kumi-mailpit
 ```
 
 8080 那一套的人員是真的 Email：在那裡開啟寄信、指到真的寄信服務，裡面的人會真的收到信。只想試寄信的話，用演練環境加 Mailpit。
@@ -434,7 +434,7 @@ docker run -d --name pmtool-mailpit --network <演練的網路，例如 kumi-dri
 1. 專案頁列沒有「AI 助理」：組織沒開、沒有開放任何模型，或自己沒有讀專案設定的權限。
    右下角沒有「AI 助理」的按鈕：組織沒開（或沒有開放任何模型），而且也不允許使用自己的 AI 帳號。
 2. 回覆下面顯示失敗的原因：「金鑰不對」「額度用完」「連不上」照原因到「AI 助理設定」頁處理（可以先按「重新讀取模型」試金鑰）；「模型拒絕了這個要求」換一個模型或換個說法。
-3. `bash scripts/ops/errors.sh`：AI 的錯誤與警告在 `PmTool.Ai` 開頭的類別，記錄裡不會有金鑰與對話的內容。
+3. `bash scripts/ops/errors.sh`：AI 的錯誤與警告在 `Kumi.Ai` 開頭的類別，記錄裡不會有金鑰與對話的內容。
 4. 還原到新的機器、或弄丟 DataProtection 的金鑰之後：「存的金鑰解不開，請管理員重新輸入」，到「AI 助理設定」頁編輯連線重新輸入金鑰。
 5. 「用 OpenRouter 登入」回來顯示沒有完成：登入的連結 10 分鐘內有效、只能由開始登入的那個帳號完成；在 OpenRouter 按了拒絕也會這樣。重新按一次登入。登入成功但連線數已滿時，OpenRouter 那邊已經建好的金鑰要到 `https://openrouter.ai/settings/keys` 封存。OpenRouter 回「額度不夠」（402）時到 OpenRouter 加值。
 
@@ -445,7 +445,7 @@ docker run -d --name pmtool-mailpit --network <演練的網路，例如 kumi-dri
 1. 選單裡沒有：組織沒有允許使用自己的 AI 帳號，或那台電腦 60 秒內沒有登記（`kumi agent start` 沒開、網路斷了）；「設定 → 我的 AI 助理」看得到每台電腦在線或最後在線的時間。
 2. 回覆失敗「你電腦上的 Kumi 代理沒有回應」：送出後 20 秒沒被領走（代理剛好關掉）；領走後 120 秒沒有回報（代理被關、網路斷了）。
 3. 本機的錯誤看執行 `kumi agent start` 的那個終端機（每件工作一行，不印對話內容）；常見的是那台電腦的 `claude`／`codex` 沒登入、版本太舊（缺必要的旗標時不提供那個引擎）。
-4. 伺服器的記錄在 `PmTool.Ai` 開頭的類別。殘留的工作與進度在回覆存完後刪掉，不需要手動清。
+4. 伺服器的記錄在 `Kumi.Ai` 開頭的類別。殘留的工作與進度在回覆存完後刪掉，不需要手動清。
 
 **連本機的模型（Ollama）**：8080 那一套的 api 在容器裡，`localhost` 連不到主機。供應商選「OpenAI 相容」，基底網址填 `http://host.docker.internal:11434/v1`，並在 `.env` 加 `AI_ALLOW_PRIVATE_ENDPOINTS=true` 後用 `deploy-local.sh` 重啟。
 
@@ -457,7 +457,7 @@ docker run -d --name pmtool-mailpit --network <演練的網路，例如 kumi-dri
 
 1. 用戶端說授權失敗：確認瀏覽器開的是 Kumi 的授權頁、登入的是對的帳號；授權頁顯示錯誤時照錯誤處理（例如「resource 不對」通常是用戶端的網址打錯，要是 `https://<網域>/mcp`）。
 2. 授權過、之後連不上：到「設定 → 命令列與整合」的「已授權的 AI 代理」看還在不在（被撤銷、30 天沒用的要重新授權）；帳號停用也會失效。
-3. `bash scripts/ops/errors.sh`：OAuth 的錯誤在 `PmTool.Identity` 開頭的類別、MCP 在 `PmTool.Api.Mcp`。記錄裡不會有權杖。
+3. `bash scripts/ops/errors.sh`：OAuth 的錯誤在 `Kumi.Identity` 開頭的類別、MCP 在 `Kumi.Api.Mcp`。記錄裡不會有權杖。
 4. 本機（8080，沒有 HTTPS）也能接：`claude mcp add --transport http kumi http://localhost:8080/mcp`。
 
 
@@ -495,7 +495,7 @@ docker run -d --name pmtool-mailpit --network <演練的網路，例如 kumi-dri
 - 一個來源同時跑 1 件，其他人的排隊（畫面寫「排隊中，前面還有 N 件」）；每人在一個來源同時只能等 1 件；排隊超過 3 分鐘沒輪到就失敗、不算用量；開始之後最多跑 5 分鐘。
 - 狀態：網頁的那一段每 5 秒更新（在線、引擎能不能接工作、執行中與排隊的件數、這個月的則數與 token）；「用量」看依成員、依專案的則數與 token（沒有對話的內容）。
 - 記錄：`docker compose logs ai-worker` 每件工作一行（時間、專案、引擎、模型、結果、秒數），不印對話的內容、憑證與權杖。`docker compose exec ai-worker kumi host status` 看配對與兩個引擎的登入、計費（不印帳號資料）。
-- 伺服器那一邊的錯誤在 `bash scripts/ops/errors.sh` 的 `PmTool.Ai` 類別。
+- 伺服器那一邊的錯誤在 `bash scripts/ops/errors.sh` 的 `Kumi.Ai` 類別。
 
 ### 重啟、重新授權、停用與復原
 
@@ -571,7 +571,7 @@ AI 引擎讀的是別人寫在項目、留言裡的內容，可能被提示注�
 
 啟動器把 `.claude`、`.claude.json` 搬進 `/home/kumi/engine-claude`、`.codex` 搬進 `/home/kumi/engine-codex`（目的地已經有同名的就不覆蓋），搬進去的東西裡的符號連結一律刪掉，兩個家目錄各自改成自己的擁有者（700），`.kumi-host` 設成 kumi 專用（700／600），`/home/kumi` 是 711。上一版的 `/home/kumi/engine` 搬完後如果還有剩的東西（沒搬走的），改成 root 擁有、700：不屬於任何引擎帳號，也不刪。
 
-**照平常更新就好**：`bash scripts/ops/deploy-local.sh`（`.env` 有 `COMPOSE_PROFILES=ai-worker`）。2026-11-26 在演練環境（專案 `pmtool-fx`、連接埠 18083，不碰 8080）從上一個提交 `ae694b1` 的 compose 換到這一版，實測的結果：
+**照平常更新就好**：`bash scripts/ops/deploy-local.sh`（`.env` 有 `COMPOSE_PROFILES=ai-worker`）。2026-11-26 在演練環境（專案 `kumi-fx`、連接埠 18083，不碰 8080）從上一個提交 `ae694b1` 的 compose 換到這一版，實測的結果：
 - 舊版的 `ai-worker` 網路不是 `internal`，新版是。`up` 會停掉 `api` 與 `ai-worker`、刪掉舊的網路、建新的網路再重建容器（compose 自己處理，**沒有卡住**，不用手動 `down` 或 `docker network rm`）。`api` 因此會短暫停一下（和平常換版一樣）。
 - 資料卷 `ai-worker-home` 與配對**都還在**：換版之後 `kumi host run` 說「已配對」，網頁上那台一分鐘內回到在線，版本變新；舊佈局的 `.claude`、`.codex/auth.json` 分別出現在 `engine-claude`、`engine-codex`，Codex 的登入照樣被認得（`billing: api`）。不需要任何額外的步驟。
 - 舊版的 `.codex/AGENTS.md`（人為放進去的）在第一次探測 Codex 時被清掉（上面第 1 點）。如果你自己在引擎的家目錄放過全域記憶檔想保留，換版之前先備份起來；之後引擎的家目錄不是拿來放這種東西的。
@@ -676,7 +676,7 @@ mkdir -m 700 ~/kumi-secrets
 2. 用擁有者連上資料庫，一次做完：
 
    ```
-   docker compose exec db psql -U pmtool -d pmtool -c "BEGIN; DELETE FROM identity.data_protection_keys; UPDATE identity.sessions SET revoked_at = now(), revoked_reason = 'key-rotated' WHERE revoked_at IS NULL; COMMIT;"
+   docker compose exec db psql -U kumi -d kumi -c "BEGIN; DELETE FROM identity.data_protection_keys; UPDATE identity.sessions SET revoked_at = now(), revoked_reason = 'key-rotated' WHERE revoked_at IS NULL; COMMIT;"
    docker compose restart api
    ```
 
@@ -720,7 +720,7 @@ mkdir -m 700 ~/kumi-secrets
 
 第一次安裝或小主機不想自己建置時：`bash scripts/ops/updater.sh prefetch` 把目前標籤那一版的映像檔拉下來、標成 compose 用的名字，再 `deploy-local.sh --no-build`。
 
-`.env` 的相關設定（都有註解在 `.env.example`）：`UPDATER_TOKEN`、`UPDATER_API_URL`（預設 `http://127.0.0.1:` 加 `PMTOOL_PORT`）、`UPDATER_RELEASE_BASE_URL`、`UPDATER_IMAGE_PREFIX`（映像檔一定要在這個前綴底下，預設 `ghcr.io/omarhung/`；自己 fork 或演練用本機的註冊中心時才改）、`UPDATER_GIT_REMOTE`（預設 `origin`）、`UPDATER_ALLOW_INSECURE`（只有演練）、`UPDATES_CHECK_ENABLED`（api 每 12 小時問一次 GitHub，設 `false` 關掉；關掉時網頁不能一鍵升級）。
+`.env` 的相關設定（都有註解在 `.env.example`）：`UPDATER_TOKEN`、`UPDATER_API_URL`（預設 `http://127.0.0.1:` 加 `KUMI_PORT`）、`UPDATER_RELEASE_BASE_URL`、`UPDATER_IMAGE_PREFIX`（映像檔一定要在這個前綴底下，預設 `ghcr.io/omarhung/`；自己 fork 或演練用本機的註冊中心時才改）、`UPDATER_GIT_REMOTE`（預設 `origin`）、`UPDATER_ALLOW_INSECURE`（只有演練）、`UPDATES_CHECK_ENABLED`（api 每 12 小時問一次 GitHub，設 `false` 關掉；關掉時網頁不能一鍵升級）。
 
 ### 平常怎麼用
 

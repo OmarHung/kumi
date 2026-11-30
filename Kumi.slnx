@@ -1,0 +1,35 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kumi.Api/Kumi.Api.csproj" />
+    <Project Path="src/Kumi.Cli/Kumi.Cli.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Kumi.Ai.Contracts/Kumi.Ai.Contracts.csproj" />
+    <Project Path="src/Modules/Kumi.Ai/Kumi.Ai.csproj" />
+    <Project Path="src/Modules/Kumi.Blueprint/Kumi.Blueprint.csproj" />
+    <Project Path="src/Modules/Kumi.Identity.Contracts/Kumi.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Kumi.Identity/Kumi.Identity.csproj" />
+    <Project Path="src/Modules/Kumi.Knowledge.Contracts/Kumi.Knowledge.Contracts.csproj" />
+    <Project Path="src/Modules/Kumi.Knowledge/Kumi.Knowledge.csproj" />
+    <Project Path="src/Modules/Kumi.Notifications.Contracts/Kumi.Notifications.Contracts.csproj" />
+    <Project Path="src/Modules/Kumi.Notifications/Kumi.Notifications.csproj" />
+    <Project Path="src/Modules/Kumi.Work.Contracts/Kumi.Work.Contracts.csproj" />
+    <Project Path="src/Modules/Kumi.Work/Kumi.Work.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Kumi.Abstractions/Kumi.Abstractions.csproj" />
+    <Project Path="src/Shared/Kumi.Http/Kumi.Http.csproj" />
+    <Project Path="src/Shared/Kumi.Storage/Kumi.Storage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kumi.Ai.Tests/Kumi.Ai.Tests.csproj" />
+    <Project Path="tests/Kumi.Api.Tests/Kumi.Api.Tests.csproj" />
+    <Project Path="tests/Kumi.Blueprint.Tests/Kumi.Blueprint.Tests.csproj" />
+    <Project Path="tests/Kumi.Cli.Tests/Kumi.Cli.Tests.csproj" />
+    <Project Path="tests/Kumi.Identity.Tests/Kumi.Identity.Tests.csproj" />
+    <Project Path="tests/Kumi.Knowledge.Tests/Kumi.Knowledge.Tests.csproj" />
+    <Project Path="tests/Kumi.Notifications.Tests/Kumi.Notifications.Tests.csproj" />
+    <Project Path="tests/Kumi.Storage.Tests/Kumi.Storage.Tests.csproj" />
+    <Project Path="tests/Kumi.Work.Tests/Kumi.Work.Tests.csproj" />
+  </Folder>
+</Solution>

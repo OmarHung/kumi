@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { docToMarkdown, markdownToDoc } from './markdownDoc';
 import { GUID, PERSON, expectStable } from './markdownDocTestKit';
 
-const TEMPLATE_PATH = resolve(process.cwd(), '../src/Modules/PmTool.Work/Templates/Descriptions/web_project.md');
+const TEMPLATE_PATH = resolve(process.cwd(), '../src/Modules/Kumi.Work/Templates/Descriptions/web_project.md');
 
 const EXAMPLE_DESCRIPTIONS = [
   '這個專案只有一種類型「缺陷」，流程是：新回報 → 已確認 → 修正中 → 待驗證 → 已關閉。\n\n- 回報時填嚴重度、重現步驟、環境與發現版本；「不處理」用來收重複與無法重現的回報。\n- 驗證沒過可以從「待驗證」退回「修正中」。\n- 表格裡的「嚴重度」一眼看得出哪些最急，先處理「致命」與「嚴重」。\n\n這幾筆是範例，看懂之後可以逐筆刪掉。\n',

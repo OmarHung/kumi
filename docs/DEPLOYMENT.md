@@ -13,7 +13,7 @@
   - A. GCP 的 Cloud Run（跑容器）加 Cloud SQL（資料庫）。
   - B. 一台 VM 跑 docker compose，前面放反向代理（Caddy 或 nginx）做 HTTPS，資料庫用代管的。
 - **設定全部是環境變數**，設定名稱裡的 `:` 寫成 `__`：`ConnectionStrings:Database` 就是 `ConnectionStrings__Database`。
-- **資料庫有兩個角色**：`pmtool` 是資料表的擁有者，只在遷移時用；`pmtool_app` 是平常執行用的，只能讀寫資料。服務被攻破時，改不了資料表結構。
+- **資料庫有兩個角色**：`kumi` 是資料表的擁有者，只在遷移時用；`kumi_app` 是平常執行用的，只能讀寫資料。服務被攻破時，改不了資料表結構。
 - **遷移不在服務啟動時跑**。每次更新先跑一次 `migrate`，成功了才換新版的服務。
 - **一開始只開一個容器**（第 4.3 節）。
 
@@ -42,58 +42,58 @@ gcloud services enable --project=<專案> \
 Cloud SQL 的建立方式（機器大小依預算選：共用核心的 `db-g1-small` 最便宜但沒有 SLA；要專用核心，把 `--tier` 換成 `--cpu=1 --memory=3840MiB`）：
 
 ```
-gcloud sql instances create pmtool-db --project=<專案> --region=<區域> \
+gcloud sql instances create kumi-db --project=<專案> --region=<區域> \
   --database-version=POSTGRES_18 --edition=enterprise --tier=db-g1-small \
   --ssl-mode=ENCRYPTED_ONLY \
   --backup-start-time=18:00 --enable-point-in-time-recovery --retained-transaction-log-days=7 \
   --deletion-protection --retain-backups-on-delete
-gcloud sql users set-password postgres --instance=pmtool-db --project=<專案> --prompt-for-password
+gcloud sql users set-password postgres --instance=kumi-db --project=<專案> --prompt-for-password
 ```
 
 - `--backup-start-time` 是 UTC：`18:00` 是台灣時間凌晨 2 點。
 - 管理帳號 `postgres` 的密碼用 `--prompt-for-password` 輸入，不要寫在指令裡（會留在 shell 的歷史紀錄）。
-- 連線名稱是 `<專案>:<區域>:pmtool-db`，下面寫成 `<連線名稱>`。
+- 連線名稱是 `<專案>:<區域>:kumi-db`，下面寫成 `<連線名稱>`。
 
 ### 1.2 兩個角色
 
 先產生兩組密碼（只用英文字母與數字：密碼會被放進連線字串），存進密碼管理器：
 
 ```
-openssl rand -hex 24     # pmtool 的
-openssl rand -hex 24     # pmtool_app 的
+openssl rand -hex 24     # kumi 的
+openssl rand -hex 24     # kumi_app 的
 ```
 
 用管理帳號連上資料庫，執行下面的 SQL。Cloud SQL 用：
 
 ```
-gcloud sql connect pmtool-db --user=postgres --database=postgres --project=<專案>
+gcloud sql connect kumi-db --user=postgres --database=postgres --project=<專案>
 ```
 
-- 本機要有 `psql`。它會暫時把你的 IP 加進授權網路幾分鐘，用完記得確認已經移除（`gcloud sql instances describe pmtool-db --project=<專案> --format='value(settings.ipConfiguration.authorizedNetworks)'` 應該是空的）。
+- 本機要有 `psql`。它會暫時把你的 IP 加進授權網路幾分鐘，用完記得確認已經移除（`gcloud sql instances describe kumi-db --project=<專案> --format='value(settings.ipConfiguration.authorizedNetworks)'` 應該是空的）。
 - **不要用主控台的 Cloud SQL Studio 跑下面的 SQL。** Studio 不是 `psql`，沒有 `\password`。硬要用的話，要把 `\password 角色` 換成 `ALTER ROLE 角色 PASSWORD '明文密碼';`，而這個密碼會留在 Studio 的查詢歷史，開了稽核記錄的話也會留在稽核記錄裡。這樣做之後要清掉 Studio 的歷史，並且把這兩個密碼換掉。
 
 ```sql
 -- 資料表的擁有者：只有遷移（migrate）用它。
-CREATE ROLE pmtool LOGIN;
-\password pmtool
+CREATE ROLE kumi LOGIN;
+\password kumi
 -- 執行用的角色：服務平常用它。不是超級使用者，不能建資料庫、不能建角色。
-CREATE ROLE pmtool_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
-\password pmtool_app
--- 代管服務的管理帳號通常不是真正的超級使用者，要先能切換成 pmtool，才能把資料庫交給它。
-GRANT pmtool TO CURRENT_USER;
-CREATE DATABASE pmtool OWNER pmtool;
--- PUBLIC 預設連得上每一個資料庫：拿掉，只讓 pmtool_app 連（擁有者本來就連得上）。
-REVOKE ALL ON DATABASE pmtool FROM PUBLIC;
-GRANT CONNECT ON DATABASE pmtool TO pmtool_app;
+CREATE ROLE kumi_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+\password kumi_app
+-- 代管服務的管理帳號通常不是真正的超級使用者，要先能切換成 kumi，才能把資料庫交給它。
+GRANT kumi TO CURRENT_USER;
+CREATE DATABASE kumi OWNER kumi;
+-- PUBLIC 預設連得上每一個資料庫：拿掉，只讓 kumi_app 連（擁有者本來就連得上）。
+REVOKE ALL ON DATABASE kumi FROM PUBLIC;
+GRANT CONNECT ON DATABASE kumi TO kumi_app;
 ```
 
 - `\password` 會問兩次密碼，貼上剛才產生的。它在 `psql` 本機先把密碼雜湊過才送出，密碼不會出現在資料庫的記錄裡。
-- **不要用 `gcloud sql users create` 或主控台建 `pmtool_app`**：那樣建的帳號會加入 `cloudsqlsuperuser`，有建資料庫與建角色的權限。
-- 讀寫資料表的權限不用自己給：`migrate` 遷移完會授予 `Database__RuntimeRole`（`pmtool_app`），之後新建的資料表也會自動授予。
-- 確認：`\du pmtool*` 裡 `pmtool_app` 的 Attributes 是空的（只能登入）；下面這一句查不到任何列（它不屬於任何角色）：
+- **不要用 `gcloud sql users create` 或主控台建 `kumi_app`**：那樣建的帳號會加入 `cloudsqlsuperuser`，有建資料庫與建角色的權限。
+- 讀寫資料表的權限不用自己給：`migrate` 遷移完會授予 `Database__RuntimeRole`（`kumi_app`），之後新建的資料表也會自動授予。
+- 確認：`\du kumi*` 裡 `kumi_app` 的 Attributes 是空的（只能登入）；下面這一句查不到任何列（它不屬於任何角色）：
 
   ```sql
-  SELECT r.rolname FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid WHERE m.member = 'pmtool_app'::regrole;
+  SELECT r.rolname FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid WHERE m.member = 'kumi_app'::regrole;
   ```
 
 ### 1.3 放映像檔的地方
@@ -101,11 +101,11 @@ GRANT CONNECT ON DATABASE pmtool TO pmtool_app;
 GCP 用 Artifact Registry：
 
 ```
-gcloud artifacts repositories create pmtool --project=<專案> --location=<區域> --repository-format=docker
+gcloud artifacts repositories create kumi --project=<專案> --location=<區域> --repository-format=docker
 gcloud auth configure-docker <區域>-docker.pkg.dev
 ```
 
-映像檔的名稱是 `<區域>-docker.pkg.dev/<專案>/pmtool/api`。
+映像檔的名稱是 `<區域>-docker.pkg.dev/<專案>/kumi/api`。
 
 ### 1.4 DataProtection 的憑證
 
@@ -120,20 +120,20 @@ gcloud auth configure-docker <區域>-docker.pkg.dev
 在一台信得過的電腦上產生（RSA：DataProtection 用憑證的 RSA 金鑰加密，不能用 EC）。`umask 077` 放在括號裡：只影響這一段，不會留在你的 shell：
 
 ```
-mkdir -m 700 pmtool-dp
+mkdir -m 700 kumi-dp
 (
   umask 077
-  openssl rand -hex 24 | tr -d '\n' > pmtool-dp/dataprotection.password
+  openssl rand -hex 24 | tr -d '\n' > kumi-dp/dataprotection.password
   openssl req -x509 -newkey rsa:3072 -sha256 -days 3650 -nodes \
     -subj "/CN=Kumi DataProtection" \
-    -keyout pmtool-dp/dataprotection.key -out pmtool-dp/dataprotection.crt
-  openssl pkcs12 -export -inkey pmtool-dp/dataprotection.key -in pmtool-dp/dataprotection.crt \
-    -passout file:pmtool-dp/dataprotection.password -out pmtool-dp/dataprotection.pfx
-  rm pmtool-dp/dataprotection.key pmtool-dp/dataprotection.crt
+    -keyout kumi-dp/dataprotection.key -out kumi-dp/dataprotection.crt
+  openssl pkcs12 -export -inkey kumi-dp/dataprotection.key -in kumi-dp/dataprotection.crt \
+    -passout file:kumi-dp/dataprotection.password -out kumi-dp/dataprotection.pfx
+  rm kumi-dp/dataprotection.key kumi-dp/dataprotection.crt
 )
 ```
 
-- 路徑都是從目前的目錄寫起（`pmtool-dp/…`），不用 `cd`，後面第 3.2 節的指令也是從同一個目錄執行。
+- 路徑都是從目前的目錄寫起（`kumi-dp/…`），不用 `cd`，後面第 3.2 節的指令也是從同一個目錄執行。
 - 密碼檔的結尾不能有換行（上面用 `tr -d '\n'` 拿掉了）：整個檔案會變成 `DataProtection__CertificatePassword` 的值，多一個換行就是錯的密碼。
 - 留下 `dataprotection.pfx` 與 `dataprotection.password`，放進祕密管理（第 3.2 節），另外在密碼管理器裡存一份，然後刪掉這個資料夾。
 
@@ -145,10 +145,10 @@ mkdir -m 700 pmtool-dp
 2. 新的當成目前的（`DataProtection__CertificatePath`），舊的放進 `DataProtection__PreviousCertificatePaths__0`。新產生的金鑰用新憑證加密，舊的金鑰還解得開。
    - Cloud Run：舊的 PFX 另建一個祕密，掛到**另一個目錄**（同一個目錄不能掛兩個祕密）：
      ```
-     gcloud secrets create pmtool-dp-cert-prev --project=<專案> --data-file=pmtool-dp/dataprotection.pfx
-     gcloud secrets versions add pmtool-dp-cert --project=<專案> --data-file=pmtool-dp/dataprotection-new.pfx
+     gcloud secrets create kumi-dp-cert-prev --project=<專案> --data-file=kumi-dp/dataprotection.pfx
+     gcloud secrets versions add kumi-dp-cert --project=<專案> --data-file=kumi-dp/dataprotection-new.pfx
      ```
-     然後 `--set-secrets` 加上 `/secrets/dp-prev/dataprotection.pfx=pmtool-dp-cert-prev:1`、把 `pmtool-dp-cert` 的版本號改成新的，環境變數檔加上 `DataProtection__PreviousCertificatePaths__0: "/secrets/dp-prev/dataprotection.pfx"`。服務與遷移的 Job 都要改，兩個服務帳戶都要給 `pmtool-dp-cert-prev` 讀取權限（第 3.2 節第 3 步）。
+     然後 `--set-secrets` 加上 `/secrets/dp-prev/dataprotection.pfx=kumi-dp-cert-prev:1`、把 `kumi-dp-cert` 的版本號改成新的，環境變數檔加上 `DataProtection__PreviousCertificatePaths__0: "/secrets/dp-prev/dataprotection.pfx"`。服務與遷移的 Job 都要改，兩個服務帳戶都要給 `kumi-dp-cert-prev` 讀取權限（第 3.2 節第 3 步）。
    - VM：舊的放 `secrets/dataprotection-prev.pfx`，compose 掛到 `/run/secrets/dataprotection-prev.pfx`，加上 `DataProtection__PreviousCertificatePaths__0: /run/secrets/dataprotection-prev.pfx`。
 3. 舊憑證的保留期是**金鑰的有效期 90 天加上工作階段的絕對期限 7 天，也就是 97 天**：最後一把用舊憑證加密的金鑰，最晚到第 90 天還在簽發 Cookie，那些 Cookie 最長再活 7 天。過了這段時間才能把舊憑證拿掉。不確定就一直留著：它只用來解開舊金鑰。
 
@@ -158,7 +158,7 @@ mkdir -m 700 pmtool-dp
 
 1. 產生**新的密碼與新的 PFX**（整段指令照跑一次），換進祕密（加新版本、改版本號）。**不要**把外流的舊憑證放進 `PreviousCertificatePaths`。
 2. 部署新的設定（Cloud Run 是新的修訂版，VM 是 `docker compose up -d`）。
-3. 用擁有者（`pmtool`）連上資料庫，執行：
+3. 用擁有者（`kumi`）連上資料庫，執行：
 
    ```sql
    BEGIN;
@@ -167,13 +167,13 @@ mkdir -m 700 pmtool-dp
    COMMIT;
    ```
 
-4. 讓服務重新啟動，丟掉記憶體裡舊的金鑰：VM 是 `docker compose restart api`；Cloud Run 是再部署一次（例如 `gcloud run services update pmtool --project=<專案> --region=<區域> --update-env-vars=DP_ROTATED=<日期>`，加一個沒人讀的環境變數就會換一個新的修訂版）。
+4. 讓服務重新啟動，丟掉記憶體裡舊的金鑰：VM 是 `docker compose restart api`；Cloud Run 是再部署一次（例如 `gcloud run services update kumi --project=<專案> --region=<區域> --update-env-vars=DP_ROTATED=<日期>`，加一個沒人讀的環境變數就會換一個新的修訂版）。
 5. 後果：**所有人立刻被登出，要重新登入**。資料不受影響。服務啟動後會產生新的金鑰，用新憑證加密。
 6. 同時處理外流的原因本身，並照第 6 節的做法檢查舊備份放在哪裡：舊的備份裡還有舊金鑰。
 
 ### 1.5 HTTPS 的網址
 
-- **Cloud Run**：部署之後就有 `https://…run.app` 的網址，自帶 HTTPS。要用自己的網域，用 Cloud Run 的網域對應（domain mapping）。**網域對應不是每個區域都支援**（有些區域不能用，狀態也可能還是預覽版），先查你選的區域在 Cloud Run 的「domain mappings」文件裡有沒有列出。指令是 `gcloud beta run domain-mappings create --service=pmtool --domain=<網域> --region=<區域>`（要裝 `beta` 元件），區域不支援就會被拒絕，那就改走外部負載平衡器。前面加 Google 的外部負載平衡器的話，先看第 3.2 節的注意事項。
+- **Cloud Run**：部署之後就有 `https://…run.app` 的網址，自帶 HTTPS。要用自己的網域，用 Cloud Run 的網域對應（domain mapping）。**網域對應不是每個區域都支援**（有些區域不能用，狀態也可能還是預覽版），先查你選的區域在 Cloud Run 的「domain mappings」文件裡有沒有列出。指令是 `gcloud beta run domain-mappings create --service=kumi --domain=<網域> --region=<區域>`（要裝 `beta` 元件），區域不支援就會被拒絕，那就改走外部負載平衡器。前面加 Google 的外部負載平衡器的話，先看第 3.2 節的注意事項。
 - **VM**：網域的 A 紀錄指到 VM 的對外 IP，防火牆開 TCP 80 與 443（反向代理只用 HTTP/1.1，不開 HTTP/2 與 HTTP/3，所以不用 UDP，見 `docs/deployment/vm.md` 第 5 節）。Caddy 會自己申請與更新憑證。
 
 ### 1.6 附件的儲存空間（Cloud Storage）
@@ -189,12 +189,12 @@ mkdir -m 700 pmtool-dp
 
    - bucket 名稱全球唯一，不要放進組織或客戶的名字。
    - 下載一律經過 api（由它檢查登入與權限、串流回傳），不發簽名網址，也不開放直接讀取。
-2. **服務帳號只給這個 bucket**：服務（`pmtool-api`）要寫入、讀取、刪除物件，授予 `roles/storage.objectAdmin`，**綁在這個 bucket 上**，不要綁在專案層級（否則它碰得到專案裡所有的 bucket）：
+2. **服務帳號只給這個 bucket**：服務（`kumi-api`）要寫入、讀取、刪除物件，授予 `roles/storage.objectAdmin`，**綁在這個 bucket 上**，不要綁在專案層級（否則它碰得到專案裡所有的 bucket）：
 
    ```
    gcloud storage buckets add-iam-policy-binding gs://<bucket> --project=<專案> \
      --role=roles/storage.objectAdmin \
-     --member=serviceAccount:pmtool-api@<專案>.iam.gserviceaccount.com
+     --member=serviceAccount:kumi-api@<專案>.iam.gserviceaccount.com
    ```
 
    - `objectAdmin` 包含建立、讀取、刪除物件，不含改 bucket 本身的設定。只要寫入與讀取、不要刪除的話，可以改成 `roles/storage.objectUser` 加上自訂角色，但 api 在刪除附件時會呼叫刪除，沒有這個權限會一直記 Warning（檔案不會被刪）。遷移的 Job 不碰附件，不用給。
@@ -303,7 +303,7 @@ mkdir -m 700 pmtool-dp
 
 ```
 TAG="$(git rev-parse --short=12 HEAD)"
-IMAGE="<區域>-docker.pkg.dev/<專案>/pmtool/api:$TAG"
+IMAGE="<區域>-docker.pkg.dev/<專案>/kumi/api:$TAG"
 docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 ```
 
@@ -319,16 +319,16 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 | 設定（環境變數） | 預設 | 說明 |
 |---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | — | 一律 `Production`。記錄是一行一筆的 JSON。 |
-| `ConnectionStrings__Database` | （必填） | 執行用的連線（`pmtool_app`）。 |
-| `ConnectionStrings__Migrations` | 同上 | 遷移用的連線（`pmtool`，資料表的擁有者）。只給 `migrate`。 |
-| `Database__RuntimeRole` | 無 | `pmtool_app`。遷移完把每個模組的 schema 的讀寫權限授予它。名稱只收 `^[a-z_][a-z0-9_]{0,62}$`。設了它就要另外設 `ConnectionStrings__Migrations`（用資料表擁有者的連線）：遷移與執行用同一個角色時，遷移會失敗並說明要分開。 |
+| `ConnectionStrings__Database` | （必填） | 執行用的連線（`kumi_app`）。 |
+| `ConnectionStrings__Migrations` | 同上 | 遷移用的連線（`kumi`，資料表的擁有者）。只給 `migrate`。 |
+| `Database__RuntimeRole` | 無 | `kumi_app`。遷移完把每個模組的 schema 的讀寫權限授予它。名稱只收 `^[a-z_][a-z0-9_]{0,62}$`。設了它就要另外設 `ConnectionStrings__Migrations`（用資料表擁有者的連線）：遷移與執行用同一個角色時，遷移會失敗並說明要分開。 |
 | `Database__MigrateOnStartup` | `true` | 雲端設 `false`。這時有還沒套用的遷移，`/health/ready` 回 503 並記一筆 Error。 |
 | `ForwardedHeaders__Enabled` | `false` | 讀反向代理帶的 `X-Forwarded-For`、`X-Forwarded-Proto`。只看最後一層。 |
 | `ForwardedHeaders__ForwardLimit` | `1` | 要往回看幾層 `X-Forwarded-For`，1～10 的整數。前面有幾層代理就設幾（例如 CDN 加 nginx 是 `2`）；設太小，api 會把中間那層代理當成用戶端，設太大則會信到用戶端自己填的值。 |
 | `ForwardedHeaders__KnownProxies__0`（`__1`…） | 無 | 信任的代理 IP。 |
 | `ForwardedHeaders__KnownNetworks__0`（`__1`…） | 無 | 信任的網段（CIDR，例如 `10.0.0.0/24`）。 |
 | `ForwardedHeaders__TrustAllProxies` | `false` | 信任任何來源。只能用在外面只連得到平台前端的環境（Cloud Run）；VM 開了對外的埠就不行。同時設了 `KnownProxies`／`KnownNetworks` 的話，啟動時會記一筆 Warning（那兩個設定不會有作用）。 |
-| `Security__RequireHttps` | `false` | 打開時 Cookie 一律 Secure，名稱是 `__Host-pmtool_session`（帶 `Secure`、`Path=/`、沒有 `Domain`；關著時叫 `pmtool_session`）；每個回應帶 `Strict-Transport-Security: max-age=31536000`（瀏覽器會記一年，收不回來）；不是 HTTPS 的請求回 308 轉到 https（`/health` 開頭的不轉）。**正式環境（`ASPNETCORE_ENVIRONMENT=Production`）打開它就一定要設 `Security__PublicHost`，沒設的話啟動直接失敗。** **要搭配 `ForwardedHeaders__Enabled=true`**：在代理後面卻沒讀轉送的標頭，啟動時會記一筆 Warning，而且每個請求都被轉址。 |
+| `Security__RequireHttps` | `false` | 打開時 Cookie 一律 Secure，名稱是 `__Host-kumi_session`（帶 `Secure`、`Path=/`、沒有 `Domain`；關著時叫 `kumi_session`）；每個回應帶 `Strict-Transport-Security: max-age=31536000`（瀏覽器會記一年，收不回來）；不是 HTTPS 的請求回 308 轉到 https（`/health` 開頭的不轉）。**正式環境（`ASPNETCORE_ENVIRONMENT=Production`）打開它就一定要設 `Security__PublicHost`，沒設的話啟動直接失敗。** **要搭配 `ForwardedHeaders__Enabled=true`**：在代理後面卻沒讀轉送的標頭，啟動時會記一筆 Warning，而且每個請求都被轉址。 |
 | `Security__PublicHost` | 無 | 對外的網域，例如 `pm.example.com`。設了之後，308 一律轉到 `https://<PublicHost><路徑與查詢字串>`，不用請求的 `Host` 標頭。打開 `Security__RequireHttps` 的正式環境必填；其他情況建議設：不設的話轉址的目標、OAuth 的 issuer 與 MCP 的網址都來自請求的 `Host`，可以被偽造。沒設時 `/mcp` 只接受來源（`Origin`）是 `localhost`、`127.0.0.1`、`[::1]` 而且和請求同源的瀏覽器請求（本機的 `http://localhost:8080` 照常用）；沒帶 `Origin` 的命令列用戶端不受影響。 |
 | `DataProtection__CertificatePath` | 無 | PFX 檔的路徑。 |
 | `DataProtection__RequireCertificate` | `false` | 設成 `true` 時，沒有 `DataProtection__CertificatePath` 就啟動失敗。正式環境建議打開，避免忘了掛憑證而用明文存金鑰。 |
@@ -350,7 +350,7 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 | `TZ` | UTC | 只影響記錄裡的時間，例如 `Asia/Taipei`。 |
 
 - 設定不合規定時，啟動直接失敗，訊息說得出是哪個設定。例如打開了 `ForwardedHeaders__Enabled` 卻沒有任何信任的代理、網段格式錯、憑證讀不到或密碼錯、角色名稱不合規定、`DataProtection__RequireCertificate=true` 卻沒有憑證、正式環境打開 `Security__RequireHttps` 卻沒有 `Security__PublicHost`、`Attachments__Quota__*` 不是 0 以上的整數。
-- **改了 `Security__RequireHttps` 之後，Cookie 的名稱跟著變**（`pmtool_session` 與 `__Host-pmtool_session`）：已經登入的人會被登出一次，重新登入即可。
+- **改了 `Security__RequireHttps` 之後，Cookie 的名稱跟著變**（`kumi_session` 與 `__Host-kumi_session`）：已經登入的人會被登出一次，重新登入即可。
 - **放在反向代理或平台的前端後面時，`Security__RequireHttps=true` 一定要搭配 `ForwardedHeaders__*`。** 沒讀轉送的標頭，api 看到的永遠是代理送來的 http，每個請求都被轉到 https，瀏覽器會一直轉址打不開。程式不擋這個組合（api 自己提供 HTTPS 時不需要轉送的標頭），要自己確認。
 - 映像檔聽 8080（`ASPNETCORE_HTTP_PORTS`），不用改。
 - 映像檔以 UID 1654 執行（`APP_UID`），不是 root：掛進去的檔案要讓它讀得到。
@@ -358,86 +358,86 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 **連線字串的寫法**（Npgsql）：
 
 - Cloud SQL 的 Unix socket（Cloud Run）：
-  `Host=/cloudsql/<連線名稱>;Database=pmtool;Username=pmtool_app;Password=<密碼>`
+  `Host=/cloudsql/<連線名稱>;Database=kumi;Username=kumi_app;Password=<密碼>`
 - TCP（VM 連代管的資料庫）：
-  `Host=<資料庫的位址>;Port=5432;Database=pmtool;Username=pmtool_app;Password=<密碼>;SSL Mode=VerifyFull;Root Certificate=/run/secrets/db-ca.pem`
+  `Host=<資料庫的位址>;Port=5432;Database=kumi;Username=kumi_app;Password=<密碼>;SSL Mode=VerifyFull;Root Certificate=/run/secrets/db-ca.pem`
   - 走 TCP 一定要加密。`Root Certificate` 是資料庫服務給的 CA 憑證。服務的憑證對不上主機名稱時，退一步用 `SSL Mode=VerifyCA`。
   - **VM 連 Cloud SQL 不要走這一種**：Cloud SQL 的 TCP 要嘛加授權網路（把 VM 的對外 IP 開進資料庫，不建議），要嘛用 Cloud SQL Auth Proxy。第 3.3 節的範例用 Auth Proxy。這一種連線字串留給其他雲的代管資料庫。
 
 ### 3.2 Cloud Run 加 Cloud SQL
 
-**服務**（`pmtool`）只拿得到執行用的連線，拿不到擁有者的密碼：
+**服務**（`kumi`）只拿得到執行用的連線，拿不到擁有者的密碼：
 
 | 設定 | 值 |
 |---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
-| `ConnectionStrings__Database` | 祕密 `pmtool-db-runtime`：`Host=/cloudsql/<連線名稱>;Database=pmtool;Username=pmtool_app;Password=…` |
+| `ConnectionStrings__Database` | 祕密 `kumi-db-runtime`：`Host=/cloudsql/<連線名稱>;Database=kumi;Username=kumi_app;Password=…` |
 | `Database__MigrateOnStartup` | `false` |
 | `ForwardedHeaders__Enabled` | `true` |
 | `ForwardedHeaders__TrustAllProxies` | `true`（外面只連得到 Cloud Run 的前端） |
 | `Security__RequireHttps` | `true` |
 | `Security__PublicHost` | 對外的網域（`RequireHttps` 在正式環境一定要有它） |
-| `DataProtection__CertificatePath` | `/secrets/dp/dataprotection.pfx`（祕密 `pmtool-dp-cert` 掛成檔案） |
-| `DataProtection__CertificatePassword` | 祕密 `pmtool-dp-cert-password` |
+| `DataProtection__CertificatePath` | `/secrets/dp/dataprotection.pfx`（祕密 `kumi-dp-cert` 掛成檔案） |
+| `DataProtection__CertificatePassword` | 祕密 `kumi-dp-cert-password` |
 | `TZ` | `Asia/Taipei` |
 
-**遷移的 Job**（`pmtool-migrate`）：服務的全部設定（包括憑證的祕密也要一樣掛上：`migrate` 會檢查全部的設定，給了 `DataProtection__CertificatePath` 卻讀不到檔案就會失敗），再加上：
+**遷移的 Job**（`kumi-migrate`）：服務的全部設定（包括憑證的祕密也要一樣掛上：`migrate` 會檢查全部的設定，給了 `DataProtection__CertificatePath` 卻讀不到檔案就會失敗），再加上：
 
 | 設定 | 值 |
 |---|---|
-| `ConnectionStrings__Migrations` | 祕密 `pmtool-db-owner`：`Host=/cloudsql/<連線名稱>;Database=pmtool;Username=pmtool;Password=…` |
-| `Database__RuntimeRole` | `pmtool_app` |
+| `ConnectionStrings__Migrations` | 祕密 `kumi-db-owner`：`Host=/cloudsql/<連線名稱>;Database=kumi;Username=kumi;Password=…` |
+| `Database__RuntimeRole` | `kumi_app` |
 | `Bootstrap__*` | 第一次部署時才給（建立第一個擁有者），之後拿掉 |
-| 參數 | `migrate`（映像檔的進入點是 `dotnet PmTool.Api.dll`，加上它就是 `dotnet PmTool.Api.dll migrate`） |
+| 參數 | `migrate`（映像檔的進入點是 `dotnet Kumi.Api.dll`，加上它就是 `dotnet Kumi.Api.dll migrate`） |
 
 **注意：前面另外加 Google 的外部負載平衡器時**，負載平衡器會在 `X-Forwarded-For` 的最後再接上它自己的 IP。api 只看最後一層，會把所有人都當成負載平衡器，限流變成全站共用一份。用 Cloud Run 自己的網址或網域對應，不用調整。一定要用負載平衡器的話，把 `ForwardedHeaders__ForwardLimit` 設成 `2`，並照第 8 節的方法確認 api 看到的是真的用戶端（命令列的瀏覽器登入比對的也是這個位址）。
 
 #### 步驟
 
-1. **兩個服務帳戶**：服務用 `pmtool-api`，遷移用 `pmtool-migrate`。分開才能只讓遷移拿到擁有者的密碼。
+1. **兩個服務帳戶**：服務用 `kumi-api`，遷移用 `kumi-migrate`。分開才能只讓遷移拿到擁有者的密碼。
 
    ```
-   gcloud iam service-accounts create pmtool-api --project=<專案>
-   gcloud iam service-accounts create pmtool-migrate --project=<專案>
+   gcloud iam service-accounts create kumi-api --project=<專案>
+   gcloud iam service-accounts create kumi-migrate --project=<專案>
    ```
 
 2. **祕密**。密碼用 `read -rs` 貼上（不會顯示、不會留在歷史紀錄），`printf` 組成連線字串直接送進 Secret Manager：
 
    ```
-   read -rs APP_PW      # 貼上 pmtool_app 的密碼，按 Enter
-   printf 'Host=/cloudsql/%s;Database=pmtool;Username=pmtool_app;Password=%s' '<連線名稱>' "$APP_PW" |
-     gcloud secrets create pmtool-db-runtime --project=<專案> --data-file=-
-   read -rs OWNER_PW    # 貼上 pmtool 的密碼
-   printf 'Host=/cloudsql/%s;Database=pmtool;Username=pmtool;Password=%s' '<連線名稱>' "$OWNER_PW" |
-     gcloud secrets create pmtool-db-owner --project=<專案> --data-file=-
+   read -rs APP_PW      # 貼上 kumi_app 的密碼，按 Enter
+   printf 'Host=/cloudsql/%s;Database=kumi;Username=kumi_app;Password=%s' '<連線名稱>' "$APP_PW" |
+     gcloud secrets create kumi-db-runtime --project=<專案> --data-file=-
+   read -rs OWNER_PW    # 貼上 kumi 的密碼
+   printf 'Host=/cloudsql/%s;Database=kumi;Username=kumi;Password=%s' '<連線名稱>' "$OWNER_PW" |
+     gcloud secrets create kumi-db-owner --project=<專案> --data-file=-
    read -rs ADMIN_PW    # 第一個擁有者登入用的密碼，至少 10 個字元
-   printf '%s' "$ADMIN_PW" | gcloud secrets create pmtool-bootstrap-password --project=<專案> --data-file=-
+   printf '%s' "$ADMIN_PW" | gcloud secrets create kumi-bootstrap-password --project=<專案> --data-file=-
    unset APP_PW OWNER_PW ADMIN_PW
-   gcloud secrets create pmtool-dp-cert --project=<專案> --data-file=pmtool-dp/dataprotection.pfx
-   gcloud secrets create pmtool-dp-cert-password --project=<專案> --data-file=pmtool-dp/dataprotection.password
+   gcloud secrets create kumi-dp-cert --project=<專案> --data-file=kumi-dp/dataprotection.pfx
+   gcloud secrets create kumi-dp-cert-password --project=<專案> --data-file=kumi-dp/dataprotection.password
    ```
 
 3. **權限**：兩個服務帳戶都要能連 Cloud SQL；祕密只給各自需要的。
 
    ```
    gcloud projects add-iam-policy-binding <專案> --role=roles/cloudsql.client \
-     --member=serviceAccount:pmtool-api@<專案>.iam.gserviceaccount.com
+     --member=serviceAccount:kumi-api@<專案>.iam.gserviceaccount.com
    gcloud projects add-iam-policy-binding <專案> --role=roles/cloudsql.client \
-     --member=serviceAccount:pmtool-migrate@<專案>.iam.gserviceaccount.com
+     --member=serviceAccount:kumi-migrate@<專案>.iam.gserviceaccount.com
    ```
 
    再對每個祕密給讀取的權限（`roles/secretmanager.secretAccessor`）：
 
-   | 祕密 | `pmtool-api` | `pmtool-migrate` |
+   | 祕密 | `kumi-api` | `kumi-migrate` |
    |---|---|---|
-   | `pmtool-db-runtime` | 要 | 要 |
-   | `pmtool-dp-cert`、`pmtool-dp-cert-password` | 要 | 要 |
-   | `pmtool-db-owner`、`pmtool-bootstrap-password` | **不要** | 要 |
+   | `kumi-db-runtime` | 要 | 要 |
+   | `kumi-dp-cert`、`kumi-dp-cert-password` | 要 | 要 |
+   | `kumi-db-owner`、`kumi-bootstrap-password` | **不要** | 要 |
 
    ```
-   gcloud secrets add-iam-policy-binding pmtool-db-runtime --project=<專案> \
+   gcloud secrets add-iam-policy-binding kumi-db-runtime --project=<專案> \
      --role=roles/secretmanager.secretAccessor \
-     --member=serviceAccount:pmtool-api@<專案>.iam.gserviceaccount.com
+     --member=serviceAccount:kumi-api@<專案>.iam.gserviceaccount.com
    ```
 
    照表把每一格「要」都做一次（換祕密名稱與服務帳戶）。
@@ -461,7 +461,7 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
    `cloudrun-migrate.env.yaml`：上面全部，再加上
 
    ```yaml
-   Database__RuntimeRole: "pmtool_app"
+   Database__RuntimeRole: "kumi_app"
    Bootstrap__OrganizationName: "<組織名稱>"
    Bootstrap__AdminName: "<你的名字>"
    Bootstrap__AdminEmail: "<你的 Email>"
@@ -470,14 +470,14 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 5. **遷移的 Job**（建立與更新都是這一行）：
 
    ```
-   gcloud run jobs deploy pmtool-migrate --project=<專案> --region=<區域> \
+   gcloud run jobs deploy kumi-migrate --project=<專案> --region=<區域> \
      --image="$IMAGE" --args=migrate \
-     --service-account=pmtool-migrate@<專案>.iam.gserviceaccount.com \
+     --service-account=kumi-migrate@<專案>.iam.gserviceaccount.com \
      --set-cloudsql-instances=<連線名稱> \
      --env-vars-file=cloudrun-migrate.env.yaml \
-     --set-secrets=ConnectionStrings__Database=pmtool-db-runtime:1,ConnectionStrings__Migrations=pmtool-db-owner:1,Bootstrap__AdminPassword=pmtool-bootstrap-password:1,DataProtection__CertificatePassword=pmtool-dp-cert-password:1,/secrets/dp/dataprotection.pfx=pmtool-dp-cert:1 \
+     --set-secrets=ConnectionStrings__Database=kumi-db-runtime:1,ConnectionStrings__Migrations=kumi-db-owner:1,Bootstrap__AdminPassword=kumi-bootstrap-password:1,DataProtection__CertificatePassword=kumi-dp-cert-password:1,/secrets/dp/dataprotection.pfx=kumi-dp-cert:1 \
      --tasks=1 --max-retries=0 --task-timeout=10m
-   gcloud run jobs execute pmtool-migrate --project=<專案> --region=<區域> --wait
+   gcloud run jobs execute kumi-migrate --project=<專案> --region=<區域> --wait
    ```
 
    - 祕密都指定版本號（`:1`），不用 `latest`：換祕密時加一個新版本、改這裡的版本號再部署，什麼時候換的看得出來。
@@ -487,12 +487,12 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 6. **服務**：
 
    ```
-   gcloud run deploy pmtool --project=<專案> --region=<區域> \
+   gcloud run deploy kumi --project=<專案> --region=<區域> \
      --image="$IMAGE" --port=8080 \
-     --service-account=pmtool-api@<專案>.iam.gserviceaccount.com \
+     --service-account=kumi-api@<專案>.iam.gserviceaccount.com \
      --set-cloudsql-instances=<連線名稱> \
      --env-vars-file=cloudrun-service.env.yaml \
-     --set-secrets=ConnectionStrings__Database=pmtool-db-runtime:1,DataProtection__CertificatePassword=pmtool-dp-cert-password:1,/secrets/dp/dataprotection.pfx=pmtool-dp-cert:1 \
+     --set-secrets=ConnectionStrings__Database=kumi-db-runtime:1,DataProtection__CertificatePassword=kumi-dp-cert-password:1,/secrets/dp/dataprotection.pfx=kumi-dp-cert:1 \
      --max-instances=1 \
      --startup-probe=httpGet.path=/health/ready,httpGet.port=8080,periodSeconds=5,timeoutSeconds=3,failureThreshold=24 \
      --liveness-probe=httpGet.path=/health,httpGet.port=8080,periodSeconds=30,timeoutSeconds=3 \
@@ -502,7 +502,7 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
    - `--allow-unauthenticated`：網頁本身有登入，平台這一層讓所有人連得到。
    - 沒設 `--min-instances` 時，閒置一陣子之後第一個請求要等容器啟動（幾秒）。要避免就設 `--min-instances=1`，但會一直計費。
 
-7. **第一個擁有者登入成功之後**，把 `Bootstrap__*` 從 `cloudrun-migrate.env.yaml` 與 `--set-secrets` 拿掉，重新 `gcloud run jobs deploy` 一次，再刪掉祕密 `pmtool-bootstrap-password`。
+7. **第一個擁有者登入成功之後**，把 `Bootstrap__*` 從 `cloudrun-migrate.env.yaml` 與 `--set-secrets` 拿掉，重新 `gcloud run jobs deploy` 一次，再刪掉祕密 `kumi-bootstrap-password`。
 
 ### 3.3 VM 加 docker compose 加反向代理
 
@@ -520,9 +520,9 @@ docker buildx build --platform linux/amd64 -t "$IMAGE" --push .
 Cloud Run：
 
 ```
-gcloud run jobs deploy pmtool-migrate --project=<專案> --region=<區域> --image="$IMAGE"
-gcloud run jobs execute pmtool-migrate --project=<專案> --region=<區域> --wait
-gcloud run deploy pmtool --project=<專案> --region=<區域> --image="$IMAGE"
+gcloud run jobs deploy kumi-migrate --project=<專案> --region=<區域> --image="$IMAGE"
+gcloud run jobs execute kumi-migrate --project=<專案> --region=<區域> --wait
+gcloud run deploy kumi --project=<專案> --region=<區域> --image="$IMAGE"
 ```
 
 只帶 `--image` 時，其他設定沿用上一次的。
@@ -561,11 +561,11 @@ docker compose up -d
 - Cloud Run：找出上一個修訂版，把流量全部切回去。
 
   ```
-  gcloud run revisions list --service=pmtool --project=<專案> --region=<區域> --limit=5
-  gcloud run services update-traffic pmtool --project=<專案> --region=<區域> --to-revisions=<上一個修訂版>=100
+  gcloud run revisions list --service=kumi --project=<專案> --region=<區域> --limit=5
+  gcloud run services update-traffic kumi --project=<專案> --region=<區域> --to-revisions=<上一個修訂版>=100
   ```
 
-  - **流量這時被釘在那個修訂版上**：之後再 `gcloud run deploy`，新的修訂版建好了也不會收到流量。修好之後部署完，要再跑一次 `gcloud run services update-traffic pmtool --project=<專案> --region=<區域> --to-latest` 才會切回最新的。
+  - **流量這時被釘在那個修訂版上**：之後再 `gcloud run deploy`，新的修訂版建好了也不會收到流量。修好之後部署完，要再跑一次 `gcloud run services update-traffic kumi --project=<專案> --region=<區域> --to-latest` 才會切回最新的。
 
 - VM：`compose.yaml` 的 `image:` 換回上一個標籤，`docker compose up -d`。
 - 已經跑過的遷移不會退回去。上一版跟不上新的資料表時，只能把資料庫還原到更新之前（第 6 節）。
@@ -589,7 +589,7 @@ docker compose up -d
 - 已經建好的執行個體補開：
 
   ```
-  gcloud sql instances patch pmtool-db --project=<專案> \
+  gcloud sql instances patch kumi-db --project=<專案> \
     --backup-start-time=18:00 --enable-point-in-time-recovery --retained-transaction-log-days=7 \
     --deletion-protection --retain-backups-on-delete
   ```
@@ -602,7 +602,7 @@ docker compose up -d
 - 時間點還原是複製出一個**新的**執行個體，原本的不動（時間用 UTC）：
 
   ```
-  gcloud sql instances clone pmtool-db pmtool-db-restored --project=<專案> --point-in-time='2026-11-17T01:23:45Z'
+  gcloud sql instances clone kumi-db kumi-db-restored --project=<專案> --point-in-time='2026-11-17T01:23:45Z'
   ```
 
   確認資料對了，再把兩個連線字串的祕密換成新的連線名稱（加新版本、改版本號），跑 `migrate`，再部署服務。
@@ -611,15 +611,15 @@ docker compose up -d
 
 - **附件也要匯出**：bucket 在同一個專案裡，專案被刪時它也跟著不見。定期把 bucket 同步到另一個帳號或另一家的儲存空間：`gcloud storage rsync --recursive gs://<bucket> gs://<另一個專案的 bucket>`（不加 `--delete-unmatched-destination-objects`，只增不刪，和本機備份的做法一樣）。檔案是使用者上傳的原始內容，沒有加密。
 
-- 用擁有者（`pmtool`）匯出：`pg_dump --format=custom --file=pmtool-$(date +%Y%m%d).dump`（Cloud SQL 經由 Cloud SQL Auth Proxy 連線）。
+- 用擁有者（`kumi`）匯出：`pg_dump --format=custom --file=kumi-$(date +%Y%m%d).dump`（Cloud SQL 經由 Cloud SQL Auth Proxy 連線）。
 - 加密之後放到另一個帳號或另一家的儲存空間（例如用 `age` 或 `gpg` 加密）。備份裡是真實資料。（本機那一套的備份可以選用 age 加密，`.env` 的 `BACKUP_AGE_RECIPIENT`，見 `docs/OPERATIONS.md` 第 3 節；這裡的 VM 備份要自己加密。）
-- 從匯出的檔案還原到一個空的、屬於 `pmtool` 的資料庫：
+- 從匯出的檔案還原到一個空的、屬於 `kumi` 的資料庫：
 
   ```
-  pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -d pmtool <檔案>
+  pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -d kumi <檔案>
   ```
 
-  - `--no-privileges`：備份裡的權限不還原，由接著跑的 `migrate` 重新授予 `pmtool_app`。新的資料庫還沒有那個角色時，帶著權限反而會讓還原失敗。
+  - `--no-privileges`：備份裡的權限不還原，由接著跑的 `migrate` 重新授予 `kumi_app`。新的資料庫還沒有那個角色時，帶著權限反而會讓還原失敗。
   - 還原之後、啟動服務之前，作廢所有的工作階段（備份之後登出或被作廢的登入，在備份裡還是有效的）：
 
     ```sql
@@ -701,7 +701,7 @@ backup 的映像檔（`deploy/pg-tools/Dockerfile`）的 `age` 是用 `apt` 從 
 **資料庫**
 
 - [ ] PostgreSQL 18；自動備份、時間點還原、刪除保護都開著；沒有對外開放的授權網路。
-- [ ] 兩個角色照第 1.2 節建好；`pmtool_app` 沒有任何屬性、不屬於任何角色（特別是 `cloudsqlsuperuser`），第 1.2 節最後的確認都做了。
+- [ ] 兩個角色照第 1.2 節建好；`kumi_app` 沒有任何屬性、不屬於任何角色（特別是 `cloudsqlsuperuser`），第 1.2 節最後的確認都做了。
 - [ ] 定期匯出（第 6 節第二層）排好了，演練過一次還原。
 
 **附件**
@@ -740,7 +740,7 @@ backup 的映像檔（`deploy/pg-tools/Dockerfile`）的 `age` 是用 `apt` 從 
 - [ ] 映像檔是 `linux/amd64`，標籤是提交的 SHA。
 - [ ] `migrate` 成功；`curl -fsS https://<網址>/health/ready` 成功。
 - [ ] `curl -sI http://<網址>/` 是 30x 轉到 `https://`；`curl -sI https://<網址>/` 帶 `Strict-Transport-Security`。
-- [ ] 登入之後，瀏覽器的開發者工具裡工作階段的 Cookie 叫 `__Host-pmtool_session`，有 `Secure`、`Path=/`，沒有 `Domain`。
+- [ ] 登入之後，瀏覽器的開發者工具裡工作階段的 Cookie 叫 `__Host-kumi_session`，有 `Secure`、`Path=/`，沒有 `Domain`。
 - [ ] `curl -sI https://<網址>/v1/session` 與 `curl -sI https://<網址>/` 都帶 `Permissions-Policy` 與 `Cross-Origin-Opener-Policy: same-origin`；`/v1` 的回應是 `Cache-Control: no-store`（附件與 kumi 的下載是 `private, max-age=0`）。
 - [ ] **確認 api 看到的用戶端 IP 是真的**（第 3.2 節的假設：`X-Forwarded-For` 的最後一層是用戶端）。用兩個不同的網路（例如家裡與手機的行動網路）各打一個請求，確認限流是分開算的：在其中一個網路連續送錯誤的登入直到被限流，另一個網路的登入仍然可以送出。兩邊被一起限流，就是 api 把中間的代理當成用戶端：前面有多層代理（CDN 加 nginx、負載平衡器）就設 `ForwardedHeaders__ForwardLimit`。VM 另外用 IPv6 再試一次（第 3.3 節的 docker-proxy）。
 - [ ] 第一個擁有者登入成功之後，拿掉 `Bootstrap__*` 與那個祕密（第 3.2 節第 7 步）。

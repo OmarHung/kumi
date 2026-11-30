@@ -20,10 +20,10 @@ x-postgres-image: &postgres-image postgres:18@sha256:2ea8630df176ad090ec92136dee
 x-api-shared-env: &api-shared-env
   ASPNETCORE_ENVIRONMENT: Production
   # 平常用執行用的角色：只能讀寫資料，改不了資料表結構。
-  # 執行用的角色 pmtool_app 由 scripts/ops/deploy-local.sh 在遷移之前建立（deploy/postgres/app-role.psql）。
-  ConnectionStrings__Database: Host=db;Port=5432;Database=pmtool;Username=pmtool_app;Password=${POSTGRES_APP_PASSWORD:?請在 .env 加上 POSTGRES_APP_PASSWORD（產生：openssl rand -hex 24），再執行 bash scripts/ops/deploy-local.sh，見 docs/OPERATIONS.md}
+  # 執行用的角色 kumi_app 由 scripts/ops/deploy-local.sh 在遷移之前建立（deploy/postgres/app-role.psql）。
+  ConnectionStrings__Database: Host=db;Port=5432;Database=kumi;Username=kumi_app;Password=${POSTGRES_APP_PASSWORD:?請在 .env 加上 POSTGRES_APP_PASSWORD（產生：openssl rand -hex 24），再執行 bash scripts/ops/deploy-local.sh，見 docs/OPERATIONS.md}
   # 遷移完把每個模組的 schema 的讀寫權限授予這個角色。
-  Database__RuntimeRole: pmtool_app
+  Database__RuntimeRole: kumi_app
   # 工作階段 Cookie 的金鑰存在資料庫裡（identity.data_protection_keys）。.env 設了 DATAPROTECTION_CERT_FILE 才用憑證加密它們；
   # 沒設時金鑰是明文，啟動時記一筆 Warning（本機自用可以接受）。步驟見 docs/OPERATIONS.md 第 20 節。
   DataProtection__CertificatePath: ${DATAPROTECTION_CERT_FILE:+/run/secrets/dp/}${DATAPROTECTION_CERT_FILE:-}
@@ -53,16 +53,16 @@ services:
   db:
     image: *postgres-image
     environment:
-      POSTGRES_DB: pmtool
+      POSTGRES_DB: kumi
       # 資料表的擁有者（本機也是超級使用者）：遷移、備份、還原用它。
-      POSTGRES_USER: pmtool
+      POSTGRES_USER: kumi
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?請先把 .env.example 複製成 .env 並填上 POSTGRES_PASSWORD}
     volumes:
       # PostgreSQL 18 的映像檔把資料放在 /var/lib/postgresql/18 底下，資料卷要掛在上一層；掛在舊的 data 路徑會起不來。
       - db-data:/var/lib/postgresql
     healthcheck:
       # 用 TCP 問：第一次初始化時映像檔先起一個只聽 Unix socket 的暫時伺服器，用 socket 問會在它還沒真的起來時就說好了。
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pmtool -d pmtool"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U kumi -d kumi"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -100,7 +100,7 @@ services:
     ports:
       # 只綁本機：這是測試用的設定，沒有 HTTPS，不該讓同一個網路上的其他機器連進來。
       # 連接埠可以換，同一份設定才能另外起一套隔離的環境（測試、演練），不碰到 8080 那一套。
-      - "127.0.0.1:${PMTOOL_PORT:-8080}:8080"
+      - "127.0.0.1:${KUMI_PORT:-8080}:8080"
     environment:
       <<: *api-shared-env
       # 遷移分開跑（migrate 服務，deploy-local.sh 會先跑它）：api 不帶擁有者的連線字串（ConnectionStrings__Migrations），
@@ -153,7 +153,7 @@ services:
     environment:
       <<: *api-shared-env
       # 資料表的擁有者：建資料表、改結構、授權用它。
-      ConnectionStrings__Migrations: Host=db;Port=5432;Database=pmtool;Username=pmtool;Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__Migrations: Host=db;Port=5432;Database=kumi;Username=kumi;Password=${POSTGRES_PASSWORD}
       # 資料庫裡還沒有任何帳號時，用這組資料建立第一個組織與它的擁有者；之後這些設定就不再有作用。
       Bootstrap__OrganizationName: ${BOOTSTRAP_ORGANIZATION_NAME:-範例組織}
       Bootstrap__AdminName: ${BOOTSTRAP_ADMIN_NAME:-管理員}
@@ -188,13 +188,13 @@ services:
     environment:
       PGHOST: db
       PGPORT: "5432"
-      PGDATABASE: pmtool
+      PGDATABASE: kumi
       # 用資料表的擁有者備份：執行用的角色讀不到全部的東西。
-      PGUSER: pmtool
+      PGUSER: kumi
       PGPASSWORD: ${POSTGRES_PASSWORD}
-      # compose 用 -p 或上面的 name: 填這個值。備份目錄裡的 .pmtool-project 要和它一樣，
+      # compose 用 -p 或上面的 name: 填這個值。備份目錄裡的 .kumi-project 要和它一樣，
       # 兩套環境才不會共用同一個備份目錄（見 docs/OPERATIONS.md 第 9 節）。
-      PMTOOL_PROJECT: ${COMPOSE_PROJECT_NAME}
+      KUMI_PROJECT: ${COMPOSE_PROJECT_NAME}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
       # age 的公鑰（age1…）。有填就在寫進備份目錄之前加密成 .dump.age；沒填照舊存 .dump。見 docs/OPERATIONS.md 第 3 節。
       BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}

@@ -9,7 +9,7 @@
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-readonly DUMP_IN_CONTAINER=/tmp/pmtool-restore.dump
+readonly DUMP_IN_CONTAINER=/tmp/kumi-restore.dump
 # 還原時要停下、完成後一定要讓它們跑起來的服務（不管開始之前有沒有在跑：上一次還原失敗時它們是停著的）。
 readonly APP_SERVICES="api backup"
 readonly AFTER_RESTORE_NOTICE="所有人都要重新登入；備份之後做的停用帳號、改密碼、重設密碼都退回了，要再做一次。"
@@ -183,7 +183,7 @@ start_services() {
 
 # 在一個交易裡還原：失敗的話整個撤銷，資料庫是空的，不會留下一半的資料。
 # --no-privileges：備份裡的權限（GRANT、預設權限）不還原。授予執行用的角色的權限由下面的 migrate 重新給，
-# 和備份是哪一版做的、當時有沒有 pmtool_app 都無關；備份裡指名的角色不存在時，GRANT 還會讓整個還原失敗。
+# 和備份是哪一版做的、當時有沒有 kumi_app 都無關；備份裡指名的角色不存在時，GRANT 還會讓整個還原失敗。
 restore_dump() {
   compose exec -T db pg_restore --exit-on-error --single-transaction --no-owner --no-privileges \
     -U "$DB_USER" -d "$DB_NAME" "$DUMP_IN_CONTAINER"
