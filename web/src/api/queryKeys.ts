@@ -14,6 +14,8 @@ export const DATE_VIEW = 'date-view';
 export const queryKeys = {
   session: ['session'],
   templates: ['templates'],
+  // 開專案前的藍圖預覽（藍圖檔或來源專案）：鍵是來源的識別（讀檔時產生的、或來源專案的代號），不放整份檔案的文字。
+  blueprintPreview: (sourceId: string) => ['blueprint-preview', sourceId],
   projects: ['projects'],
   project: (projectKey: string) => ['project', projectKey],
   // 沒給 query 時是 {}：TanStack Query 的部分比對把 {} 當成「任何條件」，可以拿來對整個專案的項目清單做事。

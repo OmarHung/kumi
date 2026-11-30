@@ -17,12 +17,35 @@ internal sealed class BlueprintChangeService(
     ChangeSetApplier applier,
     TimeProvider time) : IBlueprintChangeService
 {
+    private const string DefaultImportSummary = "從藍圖檔匯入";
+
     public Task<Result<ChangeSetDetail>> ProposeAsync(
         Actor actor, string projectKey, string document, DocumentFormat format, CancellationToken cancellationToken) =>
         ProposeAsync(actor, projectKey, document, format, ChangeSetOrigin.Direct, cancellationToken);
 
-    public async Task<Result<ChangeSetDetail>> ProposeAsync(
-        Actor actor, string projectKey, string document, DocumentFormat format, ChangeSetOrigin origin, CancellationToken cancellationToken)
+    public Task<Result<ChangeSetDetail>> ProposeAsync(
+        Actor actor, string projectKey, string document, DocumentFormat format, ChangeSetOrigin origin, CancellationToken cancellationToken) =>
+        SubmitAsync(actor, projectKey, (_, access) => Task.FromResult(Prepare(access, document, format)), origin, cancellationToken);
+
+    public Task<Result<ChangeSetDetail>> ImportAsync(
+        Actor actor, string projectKey, BlueprintDocument document, string? summary, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return SubmitAsync(
+            actor,
+            projectKey,
+            (db, access) => PrepareImportAsync(db, access, document, summary, cancellationToken),
+            ChangeSetOrigin.Direct,
+            cancellationToken);
+    }
+
+    /// <summary>送出的共同路徑：鎖、權限、計畫、影響、存檔。文件怎麼變成要送的請求由 <paramref name="prepare"/> 決定。</summary>
+    private async Task<Result<ChangeSetDetail>> SubmitAsync(
+        Actor actor,
+        string projectKey,
+        Func<WorkDbContext, ProjectAccess, Task<Result<(ChangeSetRequest Request, string Stored, BlueprintPlan Plan)>>> prepare,
+        ChangeSetOrigin origin,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(actor);
         await using var db = await contexts.CreateDbContextAsync(cancellationToken);
@@ -47,7 +70,7 @@ internal sealed class BlueprintChangeService(
             return ChangeSetFailures.NeedsAllItems();
         }
 
-        var prepared = Prepare(access, document, format);
+        var prepared = await prepare(db, access);
         if (prepared.Failure is { } invalid)
         {
             return invalid;
@@ -71,11 +94,6 @@ internal sealed class BlueprintChangeService(
         await transaction.CommitAsync(cancellationToken);
         return ChangeSetReader.Compose(access, inserted.Value, access.Schema, request, plan, evaluation);
     }
-
-    // 合約階段的空殼：由實作的工作包換掉。
-    public Task<Result<ChangeSetDetail>> ImportAsync(
-        Actor actor, string projectKey, BlueprintDocument document, string? summary, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
 
     public async Task<Result<ChangeSetPreview>> PreviewAsync(
         Actor actor, string projectKey, string document, DocumentFormat format, CancellationToken cancellationToken)
@@ -226,6 +244,53 @@ internal sealed class BlueprintChangeService(
         }
 
         return (request, stored, reader.Plan(access.Schema, access.Project.CurrentBlueprintVersion, request));
+    }
+
+    /// <summary>
+    /// 匯入：以專案目前的版本為基準，metadata 保留專案現在的（匯入只換結構），migrations 照檔案帶；
+    /// 檔案的問題路徑指向檔案本身。摘要的順序是參數、檔案裡的 summary、預設文字。
+    /// 計畫要求的搬移與欄位刪除，檔案沒寫、又不會動到任何資料的，由 <see cref="ImportMigrationFiller"/> 補上；
+    /// 這一步在送出的共用鎖裡做，算的是送出當下的資料。
+    /// </summary>
+    private async Task<Result<(ChangeSetRequest Request, string Stored, BlueprintPlan Plan)>> PrepareImportAsync(
+        WorkDbContext db, ProjectAccess access, BlueprintDocument document, string? summary, CancellationToken cancellationToken)
+    {
+        var imported = reader.ReadFile(BlueprintFileText.StripByteOrderMark(document.Text), document.Format);
+        if (!imported.IsValid)
+        {
+            return ChangeSetFailures.Invalid(imported.Report);
+        }
+
+        var request = new ChangeSetRequest
+        {
+            BaseVersion = access.Project.CurrentBlueprintVersion,
+            Summary = new[] { summary, imported.Summary }.FirstOrDefault(text => !string.IsNullOrWhiteSpace(text)) ?? DefaultImportSummary,
+            Blueprint = imported.Blueprint! with { Metadata = access.Schema.Blueprint.Metadata },
+            Migrations = imported.Migrations,
+        };
+        var problems = ChangeSetText.Problems(request.Summary, BlueprintSerializer.ToJson(request));
+        if (problems.Count > 0)
+        {
+            return ChangeSetFailures.Invalid(problems);
+        }
+
+        var plan = reader.Plan(access.Schema, access.Project.CurrentBlueprintVersion, request);
+        if (!plan.Report.Issues.Any(issue => issue.Code is IssueCodes.PlanStateMoveRequired or IssueCodes.PlanFieldDropRequired))
+        {
+            return (request, BlueprintSerializer.ToJson(request), plan);
+        }
+
+        var filled = await ImportMigrationFiller.FillAsync(db, access, request, cancellationToken);
+        if (filled.Blocked.Count > 0)
+        {
+            // 補不了的換成講出數量的訊息；其他的問題照原樣一起回，使用者一次看到全部。
+            var others = plan.Report.Issues
+                .Where(issue => issue.Code is not (IssueCodes.PlanStateMoveRequired or IssueCodes.PlanFieldDropRequired))
+                .Select(issue => new FailureDetail(issue.Code, issue.Path, issue.Message));
+            return ChangeSetFailures.Invalid([.. filled.Blocked, .. others]);
+        }
+
+        return (filled.Request, BlueprintSerializer.ToJson(filled.Request), reader.Plan(access.Schema, access.Project.CurrentBlueprintVersion, filled.Request));
     }
 
     private async Task<Result<ChangeSetEntity>> InsertAsync(

@@ -26,9 +26,10 @@ internal static class ApiRequests
     /// <summary>
     /// chunked 上傳，伺服器看不到 Content-Length。不標 chunked 的話，TestServer 會先把內文讀完、自己補上 Content-Length。
     /// </summary>
-    public static HttpRequestMessage Chunked(string route, byte[] body, string? contentType = "application/json")
+    public static HttpRequestMessage Chunked(
+        string route, byte[] body, string? contentType = "application/json", HttpMethod? method = null)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, route)
+        var request = new HttpRequestMessage(method ?? HttpMethod.Post, route)
         {
             Content = WithContentType(new UnknownLengthContent(body), contentType),
         };

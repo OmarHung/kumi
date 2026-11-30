@@ -26,9 +26,9 @@ description: 用命令列工具 kumi 操作 Kumi 這套專案管理系統（改�
 | `items:read` | 看專案、項目、活動、搜尋、附件 |
 | `items:write` | 建立、修改、改狀態、留言、編輯、刪除與復原留言、刪除、復原、上傳附件 |
 | `blueprint:read` | 匯出藍圖、預覽、看變更集 |
-| `blueprint:write` | 送出與套用變更集、專案改名、封存、成員、改專案說明 |
+| `blueprint:write` | 送出與套用變更集、匯入藍圖檔、新增專案（組織管理員）、專案改名、封存、成員、改專案說明 |
 
-帳號管理、人員管理、建立專案、移除成員只能在網頁上做。
+帳號管理、人員管理、移除成員只能在網頁上做。
 
 ## 讀資料一律加 `--json`
 
@@ -42,6 +42,7 @@ description: 用命令列工具 kumi 操作 Kumi 這套專案管理系統（改�
 
 ```bash
 kumi project list --json                        # 看得到的專案；archivedAt 不是 null 的是封存的
+kumi project templates --json                   # 新增專案能用的內建模板（key、name、exampleCount）
 kumi project info WEB                           # 專案說明：網址、部署環境、主機（Markdown 原文）
 kumi project search web01.example.com --json   # 用代號、名稱或專案說明找專案：哪些專案在某台主機、某個網址（--limit 最多 20）
 kumi project formats --json                     # 專案說明的格式（含內容）：寫說明前先挑格式
@@ -184,6 +185,19 @@ kumi blueprint apply -f web.yaml --summary "加上法務審查"
 - 使用者沒有核准的權限時，`apply` 會印「已送出 #N，等待核准」，結束代碼 0。照實告訴使用者「已經送出，還沒生效」。`kumi changeset apply` 是核准別人的變更集，只在使用者明確要你核准那一份時才用。
 
 拿掉還有項目的狀態、刪除欄位、改欄位型別時，要在檔案裡寫 `migrations`。格式、規則與例子見 [references/blueprint.md](references/blueprint.md)，改藍圖之前先讀它。
+
+### 新增專案與匯入藍圖檔
+
+```bash
+kumi project create WEB --name "官網改版"                      # 沒給來源就是 blank（空白專案）
+kumi project create WEB --name "官網改版" --template simple_tasks [--examples]
+kumi project create WEB --name "官網改版" --blueprint web.yaml   # 用藍圖檔開；- 是標準輸入
+kumi project create WEB2 --name "二期" --from WEB               # 複製 WEB 的藍圖（只複製結構）
+kumi blueprint import -f web.yaml --project WEB2 --summary "對齊 WEB"
+```
+
+- `project create` 只有組織管理員能用；來源 `--template`、`--blueprint`、`--from` 最多一個，`--examples` 只能配 `--template`（用法不對結束代碼 2）。代號與名稱用使用者說的，不要自己編。藍圖檔有問題時結束代碼 2，逐條列出「路徑：訊息」，照訊息修檔再重試。
+- `blueprint import` 把既有專案變成檔案裡的藍圖：送出一份變更集（以專案目前的版本為基準），印「已送出 #N」與影響的數字，**不會直接套用**；先把影響講給使用者聽，同意後才 `kumi changeset apply N --project 代號`。**不讀**檔案第一行的 `# project:`，一定要 `--project`，所以別拿它來覆蓋檔案來源專案以外的專案而不先確認使用者要的是哪一個。檔案拿掉的狀態或欄位，只有目前沒有任何項目停在那個狀態／沒有任何項目有那個欄位的值時，伺服器才替它補搬移與刪除的指示；有項目或值的會被擋下（結束代碼 2，訊息說出流程、狀態與項目數），要在檔案的 `migrations` 寫明（`moveStates`、`dropFields`）或請使用者先處理，不要自己決定把項目搬去哪。`--blueprint -` 與 `--description-file -` 不能同時用（標準輸入只能讀一次）。和 `blueprint apply`（改完自己匯出的檔再送回去）是兩件事。
 
 ## 不在這份 skill 裡的
 

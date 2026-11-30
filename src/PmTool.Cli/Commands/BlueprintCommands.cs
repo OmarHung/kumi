@@ -29,6 +29,9 @@ internal static class BlueprintCommands
             [FileOption, Project], 0, 0, PlanAsync),
         new("blueprint", "apply", "預覽、送出，有權限就直接套用", "kumi blueprint apply -f 檔案 [--project 代號] [--yes] [--summary 說明]",
             [FileOption, Project, new("yes", "", "會動到既有資料時不再詢問", 'y'), new("summary", "說明", "給核准的人看的一句話")], 0, 0, ApplyAsync),
+        new("blueprint", "import", "讓專案變成藍圖檔的樣子：送出一份變更集（不讀檔案裡的 # project:）",
+            "kumi blueprint import -f 檔案 --project 代號 [--summary 說明] [--json]",
+            [FileOption, new("project", "代號", "要匯進去的專案（一定要給）", 'p'), new("summary", "說明", "變更集的說明（預設用檔案的 summary）")], 0, 0, ImportAsync),
     ];
 
     private static async Task<int> ExportAsync(CommandCall call)
@@ -145,6 +148,46 @@ internal static class BlueprintCommands
         }
 
         return await SubmitAsync(call, projectKey, body, format, canApply: preview.Flag("canApply"));
+    }
+
+    private static async Task<int> ImportAsync(CommandCall call)
+    {
+        var projectKey = call.Arguments.Required("project");
+        var document = await DocumentText.ReadAsync(call.Arguments.Required("file"), call.Context.In, call.CancellationToken);
+        var body = new JsonObject
+        {
+            ["blueprint"] = new JsonObject
+            {
+                ["text"] = document.Text,
+                ["format"] = document.Format == DocumentFormat.Json ? "json" : "yaml",
+            },
+        };
+        if (call.Arguments.Value("summary") is { } summary)
+        {
+            body["summary"] = summary;
+        }
+
+        var result = await call.Api.PostAsync($"projects/{Uri.EscapeDataString(projectKey)}/changesets/import", body, call.CancellationToken);
+        if (call.Json)
+        {
+            await JsonOutput.WriteAsync(call.Out, result);
+            return ExitCodes.Success;
+        }
+
+        var changeSet = result.Get("changeSet") ?? default;
+        var number = changeSet.Display("number");
+        var changeCount = result.List("changes").Count;
+        if (changeCount == 0)
+        {
+            await call.Out.WriteLineAsync($"已送出 #{number}：以第 {changeSet.Display("baseVersion")} 版為基準，和目前的藍圖相同，沒有修改。");
+            return ExitCodes.Success;
+        }
+
+        await call.Out.WriteLineAsync(
+            $"已送出 #{number}：以第 {changeSet.Display("baseVersion")} 版為基準，{changeCount} 項修改、影響 {PlanPrinter.TotalAffected(result)} 個項目。");
+        await call.Out.WriteLineAsync($"看內容：kumi changeset show {number} --project {projectKey}");
+        await call.Out.WriteLineAsync($"套用：kumi changeset apply {number} --project {projectKey}");
+        return ExitCodes.Success;
     }
 
     private static async Task<int> SubmitAsync(CommandCall call, string projectKey, string body, DocumentFormat format, bool canApply)

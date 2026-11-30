@@ -18,28 +18,8 @@ internal sealed record WorkTemplate(string Key, ProjectBlueprint Blueprint, stri
     public ExampleSet ExampleSet => new(Cycles, Milestones, Examples);
 
     public TemplateSummary ToSummary() => new(
-        Key, Blueprint.Metadata.Name, Blueprint.Metadata.Description, Previews(), ParentPreviews(), [.. Blueprint.Fields.Select(f => f.Name)], Examples.Count);
-
-    // 沒有類型在用的流程不會出現在專案裡，預覽也就不列。
-    private List<TemplateWorkflowPreview> Previews() =>
-        [.. Blueprint.Workflows
-            .Select(w => new TemplateWorkflowPreview(
-                w.Name,
-                [.. Blueprint.ItemTypes.Where(t => t.Workflow == w.Key).Select(t => t.Name)],
-                [.. w.States.Where(s => s.Category != StateCategory.Canceled).Select(s => s.Name)],
-                [.. w.States.Where(s => s.Category == StateCategory.Canceled).Select(s => s.Name)])
-            {
-                StateCategories = [.. w.States.Where(s => s.Category != StateCategory.Canceled).Select(s => s.Category)],
-            })
-            .Where(p => p.ItemTypeNames.Count > 0)];
-
-    private List<TemplateParentPreview> ParentPreviews()
-    {
-        var names = Blueprint.ItemTypes.ToDictionary(t => t.Key, t => t.Name, StringComparer.Ordinal);
-        return [.. Blueprint.ItemTypes
-            .Where(t => t.Parents.Count > 0)
-            .Select(t => new TemplateParentPreview(t.Name, [.. t.Parents.Select(key => names[key])]))];
-    }
+        Key, Blueprint.Metadata.Name, Blueprint.Metadata.Description,
+        BlueprintPreviews.Workflows(Blueprint), BlueprintPreviews.Parents(Blueprint), BlueprintPreviews.FieldNames(Blueprint), Examples.Count);
 }
 
 /// <summary>內嵌在組件裡的模板。建立時就全部讀進來並驗證，壞掉的模板讓第一次使用就失敗，不會開出壞的專案。</summary>

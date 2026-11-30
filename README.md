@@ -38,11 +38,11 @@
 
 每個團隊管專案的方式都不一樣：接案的要「等客戶」，追缺陷的要分嚴重度，產品團隊要跑衝刺。多數工具把這些藏在一層層的設定畫面裡，改了什麼、誰改的、會動到多少既有的項目，事後都很難說清楚。
 
-Kumi 把「這個專案怎麼管」做成一份資料，稱為**藍圖**：欄位、流程（狀態與轉換）、項目類型、檢視、角色都在裡面。它有版本、可以用 JSON Schema 驗證、可以和上一版比對差異。從模板開專案、在設定頁改流程、用命令列改檔、讓 AI 提建議，四個入口送出的都是同一種東西，走同一條管線：
+Kumi 把「這個專案怎麼管」做成一份資料，稱為**藍圖**：欄位、流程（狀態與轉換）、項目類型、檢視、角色都在裡面。它有版本、可以用 JSON Schema 驗證、可以和上一版比對差異，也能匯出成檔案、拿去開新專案或匯進別的專案。從模板或藍圖檔開專案、在設定頁改流程、用命令列改檔、匯入藍圖檔、讓 AI 提建議，每個入口送出的都是同一種東西，走同一條管線：
 
 ```mermaid
 flowchart LR
-  T["模板"] --> C
+  T["模板／藍圖檔"] --> C
   S["設定畫面"] --> C
   K["命令列 kumi"] --> C
   A["AI 助理／代理"] --> C
@@ -136,6 +136,8 @@ itemTypes:
 
 <sub>節錄自內建的「缺陷追蹤」模板，完整的在 [`src/Modules/PmTool.Work/Templates/`](src/Modules/PmTool.Work/Templates/)。</sub>
 
+- 藍圖可以帶著走：專案設定頁或 `kumi blueprint export` 匯出成檔案，新增專案時選「藍圖檔」或「複製專案」就照它開，也能匯進既有的專案（送成一份變更集，照樣先預覽、再核准）。網頁與命令列匯出的檔案一模一樣，可以互相匯入。
+
 ### AI，但由人決定
 
 - **內建的 AI 助理** — 接 Anthropic、OpenAI、Google Gemini、OpenRouter 或 OpenAI 相容的端點；組織管理員接組織的，也可以開放成員接自己的帳號。每一頁右下角都叫得出來。
@@ -206,6 +208,8 @@ kumi item move WEB-12 --to doing                    # 改狀態，照流程的�
 kumi blueprint export --project WEB -o web.yaml     # 把專案的藍圖匯出成檔案
 kumi blueprint plan -f web.yaml                     # 改完先預覽差異與資料影響，什麼都不存
 kumi blueprint apply -f web.yaml                    # 送出；有權限就直接套用
+kumi project create APP --name "新案子" --blueprint web.yaml   # 照這份藍圖開一個新專案（--from WEB 直接複製）
+kumi blueprint import -f web.yaml --project OPS     # 匯進另一個專案，送成變更集
 ```
 
 ---

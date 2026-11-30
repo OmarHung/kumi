@@ -5,14 +5,15 @@ import { SelectField } from '../../components/Field/Field';
 const NO_FORMAT = '__none__';
 
 /**
- * 「專案說明」下拉的狀態：預先選預設的那一份（isDefault）；使用者選過就照他選的；選「不套用」或讀不到時 description 是 undefined（不送）。
- * 值從清單推出來，不必等載入完再用 effect 補值。
+ * 「專案說明」下拉的狀態：預先選「不套用」（使用者 2026-11-30 要的：大多數專案開的時候還沒有網址、主機這些資料，
+ * 先填一份空的架構只是要回頭刪）；選了格式就送那一份的內容，選「不套用」或讀不到時 description 是 undefined（不送）。
+ * 組織的「預設」格式照舊是專案資訊頁「開始寫」用的那一份，在這裡只是排在格式的最前面。
  */
 export function useDescriptionFormat() {
   const templates = useDescriptionTemplates();
   const [choice, setChoice] = useState<string | null>(null);
   const list = templates.data ?? [];
-  const value = choice ?? list.find((template) => template.isDefault)?.id ?? NO_FORMAT;
+  const value = choice ?? NO_FORMAT;
   const body = list.find((template) => template.id === value)?.body;
   return { templates, value, setChoice, description: body === undefined || body.trim() === '' ? undefined : body };
 }
@@ -28,19 +29,21 @@ interface DescriptionFormatFieldProps {
 }
 
 /**
- * 開新專案時預先填進「專案說明」的格式。讀不到時只剩「不套用」並寫一行說明，不擋開專案；載入中先停用、不先顯示「不套用」再跳成預設。
+ * 開新專案時預先填進「專案說明」的格式。讀不到時只剩「不套用」並寫一行說明，不擋開專案；載入中先停用（還沒有格式可選）。
  */
 export function DescriptionFormatField({ ref, format, error, onChosen }: DescriptionFormatFieldProps) {
   const { templates, value } = format;
   const list = templates.data ?? [];
-  const none = { value: NO_FORMAT, label: '不套用', startsGroup: list.length > 0 };
+  const none = { value: NO_FORMAT, label: '不套用' };
+  // 預先選的「不套用」排第一個，格式接在分隔線後面。
+  const formats = list.map((template, index) => ({ value: template.id, label: template.name, startsGroup: index === 0 }));
   return (
     <SelectField
       ref={ref}
       label="專案說明"
       value={templates.isPending ? '' : value}
       placeholder={templates.isPending ? '載入中…' : undefined}
-      options={templates.isPending ? [] : [...list.map((template) => ({ value: template.id, label: template.name })), none]}
+      options={templates.isPending ? [] : [none, ...formats]}
       disabled={templates.isPending}
       hint={templates.isError ? '說明格式讀不到' : '建立時把這個格式的內容寫進專案說明，之後可以在專案的「資訊」改。'}
       error={error}

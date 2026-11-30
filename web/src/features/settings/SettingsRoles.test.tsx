@@ -288,6 +288,11 @@ describe('設定頁：自動化的提醒', () => {
   });
 });
 
+/** 區塊裡的按鈕，扣掉頁列的「藍圖檔」選單。 */
+function editButtons(scope: HTMLElement): readonly string[] {
+  return within(scope).queryAllByRole('button').map((button) => button.textContent).filter((text) => text !== '藍圖檔');
+}
+
 describe('設定頁：唯讀', () => {
   it('只有 blueprint.read 時轉換、類型、角色都是純文字，沒有任何輸入框與按鈕', async () => {
     // Arrange & Act
@@ -314,14 +319,15 @@ describe('設定頁：唯讀', () => {
     expect(within(main).queryByRole('textbox')).not.toBeInTheDocument();
     expect(within(main).queryByRole('combobox')).not.toBeInTheDocument();
     expect(within(main).queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(within(main).queryByRole('button')).not.toBeInTheDocument();
+    // 頁列的「藍圖檔」（匯出）唯讀也有，不是編輯用的控制項。
+    expect(editButtons(main)).toEqual([]);
     for (const section of ['流程', '類型', '欄位', '角色']) {
       await showSection(user, section);
       const content = within(screen.getByRole('main'));
       expect(content.queryByRole('textbox')).not.toBeInTheDocument();
       expect(content.queryByRole('combobox')).not.toBeInTheDocument();
       expect(content.queryByRole('checkbox')).not.toBeInTheDocument();
-      expect(content.queryByRole('button')).not.toBeInTheDocument();
+      expect(editButtons(screen.getByRole('main'))).toEqual([]);
     }
   });
 });

@@ -3,6 +3,7 @@
  * 屬性是 camelCase；列舉是 snake_case 的字串；時刻是 ISO 8601 UTC；日期是 YYYY-MM-DD。
  * 變更集的型別在 changeSetTypes.ts，最後一段從這裡轉出。
  */
+import type { BlueprintFile } from './blueprintImportTypes';
 import type { Permission, ProjectBlueprint, SortDirection, StateCategory } from './blueprint';
 
 /** ISO 8601 的 UTC 時刻，例如 2026-11-13T08:00:00Z。 */
@@ -87,20 +88,7 @@ export interface Project {
   readonly archivedAt: Instant | null;
 }
 
-/** 藍圖檔的原文：上傳的檔案原樣送出，伺服器讀（單純的藍圖或匯出檔都收）。 */
-export interface BlueprintFile {
-  readonly text: string;
-  readonly format: 'yaml' | 'json';
-}
-
-/** 從藍圖檔或複製專案開專案前的預覽（POST /v1/projects/blueprint-preview），形狀和模板的預覽一樣。 */
-export type BlueprintPreview = Pick<Template, 'name' | 'description' | 'workflows' | 'parents' | 'fields'>;
-
-/** 藍圖預覽的請求：blueprint 與 copyFrom 剛好給一個。 */
-export interface BlueprintPreviewRequest {
-  readonly blueprint?: BlueprintFile;
-  readonly copyFrom?: string;
-}
+export type { BlueprintFile, BlueprintPreview, BlueprintPreviewRequest } from './blueprintImportTypes';
 
 /** 新專案的藍圖來源三選一：template、blueprint、copyFrom（沒給或給了兩個以上是 422，path 是 source）。 */
 export interface NewProjectRequest {

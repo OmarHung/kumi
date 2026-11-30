@@ -120,7 +120,7 @@ function TemplatePicker() {
         ]}
       />
       <p>
-        各模板的類型與狀態，在<Link to="/projects">專案</Link>頁的「新增專案」對話框選到模板，就看得到。第一次用，建議勾 <UiButton>附上範例項目</UiButton> 先看看長什麼樣。
+        各模板的類型與狀態，在<Link to="/projects">專案</Link>頁的「新增專案」對話框，「起點」選「模板」就看得到。已經有藍圖檔、或想照既有的專案開，「起點」改選「藍圖檔」或「複製專案」。第一次用，建議勾 <UiButton>附上範例項目</UiButton> 先看看長什麼樣。
       </p>
     </LearnSection>
   );
@@ -142,7 +142,7 @@ function HandsOn() {
               </>
             ),
           },
-          { key: 'template', icon: 'projects', title: '選模板', detail: '依上一節挑最接近的' },
+          { key: 'template', icon: 'projects', title: '起點選「模板」', detail: '依上一節挑最接近的' },
           { key: 'examples', icon: 'fileDocument', title: '勾「附上範例項目」', detail: '先看範例長什麼樣，不要就刪掉' },
           { key: 'try', icon: 'board', title: '用看板拖一拖', detail: '感覺合不合手，再調整設定' },
         ]}

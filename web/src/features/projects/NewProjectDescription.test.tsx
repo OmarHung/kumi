@@ -39,7 +39,7 @@ async function fillAndCreate(user: Awaited<ReturnType<typeof openDialog>>['user'
 }
 
 describe('新增專案：專案說明', () => {
-  it('下拉預先選預設的那一份，選項是說明格式加「不套用」；建立時送出那一份的內容', async () => {
+  it('下拉預先選「不套用」，選項是「不套用」加說明格式；沒換就不送 description', async () => {
     // Arrange
     signedInAs(exampleOwner, { projects: [webProject] });
     serveDescriptionTemplates([orgTemplate({ name: '維運案子', isDefault: true, body: '## 主機\n' })]);
@@ -49,14 +49,38 @@ describe('新增專案：專案說明', () => {
 
     // Act
     await waitFor(() => {
-      expect(select).toHaveTextContent('維運案子');
+      expect(select).toBeEnabled();
     });
+    const shown = select.textContent;
     const labels = (await openOptions(user, select)).map((option) => option.textContent);
     await user.keyboard('{Escape}');
     await fillAndCreate(user, dialog);
 
     // Assert
-    expect(labels).toEqual(['維運案子', '網站案子', '不套用']);
+    expect(shown).toContain('不套用');
+    expect(labels).toEqual(['不套用', '維運案子', '網站案子']);
+    await waitFor(() => {
+      expect(received).toHaveBeenCalledWith(expect.objectContaining({ key: 'SHOP' }));
+    });
+    expect(received.mock.calls.at(0)?.at(0)).not.toHaveProperty('description');
+  });
+
+  it('選了格式：送出那一份的內容', async () => {
+    // Arrange
+    signedInAs(exampleOwner, { projects: [webProject] });
+    serveDescriptionTemplates([orgTemplate({ name: '維運案子', isDefault: true, body: '## 主機\n' })]);
+    const received = serveCreate();
+    const { user, dialog } = await openDialog();
+    const select = within(dialog).getByRole('combobox', { name: '專案說明' });
+    await waitFor(() => {
+      expect(select).toBeEnabled();
+    });
+
+    // Act
+    await chooseOption(user, select, '維運案子');
+    await fillAndCreate(user, dialog);
+
+    // Assert
     await waitFor(() => {
       expect(received).toHaveBeenCalledWith(expect.objectContaining({ key: 'SHOP', description: '## 主機\n' }));
     });
@@ -70,10 +94,11 @@ describe('新增專案：專案說明', () => {
     const { user, dialog } = await openDialog();
     const select = within(dialog).getByRole('combobox', { name: '專案說明' });
     await waitFor(() => {
-      expect(select).toHaveTextContent('網站案子');
+      expect(select).toBeEnabled();
     });
 
     // Act
+    await chooseOption(user, select, '網站案子');
     await chooseOption(user, select, '不套用');
     await chooseOption(user, select, '網站案子');
     await fillAndCreate(user, dialog);
@@ -92,10 +117,11 @@ describe('新增專案：專案說明', () => {
     const { user, dialog } = await openDialog();
     const select = within(dialog).getByRole('combobox', { name: '專案說明' });
     await waitFor(() => {
-      expect(select).toHaveTextContent('網站案子');
+      expect(select).toBeEnabled();
     });
 
     // Act
+    await chooseOption(user, select, '網站案子');
     await chooseOption(user, select, '不套用');
     await fillAndCreate(user, dialog);
 
@@ -142,9 +168,11 @@ describe('新增專案：專案說明', () => {
       ),
     );
     const { user, dialog } = await openDialog();
+    const select = within(dialog).getByRole('combobox', { name: '專案說明' });
     await waitFor(() => {
-      expect(within(dialog).getByRole('combobox', { name: '專案說明' })).toHaveTextContent('網站案子');
+      expect(select).toBeEnabled();
     });
+    await chooseOption(user, select, '網站案子');
 
     // Act
     await fillAndCreate(user, dialog);

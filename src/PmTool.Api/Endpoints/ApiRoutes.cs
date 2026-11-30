@@ -15,6 +15,7 @@ internal static class ApiRoutes
         app.MapGroup(Prefix)
             .RequireAuthorization()
             .MapProjectEndpoints()
+            .MapProjectBlueprintEndpoints()
             .MapProjectDescriptionEndpoints()
             .MapItemEndpoints()
             .MapCrossProjectEndpoints()

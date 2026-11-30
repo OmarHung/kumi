@@ -6,7 +6,6 @@ import { failure, ok, signedInAs } from '../../test/api';
 import { exampleOwner, webProject } from '../../test/fixtures';
 import { currentPath, renderApp } from '../../test/renderApp';
 import { chooseOption, openOptions } from '../../test/select';
-import { webProjectTemplate } from '../../test/descriptionTemplateFixtures';
 import { server } from '../../test/server';
 
 // 新的專案有自己的編號：和 webProject 同一個 id 的話，側欄的清單有兩個同 key 的專案。
@@ -54,8 +53,8 @@ describe('新增專案', () => {
     const { user, dialog } = await openDialog();
 
     // Act
-    // 代號、名稱、模板、範例的勾選框、專案說明、取消、建立，再一次回到代號。
-    for (let stop = 0; stop < 7; stop += 1) {
+    // 代號、名稱、起點的三顆按鈕、模板、範例的勾選框、專案說明、取消、建立，再一次回到代號。
+    for (let stop = 0; stop < 10; stop += 1) {
       await user.tab();
     }
 
@@ -124,7 +123,7 @@ describe('新增專案', () => {
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: '購物車改版' })).toBeInTheDocument();
     expect(currentPath(router)).toBe('/projects/SHOP');
-    expect(received).toHaveBeenCalledWith({ key: 'SHOP', name: '購物車改版', template: 'simple_tasks', includeExamples: false, description: webProjectTemplate.body });
+    expect(received).toHaveBeenCalledWith({ key: 'SHOP', name: '購物車改版', template: 'simple_tasks', includeExamples: false });
     const nav = screen.getByRole('navigation', { name: '主要導覽' });
     expect(await within(nav).findByRole('link', { name: /購物車改版/ })).toBeInTheDocument();
   });
@@ -186,7 +185,7 @@ describe('新增專案', () => {
     // Assert
     expect(defaultChecked).toBe(false);
     await waitFor(() => {
-      expect(received).toHaveBeenCalledWith({ key: 'SHOP', name: '購物車改版', template: 'agency_project', includeExamples: true, description: webProjectTemplate.body });
+      expect(received).toHaveBeenCalledWith({ key: 'SHOP', name: '購物車改版', template: 'agency_project', includeExamples: true });
     });
   });
 
@@ -218,7 +217,7 @@ describe('新增專案', () => {
     expect(checkboxCount).toBe(0);
     expect(dialog).not.toHaveTextContent('欄位：');
     await waitFor(() => {
-      expect(received).toHaveBeenCalledWith({ key: 'SHOP', name: '購物車改版', template: 'simple_tasks', includeExamples: false, description: webProjectTemplate.body });
+      expect(received).toHaveBeenCalledWith({ key: 'SHOP', name: '購物車改版', template: 'simple_tasks', includeExamples: false });
     });
   });
 

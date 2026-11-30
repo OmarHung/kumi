@@ -13,36 +13,62 @@ public sealed class JsonBodyTests
     // {"key":"WEB","name":"<填充>","template":"t"} 除了填充以外的長度。
     private const int EnvelopeLength = 38;
 
-    [Test]
-    public async Task Body_ExactlyAtTheLimit_IsAccepted()
+    // {"name":"<填充>"} 除了填充以外的長度。
+    private const int RenameEnvelopeLength = 11;
+
+    // 開專案的端點帶藍圖檔，上限放寬了；改名的端點用預設上限。兩個上限各測一次。
+    private static readonly (string Name, HttpMethod Method, string Url, int Limit) CreateEndpoint =
+        ("create", HttpMethod.Post, Route, ApiLimits.MaxBlueprintFileBodyBytes);
+
+    private static readonly (string Name, HttpMethod Method, string Url, int Limit) RenameEndpoint =
+        ("rename", HttpMethod.Put, "/v1/projects/WEB/name", ApiLimits.MaxJsonBodyBytes);
+
+    private static (string Name, HttpMethod Method, string Url, int Limit) EndpointOf(string name) =>
+        name == CreateEndpoint.Name ? CreateEndpoint : RenameEndpoint;
+
+    private static string BodyOfLength(string endpoint, int length) => endpoint == CreateEndpoint.Name
+        ? ProjectBodyOfLength(length)
+        : $$"""{"name":"{{new string('x', length - RenameEnvelopeLength)}}"}""";
+
+    private static int CallsOf(ApiFactory factory, string endpoint) => endpoint == CreateEndpoint.Name
+        ? factory.Modules.Projects.CreateCalls.Count
+        : factory.Modules.Projects.RenameCalls.Count;
+
+    [TestCase("create")]
+    [TestCase("rename")]
+    public async Task Body_ExactlyAtTheLimit_IsAccepted(string endpoint)
     {
         // Arrange
+        var (_, method, url, limit) = EndpointOf(endpoint);
         using var factory = new ApiFactory(FakeBlueprintValidator.Passing());
         using var client = await ProjectEndpointTests.SignedInClientAsync(factory, TestUsers.Owner);
-        var body = ProjectBodyOfLength(ApiLimits.MaxJsonBodyBytes);
+        var body = BodyOfLength(endpoint, limit);
 
         // Act
-        using var response = await client.PostAsync(Route, ApiRequests.Document(body));
+        using var response = await client.SendAsync(new HttpRequestMessage(method, url) { Content = ApiRequests.Document(body) });
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Encoding.UTF8.GetByteCount(body), Is.EqualTo(ApiLimits.MaxJsonBodyBytes));
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            Assert.That(Encoding.UTF8.GetByteCount(body), Is.EqualTo(limit));
+            Assert.That(response.IsSuccessStatusCode, Is.True, await response.Content.ReadAsStringAsync());
         }
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task Body_OneByteOverTheLimit_Returns413WithoutCallingTheModule(bool chunked)
+    [TestCase("create", false)]
+    [TestCase("create", true)]
+    [TestCase("rename", false)]
+    [TestCase("rename", true)]
+    public async Task Body_OneByteOverTheLimit_Returns413WithoutCallingTheModule(string endpoint, bool chunked)
     {
         // Arrange
+        var (_, method, url, limit) = EndpointOf(endpoint);
         using var factory = new ApiFactory(FakeBlueprintValidator.Passing());
         using var client = await ProjectEndpointTests.SignedInClientAsync(factory, TestUsers.Owner);
-        var bytes = Encoding.UTF8.GetBytes(ProjectBodyOfLength(ApiLimits.MaxJsonBodyBytes + 1));
+        var bytes = Encoding.UTF8.GetBytes(BodyOfLength(endpoint, limit + 1));
         using var request = chunked
-            ? ApiRequests.Chunked(Route, bytes)
-            : new HttpRequestMessage(HttpMethod.Post, Route) { Content = ApiRequests.Bytes(bytes) };
+            ? ApiRequests.Chunked(url, bytes, method: method)
+            : new HttpRequestMessage(method, url) { Content = ApiRequests.Bytes(bytes) };
 
         // Act
         using var response = await client.SendAsync(request);
@@ -52,8 +78,8 @@ public sealed class JsonBodyTests
         await ApiRequests.AssertErrorEnvelopeAsync(response, HttpStatusCode.RequestEntityTooLarge, ApiErrorCodes.PayloadTooLarge);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(body, Does.Contain(ApiLimits.MaxJsonBodyBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            Assert.That(factory.Modules.Projects.CreateCalls, Is.Empty);
+            Assert.That(body, Does.Contain(limit.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(CallsOf(factory, endpoint), Is.Zero);
         }
     }
 

@@ -1,0 +1,11 @@
+/* 代號（窄）與名稱（寬）並排，代號的錯誤與說明跨兩欄放在下面（錯誤在說明前面）。 */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  row-gap: var(--space-1);
+}
+
+.fullRow {
+  grid-column: 1 / -1;
+}

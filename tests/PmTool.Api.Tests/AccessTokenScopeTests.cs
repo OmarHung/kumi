@@ -72,6 +72,10 @@ public sealed class AccessTokenScopeTests
         yield return Case("GET", "/v1/projects/WEB/changesets/1", BlueprintRead);
         yield return Case("POST", "/v1/projects/WEB/changesets/preview", BlueprintRead);
         yield return Case("POST", "/v1/projects/WEB/changesets", BlueprintWrite);
+        yield return Case("POST", "/v1/projects/WEB/changesets/import", BlueprintWrite);
+        yield return Case("POST", "/v1/projects", BlueprintWrite);
+        yield return Case("POST", "/v1/projects/blueprint-preview", BlueprintRead);
+        yield return Case("GET", "/v1/projects/WEB/blueprint/export", BlueprintRead);
         yield return Case("POST", "/v1/projects/WEB/changesets/1/apply", BlueprintWrite);
         yield return Case("POST", "/v1/projects/WEB/changesets/1/reject", BlueprintWrite);
         yield return Case("GET", "/v1/projects/WEB/cycles", ItemsRead);
@@ -101,7 +105,6 @@ public sealed class AccessTokenScopeTests
         yield return new TestCaseData("POST", "/v1/people/00000000-0000-0000-0000-000000000001/enable").SetArgDisplayNames("重新啟用人員");
         yield return new TestCaseData("PUT", "/v1/people/00000000-0000-0000-0000-000000000001/password").SetArgDisplayNames("重設密碼");
         yield return new TestCaseData("PUT", "/v1/people/00000000-0000-0000-0000-000000000001/role").SetArgDisplayNames("改人員角色");
-        yield return new TestCaseData("POST", "/v1/projects").SetArgDisplayNames("建立專案");
         yield return new TestCaseData("DELETE", "/v1/projects/WEB/members/00000000-0000-0000-0000-000000000001").SetArgDisplayNames("移除成員");
         yield return new TestCaseData("POST", "/v1/description-templates").SetArgDisplayNames("新增說明格式");
         yield return new TestCaseData("PUT", "/v1/description-templates/00000000-0000-0000-0000-000000000001").SetArgDisplayNames("修改說明格式");
@@ -255,15 +258,14 @@ public sealed class AccessTokenScopeTests
         using var factory = new ApiFactory(FakeBlueprintValidator.Passing());
         var secret = factory.Modules.AccessTokens.Issue(TestUsers.Owner, ItemsRead, ItemsWrite, BlueprintRead, BlueprintWrite);
         using var client = factory.CreateClient();
-        var request = Request("POST", "/v1/projects", secret);
-        request.Content = ApiRequests.Json(new { key = "WEB", name = "Example", template = "simple_tasks" });
+        var request = Request("DELETE", "/v1/projects/WEB/members/00000000-0000-0000-0000-000000000001", secret);
 
         // Act
         using var response = await client.SendAsync(request);
 
         // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
-        Assert.That(factory.Modules.Projects.CreateCalls, Is.Empty);
+        Assert.That(factory.Modules.Projects.RemoveMemberCalls, Is.Empty);
     }
 
     private static TestCaseData Case(string method, string route, params AccessTokenScope[] scopes) =>

@@ -46,8 +46,15 @@ internal sealed record MemberData(Guid PersonId, string DisplayName, string Role
 internal sealed record ProjectDetailData(
     ProjectData Project, JsonElement Blueprint, IReadOnlyList<MemberData> Members, IReadOnlyList<string> MyPermissions);
 
+/// <param name="Template">新專案的藍圖來源三選一：Template、Blueprint、CopyFrom；個數不對由工作引擎回 422（路徑 source）。</param>
 internal sealed record CreateProjectRequest(
-    string Key, string Name, string Template, bool IncludeExamples = false, string? Description = null);
+    string Key,
+    string Name,
+    string? Template = null,
+    BlueprintFileData? Blueprint = null,
+    string? CopyFrom = null,
+    bool IncludeExamples = false,
+    string? Description = null);
 
 internal sealed record SetMemberRequest(string Role);
 
@@ -70,7 +77,10 @@ internal static class ProjectEndpoints
         v1.MapGet("/projects", ListProjectsAsync)
             .WithName("ListProjects")
             .RequireTokenScope(AccessTokenScope.ItemsRead);
-        v1.MapPost("/projects", CreateProjectAsync).WithName("CreateProject");
+        v1.MapPost("/projects", CreateProjectAsync)
+            .WithName("CreateProject")
+            .RequireTokenScope(AccessTokenScope.BlueprintWrite)
+            .WithJsonBodyLimit(ApiLimits.MaxBlueprintFileBodyBytes);
         v1.MapGet("/projects/{projectKey}", GetProjectAsync)
             .WithName("GetProject")
             .RequireTokenScope(AccessTokenScope.ItemsRead, AccessTokenScope.BlueprintRead);
@@ -113,8 +123,15 @@ internal static class ProjectEndpoints
         }
 
         var actor = SessionPrincipal.Read(principal).ToActor();
+        if (BlueprintFileData.TryConvert(request.Blueprint, "blueprint", out var document, out var formatFailure) is false)
+        {
+            return EndpointResults.Fail(formatFailure);
+        }
+
         var newProject = new NewProject(request.Key, request.Name, request.Template, request.IncludeExamples)
         {
+            Blueprint = document,
+            CopyFrom = request.CopyFrom,
             Description = request.Description,
         };
         var result = await projects.CreateAsync(actor, newProject, cancellationToken);

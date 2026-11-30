@@ -52,22 +52,20 @@ internal sealed partial class ProjectService(
             return WorkFailures.Forbidden("只有組織管理員可以開新專案。");
         }
 
-        var checkedProject = NewProjectRules.Check(project, templates);
-        if (checkedProject.Failure is { } failure)
+        var resolved = await ResolveNewProjectAsync(actor, project, cancellationToken);
+        if (resolved.Failure is { } failure)
         {
             return failure;
         }
 
-        var (key, name, template, description) = checkedProject.Value;
-        var (document, schema) = PrepareBlueprint(template, key, name);
-        var examples = project.IncludeExamples ? template.ExampleSet : ExampleSet.Empty;
+        var (key, name, description, document, schema, templateColumn, examples) = resolved.Value;
         var entity = new ProjectEntity
         {
             Id = WorkClock.NewId(time),
             OrganizationId = actor.OrganizationId,
             Key = key,
             Name = name,
-            Template = template.Key,
+            Template = templateColumn,
             CurrentBlueprintVersion = FirstVersion,
             LastItemNumber = examples.Items.Count,
             LastChangeSetNumber = 0,
@@ -75,8 +73,8 @@ internal sealed partial class ProjectService(
             CreatedAt = WorkClock.Now(time),
         };
         var access = ProjectAccess.For(actor, entity, schema, ProjectRoles.Admin);
-        // 只有要附範例時才需要時區；不附就不必多查一次。
-        var zone = project.IncludeExamples
+        // 只有真的有範例要附時才需要時區；不附就不必多查一次。
+        var zone = examples.Cycles.Count + examples.Milestones.Count + examples.Items.Count > 0
             ? await organizationClock.TimeZoneAsync(actor.OrganizationId, cancellationToken)
             : TimeZoneInfo.Utc;
         if (!await TryInsertAsync(actor, access, document, examples, description, zone, cancellationToken))
@@ -236,14 +234,11 @@ internal sealed partial class ProjectService(
                 BasedOn = new TemplateReference { Template = template.Key, Version = template.Version },
             },
         };
-        var plan = planner.Plan(null, 0, new ChangeSetRequest { BaseVersion = 0, Blueprint = blueprint });
-        var document = BlueprintSerializer.ToJson(blueprint);
-        var readBack = validator.ValidateBlueprint(document, DocumentFormat.Json);
-        var issues = plan.Report.Issues.Concat(readBack.Report.Issues).ToArray();
-        return issues.Length == 0 && readBack.Blueprint is { } stored
-            ? (document, ProjectSchema.From(stored))
+        var prepared = Prepare(blueprint);
+        return prepared.Schema is { } schema
+            ? (prepared.Document, schema)
             : throw new InvalidOperationException(
-                $"模板 {template.Key} 開不出專案：{string.Join("；", issues.Take(5).Select(i => $"{i.Path} {i.Message}"))}");
+                $"模板 {template.Key} 開不出專案：{string.Join("；", prepared.Issues.Take(5).Select(i => $"{i.Path} {i.Message}"))}");
     }
 
     /// <returns>代號已經有人用了就回 false。重複靠唯一限制把關，同時開兩個同代號的專案只會成功一個。</returns>

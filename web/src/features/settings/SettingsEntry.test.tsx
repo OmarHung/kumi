@@ -80,7 +80,8 @@ describe('專案的設定入口', () => {
       expect(content.queryByRole('textbox')).not.toBeInTheDocument();
       expect(content.queryByRole('combobox')).not.toBeInTheDocument();
       expect(content.queryByRole('checkbox')).not.toBeInTheDocument();
-      expect(content.queryByRole('button')).not.toBeInTheDocument();
+      // 頁列的「藍圖檔」（匯出）唯讀也有，不是編輯用的控制項。
+      expect(content.queryAllByRole('button').filter((button) => button.textContent !== '藍圖檔')).toEqual([]);
     }
   });
 

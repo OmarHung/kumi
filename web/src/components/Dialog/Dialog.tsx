@@ -61,6 +61,8 @@ interface DialogFormActionsProps {
    * （按 Enter、點它），停用會讓焦點掉到頁面本體，報讀軟體也聽不到「送出中…」。送出要等一陣子、送完還留在對話框的用它。
    */
   readonly keepsFocusWhilePending?: boolean;
+  /** 送出會捨棄別的東西（按鈕字寫明「捨棄…」）：送出鈕用 danger。 */
+  readonly isDestructive?: boolean;
   readonly onCancel: () => void;
 }
 
@@ -72,6 +74,7 @@ export function DialogFormActions({
   canSubmit = true,
   blockedReasonIds = [],
   keepsFocusWhilePending = false,
+  isDestructive = false,
   onCancel,
 }: DialogFormActionsProps) {
   const isBlocked = blockedReasonIds.length > 0;
@@ -83,7 +86,7 @@ export function DialogFormActions({
       </Button>
       <Button
         type="submit"
-        variant="primary"
+        variant={isDestructive ? 'danger' : 'primary'}
         disabled={isPendingDisabled || !canSubmit}
         aria-disabled={isBlocked || (isPending && keepsFocusWhilePending) || undefined}
         aria-describedby={isBlocked ? blockedReasonIds.join(' ') : undefined}

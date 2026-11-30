@@ -15,6 +15,9 @@ internal sealed class ChangeSetReader(IBlueprintValidator validator, IBlueprintP
 {
     public ChangeSetValidationResult Validate(string? document, DocumentFormat format) => validator.ValidateChangeSet(document, format);
 
+    /// <summary>匯入用：單純的藍圖與匯出檔都收，讀法只有 <see cref="BlueprintImport"/> 一份。</summary>
+    public ImportedBlueprint ReadFile(string? document, DocumentFormat format) => BlueprintImport.Read(validator, document, format);
+
     public BlueprintPlan Plan(ProjectSchema current, long currentVersion, ChangeSetRequest request) =>
         planner.Plan(current.Blueprint, currentVersion, request);
 

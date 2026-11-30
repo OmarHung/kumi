@@ -179,7 +179,6 @@ public sealed class EndpointInventoryTests
         "POST /v1/people",
         "POST /v1/people/{personId}/disable",
         "POST /v1/people/{personId}/enable",
-        "POST /v1/projects",
         "POST /v1/projects/{projectKey}/assistant/attachments",
         "POST /v1/projects/{projectKey}/assistant/conversations",
         "POST /v1/projects/{projectKey}/assistant/conversations/{conversationId:guid}/messages",

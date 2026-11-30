@@ -29,6 +29,10 @@ public interface IBlueprintChangeService
     /// 之後照一般的變更集預覽、核准、套用。單純的藍圖或匯出檔都收；匯出檔的 migrations 照帶。
     /// metadata 一律保留專案現在的（key、name、description、basedOn），匯入只換結構。
     /// <paramref name="summary"/> 是 null 時用檔案裡的 summary，再沒有就是「從藍圖檔匯入」。
+    /// 檔案拿掉了狀態或欄位、卻沒寫搬移與刪除的指示時：目前沒有任何項目停在那個狀態、沒有任何項目有那個欄位的值，
+    /// 伺服器替它補上指示（狀態搬到新流程的第一個狀態、欄位封存）；有項目或值會被動到的不補，回
+    /// <see cref="WorkErrorCodes.ChangeSetInvalid"/>，訊息說出是哪個流程的哪個狀態、有幾個項目（或哪個欄位、幾個項目有值）。
+    /// 只有匯入這條路會補，<c>ProposeAsync</c> 照舊要明講。
     /// 檔案有問題回 <see cref="WorkErrorCodes.ChangeSetInvalid"/>（和 <see cref="ProposeAsync(Actor, string, string, DocumentFormat, CancellationToken)"/> 一樣，路徑指向檔案）；
     /// 和目前的藍圖完全一樣時也照樣送出（沒有差異的變更集，網頁上看得出來）。需要 blueprint.propose。
     /// </summary>

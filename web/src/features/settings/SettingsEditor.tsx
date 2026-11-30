@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import type { ProjectDetail } from '../../api/types';
 import { buttonClassName } from '../../components/Button/Button';
@@ -10,6 +10,7 @@ import { useArrivalNotice } from '../../lib/useArrivalNotice';
 import { ArchivedNotice } from '../projects/ArchivedNotice';
 import { useProjectPageLink } from '../projects/projectViewPreference';
 import { changeSetsPath, settingsPlaceOf, type SettingsSection } from '../work-items/itemLinks';
+import { BlueprintFileMenu } from './BlueprintFileMenu';
 import { FieldsSection } from './FieldsSection';
 import { ItemTypesSection } from './ItemTypesSection';
 import { RolesSection } from './RolesSection';
@@ -28,17 +29,22 @@ interface SettingsBarProps {
   readonly detail: ProjectDetail;
   readonly section: SettingsSection;
   readonly headingRef: Ref<HTMLHeadingElement>;
+  readonly unsentChangeCount: number;
+  readonly onImported: (changeSetNumber: number) => void;
 }
 
 /**
- * 頁列：專案 / 設定（h1），右邊「所有變更集」。專案的連結照這個專案上次用的檢視開。
+ * 頁列：專案 / 設定（h1），右邊「藍圖檔」（匯出與匯入）與「所有變更集」。專案的連結照這個專案上次用的檢視開。
  * 頁面的標題（h1）是「設定」；分頁標題帶上區塊（documentTitle），瀏覽紀錄與好幾個分頁才分得出是哪一區（docs/DESIGN.md 8.3）。
  */
-function SettingsBar({ detail, section, headingRef }: SettingsBarProps) {
+function SettingsBar({ detail, section, headingRef, unsentChangeCount, onImported }: SettingsBarProps) {
   const actions = (
-    <Link to={changeSetsPath(detail.project.key)} className={buttonClassName('secondary')}>
-      所有變更集
-    </Link>
+    <>
+      <BlueprintFileMenu detail={detail} unsentChangeCount={unsentChangeCount} onImported={onImported} />
+      <Link to={changeSetsPath(detail.project.key)} className={buttonClassName('secondary')}>
+        所有變更集
+      </Link>
+    </>
   );
   const crumbs = [{ label: detail.project.name, to: useProjectPageLink(detail.project.key) }];
   return (
@@ -163,7 +169,9 @@ export function SettingsEditor({ detail, section, notice }: SettingsEditorProps)
   const requestFocus = useSectionFocus(idPrefix, section);
   const { hasOpenDialog, trackDialog } = useOpenDialogs();
   const onSwitchSection = (pathname: string) => { requestFocus(settingsPlaceOf(pathname)?.section ?? null); };
-  const form = useSettingsForm(detail, section, { headingRef, outdatedRef }, { hasOpenDialog, onSwitchSection });
+  // 藍圖檔匯入送出的變更集編號：離開提醒要放行、並導過去（useSettingsForm 的 useAfterSubmit，順序有講究）。
+  const [importedNumber, onImported] = useState<number | null>(null);
+  const form = useSettingsForm(detail, section, { headingRef, outdatedRef }, { hasOpenDialog, onSwitchSection, importedNumber });
   const arrival = useArrivalNotice(headingRef);
   const { base, draft } = form.editing.session;
   const local = form.proposal.showErrors ? validateDraft(base, draft) : [];
@@ -175,7 +183,7 @@ export function SettingsEditor({ detail, section, notice }: SettingsEditorProps)
     <SettingsEditorProvider value={value}>
       <PageLayout
         variant="reading"
-        bar={<SettingsBar detail={detail} section={section} headingRef={headingRef} />}
+        bar={<SettingsBar detail={detail} section={section} headingRef={headingRef} unsentChangeCount={form.canEdit ? form.editing.count : 0} onImported={onImported} />}
         toolbar={<SettingsTabs section={section} tallies={tallies} />}
       >
         <div className={styles.page}>

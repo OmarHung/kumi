@@ -145,11 +145,11 @@ kumi auth logout --revoke   # 不問：一併撤銷伺服器上的權杖，並�
 |---|---|
 | `items:read` | 看專案清單、項目、活動、我的工作、人員清單、搜尋項目、已刪除的項目、列出與下載附件 |
 | `items:write` | 建立、修改、改狀態、留言、編輯、刪除與復原留言、刪除、復原、上傳附件 |
-| `blueprint:read` | 匯出藍圖、預覽（`plan`）、看變更集 |
+| `blueprint:read` | 匯出藍圖、預覽（`plan`）、看變更集、列出內建模板（`project templates` 另需 `items:read`） |
 | `agent:run` | 只給本機代理（`kumi agent start`）：登記這台電腦、領網頁送來的回覆、回報進度。其他的 API 都不能用；OAuth 授權也不發這個範圍 |
 | `blueprint:write` | 送出、套用、拒絕變更集（套用還是要你在專案裡有核准的權限）、專案改名、封存與取消封存、加入成員或改成員的角色（要你在專案裡有管理的權限） |
 
-範圍不夠時，指令會結束代碼 1，並在訊息裡說明缺哪一個。帳號管理、人員管理、建立專案、移除成員只能在網頁上做。
+範圍不夠時，指令會結束代碼 1，並在訊息裡說明缺哪一個。帳號管理、人員管理、移除成員只能在網頁上做（建立專案用 `kumi project create`，要組織管理員，範圍是 `blueprint:write`）。
 
 ### 設定檔與環境變數
 
@@ -192,6 +192,11 @@ kumi setup [--server 網址] [--no-browser]
 
 ```bash
 kumi project list
+kumi project templates                        # 新增專案能用的內建模板
+kumi project create WEB --name "官網改版"      # 預設用空白專案模板（blank）
+kumi project create WEB --name "官網改版" --template simple_tasks --examples
+kumi project create WEB --name "官網改版" --blueprint agy.yaml    # 用藍圖檔開（- 是標準輸入）
+kumi project create WEB2 --name "官網改版二期" --from WEB         # 複製 WEB 的藍圖
 kumi project rename WEB --name "官網改版（第二期）"
 kumi project archive WEB
 kumi project unarchive WEB
@@ -204,6 +209,8 @@ kumi project search 192.0.2.10 --limit 20    # 預設 8 個，最多 20 個
 ```
 
 - `list` 把封存的專案在名稱後面標「（已封存）」；`--json` 是伺服器的資料，專案有 `archivedAt`（沒封存是 `null`）。
+- `templates` 印代號、名稱、範例（範例項目的筆數，0 印 `-`）；`--json` 印伺服器的陣列。
+- `create` 只有組織管理員能用（範圍 `blueprint:write`）。藍圖的來源三選一：`--template`（內建模板）、`--blueprint 檔案`（藍圖檔，也收 `kumi blueprint export` 匯出的檔；格式看副檔名，沒有副檔名或是標準輸入就看內容）、`--from 代號`（複製既有專案的藍圖，只複製結構，不含成員、項目、說明、週期；要看得到來源專案並有查看專案設定的權限）。都沒給用 `blank`。給兩個以上，或 `--examples` 配 `--template` 以外的來源，結束代碼 2、什麼都不送；`--blueprint -` 與 `--description-file -` 也不能同時用（標準輸入只能讀一次，後讀的會是空的），同樣結束代碼 2、什麼都不送。`--examples` 附上模板的範例項目。`--description-file 檔案` 是專案說明（檔案內容原樣送出，`-` 是標準輸入）。成功印「已建立專案 WEB（官網改版）。」，`--json` 印伺服器回的專案。代號或名稱不合規定、藍圖檔有問題（`project.blueprint_invalid`）、來源不存在（`project.copy_source_not_found`）都是 422、結束代碼 2，逐條印「路徑：訊息」（藍圖檔的問題路徑是檔案裡的位置，例如 `/blueprint/...`）。
 - `rename` 的 `--name` 沒給或只有空白，結束代碼 2、什麼都不送出；名稱本身不合規定（例如太長）由伺服器擋，結束代碼 2。成功印「已把 WEB 改名為「…」。」。
 - `archive`、`unarchive` 成功印「已封存 WEB。」「已取消封存 WEB。」。三個指令加 `--json` 都印伺服器回的專案，不印上面的句子。
 - 沒有權限（403）或找不到專案（404）：結束代碼 1，印伺服器的訊息。
@@ -308,6 +315,7 @@ kumi blueprint validate -f agy.yaml                 # 只在本機檢查，不�
 kumi blueprint plan -f agy.yaml                     # 預覽：差異與對既有資料的影響，什麼都不存
 kumi blueprint apply -f agy.yaml                    # 預覽、送出，有權限就直接套用
 kumi blueprint apply -f agy.yaml --summary "加上法務審查"
+kumi blueprint import -f other.yaml --project AGY   # 讓 AGY 變成 other.yaml 的樣子，送出變更集
 ```
 
 匯出的檔案就是變更集的請求：`baseVersion`（這份是以藍圖第幾版為基準）加 `blueprint`（全文）。改完直接 `plan`、`apply`，不用另外描述差異。
@@ -319,6 +327,14 @@ kumi blueprint apply -f agy.yaml --summary "加上法務審查"
 - `--summary` 時，`kumi` 用和伺服器**同一份程式**把文件讀進來、加上 `summary`（文件裡已經有就取代），再以 JSON 送出：`0x10`、很大的整數、有引號的數字、`yes` 的意思都和不加 `--summary` 時一樣；伺服器不收的寫法（anchor、標籤、複雜的鍵、重複的鍵）直接回 2 並說明哪裡不對。`validate` 判斷文件是藍圖還是變更集，用的也是這一份讀法。
 - `export -o 檔案 --json` 只寫檔案，不印給人看的訊息。
 - `plan --json` 輸出預覽的原樣資料：`baseVersion`、`currentVersion`、`blueprint`、`changes`、`impacts`、`blockers`、`canApply`。
+
+#### `import`：把藍圖檔匯進既有專案
+
+`kumi blueprint import -f 檔案 --project 代號 [--summary 說明] [--json]`（`blueprint:write`，要有提出變更集的權限）。檔案可以是單純的藍圖，也可以是別的專案 `export` 出來的檔；以專案**目前**的版本為基準，把專案的結構換成檔案裡的樣子（專案的名稱、說明這類 metadata 保留專案現在的），送出一份變更集，之後照一般的流程用 `kumi changeset show`、`kumi changeset apply` 看內容與核准。和 `apply` 不同：`apply` 是「改完自己匯出的檔再送回去」，會嚴格比對基準版本；`import` 是「讓這個專案變成這份藍圖」，不比對。檔案拿掉了狀態或欄位、卻沒在 `migrations` 寫搬移（`moveStates`）與刪除（`dropFields`）的指示時：目前**沒有任何項目**停在那個狀態、**沒有任何項目**有那個欄位的值，伺服器替你補上（狀態搬到新流程的第一個狀態、欄位封存），所以結構不同的藍圖多半匯得進去；有項目或值會被動到的不補，結束代碼 2，訊息說出是哪個流程的哪個狀態、有幾個項目（或哪個欄位、幾個項目有值），請在檔案的 `migrations` 寫明，或先在專案設定頁處理。只有 `import` 會補；`kumi blueprint apply` 與設定頁送出的變更集照舊要明講。
+
+- **不讀**檔案第一行的 `# project:`（那是檔案的來源專案，不是要匯進去的專案），一定要 `--project`，沒給結束代碼 2。
+- 成功印「已送出 #3：以第 5 版為基準，4 項修改、影響 12 個項目。」加下一步的兩行指令；沒有任何修改印「…和目前的藍圖相同，沒有修改。」。`--json` 印伺服器回的變更集詳情。
+- 檔案有問題：422，結束代碼 2，逐條印每個問題。
 
 #### `apply` 的流程
 

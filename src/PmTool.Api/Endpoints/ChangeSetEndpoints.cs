@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using PmTool.Abstractions;
 using PmTool.Api.Documents;
+using PmTool.Api.Json;
 using PmTool.Api.Live;
 using PmTool.Api.Responses;
 using PmTool.Api.Security;
@@ -15,6 +16,8 @@ namespace PmTool.Api.Endpoints;
 /// <summary>
 /// 修改藍圖：送出、列出、讀取、套用、拒絕變更集。權限、驗證與計畫都由工作引擎判斷，這裡只轉換格式。
 /// </summary>
+internal sealed record ImportBlueprintRequest(BlueprintFileData? Blueprint = null, string? Summary = null);
+
 internal static class ChangeSetEndpoints
 {
     // 編號不是正整數時路由就對不上，回的是和其他找不到的路徑一樣的 404，不必走到模組。
@@ -30,6 +33,10 @@ internal static class ChangeSetEndpoints
         v1.MapPost("/projects/{projectKey}/changesets", ProposeAsync)
             .WithName("ProposeChangeSet")
             .RequireTokenScope(AccessTokenScope.BlueprintWrite);
+        v1.MapPost("/projects/{projectKey}/changesets/import", ImportAsync)
+            .WithName("ImportBlueprintChangeSet")
+            .RequireTokenScope(AccessTokenScope.BlueprintWrite)
+            .WithJsonBodyLimit(ApiLimits.MaxBlueprintFileBodyBytes);
         v1.MapPost("/projects/{projectKey}/changesets/preview", PreviewAsync)
             .WithName("PreviewChangeSet")
             .RequireTokenScope(AccessTokenScope.BlueprintRead);
@@ -83,6 +90,40 @@ internal static class ChangeSetEndpoints
 
         var actor = SessionPrincipal.Read(principal).ToActor();
         var result = await changes.ProposeAsync(actor, projectKey, document.Text, document.Format, cancellationToken);
+        return await EndpointResults.OkOrFailAsync(result, async detail => EndpointResults.Created(
+            LocationOf(projectKey, detail.ChangeSet.Number),
+            await ChangeSetDetailData.FromAsync(detail, people, actor.OrganizationId, cancellationToken)));
+    }
+
+    /// <summary>
+    /// 把藍圖檔（單純的藍圖或匯出檔）匯進專案：以專案目前的版本為基準送出變更集，之後照一般的流程核准、套用。
+    /// 和 <see cref="ProposeAsync"/> 不同，內文是 JSON（檔案原文放在 blueprint 裡），所以格式由 blueprint.format 指定。
+    /// </summary>
+    private static async Task<IResult> ImportAsync(
+        string projectKey,
+        JsonBody<ImportBlueprintRequest> body,
+        ClaimsPrincipal principal,
+        [FromServices] IBlueprintChangeService changes,
+        [FromServices] IPeopleDirectory people,
+        CancellationToken cancellationToken)
+    {
+        if (!body.TryGetValue(out var request, out var bodyFailure))
+        {
+            return bodyFailure.ToResult();
+        }
+
+        if (!BlueprintFileData.TryConvert(request.Blueprint, "blueprint", out var document, out var formatFailure))
+        {
+            return EndpointResults.Fail(formatFailure);
+        }
+
+        if (document is null)
+        {
+            return ApiFailure.BadRequest.ToResult();
+        }
+
+        var actor = SessionPrincipal.Read(principal).ToActor();
+        var result = await changes.ImportAsync(actor, projectKey, document, request.Summary, cancellationToken);
         return await EndpointResults.OkOrFailAsync(result, async detail => EndpointResults.Created(
             LocationOf(projectKey, detail.ChangeSet.Number),
             await ChangeSetDetailData.FromAsync(detail, people, actor.OrganizationId, cancellationToken)));

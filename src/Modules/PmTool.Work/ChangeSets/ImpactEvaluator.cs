@@ -56,13 +56,24 @@ internal static class ImpactEvaluator
 
     private static async Task<ImpactCheck> StateMoveAsync(WorkDbContext db, MigrationScope scope, StateMoveImpact move, CancellationToken cancellationToken)
     {
-        var types = scope.TypesUsing(move.Workflow);
-        var count = await scope.ItemsOf(db).LongCountAsync(i => types.Contains(i.Type) && i.State == move.From, cancellationToken);
+        var count = await CountInStateAsync(db, scope, move.Workflow, move.From, cancellationToken);
         return ImpactCheck.Passing(move, count);
     }
 
+    /// <summary>停在這個流程這個狀態的項目數（不含刪除的）。匯入補搬移指示時用同一個算法，數字才會和預覽一致。</summary>
+    public static Task<long> CountInStateAsync(
+        WorkDbContext db, MigrationScope scope, string workflow, string state, CancellationToken cancellationToken)
+    {
+        var types = scope.TypesUsing(workflow);
+        return scope.ItemsOf(db).LongCountAsync(i => types.Contains(i.Type) && i.State == state, cancellationToken);
+    }
+
+    /// <summary>有這個欄位的值的項目數（不含刪除的）。</summary>
+    public static Task<long> CountWithValueAsync(WorkDbContext db, MigrationScope scope, string field, CancellationToken cancellationToken) =>
+        WithValue(db, scope, field).LongCountAsync(cancellationToken);
+
     private static async Task<ImpactCheck> FieldDropAsync(WorkDbContext db, MigrationScope scope, FieldDropImpact drop, CancellationToken cancellationToken) =>
-        ImpactCheck.Passing(drop, await WithValue(db, scope, drop.Field).LongCountAsync(cancellationToken));
+        ImpactCheck.Passing(drop, await CountWithValueAsync(db, scope, drop.Field, cancellationToken));
 
     private static async Task<ImpactCheck> FieldDetachAsync(
         WorkDbContext db, MigrationScope scope, FieldDetachImpact detach, CancellationToken cancellationToken) =>

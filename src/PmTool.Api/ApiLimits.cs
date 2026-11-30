@@ -44,6 +44,10 @@ public static class ApiLimits
     // 這個上限只給匯入端點，其他端點維持 MaxJsonBodyBytes。
     public const int MaxImportBodyBytes = 16 * 1024 * 1024;
 
+    // 帶藍圖檔的端點（開專案、預覽、匯進專案）的內文上限。文件本身的上限是 262,144 個字元（驗證器擋），
+    // 一個字最多 3 個位元組、再包一層 JSON 的跳脫與欄位，2 MiB 放得下；超過的檔案由驗證器回問題，不是 413。
+    public const int MaxBlueprintFileBodyBytes = 2 * 1024 * 1024;
+
     // 已登入的人依人計算。網頁一個畫面就會發好幾個請求，用沒登入的額度一下就滿了。
     public const int SignedInPermitsPerWindow = 600;
 

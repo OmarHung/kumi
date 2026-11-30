@@ -82,6 +82,14 @@ function Projects() {
         ]}
       />
       <IconList
+        label="開新專案與藍圖檔（組織的擁有者與管理員）"
+        items={[
+          { key: 'start', icon: 'add', children: '專案清單的「新增專案」：「起點」選模板（預設，第一個是空白專案）、藍圖檔或複製專案；選了藍圖檔或專案會先預覽，檔案有問題時逐條列出' },
+          { key: 'export', icon: 'fileDocument', children: '專案的「設定」右上角「藍圖檔」：「匯出 YAML」「匯出 JSON」，存下來的檔案可以拿去開新專案或匯進別的專案' },
+          { key: 'import', icon: 'upload', children: '同一個選單的「從藍圖檔匯入…」：送出一份變更集，預覽差異與影響、核准之後才套用（需要提出變更集的權限）' },
+        ]}
+      />
+      <IconList
         label="看不到的時候"
         items={[
           { key: 'missing', icon: 'lock', children: '側欄沒有那個專案：請專案的管理員把你加成成員' },

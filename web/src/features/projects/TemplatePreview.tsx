@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { Template, TemplateWorkflowPreview } from '../../api/types';
+import type { BlueprintPreview, TemplateWorkflowPreview } from '../../api/types';
 import { Icon } from '../../components/Icon/Icon';
 import { cx } from '../../lib/cx';
 import { StateBadge } from '../work-items/ItemCells';
@@ -8,7 +8,8 @@ import styles from './TemplatePreview.module.css';
 
 interface TemplatePreviewProps {
   readonly id: string;
-  readonly template: Template;
+  /** 模板、藍圖檔與來源專案的預覽是同一個形狀（模板多帶的欄位這裡用不到）。 */
+  readonly template: Pick<BlueprintPreview, 'workflows' | 'parents' | 'fields'>;
 }
 
 /** 報讀軟體才唸的標點：畫面上靠圖示與間距分開，唸的時候要有停頓。 */

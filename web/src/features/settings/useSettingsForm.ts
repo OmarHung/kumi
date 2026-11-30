@@ -16,15 +16,20 @@ export interface SettingsFocusRefs {
   readonly outdatedRef: RefObject<HTMLDivElement | null>;
 }
 
-/** 離開提醒要知道的頁面狀態：有沒有對話框開著，確認換區塊之後焦點放哪裡。 */
-export type SettingsGuardState = Pick<LeaveGuardOptions, 'hasOpenDialog' | 'onSwitchSection'>;
+/** 離開提醒要知道的頁面狀態：有沒有對話框開著，確認換區塊之後焦點放哪裡；importedNumber 是藍圖檔匯入送出的變更集編號（要導去那裡，不再擋）。 */
+export type SettingsGuardState = Pick<LeaveGuardOptions, 'hasOpenDialog' | 'onSwitchSection'> & { readonly importedNumber: number | null };
 
-/** 送出之後：成功就換到預覽頁；伺服器才說版本過時時，焦點移到說明（「以最新版本重新開始」就在裡面）。 */
-function useAfterSubmit(proposal: ReturnType<typeof useProposal>, projectKey: string, outdatedRef: SettingsFocusRefs['outdatedRef']) {
+/**
+ * 送出之後：成功（送出草稿，或從藍圖檔匯入）就換到那份變更集的預覽頁；
+ * 伺服器才說版本過時時，焦點移到說明（「以最新版本重新開始」就在裡面）。
+ * 換頁的 effect 要排在離開提醒（useLeaveGuard）註冊之後：提醒先放行，換頁才不會被它自己攔下。
+ */
+function useAfterSubmit(proposal: ReturnType<typeof useProposal>, importedNumber: number | null, projectKey: string, outdatedRef: SettingsFocusRefs['outdatedRef']) {
   const navigate = useNavigate();
+  const changeSetNumber = proposal.created ?? importedNumber;
   useEffect(() => {
-    if (proposal.created !== null) void navigate(changeSetPagePath(projectKey, proposal.created));
-  }, [proposal.created, navigate, projectKey]);
+    if (changeSetNumber !== null) void navigate(changeSetPagePath(projectKey, changeSetNumber));
+  }, [changeSetNumber, navigate, projectKey]);
   useEffect(() => {
     if (proposal.isBaseOutdated) outdatedRef.current?.focus();
   }, [proposal.isBaseOutdated, outdatedRef]);
@@ -39,7 +44,7 @@ export function useSettingsForm(
   detail: ProjectDetail,
   section: SettingsSection,
   { headingRef, outdatedRef }: SettingsFocusRefs,
-  guard: SettingsGuardState,
+  { importedNumber, ...guard }: SettingsGuardState,
 ) {
   const projectKey = detail.project.key;
   const canEdit = detail.myPermissions.includes('blueprint.propose');
@@ -48,9 +53,9 @@ export function useSettingsForm(
   const proposal = useProposal(projectKey, editing.session, memory.remember);
   const [summary, setSummary] = useState(memory.resumed?.summary ?? '');
   const [restartError, setRestartError] = useState<string | null>(null);
-  // 送出成功後不再擋：接著要換到預覽頁。blocker 要先於換頁的更新，所以放在 useAfterSubmit 前面。
-  const leaveDialog = useLeaveGuard({ ...guard, hasChanges: canEdit && editing.isDirty && proposal.created === null });
-  useAfterSubmit(proposal, projectKey, outdatedRef);
+  // 送出成功（或藍圖檔匯入成功）後不再擋：接著要換到預覽頁。blocker 要先於換頁的更新，所以放在 useAfterSubmit 前面。
+  const leaveDialog = useLeaveGuard({ ...guard, hasChanges: canEdit && editing.isDirty && proposal.created === null && importedNumber === null });
+  useAfterSubmit(proposal, importedNumber, projectKey, outdatedRef);
 
   const startOver = (reset: () => void) => {
     updateThenFocus(() => {

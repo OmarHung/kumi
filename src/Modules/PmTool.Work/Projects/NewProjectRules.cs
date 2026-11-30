@@ -14,19 +14,53 @@ internal static class NewProjectRules
     public const string TemplatePath = "template";
     public const string DescriptionPath = "description";
 
-    public static Result<CheckedProject> Check(NewProject project, TemplateCatalog templates)
+    public const string SourcePath = "source";
+    public const string BlueprintPath = "blueprint";
+    public const string CopyFromPath = "copyFrom";
+
+    /// <summary>
+    /// 代號、名稱、說明與藍圖來源的形狀（三選一、模板存在）一次檢查完，問題都留在 <see cref="ProjectIntake.Problems"/>：
+    /// 藍圖檔與來源專案的內容要讀資料才查得了，由呼叫端接著做，再和這裡的問題一起回齊。
+    /// </summary>
+    public static ProjectIntake Check(NewProject project, TemplateCatalog templates)
     {
         var name = project.Name?.Trim() ?? string.Empty;
-        var template = project.Template is null ? null : templates.Find(project.Template);
+        var source = SourceOf(project);
+        var template = source.Kind == ProjectSource.Template ? templates.Find(project.Template!) : null;
         var description = ProjectDescriptionChecks.Check(project.Description, DescriptionPath);
-        var details = new[] { KeyProblem(project.Key), NameProblem(name), TemplateProblem(project.Template, template) }
+        var problems = new[]
+            {
+                KeyProblem(project.Key),
+                NameProblem(name),
+                source.Problem ?? (source.Kind == ProjectSource.Template ? TemplateProblem(project.Template, template) : null),
+            }
             .OfType<FailureDetail>()
             .Concat(description.Failure?.Details ?? [])
             .ToArray();
-        return details.Length > 0
-            ? WorkFailures.Invalid(details)
-            : new CheckedProject(project.Key, name, template!, description.Value);
+        return new ProjectIntake(project.Key, name, description.Failure is null ? description.Value : null, source.Kind, template, problems);
     }
+
+    /// <summary>預覽用：藍圖檔與複製專案剛好給一個，沒給或兩個都給的問題和開專案一樣。</summary>
+    public static FailureDetail? PreviewSourceProblem(BlueprintDocument? document, string? copyFrom) =>
+        SourceProblemOf((document is null ? 0 : 1) + (copyFrom is null ? 0 : 1));
+
+    private static (ProjectSource? Kind, FailureDetail? Problem) SourceOf(NewProject project)
+    {
+        var given = new[]
+        {
+            (project.Template is null ? null : (ProjectSource?)ProjectSource.Template),
+            project.Blueprint is null ? null : ProjectSource.Blueprint,
+            project.CopyFrom is null ? null : ProjectSource.Copy,
+        }.OfType<ProjectSource>().ToArray();
+        return (given.Length == 1 ? given[0] : null, SourceProblemOf(given.Length));
+    }
+
+    private static FailureDetail? SourceProblemOf(int given) => given switch
+    {
+        1 => null,
+        0 => new FailureDetail(WorkErrorCodes.ProjectSourceRequired, SourcePath, "請選一個藍圖的來源：模板、藍圖檔，或複製既有的專案。"),
+        _ => new FailureDetail(WorkErrorCodes.ProjectSourceConflict, SourcePath, "藍圖的來源只能選一個：模板、藍圖檔、複製既有的專案三選一。"),
+    };
 
     /// <summary>改名用：和建立時同一套名稱規則，回去掉頭尾空白的名稱。</summary>
     public static Result<string> CheckName(string? name)
@@ -68,5 +102,16 @@ internal static class NewProjectRules
         : new FailureDetail(WorkErrorCodes.TemplateNotFound, TemplatePath, $"沒有{Quote(key)}這個模板。");
 }
 
+internal enum ProjectSource
+{
+    Template,
+    Blueprint,
+    Copy,
+}
+
+/// <param name="Name">去掉頭尾空白的名稱。</param>
 /// <param name="Description">檢查過的專案說明；沒有要寫是 null。</param>
-internal sealed record CheckedProject(string Key, string Name, WorkTemplate Template, string? Description);
+/// <param name="Source">藍圖的來源；沒給或給了不只一個是 null（問題在 <paramref name="Problems"/>）。</param>
+/// <param name="Template">來源是模板而且找得到時的模板。</param>
+internal sealed record ProjectIntake(
+    string Key, string Name, string? Description, ProjectSource? Source, WorkTemplate? Template, IReadOnlyList<FailureDetail> Problems);

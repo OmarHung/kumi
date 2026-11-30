@@ -58,18 +58,31 @@ function FieldFrame({ label, hint, error, isLabelHidden = false, hasOwnLabel = f
         </label>
       )}
       {children}
-      {hint && (
-        <p id={ids.hintId} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={ids.errorId} className={styles.error}>
-          <Icon name="error" className={styles.errorIcon} />
-          {error}
-        </p>
-      )}
+      {hint && <FieldHintText id={ids.hintId}>{hint}</FieldHintText>}
+      {error && <FieldErrorText id={ids.errorId}>{error}</FieldErrorText>}
     </div>
+  );
+}
+
+/** 欄位的說明文字（灰字）。欄位自己畫在控制項下面；呼叫端要放在別處時用它，長相才和其他欄位的說明一樣。 */
+export function FieldHintText({ id, children }: { readonly id: string; readonly children: ReactNode }) {
+  return (
+    <p id={id} className={styles.hint}>
+      {children}
+    </p>
+  );
+}
+
+/**
+ * 欄位的錯誤訊息（圖示加文字）。欄位自己畫在控制項下面；呼叫端要把訊息放在別處（例如並排的兩個欄位下面整列、
+ * 不在窄欄裡折成好幾行）時，用它畫同樣的長相，id 接在控制項的 aria-describedby 上。
+ */
+export function FieldErrorText({ id, children }: { readonly id: string; readonly children: ReactNode }) {
+  return (
+    <p id={id} className={styles.error}>
+      <Icon name="error" className={styles.errorIcon} />
+      {children}
+    </p>
   );
 }
 

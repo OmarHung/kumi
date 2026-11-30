@@ -1,14 +1,16 @@
 import type { NewProjectRequest } from '../../api/types';
 import type { FieldErrors, FieldMapping } from '../../lib/formErrors';
+import type { ProjectSource } from './projectSource';
 
 /** 和後端 WorkRules 相同；前端先檢查只是為了早一點告訴使用者，最後仍以後端為準。 */
 export const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9]{1,9}$/;
 export const PROJECT_KEY_MAX_LENGTH = 10;
 export const PROJECT_NAME_MAX_LENGTH = 100;
 
-export type ProjectField = 'key' | 'name' | 'template' | 'description';
+/** source：來源本身的問題（沒給、給了兩個以上），顯示在目前選的那個來源的欄位上。 */
+export type ProjectField = 'key' | 'name' | 'source' | 'template' | 'copyFrom' | 'description';
 
-export const PROJECT_FIELDS: readonly ProjectField[] = ['key', 'name', 'template', 'description'];
+export const PROJECT_FIELDS: readonly ProjectField[] = ['key', 'name', 'source', 'template', 'copyFrom', 'description'];
 
 export const PROJECT_ERROR_MAPPING: FieldMapping<ProjectField> = {
   fields: PROJECT_FIELDS,
@@ -18,6 +20,9 @@ export const PROJECT_ERROR_MAPPING: FieldMapping<ProjectField> = {
     'project.name_required': 'name',
     'project.name_too_long': 'name',
     'template.not_found': 'template',
+    'project.source_required': 'source',
+    'project.source_conflict': 'source',
+    'project.copy_source_not_found': 'copyFrom',
     'project.description_too_long': 'description',
     'project.description_invalid': 'description',
     'project.description_secret': 'description',
@@ -50,5 +55,13 @@ export function validateProject(request: NewProjectRequest): FieldErrors<Project
     key: keyError(request.key),
     name: nameError(request.name),
     template: request.template === '' ? '請選擇模板。' : undefined,
+  };
+}
+
+/** 藍圖檔與複製專案的來源還沒選好時的說明（模板由 validateProject 檢查）。 */
+export function validateSource(kind: ProjectSource, hasBlueprint: boolean, copyFrom: string): FieldErrors<ProjectField> {
+  return {
+    source: kind === 'blueprint' && !hasBlueprint ? '請選擇藍圖檔。' : undefined,
+    copyFrom: kind === 'copy' && copyFrom === '' ? '請選擇要複製的專案。' : undefined,
   };
 }
