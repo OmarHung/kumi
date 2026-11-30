@@ -27,6 +27,16 @@ describe('Markdown 顯示', () => {
     expect(screen.getByText('舊的').tagName).toBe('DEL');
   });
 
+  it('size="sm"：外框標上 data-size，字級與標題各降一級（嵌在小區塊裡的說明）；預設不標', () => {
+    // Arrange & Act
+    const small = render(<Markdown text="內文" mentionNames={MEMBERS} size="sm" />);
+    const normal = render(<Markdown text="內文" mentionNames={MEMBERS} />);
+
+    // Assert
+    expect(small.container.firstElementChild).toHaveAttribute('data-size', 'sm');
+    expect(normal.container.firstElementChild).not.toHaveAttribute('data-size');
+  });
+
   it('內容裡的標題不搶頁面的層級：最高從 h4 開始', async () => {
     // Arrange & Act
     await renderMarkdown('# 一\n\n## 二\n\n### 三\n\n###### 六');

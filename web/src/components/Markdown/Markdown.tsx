@@ -44,7 +44,8 @@ class MarkdownLoadBoundary extends Component<LoadBoundaryProps, { readonly hasFa
 export function Markdown(props: MarkdownProps) {
   return (
     // 外面這一層一直在：純文字換成排好的 Markdown 時它的高度會變，呼叫端（說明的「顯示全部」）觀察它的大小。
-    <div>
+    // 字級的大小標在這一層，純文字的備用畫面與排好的內容都跟著。
+    <div className={styles.frame} data-size={props.size === 'sm' ? 'sm' : undefined}>
       <MarkdownLoadBoundary fallback={<PlainText text={props.text} />}>
         <Suspense fallback={<PlainText text={props.text} />}>
           <MarkdownContent {...props} />

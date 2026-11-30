@@ -101,6 +101,21 @@
   color: var(--color-text-muted);
 }
 
+/* size="sm"：嵌在小區塊裡（版本與升級的發行說明），內文與標題各降一級，不比周圍的文字大。 */
+.frame[data-size='sm'] .markdown {
+  font-size: var(--text-base);
+}
+
+.frame[data-size='sm'] .heading[data-level='1'],
+.frame[data-size='sm'] .heading[data-level='2'] {
+  font-size: var(--text-md);
+}
+
+.frame[data-size='sm'] .heading[data-level='3'],
+.frame[data-size='sm'] .heading[data-level='4'] {
+  font-size: var(--text-base);
+}
+
 .markdown a {
   color: var(--color-accent);
   text-decoration: underline;

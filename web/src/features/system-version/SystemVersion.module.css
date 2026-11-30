@@ -59,37 +59,47 @@
   gap: var(--space-3);
 }
 
+/* 每一版一張卡（和留言的卡片同一個樣子）：標題、日期、連結一行，說明在卡片裡、字級和周圍的文字一樣大。 */
 .releases {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block: 1px solid var(--color-border);
 }
 
 .release {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-block: var(--space-3);
-}
-
-.release + .release {
-  border-block-start: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .releaseHeader {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-1) var(--space-3);
 }
 
 .releaseTitle {
   margin: 0;
   font-size: var(--text-base);
   font-weight: var(--weight-semibold);
+}
+
+.releaseLink {
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+}
+
+.releaseNotes {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .steps {

@@ -10,6 +10,7 @@ import { Notice } from '../../components/Notice/Notice';
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection';
 import { formatInstant, formatRelativeTime } from '../../domain/time';
 import { isNavigableUrl } from '../../lib/navigableUrl';
+import { formatReleaseDate, withoutRepeatedTitle } from './releaseNotes';
 import { CHECK_ERROR_TEXT } from './systemVersionText';
 import styles from './SystemVersion.module.css';
 
@@ -18,14 +19,16 @@ const NO_MENTIONS: ReadonlyMap<string, string> = new Map();
 function ReleaseItem({ release, isInitiallyOpen }: { readonly release: ReleaseInfo; readonly isInitiallyOpen: boolean }) {
   const [isOpen, setIsOpen] = useState(isInitiallyOpen);
   const bodyId = useId();
+  const notes = withoutRepeatedTitle(release.notes, release.version);
   return (
     <li className={styles.release}>
       <div className={styles.releaseHeader}>
         <h3 className={styles.releaseTitle}>{release.name === '' ? `Kumi ${release.version}` : release.name}</h3>
-        <span className={styles.note}>{`${release.version}・${formatInstant(release.publishedAt)}`}</span>
+        <span className={styles.note}>{`${formatReleaseDate(release.publishedAt)} 發布`}</span>
         {isNavigableUrl(release.url) && (
-          <a href={release.url} target="_blank" rel="noreferrer">
-            {`在 GitHub 上看 ${release.version}`}
+          // 看得到的字一樣，名稱帶版本號：好幾版時報讀軟體分得開。
+          <a className={styles.releaseLink} href={release.url} target="_blank" rel="noreferrer" aria-label={`在 GitHub 上看 ${release.version}`}>
+            在 GitHub 上看
           </a>
         )}
       </div>
@@ -43,8 +46,8 @@ function ReleaseItem({ release, isInitiallyOpen }: { readonly release: ReleaseIn
           {`${release.version} 的說明`}
         </Button>
       </div>
-      <div id={bodyId} hidden={!isOpen}>
-        {isOpen && (release.notes.trim() === '' ? <p className={styles.note}>這一版沒有寫說明。</p> : <Markdown text={release.notes} mentionNames={NO_MENTIONS} hasAttachments={false} linkHosts="always" />)}
+      <div id={bodyId} className={styles.releaseNotes} hidden={!isOpen}>
+        {isOpen && (notes.trim() === '' ? <p className={styles.note}>這一版沒有寫說明。</p> : <Markdown text={notes} size="sm" mentionNames={NO_MENTIONS} hasAttachments={false} linkHosts="always" />)}
       </div>
     </li>
   );

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { formatDate, toCalendarDate } from '../../domain/dates';
 import { formatInstant } from '../../domain/time';
 import { signedInAs } from '../../test/api';
 import { exampleMember, exampleOwner } from '../../test/fixtures';
@@ -120,6 +121,22 @@ describe('版本與升級：新版本', () => {
     await user.click(within(region).getByRole('button', { name: '0.1.5 的說明' }));
     expect(within(region).getByRole('button', { name: '0.1.5 的說明' })).toHaveAttribute('aria-expanded', 'false');
     expect(within(region).queryByText('修正：範例問題。')).not.toBeInTheDocument();
+  });
+
+  it('每一版一張卡：標題、只有日期的發布時間、「在 GitHub 上看」；說明開頭重複版本號的標題拿掉', async () => {
+    // Arrange
+    const releases = [exampleRelease('0.2.0', { notes: '## Kumi 0.2.0\n\n- 範例功能\n' })];
+
+    // Act
+    await openSystemVersion(systemVersionOf({ releases: { newer: releases, latest: releases[0] ?? null } }));
+
+    // Assert
+    const region = screen.getByRole('region', { name: '新版本' });
+    expect(await within(region).findByText('範例功能')).toBeInTheDocument();
+    expect(within(region).getByRole('heading', { name: 'Kumi 0.2.0', level: 3 })).toBeInTheDocument();
+    expect(within(region).queryByRole('heading', { name: 'Kumi 0.2.0', level: 4 })).not.toBeInTheDocument();
+    expect(within(region).getByText(`${formatDate(toCalendarDate(new Date('2026-11-29T03:00:00Z')))} 發布`)).toBeInTheDocument();
+    expect(within(region).getByRole('link', { name: '在 GitHub 上看 0.2.0' })).toHaveTextContent(/^在 GitHub 上看$/);
   });
 
   it('說明是空的：寫「這一版沒有寫說明」；不是 http(s) 的連結不畫', async () => {

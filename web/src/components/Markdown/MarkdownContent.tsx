@@ -21,6 +21,8 @@ export interface MarkdownProps {
    * 'always' 每一個外部連結都接上實際的網域（AI 的回覆：內容不是人寫的，沒辦法靠上下文判斷）。
    */
   readonly linkHosts?: LinkHostsMode;
+  /** 'sm'：嵌在小區塊裡（例如版本與升級的發行說明），內文與標題的字級各降一級，和周圍的文字一樣大。預設 'md'。 */
+  readonly size?: 'md' | 'sm';
 }
 
 export type LinkHostsMode = 'auto' | 'always';
