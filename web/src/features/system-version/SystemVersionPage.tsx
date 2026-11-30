@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { UpgradeWatch } from '../../api/upgradeWatch';
 import { isApiError } from '../../api/http';
 import { isRestartingError, useSystemVersion, type SystemVersion } from '../../api/systemVersion';
 import { useCurrentUser } from '../../auth/CurrentUser';
@@ -20,9 +21,11 @@ const HTTP_FORBIDDEN = 403;
 interface ContentProps {
   readonly data: SystemVersion;
   readonly isRestarting: boolean;
+  readonly watch: UpgradeWatch;
+  readonly onCancelled: () => void;
 }
 
-function VersionContent({ data, isRestarting }: ContentProps) {
+function VersionContent({ data, isRestarting, watch, onCancelled }: ContentProps) {
   const now = useNow();
   // 頁面載入時的版本：升級完、api 換成新版之後它和 data.current.version 不同。
   const [loadedVersion] = useState(data.current.version);
@@ -31,7 +34,7 @@ function VersionContent({ data, isRestarting }: ContentProps) {
     <>
       <CurrentVersionSection current={data.current} />
       <ReleasesSection releases={data.releases} current={data.current.version} now={now} />
-      <UpgradeSection data={data} loadedVersion={loadedVersion} isRestarting={isRestarting} />
+      <UpgradeSection data={data} loadedVersion={loadedVersion} isRestarting={isRestarting} watch={watch} onCancelled={onCancelled} />
       {lastRun !== null && lastRun.state !== 'running' && (
         <SettingsSection title="上一次升級" description={<p>主機更新程式記下的最後一次升級。</p>}>
           <RunResult run={lastRun} />
@@ -42,9 +45,9 @@ function VersionContent({ data, isRestarting }: ContentProps) {
 }
 
 function VersionBody() {
-  const query = useSystemVersion();
+  const { query, watch, clearWatch } = useSystemVersion();
   const isRestarting = isRestartingError(query.error);
-  if (query.data !== undefined) return <VersionContent data={query.data} isRestarting={isRestarting} />;
+  if (query.data !== undefined) return <VersionContent data={query.data} isRestarting={isRestarting} watch={watch} onCancelled={clearWatch} />;
   if (isRestarting) {
     return (
       <Notice tone="info" role="status">

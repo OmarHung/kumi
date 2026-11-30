@@ -39,7 +39,7 @@ public sealed partial class ReleaseChecker(ReleaseFeed feed, UpdatesOptions opti
                 return _snapshot;
             }
 
-            var result = await feed.FetchAsync(cancellationToken);
+            var result = await FetchSafelyAsync(cancellationToken);
             _snapshot = result.Releases is { } releases
                 ? new ReleaseSnapshot(now, null, releases)
                 : _snapshot with { CheckedAt = now, Error = result.Error };
@@ -55,6 +55,24 @@ public sealed partial class ReleaseChecker(ReleaseFeed feed, UpdatesOptions opti
             _gate.Release();
         }
     }
+
+    // FetchAsync 只處理連線與格式的錯誤；解析器的 bug 或其他意外也要變成「回應不對」：
+    // 背景不能默默吞掉、手動檢查不能變成 500。取消照常往外丟。記錄只放例外的型別，不放訊息（可能帶著回應的內容）。
+    private async Task<FeedResult> FetchSafelyAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await feed.FetchAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogCheckCrashed(logger, exception.GetType().Name);
+            return FeedResult.Failure(UpgradeRules.CheckErrorInvalidResponse);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "檢查有沒有新版時發生意外的錯誤（{ExceptionType}），當作回應不正確。")]
+    private static partial void LogCheckCrashed(ILogger logger, string exceptionType);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "檢查有沒有新版失敗：{Reason}。")]
     private static partial void LogCheckFailed(ILogger logger, string reason);
@@ -87,7 +105,7 @@ public sealed class ReleaseCheckWorker(ReleaseChecker checker, ReleaseCheckSched
         }
     }
 
-    /// <summary>跑一輪。任何例外都吞掉（檢查本身已經記了原因）：版本檢查失敗不能讓背景服務停止。</summary>
+    /// <summary>跑一輪。檢查本身已經把一般與意外的錯誤記下並寫進快照，這裡只擋最後一道：版本檢查失敗不能讓背景服務停止。</summary>
     public async Task RunOnceAsync(CancellationToken cancellationToken)
     {
         try
@@ -96,7 +114,7 @@ public sealed class ReleaseCheckWorker(ReleaseChecker checker, ReleaseCheckSched
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
-            // FetchAsync 只讓取消往外丟；其餘的意外不該讓整個檢查迴圈結束。
+            // 檢查只讓取消往外丟；萬一還有別的（例如記錄器），也不該讓整個檢查迴圈結束。
         }
     }
 }

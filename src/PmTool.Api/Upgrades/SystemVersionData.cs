@@ -13,12 +13,15 @@ internal sealed record SystemVersionData(CurrentVersionData Current, ReleasesDat
                 snapshot.Error,
                 options.ReleasesPageUrl,
                 snapshot.Releases.FirstOrDefault(),
-                NewerThan(snapshot, build.Version)),
+                [.. NewerThan(snapshot, build.Version).Take(UpgradeRules.MaxNewerReleases)]),
             UpdaterData.From(options.UpdaterToken is not null, status));
 
-    /// <summary>比目前新的版本，新的在前，最多 <see cref="UpgradeRules.MaxNewerReleases"/> 個。升級的要求也用它判斷「版本在不在清單裡」。</summary>
+    /// <summary>
+    /// 最近一次成功檢查的清單裡比目前新的全部版本，新的在前。升級的要求用它判斷「版本在不在清單裡」（不截斷：
+    /// 落後很多版時，<c>min_from</c> 可能要求先升到中間的舊版本）；畫面上只顯示前 <see cref="UpgradeRules.MaxNewerReleases"/> 個。
+    /// </summary>
     public static IReadOnlyList<ReleaseInfo> NewerThan(ReleaseSnapshot snapshot, SemanticVersion current) =>
-        [.. snapshot.Releases.Where(release => release.Parsed > current).Take(UpgradeRules.MaxNewerReleases)];
+        [.. snapshot.Releases.Where(release => release.Parsed > current)];
 }
 
 internal sealed record CurrentVersionData(string Version, string? Commit, string? SourceDate, string Build, bool Dirty);

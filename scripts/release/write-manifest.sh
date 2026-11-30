@@ -1,5 +1,5 @@
 #!/bin/bash
-# 產生發行說明檔 kumi-release.txt（格式見 docs/DEPLOYMENT.md 第 9 節）寫到標準輸出。
+# 產生發行說明檔 kumi-release.txt（格式見 docs/deployment/releases.md）寫到標準輸出。
 # 用法：bash scripts/release/write-manifest.sh <版本> <提交> <min_from> <放 digest 的資料夾> <registry 前綴>
 #   版本        0.2.0（不帶 v）
 #   提交        標籤指到的提交，40 碼小寫十六進位

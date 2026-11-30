@@ -40,7 +40,7 @@ function ReleaseItem({ release, isInitiallyOpen }: { readonly release: ReleaseIn
           }}
         >
           <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} />
-          {isOpen ? `收合 ${release.version} 的說明` : `展開 ${release.version} 的說明`}
+          {`${release.version} 的說明`}
         </Button>
       </div>
       <div id={bodyId} hidden={!isOpen}>

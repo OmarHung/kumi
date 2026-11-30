@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient, type Query } from '@tanstack/react-query';
+import { useCallback, useRef, useState } from 'react';
 import { apiRequest, isApiError } from './http';
 import { queryKeys } from './queryKeys';
 import type { Instant } from './types';
+import { advanceWatch, IDLE_WATCH, isWatching, type UpgradeWatch } from './upgradeWatch';
 
 /**
  * 後台的版本檢查與一鍵升級（internal/HANDOFF-server-upgrade.md 第 5.1 節）：
@@ -120,9 +122,11 @@ export function isRestartingError(error: unknown): boolean {
   return error.status === 0 || error.status === HTTP_BAD_GATEWAY || error.status === HTTP_UNAVAILABLE || error.status === HTTP_GATEWAY_TIMEOUT;
 }
 
-/** 有等待中的要求、執行中、或 api 正在重新啟動時要一直重抓。 */
-export function shouldPollSystemVersion(data: SystemVersion | undefined, error: unknown): boolean {
-  if (isRestartingError(error)) return true;
+/**
+ * 有等待中的要求、執行中、api 正在重新啟動，或頁面還在追一次看過的升級（見 upgradeWatch.ts）時要一直重抓。
+ */
+export function shouldPollSystemVersion(data: SystemVersion | undefined, error: unknown, watch: UpgradeWatch = IDLE_WATCH): boolean {
+  if (isRestartingError(error) || isWatching(watch)) return true;
   return data !== undefined && (data.updater.pending !== null || data.updater.run?.state === 'running');
 }
 
@@ -133,18 +137,28 @@ export function setSystemVersionPollForTests(ms: number | null): void {
   pollMs = ms ?? SYSTEM_VERSION_POLL_MS;
 }
 
-function pollInterval(query: Query<SystemVersion, Error, SystemVersion>): number | false {
-  return shouldPollSystemVersion(query.state.data, query.state.error) ? pollMs : false;
-}
-
 export function useSystemVersion() {
+  // 追蹤的狀態放在 ref：refetchInterval 在每次回應之後立刻問，這時 React 的 state 還沒更新。
+  const watchRef = useRef<UpgradeWatch>(IDLE_WATCH);
+  const [watch, setWatch] = useState<UpgradeWatch>(IDLE_WATCH);
+  const clearWatch = useCallback(() => {
+    watchRef.current = IDLE_WATCH;
+    setWatch(IDLE_WATCH);
+  }, []);
   // retry: false：重新啟動期間的失敗由頁面自己說明並照輪詢的節奏再試，不要疊上預設的重試延遲。
-  return useQuery({
+  const query = useQuery({
     queryKey: queryKeys.systemVersion,
-    queryFn: ({ signal }) => getSystemVersion(signal),
-    refetchInterval: pollInterval,
+    queryFn: async ({ signal }) => {
+      const data = await getSystemVersion(signal);
+      const next = advanceWatch(watchRef.current, data, Date.now());
+      watchRef.current = next;
+      setWatch(next);
+      return data;
+    },
+    refetchInterval: (q: Query<SystemVersion, Error, SystemVersion>) => (shouldPollSystemVersion(q.state.data, q.state.error, watchRef.current) ? pollMs : false),
     retry: false,
   });
+  return { query, watch, clearWatch };
 }
 
 export function useCheckSystemVersion() {
@@ -157,19 +171,23 @@ export function useCheckSystemVersion() {
   });
 }
 
-export function useRequestUpgrade() {
+/** onFailed 掛在 mutation 本身：送出失敗時按鈕所在的元件可能已經因為重讀而卸載，呼叫處的回呼就不會跑。 */
+export function useRequestUpgrade(onFailed?: (error: Error) => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: requestUpgrade,
+    onError: onFailed,
     // 成功或失敗都重讀：409 多半是狀態已經變了（別人先按了、更新程式剛離線）。
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.systemVersion }),
   });
 }
 
-export function useCancelUpgrade() {
+/** onCancelled 在重讀之前跑：取消之後等待中的要求消失，不能被當成「逾時作廢」。 */
+export function useCancelUpgrade(onCancelled?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: cancelUpgrade,
+    onSuccess: onCancelled,
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.systemVersion }),
   });
 }

@@ -156,6 +156,20 @@ public sealed class UpgradeCoordinatorTests
     }
 
     [Test]
+    public void Heartbeat_WithoutARun_ClearsTheRecordedRun()
+    {
+        // Arrange：主機上的人處理完失敗、執行了 updater.sh acknowledge，更新程式之後的心跳不再帶那次執行
+        var setup = Create();
+        setup.Coordinator.RecordHeartbeat(Beat(run: Run(Guid.NewGuid(), state: "failed", step: "rollback")));
+
+        // Act
+        setup.Coordinator.RecordHeartbeat(Beat());
+
+        // Assert
+        Assert.That(setup.Coordinator.Snapshot().Run, Is.Null);
+    }
+
+    [Test]
     public void Request_AfterTheLastRunFinished_IsAccepted()
     {
         // Arrange
@@ -281,21 +295,6 @@ public sealed class UpgradeCoordinatorTests
     }
 
     [Test]
-    public void Heartbeat_WithoutARun_KeepsTheLastKnownRun()
-    {
-        // Arrange
-        var setup = Create();
-        var runId = Guid.NewGuid();
-        setup.Coordinator.RecordHeartbeat(Beat(run: Run(runId, state: "succeeded", step: null)));
-
-        // Act
-        setup.Coordinator.RecordHeartbeat(Beat());
-
-        // Assert
-        Assert.That(setup.Coordinator.Snapshot().Run!.RunId, Is.EqualTo(runId));
-    }
-
-    [Test]
     public void Pending_NotAdoptedWithinTwoMinutes_IsDiscarded()
     {
         // Arrange
@@ -412,14 +411,14 @@ public sealed class UpgradeCoordinatorTests
     }
 
     [Test]
-    public void Cancel_ARunStartedFromTheHostByHand_IsDone()
+    public void Cancel_ARunStartedFromTheHostByHandAndStillRunning_IsAlreadyStarted()
     {
-        // Arrange：不是網頁的要求觸發的（手動從主機跑的），沒有東西可取消。
+        // Arrange：不管是誰觸發的，正在跑的升級都不能用取消停下來。
         var setup = Create();
         setup.Coordinator.RecordHeartbeat(Beat(run: Run(Guid.NewGuid())));
 
         // Assert
-        Assert.That(setup.Coordinator.Cancel(), Is.EqualTo(UpgradeCancelOutcome.Done));
+        Assert.That(setup.Coordinator.Cancel(), Is.EqualTo(UpgradeCancelOutcome.AlreadyStarted));
     }
 
     [Test]
@@ -444,5 +443,58 @@ public sealed class UpgradeCoordinatorTests
             Assert.That(accepted, Has.Length.EqualTo(1));
             Assert.That(handedOut.Length, Is.LessThanOrEqualTo(1));
         }
+    }
+
+    [Test]
+    public void Cancel_RequestExpiredAfterBeingHandedOut_AndTheUpdaterReportsItsRunLater_IsAlreadyStarted()
+    {
+        // Arrange：更新程式領走了，但在要求過期之後才回報執行。
+        var setup = Create();
+        setup.Coordinator.RecordHeartbeat(Beat());
+        var requestId = Request(setup);
+        setup.Coordinator.RecordHeartbeat(Beat());
+        setup.Time.Advance(UpgradeRules.PendingRequestLifetime + TimeSpan.FromSeconds(1));
+        _ = setup.Coordinator.Snapshot();
+        setup.Coordinator.RecordHeartbeat(Beat(run: Run(requestId)));
+
+        // Assert
+        Assert.That(setup.Coordinator.Cancel(), Is.EqualTo(UpgradeCancelOutcome.AlreadyStarted));
+    }
+
+    [Test]
+    public void Heartbeat_LateRunningForAnAlreadyFinishedRun_DoesNotOverwriteTheFinalState()
+    {
+        // Arrange
+        var setup = Create();
+        var runId = Guid.NewGuid();
+        var finished = Run(runId, state: "succeeded", step: null) with { FinishedAt = new DateTimeOffset(2026, 11, 13, 9, 5, 0, TimeSpan.Zero) };
+        setup.Coordinator.RecordHeartbeat(Beat(run: finished));
+
+        // Act
+        setup.Coordinator.RecordHeartbeat(Beat(run: Run(runId, step: "verify")));
+
+        // Assert
+        var run = setup.Coordinator.Snapshot().Run!;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(run.State, Is.EqualTo("succeeded"));
+            Assert.That(run.FinishedAt, Is.EqualTo(finished.FinishedAt));
+            Assert.That(run.Step, Is.Null);
+        }
+    }
+
+    [Test]
+    public void Heartbeat_RunningForANewRunAfterAFinishedOne_ReplacesIt()
+    {
+        // Arrange
+        var setup = Create();
+        setup.Coordinator.RecordHeartbeat(Beat(run: Run(Guid.NewGuid(), state: "failed", step: null)));
+        var next = Guid.NewGuid();
+
+        // Act
+        setup.Coordinator.RecordHeartbeat(Beat(run: Run(next)));
+
+        // Assert
+        Assert.That(setup.Coordinator.Snapshot().Run!.RunId, Is.EqualTo(next));
     }
 }

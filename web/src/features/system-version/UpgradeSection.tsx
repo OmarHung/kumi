@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { SystemVersion } from '../../api/systemVersion';
 import { useCancelUpgrade, useRequestUpgrade } from '../../api/systemVersion';
-import { errorMessage } from '../../api/http';
+import { errorMessage, isApiError } from '../../api/http';
+import type { UpgradeWatch } from '../../api/upgradeWatch';
 import { Button } from '../../components/Button/Button';
 import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog';
 import { FormAlert } from '../../components/FormAlert/FormAlert';
@@ -10,10 +11,11 @@ import { SettingsSection } from '../../components/SettingsSection/SettingsSectio
 import { formatInstant } from '../../domain/time';
 import { reloadPage } from '../../lib/reloadPage';
 import { CopyBlock } from '../account/ConnectAgentSection';
-import { RunProgress } from './UpgradeRunViews';
-import { INSTALL_STATE_TEXT, UPDATER_INSTALL_COMMAND } from './systemVersionText';
+import { CurrentStepLine, RunProgress } from './UpgradeRunViews';
+import { INSTALL_STATE_TEXT, UPDATER_INSTALL_COMMAND, VOIDED_REQUEST_TEXT, WATCH_TIMEOUT_TEXT } from './systemVersionText';
 import styles from './SystemVersion.module.css';
 
+const IN_PROGRESS_CODE = 'system.upgrade_in_progress';
 const MANUAL_COMMAND_HINT = 'bash scripts/ops/updater.sh upgrade <版本>';
 
 function NotConfigured() {
@@ -22,7 +24,7 @@ function NotConfigured() {
       <div className={styles.stack}>
         <p>一鍵升級要靠 Kumi 主機上的更新程式（不在容器裡）。在安裝目錄執行下面的指令，照提示做完，這裡就會出現「升級」。</p>
         <CopyBlock label="安裝更新程式的指令" text={UPDATER_INSTALL_COMMAND} wrap />
-        <p>不想裝的話，也可以在主機上手動升級：先看上面「新版本」的版本號，再照 docs/DEPLOYMENT.md 的升級步驟，或在安裝目錄執行 {MANUAL_COMMAND_HINT}。</p>
+        <p>不想裝的話，也可以在主機上手動升級：先看上面「新版本」的版本號，再照 docs/OPERATIONS.md 第 21 節，或在安裝目錄執行 {MANUAL_COMMAND_HINT}。</p>
       </div>
     </Notice>
   );
@@ -53,8 +55,19 @@ function UpdaterState({ updater }: { readonly updater: SystemVersion['updater'] 
   );
 }
 
-function ConfirmUpgrade({ version, current, onClose }: { readonly version: string; readonly current: string; readonly onClose: () => void }) {
-  const upgrade = useRequestUpgrade();
+interface ConfirmUpgradeProps {
+  readonly version: string;
+  readonly current: string;
+  readonly onClose: () => void;
+  /** 按下「升級」的當下：送出之後這個對話框會跟著按鈕所在的區塊一起卸載，焦點與錯誤要交給外面的區塊。 */
+  readonly onSubmit: () => void;
+  readonly onFailed: (error: Error) => void;
+}
+
+function ConfirmUpgrade({ version, current, onClose, onSubmit, onFailed }: ConfirmUpgradeProps) {
+  const upgrade = useRequestUpgrade(onFailed);
+  // 「已經有升級在進行」送出後會重讀、整個區塊換成等待中，對話框跟著消失：這個錯誤改由外面的區塊留著。
+  const isConflict = isApiError(upgrade.error) && upgrade.error.code === IN_PROGRESS_CODE;
   return (
     <ConfirmDialog
       title={`升級到 ${version}？`}
@@ -62,8 +75,9 @@ function ConfirmUpgrade({ version, current, onClose }: { readonly version: strin
       confirmLabel="升級"
       pendingLabel="送出中…"
       isPending={upgrade.isPending}
-      error={upgrade.isError ? errorMessage(upgrade.error) : null}
+      error={upgrade.isError && !isConflict ? errorMessage(upgrade.error) : null}
       onConfirm={() => {
+        onSubmit();
         upgrade.mutate(version, { onSuccess: onClose });
       }}
       onCancel={onClose}
@@ -78,13 +92,25 @@ function ConfirmUpgrade({ version, current, onClose }: { readonly version: strin
   );
 }
 
-function PendingRequest({ pending }: { readonly pending: NonNullable<SystemVersion['updater']['pending']> }) {
-  const cancel = useCancelUpgrade();
+/** 等待中的提示：送出升級之後按鈕不見，焦點移到這裡（只有那一次，不搶別人按的要求）。 */
+function PendingNotice({ pending, focusRequestedRef }: { readonly pending: NonNullable<SystemVersion['updater']['pending']>; readonly focusRequestedRef: RefObject<boolean> }) {
+  const noticeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focusRequestedRef.current) return;
+    focusRequestedRef.current = false;
+    noticeRef.current?.focus();
+  }, [focusRequestedRef]);
+  return (
+    <Notice ref={noticeRef} tabIndex={-1} tone="info" title="等待主機接手" role="none">
+      {`已送出升級到 ${pending.version} 的要求（${pending.requestedBy.name}，${formatInstant(pending.requestedAt)}）。等主機上的更新程式接手，最多等兩分鐘，逾時會作廢。`}
+    </Notice>
+  );
+}
+
+function CancelRequest({ onCancelled }: { readonly onCancelled: () => void }) {
+  const cancel = useCancelUpgrade(onCancelled);
   return (
     <div className={styles.stack}>
-      <Notice tone="info" title="等待主機接手" role="status">
-        {`已送出升級到 ${pending.version} 的要求（${pending.requestedBy.name}，${formatInstant(pending.requestedAt)}）。等主機上的更新程式接手，最多等兩分鐘，逾時會作廢。`}
-      </Notice>
       <FormAlert message={cancel.isError ? errorMessage(cancel.error) : null} />
       <div>
         <Button
@@ -105,10 +131,19 @@ interface UpgradeSectionProps {
   /** 頁面一開始載入時的版本：之後變了，就是升級完了、網頁還是舊的。 */
   readonly loadedVersion: string;
   readonly isRestarting: boolean;
+  /** 頁面對這一次升級的追蹤（api 重新啟動後狀態會先空一陣子，要靠它知道還在等結果）。 */
+  readonly watch: UpgradeWatch;
+  readonly onCancelled: () => void;
+}
+
+interface IdleActionsProps {
+  readonly data: SystemVersion;
+  readonly onSubmit: () => void;
+  readonly onFailed: (error: Error) => void;
 }
 
 /** 沒有等待中也沒有執行中時：更新程式的狀態，和（能升級時的）「升級到 X」。 */
-function IdleActions({ data }: { readonly data: SystemVersion }) {
+function IdleActions({ data, onSubmit, onFailed }: IdleActionsProps) {
   const { updater, releases, current } = data;
   const [isConfirming, setIsConfirming] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -136,28 +171,56 @@ function IdleActions({ data }: { readonly data: SystemVersion }) {
           </Button>
         </div>
       )}
-      {isConfirming && target !== undefined && <ConfirmUpgrade version={target.version} current={current.version} onClose={close} />}
+      {isConfirming && target !== undefined && <ConfirmUpgrade version={target.version} current={current.version} onClose={close} onSubmit={onSubmit} onFailed={onFailed} />}
     </>
   );
 }
 
-/** 升級：更新程式的狀態、「升級到 X」、等待中、執行中、重新啟動與升級完的提示。 */
-export function UpgradeSection({ data, loadedVersion, isRestarting }: UpgradeSectionProps) {
+/**
+ * 升級：更新程式的狀態、「升級到 X」、等待中、執行中、重新啟動與升級完的提示。
+ * 進度的文字都放在一個一直存在的 role="status" 容器裡、只換內容，報讀軟體才唸得到（條件式才掛上的 live region 不可靠）。
+ */
+export function UpgradeSection({ data, loadedVersion, isRestarting, watch, onCancelled }: UpgradeSectionProps) {
   const { updater, current } = data;
   const run = updater.run;
   const isRunning = run?.state === 'running';
+  const focusPending = useRef(false);
+  const [conflict, setConflict] = useState<string | null>(null);
+  const isWaitingForResult = watch.phase === 'watching' && updater.pending === null && !isRunning;
+  const onSubmit = () => {
+    focusPending.current = true;
+    setConflict(null);
+  };
+  const onFailed = (error: Error) => {
+    focusPending.current = false;
+    if (isApiError(error) && error.code === IN_PROGRESS_CODE) setConflict(errorMessage(error));
+  };
   return (
     <SettingsSection title="升級" description={<p>由主機上的更新程式執行：先備份，再下載、切換、遷移、啟動、確認。只能升到比目前新的發行版。</p>}>
       <div className={styles.stack}>
-        {isRestarting && <Notice tone="info" role="status">Kumi 正在重新啟動…完成後這個頁面會自動接上，不用重新整理。</Notice>}
-        {current.version !== loadedVersion && (
-          <Notice tone="success" role="status" actions={<Button variant="primary" onClick={reloadPage}>重新整理頁面</Button>}>
-            {`已升級到 ${current.version}，重新整理頁面以載入新版的網頁。`}
-          </Notice>
-        )}
-        {updater.pending !== null && <PendingRequest pending={updater.pending} />}
-        {isRunning && <RunProgress run={run} />}
-        {updater.pending === null && !isRunning && <IdleActions data={data} />}
+        <FormAlert message={conflict} />
+        <div role="status" className={styles.live}>
+          {isRestarting && <Notice tone="info" role="none">Kumi 正在重新啟動…完成後這個頁面會自動接上，不用重新整理。</Notice>}
+          {current.version !== loadedVersion && (
+            <Notice tone="success" role="none" actions={<Button variant="primary" onClick={reloadPage}>重新整理頁面</Button>}>
+              {`已升級到 ${current.version}，重新整理頁面以載入新版的網頁。`}
+            </Notice>
+          )}
+          {updater.pending !== null && <PendingNotice pending={updater.pending} focusRequestedRef={focusPending} />}
+          {isWaitingForResult && (
+            <Notice tone="info" title="等待升級的結果" role="none">
+              主機更新程式回報之後，這裡會顯示結果（成功、退回或失敗）。Kumi 重新啟動期間可能要等幾秒。
+            </Notice>
+          )}
+          {watch.phase === 'voided' && updater.pending === null && !isRunning && (
+            <Notice tone="warning" title="主機沒有接手" role="none">{VOIDED_REQUEST_TEXT}</Notice>
+          )}
+          {watch.phase === 'timedOut' && <Notice tone="warning" title="沒有收到結果" role="none">{WATCH_TIMEOUT_TEXT}</Notice>}
+          <CurrentStepLine run={run} />
+        </div>
+        {updater.pending !== null && <CancelRequest onCancelled={onCancelled} />}
+        {isRunning && <RunProgress run={run} isUpdaterStalled={!updater.online && !isRestarting} />}
+        {updater.pending === null && !isRunning && !isWaitingForResult && <IdleActions data={data} onSubmit={onSubmit} onFailed={onFailed} />}
       </div>
     </SettingsSection>
   );

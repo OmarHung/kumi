@@ -84,59 +84,79 @@ internal static partial class UpdaterHeartbeatForm
     private static string? ParseRun(Func<string, string> get, out UpgradeRun? run)
     {
         run = null;
-        string? badField = null;
-        string[] runKeys = ["runFrom", "runTo", "runState", "runStep", "runError", "runStartedAt", "runFinishedAt", "runBackup"];
-        if (get("runId").Length == 0)
+        if (get("runId").Length > 0)
         {
-            // 沒有執行時，其他 run* 都要是空的：不收「半個執行」。
-            return runKeys.FirstOrDefault(key => get(key).Length > 0);
+            return ReadRun(get, out run);
         }
 
+        // 沒有執行時，其他 run* 都要是空的：不收「半個執行」。
+        string[] runKeys = ["runFrom", "runTo", "runState", "runStep", "runError", "runStartedAt", "runFinishedAt", "runBackup"];
+        return runKeys.FirstOrDefault(key => get(key).Length > 0);
+    }
+
+    private static string? ReadRun(Func<string, string> get, out UpgradeRun? run)
+    {
+        run = null;
         if (!Guid.TryParseExact(get("runId"), "D", out var runId))
         {
-            badField = "runId";
-        }
-        else if (!SemanticVersion.TryParse(get("runFrom"), out var from))
-        {
-            badField = "runFrom";
-        }
-        else if (!SemanticVersion.TryParse(get("runTo"), out var to))
-        {
-            badField = "runTo";
-        }
-        else if (!UpgradeRules.RunStates.Contains(get("runState")))
-        {
-            badField = "runState";
-        }
-        else if (get("runStep") is { Length: > 0 } step && !UpgradeRules.RunSteps.Contains(step))
-        {
-            badField = "runStep";
-        }
-        else if (get("runError") is { Length: > 0 } error && !ErrorPattern().IsMatch(error))
-        {
-            badField = "runError";
-        }
-        else if (get("runBackup") is { Length: > 0 } backup && !BackupPattern().IsMatch(backup))
-        {
-            badField = "runBackup";
-        }
-        else if (!TryParseUnix(get("runStartedAt"), required: true, out var startedAt))
-        {
-            badField = "runStartedAt";
-        }
-        else if (!TryParseUnix(get("runFinishedAt"), required: false, out var finishedAt))
-        {
-            badField = "runFinishedAt";
-        }
-        else
-        {
-            run = new UpgradeRun(
-                runId, from.ToString(), to.ToString(), get("runState"), NullIfEmpty(get("runStep")), NullIfEmpty(get("runError")),
-                startedAt!.Value, finishedAt, NullIfEmpty(get("runBackup")));
+            return "runId";
         }
 
-        return badField;
+        if (!SemanticVersion.TryParse(get("runFrom"), out var from))
+        {
+            return "runFrom";
+        }
+
+        if (!SemanticVersion.TryParse(get("runTo"), out var to))
+        {
+            return "runTo";
+        }
+
+        if (BadRunText(get) is { } badText)
+        {
+            return badText;
+        }
+
+        if (!TryParseUnix(get("runStartedAt"), required: true, out var startedAt))
+        {
+            return "runStartedAt";
+        }
+
+        if (!TryParseUnix(get("runFinishedAt"), required: false, out var finishedAt) || !IsFinishTimeConsistent(get("runState"), startedAt!.Value, finishedAt))
+        {
+            return "runFinishedAt";
+        }
+
+        run = new UpgradeRun(
+            runId, from.ToString(), to.ToString(), get("runState"), NullIfEmpty(get("runStep")), NullIfEmpty(get("runError")),
+            startedAt.Value, finishedAt, NullIfEmpty(get("runBackup")));
+        return null;
     }
+
+    // 狀態、步驟、錯誤代碼、備份檔名：回傳第一個不合的欄位名稱。
+    private static string? BadRunText(Func<string, string> get)
+    {
+        if (!UpgradeRules.RunStates.Contains(get("runState")))
+        {
+            return "runState";
+        }
+
+        if (get("runStep") is { Length: > 0 } step && !UpgradeRules.RunSteps.Contains(step))
+        {
+            return "runStep";
+        }
+
+        if (get("runError") is { Length: > 0 } error && !ErrorPattern().IsMatch(error))
+        {
+            return "runError";
+        }
+
+        return get("runBackup") is { Length: > 0 } backup && !BackupPattern().IsMatch(backup) ? "runBackup" : null;
+    }
+
+    // 執行中不會有結束時間、終態一定有，而且不早於開始時間。
+    private static bool IsFinishTimeConsistent(string state, DateTimeOffset startedAt, DateTimeOffset? finishedAt) =>
+        state == UpgradeRules.RunRunning ? finishedAt is null : finishedAt is { } finished && finished >= startedAt;
 
     private static bool TryParseUnix(string text, bool required, out DateTimeOffset? value)
     {

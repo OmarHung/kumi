@@ -517,3 +517,85 @@ decrypt_backup() {
   docker run --rm -i --network none --read-only --cap-drop ALL --user "$(id -u):$(id -g)" --security-opt no-new-privileges:true \
     --mount "type=bind,src=$identity,dst=/identity,readonly" --entrypoint age "$BACKUP_IMAGE" --decrypt --identity /identity <"$file"
 }
+
+# ---------------------------------------------------------------- 升級、部署、還原共用的鎖
+# 更新程式（updater.sh）、deploy-local.sh、restore.sh 三個都會動服務與資料，同一時間只能有一個。
+# macOS 沒有 flock：用 mkdir 加兩個檔案。鎖要能辨認「真的是那個程序」：只存 pid 的話，重開機之後 pid 被別的程序用掉，
+# kill -0 還是成功，鎖就永遠拿不到。所以同時存程序的啟動時間（pid 與啟動時間都對才算活著）。
+# 資料夾在 data/updater/（被 .gitignore 忽略，和更新程式的狀態放在一起）。
+OPS_LOCK_DIR="$ROOT/data/updater/lock"
+OPS_LOCK_HELD=0
+# 更新程式呼叫 deploy-local.sh 時用這個環境變數交出自己持有的鎖（值是持鎖的 pid，會驗證真的是它）。
+readonly OPS_LOCK_ENV=KUMI_OPS_LOCK_HELD
+
+# 程序的啟動時間，當成程序的身分之一。ps 的 lstart 在 macOS 與 Linux（procps）都有；
+# 沒有 lstart 的環境（例如 busybox）退回 /proc/<pid>/stat 的第 22 欄。取不到時是空字串（只剩 pid 可以比）。
+ops_proc_start() {
+  local pid="$1" out="" stat
+  local -a fields
+  out="$(LC_ALL=C ps -o lstart= -p "$pid" 2>/dev/null || true)"
+  out="${out#"${out%%[![:space:]]*}"}"
+  out="${out%"${out##*[![:space:]]}"}"
+  if [[ -z "$out" && -r "/proc/$pid/stat" ]]; then
+    stat="$(cat "/proc/$pid/stat" 2>/dev/null || true)"
+    stat="${stat##*) }"
+    read -ra fields <<<"$stat"
+    [[ -z "${fields[19]:-}" ]] || out="proc:${fields[19]}"
+  fi
+  printf '%s' "$out"
+}
+
+# 鎖現在有沒有人真的拿著。
+ops_lock_holder_alive() {
+  local pid start
+  pid="$(cat "$OPS_LOCK_DIR/pid" 2>/dev/null || true)"
+  if [[ "$pid" =~ ^[0-9]+$ ]]; then
+    # 別的使用者的程序 kill -0 會被拒（EPERM），所以再用 ps、/proc 確認它在不在。
+    if ! kill -0 "$pid" 2>/dev/null && ! ps -p "$pid" >/dev/null 2>&1 && [[ ! -d "/proc/$pid" ]]; then
+      return 1
+    fi
+    start="$(cat "$OPS_LOCK_DIR/start" 2>/dev/null || true)"
+    [[ "$(ops_proc_start "$pid")" == "$start" ]]
+    return $?
+  fi
+  # 還沒寫 pid：剛建立的鎖算有人拿著；超過一分鐘還沒有 pid 是上一次建到一半就中斷的。
+  [[ -d "$OPS_LOCK_DIR" ]] && [[ -z "$(find "$OPS_LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ]]
+}
+
+# 拿鎖：0 拿到、1 別人拿著、2 連放鎖的資料夾都建不起來。先寫 start 再寫 pid（pid 在，start 一定在）。
+ops_lock_acquire() {
+  mkdir -p "$(dirname "$OPS_LOCK_DIR")" 2>/dev/null || return 2
+  if ! mkdir "$OPS_LOCK_DIR" 2>/dev/null; then
+    if [[ -d "$OPS_LOCK_DIR" ]] && ! ops_lock_holder_alive; then
+      rm -rf "$OPS_LOCK_DIR"
+      mkdir "$OPS_LOCK_DIR" 2>/dev/null || return 1
+    else
+      return 1
+    fi
+  fi
+  printf '%s' "$(ops_proc_start "$$")" >"$OPS_LOCK_DIR/start"
+  printf '%s' "$$" >"$OPS_LOCK_DIR/pid"
+  OPS_LOCK_HELD=1
+}
+
+ops_lock_release() {
+  if ((OPS_LOCK_HELD == 1)); then
+    rm -rf "$OPS_LOCK_DIR" 2>/dev/null || true
+    OPS_LOCK_HELD=0
+  fi
+}
+
+# deploy-local.sh 與 restore.sh 用：拿到鎖才往下做，拿不到就停下來說明。更新程式交下來的鎖（環境變數是持鎖的 pid，
+# 而且那個程序真的還拿著）直接繼承，不重複拿、也不放。呼叫的腳本自己在結束時 ops_lock_release。
+ops_lock_guard() {
+  local note="$1" rc=0 held="${!OPS_LOCK_ENV:-}"
+  if [[ "$held" =~ ^[0-9]+$ ]] && [[ "$(cat "$OPS_LOCK_DIR/pid" 2>/dev/null || true)" == "$held" ]] && ops_lock_holder_alive; then
+    return 0
+  fi
+  ops_lock_acquire || rc=$?
+  case "$rc" in
+    0) return 0 ;;
+    2) info "（提醒：建不起 $(dirname "$OPS_LOCK_DIR")，這次沒有和更新程式共用的鎖。）"; return 0 ;;
+  esac
+  die "更新程式正在升級（或另一個升級、部署、還原正在跑；鎖在 ${OPS_LOCK_DIR}）：${note}。等它做完再試；確定沒有人在跑時，刪掉那個資料夾。"
+}

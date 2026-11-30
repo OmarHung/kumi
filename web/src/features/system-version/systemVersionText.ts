@@ -40,29 +40,38 @@ export const RUN_STATE_TEXT: Readonly<Record<UpgradeRunState, string>> = {
   rejected: '被拒絕',
 };
 
-const RUN_ERROR_TEXT: Readonly<Record<string, string>> = {
-  install_not_ready: '安裝目錄不是停在發行版標籤上的乾淨 git clone。',
-  busy: '另一個升級或部署正在進行。',
-  manifest_unavailable: '下載不到那個版本的發行說明檔（kumi-release.txt）。',
-  manifest_invalid: '發行說明檔的格式不對或缺欄位。',
-  version_mismatch: '發行說明檔的版本和要求的不同。',
-  not_newer: '要求的版本沒有比目前安裝的新。',
-  upgrade_path_unsupported: '目前的版本太舊，不能直接升到這一版：要先手動升到中間的版本。',
-  fetch_failed: '抓不到那個版本的 git 標籤。',
-  commit_mismatch: '標籤的提交和發行說明檔寫的不同，已經停止。',
-  backup_failed: '升級前的備份失敗，什麼都沒有動。',
-  pull_failed: '映像檔拉不下來。',
-  switch_failed: '切換 git 版本失敗（例如有未追蹤的檔案擋住），已切回原本的。',
-  deploy_failed: '新版部署失敗（資料庫遷移、啟動或就緒檢查沒過）。',
-  verify_failed: '新版起來了，但回報的版本不對。',
-  rollback_failed: '退回上一版的程式也失敗了，需要人到主機上處理。',
-  interrupted: '升級進行到一半，更新程式被停掉了（例如主機重新開機），目前的狀態不明，需要人到主機上確認。',
-};
+// 用 Map：代碼是更新程式送來的字串，物件查表會查到 constructor、__proto__ 這些原型上的東西。
+const RUN_ERROR_TEXT: ReadonlyMap<string, string> = new Map([
+  ['install_not_ready', '安裝目錄不是停在發行版標籤上的乾淨 git clone。'],
+  ['busy', '另一個升級或部署正在進行。'],
+  ['manifest_unavailable', '下載不到那個版本的發行說明檔（kumi-release.txt）。'],
+  ['manifest_invalid', '發行說明檔的格式不對或缺欄位。'],
+  ['version_mismatch', '發行說明檔的版本和要求的不同。'],
+  ['not_newer', '要求的版本沒有比目前安裝的新。'],
+  ['upgrade_path_unsupported', '目前的版本太舊，不能直接升到這一版：要先手動升到中間的版本。'],
+  ['fetch_failed', '抓不到那個版本的 git 標籤。'],
+  ['commit_mismatch', '標籤的提交和發行說明檔寫的不同，已經停止。'],
+  ['backup_failed', '升級前的備份失敗，什麼都沒有動。'],
+  ['pull_failed', '映像檔拉不下來。'],
+  ['switch_failed', '切換 git 版本失敗（例如有未追蹤的檔案擋住），已切回原本的。'],
+  ['deploy_failed', '新版部署失敗（資料庫遷移、啟動或就緒檢查沒過）。'],
+  ['verify_failed', '新版起來了，但回報的版本不對。'],
+  ['rollback_failed', '退回上一版的程式也失敗了，需要人到主機上處理。'],
+  ['needs_attention', '上一次升級失敗、狀態不明，要先到主機處理：執行 bash scripts/ops/updater.sh status 查看，處理完執行 bash scripts/ops/updater.sh acknowledge。處理完之前不能從網頁升級。'],
+  ['cooldown', '這個版本剛剛升級失敗過，一小時內不能從網頁再試。要立刻重試，請在主機上執行 bash scripts/ops/updater.sh upgrade <版本>。'],
+  ['too_many_attempts', '24 小時內從網頁觸發的升級已經達到上限（3 次）。請明天再試，或在主機上手動升級。'],
+  ['image_mismatch', '下載的映像檔和發行說明的提交對不上，沒有切換。請回報給維護者。'],
+  ['interrupted', '升級進行到一半，更新程式被停掉了（例如主機重新開機），目前的狀態不明，需要人到主機上確認。'],
+]);
 
 /** 更新程式回報的錯誤代碼翻成中文；不認得的顯示「其他錯誤（代碼）」。 */
 export function runErrorText(code: string): string {
-  return RUN_ERROR_TEXT[code] ?? `其他錯誤（${code}）`;
+  return RUN_ERROR_TEXT.get(code) ?? `其他錯誤（${code}）`;
 }
+
+export const STALLED_UPDATER_TEXT = '主機更新程式沒有回應：這次升級可能卡住了。到主機執行 bash scripts/ops/updater.sh status 查看。';
+export const VOIDED_REQUEST_TEXT = '主機沒有接手這次升級（逾時作廢）。確認主機的更新程式在跑，再重新送出。';
+export const WATCH_TIMEOUT_TEXT = '沒有收到結果，請到主機執行 bash scripts/ops/updater.sh status 查看。';
 
 export const SHORT_COMMIT_LENGTH = 7;
 

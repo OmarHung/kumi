@@ -619,4 +619,28 @@ public sealed class SystemVersionEndpointTests
         // Assert
         await ApiRequests.AssertErrorEnvelopeAsync(response, HttpStatusCode.Conflict, ApiErrorCodes.SystemUpgradeAlreadyStarted);
     }
+
+    [Test]
+    public async Task Upgrade_MoreThanTenNewerReleases_ShowsTenButTheOldestStillCanBeRequested()
+    {
+        // Arrange：落後 11 版，min_from 可能要求先升到中間的舊版本。
+        var tags = Enumerable.Range(2, 11).Select(minor => $"v0.{minor}.0").ToArray();
+        using var factory = CreateFactory(feed: FeedWith(tags));
+        using var client = await OwnerAsync(factory);
+        using var updater = factory.CreateClient();
+        await BeatAsync(updater);
+        using var checkResponse = await client.PostAsync("/v1/system/version/check", null);
+        var shown = (await DataAsync(checkResponse))["releases"]!["newer"]!.AsArray();
+
+        // Act
+        using var response = await client.PostAsync(UpgradeRoute, ApiRequests.Json(new { version = "0.2.0" }));
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(shown, Has.Count.EqualTo(UpgradeRules.MaxNewerReleases));
+            Assert.That(shown[0]!["version"]!.GetValue<string>(), Is.EqualTo("0.12.0"));
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Accepted));
+        }
+    }
 }

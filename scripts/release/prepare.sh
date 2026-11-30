@@ -1,6 +1,6 @@
 #!/bin/bash
 # 準備發行一版：檢查版本號、改 src/PmTool.Api/PmTool.Api.csproj 的 <Version>、沒有發行說明就建一份範本，
-# 然後印出接下來的步驟。它不提交、不打標籤、不推送：推送要先經過 repo 擁有者當次同意（docs/DEPLOYMENT.md 第 9 節）。
+# 然後印出接下來的步驟。它不提交、不打標籤、不推送：推送要先經過 repo 擁有者當次同意（docs/deployment/releases.md）。
 # 用法：bash scripts/release/prepare.sh <版本>   （例如 0.2.0，不帶 v）
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

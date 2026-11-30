@@ -109,11 +109,13 @@ describe('版本與升級：新版本', () => {
     expect(within(region).queryByText('修正：範例問題。')).not.toBeInTheDocument();
 
     // Act
-    await user.click(within(region).getByRole('button', { name: '展開 0.1.5 的說明' }));
+    await user.click(within(region).getByRole('button', { name: '0.1.5 的說明' }));
 
-    // Assert
+    // Assert：名稱固定，展開的狀態只交給 aria-expanded
     expect(await within(region).findByText('修正：範例問題。')).toBeInTheDocument();
-    await user.click(within(region).getByRole('button', { name: '收合 0.1.5 的說明' }));
+    expect(within(region).getByRole('button', { name: '0.1.5 的說明' })).toHaveAttribute('aria-expanded', 'true');
+    await user.click(within(region).getByRole('button', { name: '0.1.5 的說明' }));
+    expect(within(region).getByRole('button', { name: '0.1.5 的說明' })).toHaveAttribute('aria-expanded', 'false');
     expect(within(region).queryByText('修正：範例問題。')).not.toBeInTheDocument();
   });
 

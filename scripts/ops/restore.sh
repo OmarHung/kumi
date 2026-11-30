@@ -5,6 +5,7 @@
 #   --yes  不問，直接還原（給別的腳本用）。沒帶時要打出專案名稱確認。
 # 順序：備份檔先複製進資料庫的容器並讀過一遍 → 確認 → 替現況備份（標籤 pre-restore）→ 停 api 與 backup
 #       → 刪掉並重建資料庫 → 還原 → 跑 migrate（升到目前的版本、授權給執行用的角色）→ 作廢所有工作階段 → 把備份裡的附件補回附件資料夾（只補缺的）→ 啟動 api 與 backup → 等就緒。
+# 開始前拿 data/updater/lock（和主機更新程式、deploy-local.sh 共用）：升級或部署正在跑時停下來說明，什麼都不動。
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -104,6 +105,7 @@ remove_copied_dump() {
 
 on_exit() {
   local status=$?
+  ops_lock_release
   # 備份檔裡是真實資料：不管成功、失敗或取消，都不留在資料庫的容器裡。
   remove_copied_dump
   if ((status != 0)) && [[ "$STAGE" != checking ]]; then
@@ -243,6 +245,8 @@ main() {
   [[ -n "$file" ]] || { usage >&2; die "要給一份備份檔。備份在 $(backup_dir)，最新的幾份：ls -t \"$(backup_dir)\" | head"; }
   [[ -f "$file" && -r "$file" ]] || die "找不到備份檔，或沒有權限讀它：$file"
   file="$(cd "$(dirname "$file")" && pwd -P)/$(basename "$file")"
+  ops_lock_guard "這次什麼都沒動"
+  trap ops_lock_release EXIT
   require_setup
   # 還原的最後要用 api 的映像檔跑 migrate：沒有它，資料庫刪了之後才發現就回不去。先確認，沒有就在刪任何東西之前停下來。
   docker image inspect "${PROJECT}-api" >/dev/null 2>&1 ||

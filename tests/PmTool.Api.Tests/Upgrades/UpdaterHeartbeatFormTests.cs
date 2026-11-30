@@ -214,4 +214,30 @@ public sealed class UpdaterHeartbeatFormTests
     [Test]
     public void TryParse_UnknownExtraFields_AreIgnored() =>
         Assert.That(UpdaterHeartbeatForm.TryParse(Idle(("somethingNew", "x")), out _, out _), Is.True);
+
+    [TestCase("running", "1795000100")]
+    [TestCase("succeeded", "")]
+    [TestCase("failed", "")]
+    [TestCase("rolled_back", "")]
+    [TestCase("rejected", "")]
+    [TestCase("succeeded", "1794999999")]
+    public void TryParse_FinishTimeThatDoesNotMatchTheState_IsRejectedAndNamed(string state, string finishedAt)
+    {
+        // Act
+        var parsed = UpdaterHeartbeatForm.TryParse(Run(("runState", state), ("runFinishedAt", finishedAt)), out _, out var badField);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(parsed, Is.False);
+            Assert.That(badField, Is.EqualTo("runFinishedAt"));
+        }
+    }
+
+    [TestCase("succeeded")]
+    [TestCase("failed")]
+    [TestCase("rolled_back")]
+    [TestCase("rejected")]
+    public void TryParse_TerminalStateFinishedTheSameSecondItStarted_IsAccepted(string state) =>
+        Assert.That(UpdaterHeartbeatForm.TryParse(Run(("runState", state), ("runFinishedAt", "1795000000")), out _, out _), Is.True);
 }

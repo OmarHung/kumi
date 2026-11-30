@@ -694,7 +694,7 @@ mkdir -m 700 ~/kumi-secrets
 **api 只能決定「升到哪一版」，不能決定裝什麼**：更新程式從 api 只拿一個版本號（嚴格檢查格式），其他的都自己向 GitHub 確認：
 
 - 說明檔 `kumi-release.txt`（從 GitHub Release 的下載網址拿）寫著那一版的提交、可以從哪一版升上來（`min_from`）、四個映像檔的 digest。
-- 映像檔一律用 digest 拉；git 標籤 `v<版本>` 的提交要和說明檔的 `commit` 一樣；版本一定要比目前安裝的新。
+- 映像檔一律用 digest 拉，而且一定要在 `UPDATER_IMAGE_PREFIX`（預設 `ghcr.io/omarhung/`）底下，不然說明檔算無效（`manifest_invalid`）；拉下來之後再比對映像檔的 `org.opencontainers.image.revision` 標籤（發行流程建置時寫進去的）和說明檔的 `commit`，不同或沒有標籤就不用（`image_mismatch`，還沒切換任何東西）。git 標籤 `v<版本>` 的提交也要和說明檔的 `commit` 一樣；版本一定要比目前安裝的新。
 - 所以被攻破的 api 最多讓它升到一個真的發行過、比較新的版本，不能降版、不能裝別的東西。更新程式不 `eval`、不 `source` 任何從網路來的內容；curl 只收 https（本機的 api 例外）、有逾時與大小上限；權杖經標準輸入交給 curl，不出現在任何指令列。
 
 ### 能不能升級：安裝目錄的四種狀態
@@ -713,28 +713,40 @@ mkdir -m 700 ~/kumi-secrets
 1. 在安裝目錄執行 `bash scripts/ops/updater.sh install`。它做三件事：產生機器憑證（`kup_` 開頭，寫進 `.env` 的 `UPDATER_TOKEN`，不印出來，`.env` 的權限不變）、裝服務、印出下一步。
    - **macOS**：裝成 launchd 的 LaunchAgent（`~/Library/LaunchAgents/kumi.updater.<專案>.plist`，`KeepAlive`），跑在登入的使用者底下：這個帳號要登入、Docker Desktop 要開著（第 8 節）。記錄在 `data/updater/`。
    - **Linux**：systemd 的 unit（`Restart=always`，以安裝目錄擁有者的帳號執行，不是 root）。不是 root 時只印出要用 sudo 做的三步（複製、`daemon-reload`、`enable --now`），設定檔已經產生在 `data/updater/`。
+   - 用 root（sudo）執行 `install` 時，`data/updater/` 會交給安裝目錄的擁有者（服務的帳號），不然它寫不進去。
+   - **設定錯誤不會重啟迴圈**：沒有權杖、格式不對、網址不對、狀態資料夾寫不進去時，`run` 以結束代碼 78 結束。systemd 的 unit 有 `RestartPreventExitStatus=78`，不再重啟，修好之後 `systemctl restart`；launchd 沒辦法依結束代碼決定，所以腳本結束前先等 5 分鐘（重啟頻率降到每 5 分鐘一次）。
 2. 讓 api 拿到權杖：`bash scripts/ops/deploy-local.sh --no-build`。
 3. `bash scripts/ops/updater.sh status` 確認服務在跑；約 10 秒後網頁顯示更新程式在線。
 
 第一次安裝或小主機不想自己建置時：`bash scripts/ops/updater.sh prefetch` 把目前標籤那一版的映像檔拉下來、標成 compose 用的名字，再 `deploy-local.sh --no-build`。
 
-`.env` 的相關設定（都有註解在 `.env.example`）：`UPDATER_TOKEN`、`UPDATER_API_URL`（預設 `http://127.0.0.1:` 加 `PMTOOL_PORT`）、`UPDATER_RELEASE_BASE_URL`、`UPDATER_GIT_REMOTE`（預設 `origin`）、`UPDATER_ALLOW_INSECURE`（只有演練）、`UPDATES_CHECK_ENABLED`（api 每 12 小時問一次 GitHub，設 `false` 關掉；關掉時網頁不能一鍵升級）。
+`.env` 的相關設定（都有註解在 `.env.example`）：`UPDATER_TOKEN`、`UPDATER_API_URL`（預設 `http://127.0.0.1:` 加 `PMTOOL_PORT`）、`UPDATER_RELEASE_BASE_URL`、`UPDATER_IMAGE_PREFIX`（映像檔一定要在這個前綴底下，預設 `ghcr.io/omarhung/`；自己 fork 或演練用本機的註冊中心時才改）、`UPDATER_GIT_REMOTE`（預設 `origin`）、`UPDATER_ALLOW_INSECURE`（只有演練）、`UPDATES_CHECK_ENABLED`（api 每 12 小時問一次 GitHub，設 `false` 關掉；關掉時網頁不能一鍵升級）。
 
 ### 平常怎麼用
 
 1. 網頁「版本與升級」看到新版，讀發行說明，按「升級」。
 2. 更新程式依序做：**preflight**（安裝目錄、說明檔、版本、`min_from`）→ **backup**（`pre-upgrade` 備份，失敗就什麼都不動）→ **fetch**（抓標籤）→ **pull**（先把目前的映像檔另外標成 `<名稱>:kumi-rollback`，再用 digest 拉）→ **switch**（`git checkout --detach`、把映像檔標成 compose 用的名字）→ **deploy**（新版的 `deploy-local.sh --no-build`：遷移、換容器、等就緒）→ **verify**（api 回報的版本要等於目標，最多等 60 秒）。
 3. 做完（不管成敗）更新程式的程序就結束，由 launchd／systemd 換成新版的腳本重啟。api 會在升級中短暫不能用（遷移與換容器的幾十秒到一兩分鐘）。
-4. 不經網頁也能升：`bash scripts/ops/updater.sh upgrade 0.2.0`，流程一樣。
+4. 不經網頁也能升：`bash scripts/ops/updater.sh upgrade 0.2.0`，流程一樣，但有人在場，所以不受下面「網頁的要求才有的限制」約束。
+
+**網頁的要求才有的限制**（被擋下的要求只用心跳報一次 `rejected`，不改狀態檔，網頁上看得到原因）：
+
+- 上一次是 `failed`（`rollback_failed`、`interrupted`：狀態不明，要人處理）時，一律拒絕（`needs_attention`）。人看過、處理完之後執行 `bash scripts/ops/updater.sh acknowledge`（印出原本的內容再清掉 `failed` 的狀態），網頁的要求才會再被接受；在主機上手動 `upgrade` 不受影響。
+- 同一個要求編號只處理一次（記在 `data/updater/seen-requests`，最近 50 個）：重送或被重放的編號直接略過，不執行也不回報。
+- 同一個版本在 `rolled_back` 或 `failed` 之後 1 小時內，網頁的要求回 `cooldown`；24 小時內網頁來的執行（被拒絕的不算）超過 3 次，回 `too_many_attempts`。
+
+每次執行結束，更新程式把一行摘要附加到 `data/updater/history`（時間、執行編號、從哪版到哪版、結果、錯誤、備份檔名、來源），`updater.sh status` 列出最近 5 筆：狀態檔只留最近一次，被後來的執行蓋掉的結果從這裡查。
+
+更新程式、`deploy-local.sh`、`restore.sh` 共用同一把鎖（`data/updater/lock`，記著持鎖程序的 pid 與啟動時間，重開機後 pid 被別的程序用掉不會被誤認）：升級進行中手動跑 `deploy-local.sh` 或 `restore.sh` 會停下來說明「更新程式正在升級」，什麼都不動。
 
 升級會做兩份備份：更新程式的 `pre-upgrade`，以及 `deploy-local.sh` 自己的 `pre-deploy`。**要還原時選 `pre-upgrade` 那份**（網頁與 `updater.sh status` 都顯示檔名）。
 
 ### 失敗時看哪裡
 
 - 網頁的「版本與升級」顯示上一次執行的結果與錯誤代碼；主機上看 `bash scripts/ops/updater.sh status`（`status.sh` 也會列出，上一次失敗算問題）與記錄 `data/updater/updater.log`（超過 1 MiB 換檔）。
-- **被拒絕（`rejected`）：什麼都沒有改。** 代碼：`install_not_ready`（上表）、`busy`（另一個升級或部署正在跑）、`manifest_unavailable`／`manifest_invalid`／`version_mismatch`（說明檔下載不到、格式不對、版本不同）、`not_newer`、`upgrade_path_unsupported`（目前的版本比 `min_from` 舊，要先手動升到中間的版本）、`fetch_failed`、`commit_mismatch`（標籤的提交和說明檔不同：不要升，通知發行的人）、`backup_failed`、`pull_failed`、`switch_failed`（`git checkout` 被擋，通常是未追蹤的檔案；已經切回原本的）。
+- **被拒絕（`rejected`）：什麼都沒有改。** 代碼：`install_not_ready`（上表）、`busy`（另一個升級或部署正在跑）、`needs_attention`、`cooldown`、`too_many_attempts`（網頁的要求才有，見上面）、`image_mismatch`（拉下來的映像檔不是從說明檔寫的提交建的：不要升，通知發行的人）、`manifest_unavailable`／`manifest_invalid`／`version_mismatch`（說明檔下載不到、格式不對、版本不同）、`not_newer`、`upgrade_path_unsupported`（目前的版本比 `min_from` 舊，要先手動升到中間的版本）、`fetch_failed`、`commit_mismatch`（標籤的提交和說明檔不同：不要升，通知發行的人）、`backup_failed`、`pull_failed`、`switch_failed`（`git checkout` 被擋，通常是未追蹤的檔案；已經切回原本的）。
 - **`rolled_back`（`deploy_failed`、`verify_failed`）：新版沒成功，程式已經退回**：checkout 回原本的標籤、`kumi-rollback` 標回去、再 `deploy-local.sh --no-build`。**資料不會自動還原**：新版已經跑過的遷移不會退回（寫遷移要讓上一版還能用）。舊版用得起來就沒事；舊版跟不上，要自己還原。
-- **`failed`（`rollback_failed`、`interrupted`）：要人處理。** `interrupted` 是更新程式執行到一半被停掉（例如主機重開），狀態不明，不自動退回。先 `bash scripts/ops/status.sh`、`git describe --tags`、`docker compose ps` 看停在哪。
+- **`failed`（`rollback_failed`、`interrupted`）：要人處理。** `interrupted` 是更新程式執行到一半被停掉（例如主機重開），狀態不明，不自動退回。先 `bash scripts/ops/status.sh`、`git describe --tags`、`docker compose ps` 看停在哪；處理完執行 `bash scripts/ops/updater.sh acknowledge`。
 
 ### 手動退回
 

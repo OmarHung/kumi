@@ -383,4 +383,93 @@ public sealed class ReleaseFeedTests
 
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
+
+    [TestCase("https://example.com/example-org/example/releases/tag/v0.2.0")]
+    [TestCase("https://github.com.evil.test/example-org/example/releases/tag/v0.2.0")]
+    [TestCase("https://github.com/other-org/other/releases/tag/v0.2.0")]
+    [TestCase("https://github.com/example-org/example-evil/releases/tag/v0.2.0")]
+    [TestCase("https://github.com:8443/example-org/example/releases/tag/v0.2.0")]
+    public async Task Fetch_HttpsLinkOnAnotherHostOrRepository_IsReplacedByTheRepositoryTagPage(string link)
+    {
+        // Arrange
+        var handler = new FakeFeedHandler
+        {
+            OnSend = (_, _) => Task.FromResult(FakeFeedHandler.Json(FakeFeedHandler.Array(FakeFeedHandler.Release("v0.2.0", htmlUrl: link)))),
+        };
+
+        // Act
+        var result = await FetchAsync(handler);
+
+        // Assert
+        Assert.That(result.Releases!.Single().Url, Is.EqualTo("https://github.com/example-org/example/releases/tag/v0.2.0"));
+    }
+
+    [Test]
+    public async Task Fetch_GitHubLinkOfTheRepositoryInAnyCase_IsKept()
+    {
+        // Arrange
+        var handler = new FakeFeedHandler
+        {
+            OnSend = (_, _) => Task.FromResult(FakeFeedHandler.Json(FakeFeedHandler.Array(
+                FakeFeedHandler.Release("v0.2.0", htmlUrl: "https://GitHub.com/Example-Org/EXAMPLE/releases/tag/v0.2.0")))),
+        };
+
+        // Act
+        var result = await FetchAsync(handler);
+
+        // Assert
+        Assert.That(result.Releases!.Single().Url, Is.EqualTo("https://github.com/Example-Org/EXAMPLE/releases/tag/v0.2.0"));
+    }
+
+    [Test]
+    public async Task Fetch_PublishedAtWithoutAnOffset_IsReadAsUtc()
+    {
+        // Arrange
+        var handler = new FakeFeedHandler
+        {
+            OnSend = (_, _) => Task.FromResult(FakeFeedHandler.Json(FakeFeedHandler.Array(
+                FakeFeedHandler.Release("v0.2.0", published: "2026-11-30T03:00:00")))),
+        };
+
+        // Act
+        var result = await FetchAsync(handler);
+
+        // Assert
+        Assert.That(result.Releases!.Single().PublishedAt, Is.EqualTo(new DateTimeOffset(2026, 11, 30, 3, 0, 0, TimeSpan.Zero)));
+    }
+
+    [Test]
+    public async Task Fetch_NameAndNotes_LoseControlCharactersAndNormalizeLineEndings()
+    {
+        // Arrange
+        var release = FakeFeedHandler.Release("v0.2.0", body: "a\u0000b\r\nc\u0001d\te\rf\u001Fg\nh");
+        release["name"] = "Ku\u0000mi\u0007 0.2.0\r\nx";
+        var handler = new FakeFeedHandler { OnSend = (_, _) => Task.FromResult(FakeFeedHandler.Json(FakeFeedHandler.Array(release))) };
+
+        // Act
+        var result = await FetchAsync(handler);
+
+        // Assert
+        var parsed = result.Releases!.Single();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(parsed.Notes, Is.EqualTo("ab\ncd\tefg\nh"));
+            Assert.That(parsed.Name, Is.EqualTo("Kumi 0.2.0\nx"));
+        }
+    }
+
+    [Test]
+    public async Task Fetch_NameOnlyControlCharacters_FallsBackToTheDefaultName()
+    {
+        // Arrange
+        var release = FakeFeedHandler.Release("v0.2.0");
+        release["name"] = "\u0000\u0001";
+        var handler = new FakeFeedHandler { OnSend = (_, _) => Task.FromResult(FakeFeedHandler.Json(FakeFeedHandler.Array(release))) };
+
+        // Act
+        var result = await FetchAsync(handler);
+
+        // Assert
+        Assert.That(result.Releases!.Single().Name, Is.EqualTo("Kumi 0.2.0"));
+    }
 }

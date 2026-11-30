@@ -6,7 +6,8 @@ namespace PmTool.Api.Upgrades;
 /// <summary>GitHub 上一個正式版的發行資訊（對外的形狀，見第 5.1 節的 <c>ReleaseInfo</c>）。</summary>
 public sealed record ReleaseInfo(string Version, string Name, string Notes, DateTimeOffset PublishedAt, string Url)
 {
-    internal SemanticVersion Parsed => SemanticVersion.TryParse(Version, out var parsed) ? parsed : new SemanticVersion(0, 0, 0);
+    // 建構時算一次：清單排序、篩選與比對都會用它，不該每次都重跑正規式。
+    internal SemanticVersion Parsed { get; } = SemanticVersion.TryParse(Version, out var parsed) ? parsed : new SemanticVersion(0, 0, 0);
 }
 
 /// <summary>一次向 GitHub 要清單的結果：成功有 <see cref="Releases"/>，失敗有 <see cref="Error"/>（<see cref="UpgradeRules"/> 的代碼）。</summary>

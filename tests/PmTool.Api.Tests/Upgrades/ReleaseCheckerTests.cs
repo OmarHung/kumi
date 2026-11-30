@@ -227,4 +227,70 @@ public sealed class ReleaseCheckerTests
             Assert.That(ReleaseCheckSchedule.Default.Interval, Is.EqualTo(TimeSpan.FromHours(12)));
         }
     }
+
+    private static (ReleaseChecker Checker, FakeFeedHandler Handler, CapturingLoggerProvider Logs) CreateWithLogs()
+    {
+        var handler = new FakeFeedHandler
+        {
+            OnSend = (_, _) => Task.FromResult(FakeFeedHandler.Json(FakeFeedHandler.Array(FakeFeedHandler.Release("v0.2.0")))),
+        };
+        var options = new UpdatesOptions(true, "example-org/example", new Uri("https://api.example.test/"), null);
+        var logs = new CapturingLoggerProvider();
+        var logger = Microsoft.Extensions.Logging.LoggerFactoryExtensions.CreateLogger<ReleaseChecker>(new Microsoft.Extensions.Logging.LoggerFactory([logs]));
+        var feed = new ReleaseFeed(new SingleHandlerClientFactory(handler), options, Build);
+        return (new ReleaseChecker(feed, options, new ManualTimeProvider(), logger), handler, logs);
+    }
+
+    [Test]
+    public async Task Check_UnexpectedException_RecordsInvalidResponseKeepsKnownReleasesAndLogsWithoutTheContent()
+    {
+        // Arrange
+        var (checker, handler, logs) = CreateWithLogs();
+        await checker.CheckAsync(isManual: false, CancellationToken.None);
+        handler.OnSend = (_, _) => throw new InvalidOperationException("SECRET-RESPONSE-CONTENT");
+
+        // Act
+        var snapshot = await checker.CheckAsync(isManual: false, CancellationToken.None);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(snapshot.Error, Is.EqualTo(UpgradeRules.CheckErrorInvalidResponse));
+            Assert.That(snapshot.CheckedAt, Is.Not.Null);
+            Assert.That(snapshot.Releases.Select(release => release.Version), Is.EqualTo(new[] { "0.2.0" }));
+            Assert.That(logs.Entries.Any(entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Warning), Is.True);
+            Assert.That(logs.Lines, Has.None.Contains("SECRET-RESPONSE-CONTENT"));
+        }
+    }
+
+    [Test]
+    public async Task Worker_UnexpectedException_StillUpdatesTheSnapshotError()
+    {
+        // Arrange
+        var (checker, handler, _) = CreateWithLogs();
+        handler.OnSend = (_, _) => throw new UriFormatException("bad");
+        var worker = new ReleaseCheckWorker(checker, ReleaseCheckSchedule.Default);
+
+        // Act
+        await worker.RunOnceAsync(CancellationToken.None);
+
+        // Assert
+        Assert.That(checker.Current.Error, Is.EqualTo(UpgradeRules.CheckErrorInvalidResponse));
+    }
+
+    [Test]
+    public void Check_CallerCancelled_StillThrowsCancellation()
+    {
+        // Arrange
+        var (checker, handler, _) = CreateWithLogs();
+        using var cts = new CancellationTokenSource();
+        handler.OnSend = (_, _) =>
+        {
+            cts.Cancel();
+            throw new OperationCanceledException(cts.Token);
+        };
+
+        // Assert
+        Assert.ThrowsAsync<OperationCanceledException>(() => checker.CheckAsync(isManual: false, cts.Token));
+    }
 }

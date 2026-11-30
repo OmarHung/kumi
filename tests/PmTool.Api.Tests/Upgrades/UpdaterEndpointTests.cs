@@ -372,4 +372,28 @@ public sealed class UpdaterEndpointTests
         // Assert
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
     }
+
+    [Test]
+    public async Task Heartbeat_BodyIsNotValidUtf8_Is400AndNothingIsRecorded()
+    {
+        // Arrange
+        using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, HeartbeatRoute)
+        {
+            Content = new ByteArrayContent([.. System.Text.Encoding.ASCII.GetBytes(IdleForm + "&note="), 0xC3, 0x28]),
+        };
+        request.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/x-www-form-urlencoded");
+        request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {UpdaterToken}");
+
+        // Act
+        using var response = await client.SendAsync(request);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(factory.Services.GetRequiredService<UpgradeCoordinator>().Snapshot().LastSeenAt, Is.Null);
+        }
+    }
 }

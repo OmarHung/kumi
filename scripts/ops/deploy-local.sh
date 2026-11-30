@@ -4,6 +4,8 @@
 # 附件的資料夾（ATTACHMENTS_DIR，預設 data/attachments）不存在就建立，並確認 api 的使用者寫得進去。
 # 用法：bash scripts/ops/deploy-local.sh [--no-build]
 #   --no-build  不建置映像檔，用現有的（只改了 compose.yaml 或 .env 時）
+# 開始前拿 data/updater/lock（和主機更新程式、restore.sh 共用）：升級或還原正在跑時停下來說明，什麼都不動；
+# 更新程式自己呼叫時用 KUMI_OPS_LOCK_HELD 交出它持有的鎖。
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -138,6 +140,8 @@ main() {
     -h | --help) usage; return 0 ;;
     *) usage >&2; die "不認得的參數「$1」。" ;;
   esac
+  ops_lock_guard "這次什麼都沒動"
+  trap ops_lock_release EXIT
   require_setup
   claim_backup_dir
   # 附件的資料夾要在 api 與 backup 起來之前建好、api 的使用者寫得進去（第一次部署會建立 data/attachments）。

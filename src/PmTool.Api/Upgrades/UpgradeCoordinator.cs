@@ -15,9 +15,6 @@ public sealed class UpgradeCoordinator(TimeProvider time)
     private UpgradeRun? _run;
     private PendingUpgrade? _pending;
 
-    // 最近一個被領走的要求編號：取消時用來分辨「已經開始了」和「本來就沒有要求」。
-    private Guid? _lastAdoptedRequestId;
-
     /// <summary>
     /// 記下一次心跳，回覆更新程式該做什麼：有等待中的要求、而且更新程式沒有正在跑別的升級時回 <c>upgrade</c>
     /// （回覆不改變要求，直到心跳帶著那個要求的編號回來才算被接手）；否則回 null。
@@ -31,19 +28,32 @@ public sealed class UpgradeCoordinator(TimeProvider time)
             _installState = heartbeat.InstallState;
             _installedVersion = heartbeat.InstalledVersion;
 
+            var isRunning = false;
             if (heartbeat.Run is { } run)
             {
-                _run = run;
+                // 心跳可能亂序：同一次執行已經是終態了，晚到的 running 不能把它蓋回去（其他欄位也一樣不倒退）。
+                var isStale = run.State == UpgradeRules.RunRunning && _run is { } known && known.RunId == run.RunId && known.State != UpgradeRules.RunRunning;
+                if (!isStale)
+                {
+                    _run = run;
+                    isRunning = run.State == UpgradeRules.RunRunning;
+                }
+
                 // 領走了就算：即使晚了幾秒過了期限，那個升級確實已經在跑。
                 if (_pending is { } adopted && adopted.RequestId == run.RunId)
                 {
-                    _lastAdoptedRequestId = adopted.RequestId;
                     _pending = null;
                 }
             }
+            else
+            {
+                // 更新程式每次都帶「目前或上一次」的執行；沒帶表示主機上已經沒有記錄（例如人處理完失敗、執行了 acknowledge），
+                // 留著舊的會讓網頁一直顯示那次失敗。
+                _run = null;
+            }
 
             ExpirePending(now);
-            if (_pending is not { } pending || heartbeat.Run?.State == UpgradeRules.RunRunning)
+            if (_pending is not { } pending || isRunning)
             {
                 return null;
             }
@@ -86,26 +96,22 @@ public sealed class UpgradeCoordinator(TimeProvider time)
         }
     }
 
-    /// <summary>取消還沒被接手的要求。已經交給更新程式的（很可能已經開始）、或剛被接手而且還在跑的，回 <see cref="UpgradeCancelOutcome.AlreadyStarted"/>。</summary>
+    /// <summary>
+    /// 取消還沒被接手的要求。已經交給更新程式的（很可能已經開始）、或有升級正在跑的（不管是誰觸發的，
+    /// 也不管它的要求是不是已經過期被清掉），一律回 <see cref="UpgradeCancelOutcome.AlreadyStarted"/>。
+    /// </summary>
     public UpgradeCancelOutcome Cancel()
     {
         lock (_gate)
         {
             ExpirePending(time.GetUtcNow());
-            if (_pending is { IsHandedOut: true })
+            if (_run?.State == UpgradeRules.RunRunning || _pending is { IsHandedOut: true })
             {
                 return UpgradeCancelOutcome.AlreadyStarted;
             }
 
-            if (_pending is not null)
-            {
-                _pending = null;
-                return UpgradeCancelOutcome.Done;
-            }
-
-            return _run is { State: UpgradeRules.RunRunning } running && running.RunId == _lastAdoptedRequestId
-                ? UpgradeCancelOutcome.AlreadyStarted
-                : UpgradeCancelOutcome.Done;
+            _pending = null;
+            return UpgradeCancelOutcome.Done;
         }
     }
 

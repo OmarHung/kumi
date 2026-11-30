@@ -208,6 +208,26 @@ show_errors() {
   fi
 }
 
+# 更新程式（版本檢查與一鍵升級，docs/OPERATIONS.md 第 21 節）：沒設權杖就一行說明；有設時印服務、安裝的版本、
+# 上一次的執行與最近幾筆記錄，服務沒在跑、上一次是 failed 都算問題。內容由 updater.sh 自己產生（同一份判斷）。
+show_updater() {
+  local updater="$OPS_DIR/updater.sh" output rc=0 line
+  if [[ -z "$(env_get UPDATER_TOKEN)" ]]; then
+    row "更新程式" "沒有設定（要用網頁的一鍵升級才需要設定：bash scripts/ops/updater.sh install）"
+    return
+  fi
+  info "更新程式"
+  output="$(bash "$updater" status 2>&1)" || rc=$?
+  printf '%s\n' "$output" | sed 's/^/  /'
+  if ((rc != 0)); then
+    problem "更新程式的設定有問題（bash scripts/ops/updater.sh status 以 ${rc} 結束）：$(printf '%s' "$output" | head -n 1)"
+    return
+  fi
+  while IFS= read -r line; do
+    [[ -z "$line" ]] || problem "$line"
+  done <<<"$(bash "$updater" status --problems 2>&1 || true)"
+}
+
 main() {
   case "${1:-}" in
     "") ;;

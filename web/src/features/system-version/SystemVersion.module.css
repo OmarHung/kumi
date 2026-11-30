@@ -8,6 +8,17 @@
   gap: var(--space-3);
 }
 
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 容器一直在（live region 要先存在），沒有內容時不要多撐出一段間距。 */
+.live:empty {
+  margin-block-end: calc(-1 * var(--space-3));
+}
+
 .figure {
   margin: 0;
   font-size: var(--text-lg);
@@ -96,6 +107,7 @@
   color: var(--color-text-muted);
 }
 
+.step[data-status='failed'],
 .step[data-status='current'] {
   color: var(--color-text);
   font-weight: var(--weight-semibold);

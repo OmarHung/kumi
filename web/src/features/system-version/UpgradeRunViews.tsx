@@ -1,33 +1,58 @@
 import type { UpgradeRun, UpgradeStep } from '../../api/systemVersion';
 import { Notice, type NoticeTone } from '../../components/Notice/Notice';
 import { formatInstant } from '../../domain/time';
-import { RUN_STATE_TEXT, runErrorText, STEP_TEXT, UPGRADE_STEPS } from './systemVersionText';
+import { RUN_STATE_TEXT, runErrorText, STALLED_UPDATER_TEXT, STEP_TEXT, UPGRADE_STEPS } from './systemVersionText';
 import styles from './SystemVersion.module.css';
 
-type StepStatus = 'done' | 'current' | 'todo';
+type StepStatus = 'done' | 'current' | 'todo' | 'failed' | 'skipped';
 
-const STEP_STATUS_TEXT: Readonly<Record<StepStatus, string>> = { done: '完成', current: '進行中', todo: '等待' };
+const STEP_STATUS_TEXT: Readonly<Record<StepStatus, string>> = { done: '完成', current: '進行中', todo: '等待', failed: '失敗', skipped: '未執行' };
+
+/** 退回時失敗的是哪一段：由錯誤代碼知道（其他代碼不知道是哪一段）。 */
+const FAILED_STEP_OF_ERROR: ReadonlyMap<string, UpgradeStep> = new Map([
+  ['deploy_failed', 'deploy'],
+  ['verify_failed', 'verify'],
+]);
 
 function stepsOf(run: UpgradeRun): readonly UpgradeStep[] {
-  return run.step === 'rollback' ? [...UPGRADE_STEPS, 'rollback'] : UPGRADE_STEPS;
+  if (run.step !== 'rollback') return UPGRADE_STEPS;
+  // 不知道失敗在哪一段時，只顯示「退回上一版」：前面的步驟標「完成」會不準。
+  const failed = run.error === null ? undefined : FAILED_STEP_OF_ERROR.get(run.error);
+  return failed === undefined ? ['rollback'] : [...UPGRADE_STEPS.slice(0, UPGRADE_STEPS.indexOf(failed) + 1), 'rollback'];
 }
 
-function statusOf(steps: readonly UpgradeStep[], current: UpgradeStep | null, index: number): StepStatus {
-  const currentIndex = current === null ? -1 : steps.indexOf(current);
+function statusOf(run: UpgradeRun, steps: readonly UpgradeStep[], index: number): StepStatus {
+  const step = steps[index];
+  if (run.step === 'rollback') {
+    if (step === 'rollback') return 'current';
+    return index === steps.length - 2 ? 'failed' : 'done';
+  }
+  const currentIndex = run.step === null ? -1 : steps.indexOf(run.step);
   if (index < currentIndex) return 'done';
   return index === currentIndex ? 'current' : 'todo';
 }
 
+/** 一直存在的 live region：目前的步驟（內容隨步驟換，報讀軟體才會唸）。放在 role="status" 的容器裡。 */
+export function CurrentStepLine({ run }: { readonly run: UpgradeRun | null }) {
+  if (run === null || run.state !== 'running') return null;
+  return <p>{`目前步驟：${run.step === null ? '準備中' : STEP_TEXT[run.step]}`}</p>;
+}
+
 /** 執行中：步驟清單，目前的步驟用文字標出（不只靠顏色）。 */
-export function RunProgress({ run }: { readonly run: UpgradeRun }) {
+export function RunProgress({ run, isUpdaterStalled }: { readonly run: UpgradeRun; readonly isUpdaterStalled: boolean }) {
   const steps = stepsOf(run);
   return (
     <div className={styles.stack}>
       <p className={styles.figure}>{`正在升級：${run.fromVersion} → ${run.toVersion}`}</p>
       <p className={styles.note}>期間所有人會中斷一到三分鐘，這個頁面會自動重新連線。</p>
+      {isUpdaterStalled && (
+        <Notice tone="warning" title="主機更新程式沒有回應" role="none">
+          {STALLED_UPDATER_TEXT}
+        </Notice>
+      )}
       <ol className={styles.steps} aria-label="升級的步驟">
         {steps.map((step, index) => {
-          const status = statusOf(steps, run.step, index);
+          const status = statusOf(run, steps, index);
           return (
             <li key={step} className={styles.step} data-status={status}>
               <span className={styles.stepMark}>{STEP_STATUS_TEXT[status]}</span>

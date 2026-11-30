@@ -16,6 +16,9 @@ Environment="PMTOOL_ENV_FILE=@ENV_FILE@"
 ExecStart=/bin/bash "@ROOT@/scripts/ops/updater.sh" run
 Restart=always
 RestartSec=10
+# 結束代碼 78 是設定錯誤（沒有權杖、格式不對、狀態資料夾寫不進去）：重啟也不會好，不要一直重啟。
+# 修好設定之後 systemctl restart。（launchd 沒有這個功能：腳本在設定錯誤時自己先等 5 分鐘再結束。）
+RestartPreventExitStatus=78
 
 [Install]
 WantedBy=multi-user.target

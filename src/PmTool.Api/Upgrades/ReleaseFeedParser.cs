@@ -34,26 +34,47 @@ internal static class ReleaseFeedParser
             || !IsFalse(element, "draft")
             || !IsFalse(element, "prerelease")
             || !SemanticVersion.TryParseTag(Text(element, "tag_name"), out var version)
-            || !DateTimeOffset.TryParse(Text(element, "published_at"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var publishedAt))
+            || !DateTimeOffset.TryParse(Text(element, "published_at"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var publishedAt))
         {
             return false;
         }
 
-        var name = Text(element, "name") is { Length: > 0 } given ? Truncate(given, 200) : $"Kumi {version}";
+        var name = StripControls(Text(element, "name")) is { Length: > 0 } given ? Truncate(given, 200) : $"Kumi {version}";
         release = new ReleaseInfo(
             version.ToString(),
             name,
-            Truncate(Text(element, "body") ?? string.Empty, UpgradeRules.MaxNotesLength),
+            Truncate(StripControls(Text(element, "body")), UpgradeRules.MaxNotesLength),
             publishedAt.ToUniversalTime(),
             LinkOf(Text(element, "html_url"), options, version));
         return true;
     }
 
-    // 連結會出現在網頁上讓人點：只收 https，否則用 repo 加標籤自己組。
+    // 連結會出現在網頁上讓人點：回應是外面來的，只收 github.com 上這個 repo 底下的 https 連結，其他一律自己組。
     private static string LinkOf(string? candidate, UpdatesOptions options, SemanticVersion version) =>
-        Uri.TryCreate(candidate, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.UserInfo.Length == 0
+        Uri.TryCreate(candidate, UriKind.Absolute, out var uri) && IsRepositoryLink(uri, options)
             ? uri.AbsoluteUri
             : $"{options.ReleasesPageUrl}/tag/v{version}";
+
+    private static bool IsRepositoryLink(Uri uri, UpdatesOptions options) =>
+        uri.Scheme == Uri.UriSchemeHttps
+        && uri.UserInfo.Length == 0
+        && uri.IsDefaultPort
+        && string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase)
+        && uri.AbsolutePath.StartsWith($"/{options.Repository}/", StringComparison.OrdinalIgnoreCase);
+
+    // 說明與名稱會顯示在網頁上、也會進記錄：去掉 NUL 與其他 C0 控制字元，只留換行與定位字元；\r\n 先統一成 \n。
+    private static string StripControls(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return string.Empty;
+        }
+
+        var normalized = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        return new string([.. normalized.Where(IsKept)]);
+    }
+
+    private static bool IsKept(char character) => character >= ' ' || character is '\n' or '\t';
 
     // 缺欄位或型別不對一律當作不是正式版：draft、prerelease 必須明確是 false。
     private static bool IsFalse(JsonElement element, string property) =>
