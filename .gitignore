@@ -531,3 +531,6 @@ monday-import-report*.json
 
 # 主機自己的 compose 覆寫檔（反向代理、對外網址這類只屬於那台主機的設定），見 docs/deployment/releases.md 第 9.4 節。
 /compose.override.yaml
+
+# CodeGraph 的本機索引（含程式碼片段），不進版控。
+/.codegraph/
