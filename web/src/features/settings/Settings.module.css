@@ -228,8 +228,21 @@
 }
 
 .fieldRow > .types,
-.fieldRow > .note {
+.fieldRow > .note,
+.fieldRow > .inlineField {
   grid-column: 1 / -1;
+}
+
+/*
+ * 列裡自己一行的「標籤加一個下拉」（檢視的負責人條件）。不用 .cells：窄螢幕 .cells 會讓出自己（display: contents），
+ * 第一個子元素被排到名稱那一格，標籤就疊在名稱的輸入框上。
+ */
+.inlineField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
 }
 
 .typesLegend {

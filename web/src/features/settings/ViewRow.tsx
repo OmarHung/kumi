@@ -128,7 +128,7 @@ function ViewFilters({ view, label }: ViewProps) {
         value={filter.stateCategories ?? []}
         onChange={(next) => { update({ stateCategories: STATE_CATEGORY_ORDER.filter((category: StateCategory) => next.includes(category)) }); }}
       />
-      <div className={styles.cells}>
+      <div className={styles.inlineField}>
         <span className={styles.category}>負責人</span>
         <Select
           size="sm"
