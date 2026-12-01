@@ -16,6 +16,11 @@ export interface BlueprintViewPreset extends ViewState {
   readonly id: string;
   readonly name: string;
   readonly layout: 'table' | 'board';
+  /**
+   * 表格要顯示的欄（表格的欄位編號，features/item-table/columns.tsx）；藍圖沒寫欄位（或是看板）時是 null，套用時不動欄位。
+   * 編號與標題一定顯示，不在這裡。
+   */
+  readonly columns: readonly string[] | null;
 }
 
 const ID_PREFIX = 'blueprint:';
@@ -27,6 +32,34 @@ export function blueprintViewId(key: string): string {
 
 export function isBlueprintViewId(id: string): boolean {
   return id.startsWith(ID_PREFIX);
+}
+
+/** 藍圖的欄位名稱 → 表格的欄位編號。標題一定顯示、說明沒有欄，都不算。 */
+const CORE_COLUMN_IDS: Readonly<Record<string, string | null>> = {
+  title: null,
+  description: null,
+  state: 'state',
+  assignee: 'assignee',
+  priority: 'priority',
+  start_date: 'start_date',
+  due_date: 'due_date',
+  estimate: 'estimate',
+  parent: 'parent',
+  item_type: 'type',
+};
+
+/** 自訂欄位在表格裡的欄位編號（和 columns.tsx 的 fieldColumns 同一種寫法）。 */
+export function fieldColumnId(key: string): string {
+  return `field:${key}`;
+}
+
+function columnsOf(view: ViewDefinition, blueprint: ProjectBlueprint): readonly string[] | null {
+  const names = view.columns ?? [];
+  if (view.type !== 'table' || names.length === 0) return null;
+  return names.flatMap((name) => {
+    if (name in CORE_COLUMN_IDS) return CORE_COLUMN_IDS[name] ?? [];
+    return blueprint.fields.some((field) => field.key === name) ? [fieldColumnId(name)] : [];
+  });
 }
 
 /** 沒有專案角色（組織管理員不是成員）的人全部看得到；visibleTo 只決定選單列不列，不是權限。 */
@@ -127,12 +160,12 @@ function boardQuery(view: ViewDefinition, blueprint: ProjectBlueprint): SavedVie
  * 這個角色在專案頁看得到的藍圖檢視，照藍圖的順序。
  * 篩選條件畫面上表達不出來的檢視（看板篩狀態、篩不是預設流程的類型；條件對不到任何狀態）不列：
  * 套用出來的項目和藍圖寫的不一樣，比沒有這個檢視更糟。
- * 欄位的顯示（columns）不套用：顯示哪些欄是每個人記在瀏覽器的設定，不屬於檢視。
+ * 欄位的顯示（columns）跟著帶出來：套用時把這個瀏覽器「顯示的欄位」換成它（ViewMenu），之後照樣可以自己調。
  */
 export function blueprintViewPresets(blueprint: ProjectBlueprint, role: ProjectRoleKey | null): readonly BlueprintViewPreset[] {
   return (blueprint.views ?? []).flatMap((view): BlueprintViewPreset[] => {
     if (!isVisibleTo(view, role)) return [];
     const query = view.type === 'table' ? tableQuery(view, blueprint) : boardQuery(view, blueprint);
-    return query === null ? [] : [{ id: blueprintViewId(view.key), name: view.name, layout: view.type, query }];
+    return query === null ? [] : [{ id: blueprintViewId(view.key), name: view.name, layout: view.type, query, columns: columnsOf(view, blueprint) }];
   });
 }

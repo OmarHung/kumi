@@ -14,6 +14,14 @@ export function isHiddenByChoice(columnId: string, visibility: ColumnVisibility)
   return visibility[columnId] === false && DEFAULT_HIDDEN[columnId] !== false;
 }
 
+/**
+ * 只顯示這幾欄：能隱藏的欄裡，在清單裡的顯示、其他的都關掉（套用專案的檢視時用）。
+ * 每一欄都明寫 true 或 false：預設不顯示的欄（週期、里程碑、建立者）在清單裡時也要打開。
+ */
+export function visibilityShowingOnly(hideableIds: readonly string[], shownIds: readonly string[]): ColumnVisibility {
+  return Object.fromEntries(hideableIds.map((id) => [id, shownIds.includes(id)]));
+}
+
 const STORAGE_PREFIX = 'item-table.columns.';
 
 function isVisibility(value: unknown): value is ColumnVisibility {

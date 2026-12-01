@@ -10,7 +10,7 @@ import { savedViewOf, serveSavedViews } from '../../test/savedViews';
 
 const BLUEPRINT_VIEWS: readonly ViewDefinition[] = [
   { key: 'progress_board', name: '進度看板', type: 'board', groupBy: 'state' },
-  { key: 'by_due', name: '依到期日', type: 'table', sort: [{ field: 'due_date', direction: 'asc' }] },
+  { key: 'by_due', name: '依到期日', type: 'table', columns: ['title', 'state', 'due_date'], sort: [{ field: 'due_date', direction: 'asc' }] },
   { key: 'client_view', name: '給客戶看', type: 'table', filter: { itemTypes: ['task'] }, visibleTo: ['client'] },
 ];
 
@@ -76,6 +76,25 @@ describe('檢視選單：專案的檢視（藍圖裡寫的）', () => {
     expect(screen.getByRole('button', { name: '檢視，目前是「依到期日」' })).toBeInTheDocument();
     expect(within(reopened).getByRole('menuitemradio', { name: /依到期日/ })).toHaveAttribute('aria-checked', 'true');
     expect(labels(reopened)).toEqual(['進度看板', '依到期日', '另存成檢視…']);
+  });
+
+  it('檢視寫了欄位：套用之後表格只顯示那幾欄（編號與標題一定在），「顯示的欄位」照樣可以自己調', async () => {
+    // Arrange
+    const app = await openAgy('/projects/AGY', detailWithViews());
+    const table = screen.getByRole('table', { name: '項目' });
+    const headers = () => within(table).getAllByRole('columnheader').map((header) => header.textContent.trim()).filter((name) => name !== '' && name !== '選取');
+    const before = headers();
+    const menu = await openMenu(app);
+
+    // Act
+    await app.user.click(within(menu).getByRole('menuitemradio', { name: /依到期日/ }));
+
+    // Assert
+    expect(before).toContain('負責人');
+    await waitFor(() => {
+      expect(headers().map((name) => name.replace(/[，,].*$/, ''))).toEqual(['編號', '標題', '狀態', '到期日']);
+    });
+    expect(screen.getByRole('button', { name: /顯示的欄位/ })).toBeInTheDocument();
   });
 
   it('套用看板的檢視會換到看板', async () => {

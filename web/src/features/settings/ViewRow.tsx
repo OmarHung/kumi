@@ -11,6 +11,7 @@ import {
   ANY_ASSIGNEE,
   ASSIGNEE_OPTIONS,
   CATEGORY_OPTIONS,
+  columnOptions,
   DIRECTION_OPTIONS,
   groupOptions,
   LAYOUT_OPTIONS,
@@ -142,6 +143,24 @@ function ViewFilters({ view, label }: ViewProps) {
   );
 }
 
+/** 表格顯示哪些欄：套用這個檢視時，專案頁把「顯示的欄位」換成這幾欄。都沒勾是不動每個人自己的欄位。看板沒有。 */
+function ViewColumns({ view, label }: ViewProps) {
+  const editor = useSettingsEditor();
+  const options = columnOptions(editor.draft);
+  if (view.type !== 'table') return null;
+  if (!editor.canEdit) {
+    return <p className={styles.note}>顯示的欄位：{checkedNames(options, view.columns ?? [], '不指定')}</p>;
+  }
+  return (
+    <Checklist
+      legend={`${label}顯示的欄位（都沒勾是不指定）`}
+      options={options}
+      value={view.columns ?? []}
+      onChange={(columns) => { editor.update((draft) => updateView(draft, view.key, { columns })); }}
+    />
+  );
+}
+
 /** 列給哪些角色：都沒勾是所有成員。只決定選單列不列，不是權限。 */
 function ViewAudience({ view, label }: ViewProps) {
   const editor = useSettingsEditor();
@@ -193,6 +212,7 @@ export function ViewRow({ view, addButtonId, isUnlisted }: ViewRowProps) {
         </div>
       )}
       <ViewFilters view={view} label={label} />
+      <ViewColumns view={view} label={label} />
       <ViewAudience view={view} label={label} />
       {isUnlisted && <p className={styles.note}>這個檢視的條件專案頁表達不出來，不會列在「檢視」選單裡：看板不能篩狀態，類型只能是全部或預設流程的那幾種；條件也不能一個狀態都對不到。</p>}
       <IssueMessages binding={issueBinding(editor, target)} />

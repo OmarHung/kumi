@@ -6,7 +6,7 @@ import { byKey, restoreInOrder, sameName, sameSet, type DraftStatus, type Settin
  * 新增、改名、改版面與條件、刪除與復原。被刪除的欄位、類型、狀態、角色在檢視裡的引用，組變更集時才拿掉（settingsChangeSet.ts）。
  */
 
-export type ViewPatch = Partial<Pick<ViewDefinition, 'name' | 'type' | 'groupBy' | 'sort' | 'visibleTo'>>;
+export type ViewPatch = Partial<Pick<ViewDefinition, 'name' | 'type' | 'groupBy' | 'sort' | 'columns' | 'visibleTo'>>;
 
 function mapView(draft: SettingsDraft, viewKey: string, update: (view: ViewDefinition) => ViewDefinition): SettingsDraft {
   return { ...draft, views: draft.views.map((view) => (view.key === viewKey ? update(view) : view)) };
@@ -76,6 +76,8 @@ function sameView(left: ViewDefinition, right: ViewDefinition): boolean {
     left.type === right.type &&
     groupOf(left) === groupOf(right) &&
     sameSorts(left.sort, right.sort) &&
+    // 欄位是勾選出來的，先後不算修改（專案頁照表格自己的順序畫）。
+    sameSet(left.columns, right.columns) &&
     sameFilter(left.filter, right.filter) &&
     sameAudience(left.visibleTo, right.visibleTo)
   );

@@ -156,6 +156,21 @@ describe('藍圖的檢視換成專案頁的檢視', () => {
     expect(presets.map((preset) => preset.name)).toEqual(['需求看板']);
   });
 
+  it('表格寫了欄位：換成表格的欄位編號（標題一定顯示，不算）；沒寫欄位或看板是 null', () => {
+    // Arrange
+    const blueprint = blueprintWith([
+      { key: 'a', name: '需求清單', type: 'table', columns: ['title', 'state', 'item_type', 'quote_amount', 'gone_field'] },
+      { key: 'b', name: '全部', type: 'table', columns: [] },
+      { key: 'c', name: '看板', type: 'board', columns: ['state'] },
+    ]);
+
+    // Act
+    const columns = blueprintViewPresets(blueprint, 'admin').map((preset) => preset.columns);
+
+    // Assert
+    expect(columns).toEqual([['state', 'type', 'field:quote_amount'], null, null]);
+  });
+
   it('visibleTo 只列給名單上的角色；沒有專案角色的組織管理員全部看得到', () => {
     // Arrange
     const blueprint = blueprintWith([

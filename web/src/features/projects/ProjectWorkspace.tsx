@@ -17,6 +17,8 @@ import { BulkActionBar } from '../bulk-edit/BulkActionBar';
 import { ItemPanelHost } from '../item-page/ItemPanelHost';
 import { AddItemDialog } from '../item-table/AddItemDialog';
 import { ItemTableView } from '../item-table/ItemTableView';
+import { hideableColumns } from '../item-table/columns';
+import { visibilityShowingOnly } from '../item-table/columnVisibility';
 import { ItemToolbarControls, ItemToolbarEnd } from '../item-table/ItemToolbar';
 import { NewItemFab } from '../item-table/NewItemFab';
 import { abilitiesOf, ProjectTableProvider } from '../item-table/ProjectTableContext';
@@ -76,6 +78,11 @@ function ViewSwitch({ view }: { readonly view: ProjectView }) {
       }}
     />
   );
+}
+
+/** 套用了寫明欄位的專案檢視：能隱藏的欄裡只顯示這幾欄，記在這個瀏覽器（和自己在「顯示的欄位」勾的一樣）。 */
+function showOnlyColumns(table: ReturnType<typeof useItemTableState>, columnIds: readonly string[]) {
+  table.setVisibility(visibilityShowingOnly(hideableColumns(table.columns).map((column) => column.id), columnIds));
 }
 
 interface ProjectWorkspaceProps {
@@ -146,7 +153,7 @@ export function ProjectWorkspace({ detail, bar, notices, onOpenMembers }: Projec
     <Toolbar isScrollable end={isTable && !isCompact ? <ItemToolbarEnd table={table} /> : undefined}>
       <ViewSwitch view={view} />
       {tier === 'wide' && <ToolbarDivider />}
-      <ViewMenu key={projectKey} current={current} />
+      <ViewMenu key={projectKey} current={current} onShowColumns={(ids) => { showOnlyColumns(table, ids); }} />
       {isTable ? <ItemToolbarControls table={table} /> : <BoardToolbarControls board={board} view={view} />}
     </Toolbar>
   );

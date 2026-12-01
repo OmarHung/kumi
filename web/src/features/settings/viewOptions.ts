@@ -50,6 +50,24 @@ export function groupOptions(draft: SettingsDraft, view: ViewDefinition): readon
   return withCurrent([{ value: STATE_GROUP_VALUE, label: '狀態' }, { value: 'assignee', label: '負責人' }, ...fields], view.groupBy);
 }
 
+/**
+ * 表格可以顯示的欄（藍圖的欄位名稱）：核心欄位加自訂欄位。編號與標題一定顯示，不在這裡；
+ * 藍圖檔裡寫的 title 不是選項，勾選時照樣留著（Checklist 留下選項以外的值）。
+ */
+export function columnOptions(draft: SettingsDraft): readonly ChecklistOption[] {
+  const core: readonly ChecklistOption[] = [
+    ...(draft.itemTypes.length > 1 ? [{ key: 'item_type', label: '類型' }] : []),
+    { key: 'state', label: '狀態' },
+    { key: 'assignee', label: '負責人' },
+    { key: 'priority', label: '優先度' },
+    { key: 'start_date', label: '開始日' },
+    { key: 'due_date', label: '到期日' },
+    { key: 'estimate', label: '估計' },
+    ...(draft.itemTypes.some((type) => type.parents.length > 0) ? [{ key: 'parent', label: '上層項目' }] : []),
+  ];
+  return [...core, ...draft.fields.map((field) => ({ key: field.key, label: displayName(field) }))];
+}
+
 export const ANY_ASSIGNEE = '';
 
 export const ASSIGNEE_OPTIONS: readonly SelectOption[] = [
