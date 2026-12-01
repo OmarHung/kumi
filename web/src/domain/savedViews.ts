@@ -1,6 +1,6 @@
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { Cycle, Milestone } from '../api/planning';
-import type { Member, Priority, SavedView, SavedViewLayout, SavedViewQuery } from '../api/types';
+import type { Member, Priority, SavedViewLayout, SavedViewQuery } from '../api/types';
 import { itemTypeName } from './blueprint';
 import { DUE_FILTER_LABELS, PRIORITY_FILTER_LABELS, parseDueFilter, parsePriority } from './dueFilter';
 import { CURRENT_CYCLE, displayCycleName, displayMilestoneName, NO_PLANNING } from './planningFilter';
@@ -133,7 +133,7 @@ export function paramsOfViewState(state: ViewState, blueprint: ProjectBlueprint)
   );
 }
 
-export function savedViewParams(view: SavedView, blueprint: ProjectBlueprint): URLSearchParams {
+export function savedViewParams(view: ViewState, blueprint: ProjectBlueprint): URLSearchParams {
   return paramsOfViewState(view, blueprint);
 }
 
@@ -144,7 +144,7 @@ export function hasViewConditions(state: ViewState, blueprint: ProjectBlueprint)
 }
 
 /** 目前的版面與條件和這個檢視完全一樣。 */
-export function viewMatches(view: SavedView, current: ViewState, blueprint: ProjectBlueprint): boolean {
+export function viewMatches(view: ViewState, current: ViewState, blueprint: ProjectBlueprint): boolean {
   return view.layout === current.layout && paramsOfViewState(view, blueprint).toString() === paramsOfViewState(current, blueprint).toString();
 }
 

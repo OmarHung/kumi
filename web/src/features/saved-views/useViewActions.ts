@@ -26,16 +26,19 @@ interface ViewActionsSource {
   /** 要存的版面與條件（「更新成目前的條件」「另存」用）。 */
   readonly current: SavedViewDraftBody;
   /** 套用一個檢視要導去的查詢字串（不含開著的面板）。 */
-  readonly paramsOf: (view: SavedView) => URLSearchParams;
+  readonly paramsOf: (view: AppliableView) => URLSearchParams;
 }
 
 type SavedViewDraftBody = Pick<SavedViewDraft, 'layout' | 'query'>;
+
+/** 套用得了的檢視：自己存的，或藍圖裡寫的（domain/blueprintViews.ts；沒有建立時間，也不能改）。 */
+export type AppliableView = Pick<SavedView, 'id' | 'name' | 'layout' | 'query'>;
 
 /** 套用是導去網址（push）：上一頁回到套用之前的條件。開著的面板留著（keepPanelItem）。 */
 function useApplyView(paramsOf: ViewActionsSource['paramsOf']) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [appliedId, setAppliedId] = useState<string | null>(null);
-  function apply(view: SavedView) {
+  function apply(view: AppliableView) {
     setAppliedId(view.id);
     const next = keepPanelItem(paramsOf(view), searchParams);
     // 網址已經一樣就不導航：多一筆一模一樣的瀏覽紀錄，使用者按上一頁會以為沒反應。

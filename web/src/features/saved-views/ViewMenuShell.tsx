@@ -2,15 +2,17 @@ import type { SavedView, SavedViewLayout } from '../../api/types';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { Menu } from '../../components/Menu/Menu';
-import type { useViewActionsFor } from './useViewActions';
+import type { AppliableView, useViewActionsFor } from './useViewActions';
 import { ViewDialogs } from './ViewDialogs';
 import { viewMenuItems } from './viewMenuItems';
 
 interface ViewMenuShellProps {
+  /** 專案的檢視（藍圖裡寫的）：列在最前面，只能套用。「我的工作」沒有。 */
+  readonly presets?: readonly AppliableView[];
   readonly views: readonly SavedView[];
   readonly currentLayout: SavedViewLayout;
   /** 目前的版面與條件是不是這個檢視。 */
-  readonly matches: (view: SavedView) => boolean;
+  readonly matches: (view: AppliableView) => boolean;
   readonly hasConditions: boolean;
   /** 另存時名稱的預設。 */
   readonly suggestedName: string;
@@ -22,10 +24,15 @@ interface ViewMenuShellProps {
  * 按鈕看得到的字永遠是「檢視」：寬度不隨狀態變，工具列上它後面的控制項不會被推著動；目前是哪一個檢視，
  * 在選單裡打勾（menuitemradio），報讀軟體在按鈕上也聽得到。
  */
-export function ViewMenuShell({ views, currentLayout, matches, hasConditions, suggestedName, actions }: ViewMenuShellProps) {
+export function ViewMenuShell({ presets = [], views, currentLayout, matches, hasConditions, suggestedName, actions }: ViewMenuShellProps) {
   const matched = views.find(matches);
+  // 自己的檢視和專案的檢視條件一樣時算自己的：那一個才有「重新命名」「刪除」可以做。
+  const matchedPreset = matched === undefined ? presets.find(matches) : undefined;
+  const currentName = (matched ?? matchedPreset)?.name;
   const stale = matched === undefined ? views.find((view) => view.id === actions.appliedId) : undefined;
   const items = viewMenuItems({
+    presets,
+    matchedPreset,
     views,
     matched,
     stale,
@@ -44,7 +51,7 @@ export function ViewMenuShell({ views, currentLayout, matches, hasConditions, su
         renderTrigger={(trigger) => (
           <Button {...trigger} size="sm">
             <span>檢視</span>
-            {matched !== undefined && <span className="visually-hidden">{`，目前是「${matched.name}」`}</span>}
+            {currentName !== undefined && <span className="visually-hidden">{`，目前是「${currentName}」`}</span>}
             <Icon name="chevronDown" />
           </Button>
         )}

@@ -1,0 +1,131 @@
+import type { ProjectBlueprint, ViewDefinition, ViewFilter, ViewSort } from '../api/blueprint';
+import type { ItemSort, ProjectRoleKey, SavedViewQuery } from '../api/types';
+import { parseBoardGroup, STATE_GROUP, type BoardGroup } from './boardGroup';
+import { OPEN_CATEGORIES } from './dueFilter';
+import { fieldSort, isSortableField, NO_FIELD_FILTERS } from './fieldFilters';
+import { EMPTY_FILTERS, SORT_FIELDS } from './itemFilters';
+import { queryFromBoardFilters, queryFromTableFilters, type ViewState } from './savedViews';
+import { boardWorkflows, filterableStates, workflowTypes } from './workflow';
+
+/**
+ * 藍圖裡寫的檢視，換成專案頁套用得了的樣子（版面加條件，和自己存的檢視同一種）。
+ * 編號帶前綴：和自己存的檢視放在同一個選單裡，分得出哪些不能改名、刪除。
+ */
+export interface BlueprintViewPreset extends ViewState {
+  readonly id: string;
+  readonly name: string;
+  readonly layout: 'table' | 'board';
+}
+
+const ID_PREFIX = 'blueprint:';
+
+export function isBlueprintViewId(id: string): boolean {
+  return id.startsWith(ID_PREFIX);
+}
+
+/** 沒有專案角色（組織管理員不是成員）的人全部看得到；visibleTo 只決定選單列不列，不是權限。 */
+function isVisibleTo(view: ViewDefinition, role: ProjectRoleKey | null): boolean {
+  return view.visibleTo === undefined || role === null || view.visibleTo.includes(role);
+}
+
+/** 沒限制類型（沒寫，或列了全部）是 null；一個類型是它的 key；好幾個表達不出來。 */
+function typeOf(filter: ViewFilter, blueprint: ProjectBlueprint): string | null | undefined {
+  const wanted = [...new Set(filter.itemTypes ?? [])];
+  if (wanted.length === 0 || blueprint.itemTypes.every((itemType) => wanted.includes(itemType.key))) return null;
+  return wanted.length === 1 ? wanted[0] : undefined;
+}
+
+interface StateCondition {
+  readonly state: string | null;
+  readonly open: boolean;
+}
+
+const NO_STATE_CONDITION: StateCondition = { state: null, open: false };
+
+/**
+ * 狀態與狀態類別的條件，算成「留下哪些狀態」再找畫面上有的說法：全部（沒有條件）、一個狀態、還沒結束的。
+ * 其他的組合（好幾個狀態）畫面上沒有，回 undefined。
+ */
+function stateConditionOf(filter: ViewFilter, blueprint: ProjectBlueprint, type: string | null): StateCondition | undefined {
+  const states = filter.states ?? [];
+  const categories = filter.stateCategories ?? [];
+  if (states.length === 0 && categories.length === 0) return NO_STATE_CONDITION;
+  const candidates = filterableStates(blueprint, type);
+  const kept = candidates.filter(
+    (state) => (states.length === 0 || states.includes(state.key)) && (categories.length === 0 || categories.includes(state.category)),
+  );
+  if (kept.length === candidates.length) return NO_STATE_CONDITION;
+  if (kept.length === 1) return { state: kept[0]?.key ?? null, open: false };
+  const open = candidates.filter((state) => OPEN_CATEGORIES.includes(state.category));
+  const isOpenSet = kept.length > 0 && kept.length === open.length && kept.every((state) => open.includes(state));
+  return isOpenSet ? { state: null, open: true } : undefined;
+}
+
+/** 只用第一個排序（畫面一次排一欄）；那一欄不能排序時不排，不改用後面的（順序的意思會變）。 */
+function sortOf(sorts: readonly ViewSort[], blueprint: ProjectBlueprint): ItemSort | null {
+  const [first] = sorts;
+  if (first === undefined) return null;
+  const core = SORT_FIELDS.find((field) => field === first.field);
+  if (core !== undefined) return { field: core, direction: first.direction };
+  const custom = blueprint.fields.find((field) => field.key === first.field);
+  return custom !== undefined && isSortableField(custom) ? { field: fieldSort(custom.key), direction: first.direction } : null;
+}
+
+/** 藍圖的 groupBy 是 state、assignee、item_type 或單選欄位的 key；看板沒有依類型分欄，退回依狀態。 */
+function groupOf(groupBy: string | undefined): BoardGroup {
+  if (groupBy === undefined || groupBy === 'state' || groupBy === 'item_type') return STATE_GROUP;
+  return parseBoardGroup(groupBy === 'assignee' ? groupBy : fieldSort(groupBy));
+}
+
+function tableQuery(view: ViewDefinition, blueprint: ProjectBlueprint): SavedViewQuery | null {
+  const filter = view.filter ?? {};
+  const type = typeOf(filter, blueprint);
+  if (type === undefined) return null;
+  const condition = stateConditionOf(filter, blueprint, type);
+  if (condition === undefined) return null;
+  return queryFromTableFilters({
+    ...EMPTY_FILTERS,
+    type,
+    state: condition.state,
+    open: condition.open,
+    assignee: filter.assignee ?? null,
+    sort: sortOf(view.sort ?? [], blueprint),
+  });
+}
+
+/** 看板一次看一個流程、依狀態分欄：類型只能是全部或預設流程的那幾個，狀態不能有條件。 */
+function boardQuery(view: ViewDefinition, blueprint: ProjectBlueprint): SavedViewQuery | null {
+  const filter = view.filter ?? {};
+  const wanted = [...new Set(filter.itemTypes ?? [])];
+  const defaultWorkflow = boardWorkflows(blueprint)[0];
+  const defaultTypes = defaultWorkflow === undefined ? [] : workflowTypes(blueprint, defaultWorkflow.key).map((itemType) => itemType.key);
+  const isDefaultBoard = wanted.length === defaultTypes.length && defaultTypes.every((key) => wanted.includes(key));
+  if (typeOf(filter, blueprint) !== null && !isDefaultBoard) return null;
+  const condition = stateConditionOf(filter, blueprint, null);
+  if (condition === undefined || condition.state !== null || condition.open) return null;
+  return queryFromBoardFilters({
+    workflow: null,
+    assignee: filter.assignee ?? null,
+    createdBy: null,
+    due: null,
+    priority: null,
+    cycle: null,
+    milestone: null,
+    fields: NO_FIELD_FILTERS,
+    group: groupOf(view.groupBy),
+    q: '',
+  });
+}
+
+/**
+ * 這個角色在專案頁看得到的藍圖檢視，照藍圖的順序。
+ * 篩選條件畫面上表達不出來的檢視（只列一部分類型、好幾個狀態）不列：套用出來的項目和藍圖寫的不一樣，比沒有這個檢視更糟。
+ * 欄位的顯示（columns）不套用：顯示哪些欄是每個人記在瀏覽器的設定，不屬於檢視。
+ */
+export function blueprintViewPresets(blueprint: ProjectBlueprint, role: ProjectRoleKey | null): readonly BlueprintViewPreset[] {
+  return (blueprint.views ?? []).flatMap((view): BlueprintViewPreset[] => {
+    if (!isVisibleTo(view, role)) return [];
+    const query = view.type === 'table' ? tableQuery(view, blueprint) : boardQuery(view, blueprint);
+    return query === null ? [] : [{ id: `${ID_PREFIX}${view.key}`, name: view.name, layout: view.type, query }];
+  });
+}
