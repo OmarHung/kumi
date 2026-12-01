@@ -62,6 +62,44 @@ describe('篩選', () => {
     expect(urlParams(router).toString()).toBe('type=task');
   });
 
+  it('類型可以選好幾個：點方框加選，網址用逗號接起來（照藍圖的順序），查詢帶兩個類型；狀態是它們的流程', async () => {
+    // Arrange
+    const { user, filters, router } = await openAgy('/projects/AGY?type=task');
+    const typeSelect = within(filters).getByRole('combobox', { name: '類型' });
+    const options = await openOptions(user, typeSelect);
+    const requirement = options.find((option) => option.textContent.startsWith('需求') && !option.textContent.startsWith('需求變更單'));
+
+    // Act
+    await user.click(requirement?.querySelector('[data-toggle]') ?? document.body);
+
+    // Assert
+    expect(urlParams(router).get('type')).toBe('requirement,task');
+    expect(typeSelect).toHaveTextContent('需求、任務');
+    expect(typeSelect).toHaveAttribute('aria-expanded', 'true');
+    await user.keyboard('{Escape}');
+    const stateNames = (await openOptions(user, within(filters).getByRole('combobox', { name: '狀態' }))).map((option) => option.textContent);
+    expect(stateNames).toContain('需求確認');
+    expect(stateNames).toContain('待辦');
+  });
+
+  it('狀態可以選好幾個：點方框加選，再點選項收成只剩它', async () => {
+    // Arrange
+    const { user, filters, router } = await openAgy('/projects/AGY?type=requirement&state=confirming');
+    const stateSelect = within(filters).getByRole('combobox', { name: '狀態' });
+    const options = await openOptions(user, stateSelect);
+    const developing = options.find((option) => option.textContent.startsWith('開發'));
+
+    // Act
+    await user.click(developing?.querySelector('[data-toggle]') ?? document.body);
+    const afterToggle = urlParams(router).get('state');
+    await user.click(developing ?? document.body);
+
+    // Assert
+    expect(afterToggle).toBe('confirming,developing');
+    expect(urlParams(router).get('state')).toBe('developing');
+    expect(stateSelect).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('沒選類型：狀態依流程分組、組名是用它的類型；打字篩選時組名跟著留下來的選項', async () => {
     // Arrange
     const { user, filters, router } = await openAgy();

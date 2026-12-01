@@ -155,6 +155,12 @@ public sealed class SavedViewRulesTests
     [TestCase("query.type", "1task")]
     [TestCase("query.type", "ta-sk")]
     [TestCase("query.type", "task\n")]
+    [TestCase("query.type", "task,")]
+    [TestCase("query.type", "task,,bug")]
+    [TestCase("query.type", "task, bug")]
+    [TestCase("query.type", "task,Bug")]
+    [TestCase("query.type", "task,task")]
+    [TestCase("query.state", "todo,doing,")]
     [TestCase("query.state", "in progress")]
     [TestCase("query.state", "a")]
     [TestCase("query.assignee", "Me")]
@@ -185,6 +191,43 @@ public sealed class SavedViewRulesTests
         // Assert
         AssertFailure(result, FailureKind.Invalid, WorkErrorCodes.SavedViewInvalid);
         Assert.That(result.Failure!.Details.Select(d => d.Path), Is.EqualTo(new[] { path }));
+    }
+
+    [Test]
+    public async Task CreateAsync_SeveralTypesAndStates_AreKeptAsWritten()
+    {
+        // Arrange：類型與狀態可以選好幾個，逗號隔開。
+        var scenario = new Scenario(_host);
+        await scenario.CreateProjectAsync("WEB");
+        var draft = Apply(Apply(new SavedViewDraft("名字", SavedViewLayout.Table, Empty), "query.type", "task,bug"), "query.state", "todo,doing");
+
+        // Act
+        var result = await _host.SavedViews.CreateAsync(scenario.Admin, "WEB", draft, CancellationToken.None);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Succeeded, Is.True);
+            Assert.That(result.Value!.Query.Type, Is.EqualTo("task,bug"));
+            Assert.That(result.Value.Query.State, Is.EqualTo("todo,doing"));
+        }
+    }
+
+    [Test]
+    public async Task CreateAsync_MoreKeysThanTheLimit_IsInvalid()
+    {
+        // Arrange
+        var scenario = new Scenario(_host);
+        await scenario.CreateProjectAsync("WEB");
+        var keys = string.Join(',', Enumerable.Range(0, SavedViewRules.MaxKeysPerCondition + 1).Select(i => $"type_{i}"));
+        var draft = Apply(new SavedViewDraft("名字", SavedViewLayout.Table, Empty), "query.type", keys);
+
+        // Act
+        var result = await _host.SavedViews.CreateAsync(scenario.Admin, "WEB", draft, CancellationToken.None);
+
+        // Assert
+        AssertFailure(result, FailureKind.Invalid, WorkErrorCodes.SavedViewInvalid);
+        Assert.That(result.Failure!.Details.Select(d => d.Path), Is.EqualTo(new[] { "query.type" }));
     }
 
     [Test]

@@ -1,3 +1,4 @@
+import { filterKeys } from '../../domain/filterKeys';
 import type { ProjectBlueprint, Workflow } from '../../api/blueprint';
 import type { SelectOption } from '../../components/Select/Select';
 import { workflowForType } from '../../domain/blueprint';
@@ -73,8 +74,12 @@ function typeNamesOf(blueprint: ProjectBlueprint, workflow: Workflow): string {
  */
 export function stateFilterChoices(blueprint: ProjectBlueprint, typeKey: string | null): StateChoices {
   if (typeKey !== null) {
-    const workflow = workflowForType(blueprint, typeKey);
-    return groupedStateChoices(workflow === undefined ? [] : [{ workflow, label: workflow.name }]);
+    // 類型可以選好幾個（逗號隔開）：它們的流程，同一個流程只算一次；不只一個流程時照沒選類型的做法分組。
+    const workflows = filterKeys(typeKey)
+      .flatMap((key) => workflowForType(blueprint, key) ?? [])
+      .filter((workflow, index, all) => all.findIndex((other) => other.key === workflow.key) === index);
+    const isSingle = workflows.length === 1;
+    return groupedStateChoices(workflows.map((workflow) => ({ workflow, label: isSingle ? workflow.name : typeNamesOf(blueprint, workflow) })));
   }
   const used = boardWorkflows(blueprint);
   const unused = blueprint.workflows.filter((workflow) => !used.some((candidate) => candidate.key === workflow.key));

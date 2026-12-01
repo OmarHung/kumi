@@ -1,3 +1,4 @@
+import { filterKeys } from './filterKeys';
 import type { SortDirection } from '../api/blueprint';
 import type { Cycle } from '../api/planning';
 import type { CalendarDate, ItemQuery, ItemSort, ItemSortField, Priority } from '../api/types';
@@ -17,7 +18,9 @@ import { cycleQuery, milestoneQuery, parseCycleFilter, parseMilestoneFilter } fr
 
 /** 項目表格的篩選與排序。放在網址的查詢字串裡，重新整理或分享網址都還在。 */
 export interface ItemFilters {
+  /** 類型的 key；可以好幾個，逗號隔開（domain/filterKeys.ts）。 */
   readonly type: string | null;
+  /** 狀態的 key；可以好幾個，逗號隔開。 */
   readonly state: string | null;
   /** `me`、`unassigned` 或人員編號。 */
   readonly assignee: string | null;
@@ -148,8 +151,8 @@ export function toItemQuery(
   now: Date = new Date(),
 ): ItemQuery {
   return {
-    ...(filters.type !== null && { type: [filters.type] }),
-    ...(filters.state !== null && { state: [filters.state] }),
+    ...(filters.type !== null && { type: filterKeys(filters.type) }),
+    ...(filters.state !== null && { state: filterKeys(filters.state) }),
     ...(filters.assignee !== null && { assignee: filters.assignee }),
     ...(filters.createdBy !== null && { createdBy: filters.createdBy }),
     ...(filters.priority !== null && { priority: [filters.priority] }),

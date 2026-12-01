@@ -40,13 +40,28 @@ export interface SelectOption {
   readonly keywords?: readonly string[];
 }
 
+/**
+ * 多選：點選項（或 Enter）照舊是「只選這一個」並關上，換一個值還是一步；點選項右邊的方框
+ * （或 Ctrl／⌘＋點選項、空白鍵、Ctrl／⌘＋Enter）是勾上或取消，清單留著。
+ */
+export interface SelectMultiple {
+  /** 目前選到的值：清單裡都打勾（aria-selected）。按鈕上是它們的名稱，用「、」接起來，太長用省略號。 */
+  readonly values: readonly string[];
+  /** 「不篩選」那一個選項的值（所有類型）：沒有方框，一個都沒選時是它打勾。 */
+  readonly noneValue: string;
+  /** 勾上或取消一個值。 */
+  readonly onToggle: (value: string) => void;
+}
+
 /** 沒選就關上的原因。scrolled 是按鈕被捲出看得到的範圍（格子用它把焦點放回格子，和點外面分開）。 */
 export type SelectDismissReason = 'escape' | 'tab' | 'outside' | 'scrolled' | 'toggle';
 
 interface SelectOwnProps {
   readonly value: string;
+  /** 可以選好幾個（docs/DESIGN.md 7.3）。給了就是多選，`value` 不用（給空字串）。 */
+  readonly multiple?: SelectMultiple;
   readonly options: readonly SelectOption[];
-  /** 選了和目前不一樣的值才呼叫。 */
+  /** 選了和目前不一樣的值才呼叫。多選時是「只選這一個」，每次都呼叫（目前選了好幾個，點其中一個是收成只剩它）。 */
   readonly onChange: (value: string) => void;
   /** 每一次明確的選擇都呼叫，選了目前的值也算（在 onChange 之後）：格子用它結束編輯。 */
   readonly onPick?: (value: string) => void;
@@ -174,6 +189,13 @@ function useFocusFilter(isOpen: boolean, isFilterable: boolean) {
   return inputRef;
 }
 
+/** 打開或關上時通知呼叫端（含掛上就打開的那一次）。 */
+function useOpenChange(isOpen: boolean, onOpenChange: ((isOpen: boolean) => void) | undefined) {
+  useEffect(() => {
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
+}
+
 /** 焦點離開整個下拉：移到外面的元素，或去了「沒有元素」（切到別的視窗）。 */
 function leavesRoot(event: FocusEvent<HTMLElement>): boolean {
   const next = event.relatedTarget;
@@ -220,6 +242,27 @@ function SelectValue({ selected, placeholder, display, showChevron }: SelectValu
   );
 }
 
+/** 按鈕上顯示的那一個：單選是目前的值；多選選了一個就是它，好幾個時名稱用「、」接起來（不帶小圖）。 */
+function shownOption(options: readonly SelectOption[], value: string, selectedValues: readonly string[] | undefined): SelectOption | undefined {
+  if (selectedValues === undefined) return options.find((option) => option.value === value);
+  const chosen = options.filter((option) => selectedValues.includes(option.value));
+  if (chosen.length <= 1) return chosen[0];
+  return { value: '', label: chosen.map((option) => option.label).join('、') };
+}
+
+/** 多選時打勾的值（一個都沒選時是「不篩選」那一個）與勾選的動作（「不篩選」那一個不能勾，回 false）。 */
+function multipleState(multiple: SelectMultiple | undefined) {
+  if (multiple === undefined) return { selectedValues: undefined, toggle: undefined };
+  return {
+    selectedValues: multiple.values.length === 0 ? [multiple.noneValue] : multiple.values,
+    toggle: (toggled: string) => {
+      if (toggled === multiple.noneValue) return false;
+      multiple.onToggle(toggled);
+      return true;
+    },
+  };
+}
+
 /** 反白的選項的 id：照它在完整清單裡的位置編（positions），篩選時同一個選項 id 不變，換了反白 id 就換。 */
 function activeIdOf(listId: string, active: number, positions: readonly number[]): string | undefined {
   const position = positions[active];
@@ -237,18 +280,16 @@ function buttonActiveDescendant(listId: string, activeId: string | undefined, ha
  * 值是按鈕裡的文字。外層和 Menu 一樣是 display: contents 的容器（給「點在外面」與焦點離開的判斷），className 加在按鈕上。
  * 選項 10 個以上時清單最上面有篩選框（selectFilter.ts）。
  */
-export function Select({ ref, value, options, size = 'md', width = 'fill', variant = 'default', display, showChevron = false, placeholder, isOpenInitially = false, onOpenChange, disabled = false, ...rest }: SelectProps) {
+export function Select({ ref, value, multiple, options, size = 'md', width = 'fill', variant = 'default', display, showChevron = false, placeholder, isOpenInitially = false, onOpenChange, disabled = false, ...rest }: SelectProps) {
   const { align = 'start', id, className, onChange, onPick, onDismiss, onBlur, onKeyDown, ...aria } = rest;
   const { buttonRef, setButton } = useButtonRef(ref);
   const listId = useId();
-  const canOpen = !disabled && aria['aria-disabled'] !== true;
-  const { isOpen, active, visible, positions, isFilterable, filter, rootRef, handleRootBlur, closeWhenAnchorHidden, handleKeyDown, toggle, pick, setActive } = useSelect(
-    { options, value, isOpenInitially, canOpen, isBusy: aria['aria-busy'] === true, onChange, onPick, onDismiss, onKeyDown },
+  const { selectedValues, toggle } = multipleState(multiple);
+  const { isOpen, active, visible, positions, isFilterable, filter, rootRef, handleRootBlur, closeWhenAnchorHidden, handleKeyDown, toggle: toggleOpen, pick, toggleAt, setActive } = useSelect(
+    { options, value: selectedValues?.[0] ?? value, toggle, isOpenInitially, canOpen: !disabled && aria['aria-disabled'] !== true, isBusy: aria['aria-busy'] === true, onChange, onPick, onDismiss, onKeyDown },
     buttonRef,
   );
-  useEffect(() => {
-    onOpenChange?.(isOpen);
-  }, [isOpen, onOpenChange]);
+  useOpenChange(isOpen, onOpenChange);
   const inputRef = useFocusFilter(isOpen, isFilterable);
   const activeId = activeIdOf(listId, active, positions);
   const activeDescendant = isOpen && !isFilterable ? buttonActiveDescendant(listId, activeId, options.length > 0) : undefined;
@@ -266,21 +307,23 @@ export function Select({ ref, value, options, size = 'md', width = 'fill', varia
         data-variant={variant}
         disabled={disabled}
         onPointerDown={focusOnMousePress}
-        onClick={toggle}
+        onClick={toggleOpen}
         onKeyDown={handleKeyDown}
         onKeyUp={preventSpaceClick}
       >
-        <SelectValue selected={options.find((option) => option.value === value)} placeholder={placeholder} display={display} showChevron={showChevron} />
+        <SelectValue selected={shownOption(options, value, selectedValues)} placeholder={placeholder} display={display} showChevron={showChevron} />
       </button>
       {isOpen && (
         <SelectList
-          {...{ listId, value, active, activeId, align, visible, positions }}
+          {...{ listId, value, selectedValues, active, activeId, align, visible, positions }}
           hasAnyOption={options.length > 0}
           anchorRef={buttonRef}
           aria={aria}
           filter={isFilterable ? { controls: filter, inputRef, all: options } : null}
           onPoint={setActive}
+          noneValue={multiple?.noneValue}
           onChoose={pick}
+          onToggle={toggleAt}
           onAnchorHidden={closeWhenAnchorHidden}
         />
       )}

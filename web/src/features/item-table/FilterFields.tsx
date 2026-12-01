@@ -1,3 +1,4 @@
+import { filterKeys, knownFilterKeys, toggleFilterKey } from '../../domain/filterKeys';
 import { useEffect, useEffectEvent, useId, useState, type ReactNode, type Ref, type SubmitEvent } from 'react';
 import { useCurrentUser } from '../../auth/CurrentUser';
 import { Button } from '../../components/Button/Button';
@@ -201,6 +202,9 @@ function PersonFilterField({ value, onChange, isToolbar, label, hasNobody = fals
   );
 }
 
+/** 「所有類型」「所有狀態」那一個選項的值。 */
+const ALL_VALUE = '';
+
 interface TypeStateFieldsProps extends ToolbarFieldProps {
   /** 類型（多於一種才有）、狀態：依序收進「更多條件」時各自可以不畫（inlineConditions.ts）。預設都畫。 */
   readonly hasType?: boolean;
@@ -216,12 +220,24 @@ export function TypeStateFields({ filters, onChange, isToolbar, hasType = true, 
   const { itemTypes } = detail.blueprint;
   const states = stateFilterChoices(detail.blueprint, filters.type);
 
+  const typeKeys = itemTypes.map((itemType) => itemType.key);
+  const stateKeys = states.options.map((option) => states.stateKeyOf(option.value) ?? option.value);
+  const chosenTypes = filterKeys(filters.type);
+  const chosenStates = filterKeys(filters.state);
+
+  // 類型與狀態都可以選好幾個（Select 的多選）：點選項是只選它（「所有…」是清空），點方框是勾上或取消。
   function changeType(type: string | null) {
     // 換了類型以後，原本選的狀態可能不在新類型的流程裡，就不要留著篩出空的結果。
-    const nextStates = filterableStates(detail.blueprint, type);
-    const state = nextStates.some((candidate) => candidate.key === filters.state) ? filters.state : null;
-    onChange({ type, state });
+    const nextStates = filterableStates(detail.blueprint, type).map((candidate) => candidate.key);
+    onChange({ type, state: knownFilterKeys(filters.state, nextStates) });
   }
+
+  function changeState(state: string | null) {
+    onChange({ type: filters.type, state });
+  }
+
+  /** 選項的值 → 狀態 key（同 key 不同名稱的狀態是兩個選項、同一個條件）。 */
+  const stateKeyOf = (value: string) => states.stateKeyOf(value) ?? value;
 
   // 「所有類型」「所有狀態」本身就是一個選擇（不篩選），是真的選項，不是 placeholder（規範 7.3）。
   // 狀態的選項前面是類別的形狀；「所有狀態」不是一個狀態，用一樣大的短線，字才對齊。類型不放小圖。
@@ -231,10 +247,29 @@ export function TypeStateFields({ filters, onChange, isToolbar, hasType = true, 
   return (
     <>
       {hasType && itemTypes.length > 1 && (
-        <SelectField {...fieldProps} label="類型" value={filters.type ?? ''} options={typeOptions} onChange={(type) => { changeType(type || null); }} />
+        <SelectField
+          {...fieldProps}
+          label="類型"
+          value=""
+          multiple={{ values: chosenTypes, noneValue: ALL_VALUE, onToggle: (key) => { changeType(toggleFilterKey(filters.type, key, typeKeys)); } }}
+          options={typeOptions}
+          onChange={(key) => { changeType(key || null); }}
+        />
       )}
       {hasState && (
-        <SelectField {...fieldProps} label="狀態" value={filters.state ?? ''} options={stateChoices} onChange={(state) => { onChange({ type: filters.type, state: states.stateKeyOf(state) ?? null }); }} />
+        <SelectField
+          {...fieldProps}
+          label="狀態"
+          value=""
+          multiple={{
+            // 同 key 不同名稱的兩個選項一起打勾。
+            values: states.options.filter((option) => chosenStates.includes(stateKeyOf(option.value))).map((option) => option.value),
+            noneValue: ALL_VALUE,
+            onToggle: (value) => { changeState(toggleFilterKey(filters.state, stateKeyOf(value), stateKeys)); },
+          }}
+          options={stateChoices}
+          onChange={(value) => { changeState(value === ALL_VALUE ? null : stateKeyOf(value)); }}
+        />
       )}
     </>
   );

@@ -1,3 +1,4 @@
+import { filterKeys, knownFilterKeys } from './filterKeys';
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { Cycle, Milestone } from '../api/planning';
 import type { Member, Priority, SavedViewLayout, SavedViewQuery } from '../api/types';
@@ -103,8 +104,8 @@ function paramsOfQuery(query: SavedViewQuery): URLSearchParams {
 
 // 藍圖之後可能改：檢視裡的類型、狀態現在沒有了就略過，不要套用出一張空的表。
 function knownFilters(filters: ItemFilters, blueprint: ProjectBlueprint): ItemFilters {
-  const type = blueprint.itemTypes.some((itemType) => itemType.key === filters.type) ? filters.type : null;
-  const state = filterableStates(blueprint, type).some((candidate) => candidate.key === filters.state) ? filters.state : null;
+  const type = knownFilterKeys(filters.type, blueprint.itemTypes.map((itemType) => itemType.key));
+  const state = knownFilterKeys(filters.state, filterableStates(blueprint, type).map((candidate) => candidate.key));
   return { ...filters, type, state, fields: knownFieldFilters(filters.fields, blueprint) };
 }
 
@@ -179,7 +180,7 @@ function priorityName(priority: Priority): string {
 function stateName(query: SavedViewQuery, blueprint: ProjectBlueprint): string | null {
   if (query.state === null) return null;
   const states = filterableStates(blueprint, query.type);
-  return states.find((state) => state.key === query.state)?.name ?? query.state;
+  return filterKeys(query.state).map((key) => states.find((state) => state.key === key)?.name ?? key).join('、');
 }
 
 // 目前的週期寫「目前的週期」（檢視存的是 current，不是哪一個週期）；其他寫名稱，刪掉的寫「已刪除的週期」。
@@ -229,7 +230,7 @@ export function defaultViewName(layout: SavedViewLayout, query: SavedViewQuery, 
   const due = parseDueFilter(query.due);
   const priority = parsePriority(query.priority);
   const parts = [
-    query.type === null ? null : itemTypeName(context.blueprint, query.type),
+    query.type === null ? null : filterKeys(query.type).map((key) => itemTypeName(context.blueprint, key)).join('、'),
     stateName(query, context.blueprint),
     query.assignee === null ? null : assigneeName(query.assignee, context),
     query.createdBy === null ? null : createdByName(query.createdBy, context),

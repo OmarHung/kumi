@@ -37,13 +37,45 @@ interface SelectEntryProps {
   readonly isActive: boolean;
   readonly onPoint: () => void;
   readonly onChoose: () => void;
+  /** 多選時能勾的選項才有：右邊畫方框，點它是勾上或取消。 */
+  readonly onToggle?: () => void;
 }
 
-function SelectEntry({ option, groupLabel, id, isSelected, isActive, onPoint, onChoose }: SelectEntryProps) {
-  const reason = option.disabledReason;
-  const describedBy = [reason === undefined ? null : `${id}-reason`, option.description === undefined ? null : `${id}-description`]
+/** 選項的說明：不能選的原因與輔助文字（有的才連過去）。 */
+function entryDescribedBy(option: SelectOption, id: string): string {
+  return [option.disabledReason === undefined ? null : `${id}-reason`, option.description === undefined ? null : `${id}-description`]
     .filter((entry) => entry !== null)
     .join(' ');
+}
+
+/**
+ * 選項右邊的記號：單選（與多選裡不能勾的那一個）是選到時的勾；多選是方框。
+ * 方框不是另一個控制項（選項裡不能再有可以操作的元素）：它是這個選項的「勾上／取消」點擊區，鍵盤用空白鍵或 Ctrl／⌘＋Enter。
+ */
+function EntryMark({ isSelected, onToggle }: Pick<SelectEntryProps, 'isSelected' | 'onToggle'>) {
+  if (onToggle === undefined) {
+    return <span className={styles.check}>{isSelected && <Icon name="check" />}</span>;
+  }
+  return (
+    <span
+      className={styles.toggle}
+      data-toggle
+      aria-hidden="true"
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+    >
+      <span className={styles.toggleBox} data-checked={isSelected || undefined}>
+        {isSelected && <Icon name="check" />}
+      </span>
+    </span>
+  );
+}
+
+function SelectEntry({ option, groupLabel, id, isSelected, isActive, onPoint, onChoose, onToggle }: SelectEntryProps) {
+  const reason = option.disabledReason;
+  const describedBy = entryDescribedBy(option, id);
   return (
     <>
       {groupLabel !== undefined && (
@@ -63,7 +95,11 @@ function SelectEntry({ option, groupLabel, id, isSelected, isActive, onPoint, on
       aria-labelledby={`${id}-name`}
       aria-describedby={describedBy === '' ? undefined : describedBy}
       onPointerMove={onPoint}
-      onClick={onChoose}
+      onClick={(event) => {
+        // 多選：Ctrl／⌘＋點是勾上或取消，和點方框一樣。
+        if (onToggle !== undefined && (event.metaKey || event.ctrlKey)) onToggle();
+        else onChoose();
+      }}
     >
       {option.leading !== undefined && (
         <span className={styles.optionLeading} aria-hidden="true">
@@ -83,7 +119,7 @@ function SelectEntry({ option, groupLabel, id, isSelected, isActive, onPoint, on
           </span>
         )}
       </span>
-      <span className={styles.check}>{isSelected && <Icon name="check" />}</span>
+      <EntryMark isSelected={isSelected} onToggle={onToggle} />
       </li>
     </>
   );
@@ -167,6 +203,12 @@ export interface SelectListProps {
   /** 有沒有任何選項（沒篩選前）：說明寫「沒有可以選的」還是「沒有符合的選項」。 */
   readonly hasAnyOption: boolean;
   readonly value: string;
+  /** 多選時選到的值（給了就是多選）：每一個都打勾，清單標 aria-multiselectable。 */
+  readonly selectedValues?: readonly string[];
+  /** 多選時「不篩選」那一個選項的值：它沒有方框。 */
+  readonly noneValue?: string;
+  /** 多選：勾或取消第幾個（清單留著）。 */
+  readonly onToggle: (index: number) => void;
   readonly active: number;
   /** 反白的選項的 id（沒有反白是 undefined）。 */
   readonly activeId: string | undefined;
@@ -201,7 +243,7 @@ function useRevealActive(activeId: string | undefined, count: number, query: str
  * 有篩選框時，結果數在停下來之後用 aria-live="polite" 的區域唸（不用 role="status"：頁面上的 status 是全域的那一個）。
  */
 export function SelectList(props: SelectListProps) {
-  const { listId, visible: options, positions, hasAnyOption, value, active, activeId, align, anchorRef, aria, filter, onPoint, onChoose, onAnchorHidden } = props;
+  const { listId, visible: options, positions, hasAnyOption, value, selectedValues, noneValue, onToggle, active, activeId, align, anchorRef, aria, filter, onPoint, onChoose, onAnchorHidden } = props;
   const query = filter?.controls.query ?? '';
   const { listRef, reveal } = useRevealActive(activeId, options.length, query);
   const settled = useSettledQuery(query);
@@ -210,14 +252,14 @@ export function SelectList(props: SelectListProps) {
     <Floating anchorRef={anchorRef} align={align} matchAnchorWidth keepsAnchorFocus onAnchorHidden={onAnchorHidden} onPositioned={reveal} className={styles.surface}>
       <div className={styles.body}>
         {filter !== null && <SelectFilter listId={listId} activeId={activeId} aria={aria} inputRef={filter.inputRef} controls={filter.controls} />}
-        <ul ref={listRef} id={listId} role="listbox" aria-label={aria['aria-label']} aria-labelledby={aria['aria-labelledby']} className={styles.list}>
+        <ul ref={listRef} id={listId} role="listbox" aria-multiselectable={selectedValues !== undefined || undefined} aria-label={aria['aria-label']} aria-labelledby={aria['aria-labelledby']} className={styles.list}>
           {options.map((option, index) => (
             <SelectEntry
               key={option.value}
               option={option}
               groupLabel={groupLabels[index]}
               id={optionId(listId, positions[index] ?? index)}
-              isSelected={option.value === value}
+              isSelected={selectedValues === undefined ? option.value === value : selectedValues.includes(option.value)}
               isActive={index === active}
               onPoint={() => {
                 if (index !== active) onPoint(index);
@@ -225,6 +267,13 @@ export function SelectList(props: SelectListProps) {
               onChoose={() => {
                 onChoose(index);
               }}
+              onToggle={
+                selectedValues === undefined || option.value === noneValue
+                  ? undefined
+                  : () => {
+                      onToggle(index);
+                    }
+              }
             />
           ))}
           {options.length === 0 && (
@@ -233,6 +282,7 @@ export function SelectList(props: SelectListProps) {
             </li>
           )}
         </ul>
+        {selectedValues !== undefined && <p className={styles.multiHint}>點方框可以選好幾個（鍵盤：Ctrl 或 ⌘＋Enter）</p>}
         {filter !== null && (
           <p aria-live="polite" className="visually-hidden">
             {filterStatus(filter.all, settled)}

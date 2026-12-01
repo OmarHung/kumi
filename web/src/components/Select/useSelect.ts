@@ -11,6 +11,8 @@ const TYPEAHEAD_RESET_MS = 500;
 export interface UseSelectArgs {
   readonly options: readonly SelectOption[];
   readonly value: string;
+  /** 多選時才有：勾或取消一個值（清單留著）。回傳 false 的值不能勾（「不篩選」那一個），照一般的選擇處理。 */
+  readonly toggle: ((value: string) => boolean) | undefined;
   readonly isOpenInitially: boolean;
   /** 停用（disabled 或 aria-disabled）時打不開。 */
   readonly canOpen: boolean;
@@ -122,8 +124,27 @@ function pickOption(args: UseSelectArgs, open: OpenControls, index: number) {
   if (option === undefined || option.disabledReason !== undefined) return;
   open.closeAfterPick();
   if (args.isBusy) return;
-  if (option.value !== args.value) args.onChange(option.value);
+  // 多選時「只選這一個」每次都要送：目前選了好幾個，點其中一個是收成只剩它。
+  if (option.value !== args.value || args.toggle !== undefined) args.onChange(option.value);
   args.onPick?.(option.value);
+}
+
+/** 多選：勾或取消第幾個，清單留著可以接著勾。不能勾的（不能選的、「不篩選」那一個）照一般的選擇處理。 */
+function toggleOption(args: UseSelectArgs, open: OpenControls, index: number) {
+  const option = args.options[index];
+  if (option === undefined || option.disabledReason !== undefined) return;
+  if (args.toggle === undefined) {
+    pickOption(args, open, index);
+    return;
+  }
+  if (args.isBusy) return;
+  if (!args.toggle(option.value)) pickOption(args, open, index);
+}
+
+/** 多選時勾選的按鍵：Ctrl＋Enter（Mac 是 ⌘＋Enter）；沒有篩選框時空白鍵也是。 */
+function isToggleKey(event: KeyboardEvent<HTMLElement>, args: UseSelectArgs, allowsSpace: boolean): boolean {
+  if (args.toggle === undefined) return false;
+  return (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) || (allowsSpace && event.key === ' ');
 }
 
 interface ClosedKeys {
@@ -166,6 +187,11 @@ function handleOpenKey(event: KeyboardEvent<HTMLButtonElement>, args: UseSelectA
     open.dismiss('tab');
     return true;
   }
+  if (isToggleKey(event, args, !isTyping)) {
+    event.preventDefault();
+    toggleOption(args, open, open.active);
+    return true;
+  }
   if (event.key === 'Enter' || (event.key === ' ' && !isTyping)) {
     event.preventDefault();
     pickOption(args, open, open.active);
@@ -193,6 +219,9 @@ function handleFilterKey(event: KeyboardEvent<HTMLElement>, args: UseSelectArgs,
     open.dismiss('escape');
   } else if (event.key === 'Tab') {
     open.dismiss('tab');
+  } else if (isToggleKey(event, args, false)) {
+    event.preventDefault();
+    toggleOption(args, open, open.active);
   } else if (event.key === 'Enter') {
     event.preventDefault();
     pickOption(args, open, open.active);
@@ -325,6 +354,10 @@ export function useSelect(args: UseSelectArgs, buttonRef: RefObject<HTMLButtonEl
     },
     pick: (index: number) => {
       pickOption(shown, open, index);
+    },
+    /** 多選：勾或取消看得到的第幾個。 */
+    toggleAt: (index: number) => {
+      toggleOption(shown, open, index);
     },
     setActive: open.setActive,
   };

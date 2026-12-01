@@ -1,3 +1,4 @@
+import { filterKeys } from '../../domain/filterKeys';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SetStateAction, type SubmitEvent } from 'react';
 import { queryKeys } from '../../api/queryKeys';
@@ -38,7 +39,9 @@ export function useQuickAddState(detail: ProjectDetail, filters: ItemFilters, st
     setFollowedType(filters.type);
     // 清掉篩選、或網址上是不認得的類型時不動：使用者正在用的類型照舊。
     const next = defaultItemType(detail, filters.type);
-    if (next === filters.type && next !== draft.type) {
+    // 篩了好幾種類型時：目前的類型在裡面就照舊，不在才換成其中第一種。
+    const wanted = filterKeys(filters.type);
+    if (wanted.includes(next) && !wanted.includes(draft.type)) {
       setDraft({ ...draft, type: next, parentKey: '' });
     }
   }

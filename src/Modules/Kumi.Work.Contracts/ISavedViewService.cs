@@ -104,4 +104,7 @@ public static class SavedViewRules
 
     /// <summary>一個人的「我的工作」最多幾個檢視。</summary>
     public const int MaxMyWork = 50;
+
+    /// <summary>專案的檢視裡，類型或狀態的條件一次最多選幾個（逗號隔開）。</summary>
+    public const int MaxKeysPerCondition = 50;
 }

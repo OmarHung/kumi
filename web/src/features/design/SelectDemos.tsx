@@ -73,6 +73,29 @@ function DemoSelectField({ initial, ...props }: DemoSelectFieldProps) {
   return <SelectField {...props} value={value} onChange={setValue} />;
 }
 
+/** 展示用的多選：點選項是只選它（「所有類型」是清空），點方框是勾上或取消。 */
+function DemoMultiSelectField() {
+  const [chosen, setChosen] = useState<readonly string[]>(['task']);
+  return (
+    <SelectField
+      label="類型（多選）"
+      hint="點選項是只選這一個；點右邊的方框（或 Ctrl／⌘＋點、空白鍵、Ctrl／⌘＋Enter）可以選好幾個。"
+      value=""
+      multiple={{
+        values: chosen,
+        noneValue: '',
+        onToggle: (value) => {
+          setChosen((current) => (current.includes(value) ? current.filter((key) => key !== value) : [...current, value]));
+        },
+      }}
+      options={[{ value: '', label: '所有類型' }, ...TYPES]}
+      onChange={(value) => {
+        setChosen(value === '' ? [] : [value]);
+      }}
+    />
+  );
+}
+
 /** 格子裡的狀態：按鈕上是格子平常的樣子（狀態標籤，display），和真的表格一樣沒有箭頭。 */
 function DemoCellState() {
   const [value, setValue] = useState('doing');
@@ -99,6 +122,7 @@ export function SelectDemos() {
         <DemoSelectField label="流程" error="先選一個流程。" initial="" placeholder="選擇流程" options={WORKFLOWS} />
         <DemoSelectField label="上層項目" hint="選項很多（10 個以上）：最上面有篩選框，打字就篩選；清單最高 18rem，在清單裡捲動。" initial="AGY-12" options={MANY} />
         <DemoSelectField label="幣別" hint="停用：整顆變淡、打不開。" initial="TWD" disabled options={[{ value: 'TWD', label: 'TWD' }]} />
+        <DemoMultiSelectField />
       </Demo>
       <Demo name="Select size=sm（工具列）">
         <div className={styles.selectRow}>

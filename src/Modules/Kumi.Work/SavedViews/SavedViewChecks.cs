@@ -49,8 +49,8 @@ internal static partial class SavedViewChecks
             {
                 NameProblem(name),
                 Enum.IsDefined(draft.Layout) ? null : Problem(LayoutPath, "版面要是表格、看板、行事曆或時間軸。"),
-                KeyProblem("type", query.Type, "類型"),
-                KeyProblem("state", query.State, "狀態"),
+                KeysProblem("type", query.Type, "類型"),
+                KeysProblem("state", query.State, "狀態"),
                 AssigneeProblem(query.Assignee),
                 CreatedByProblem(query.CreatedBy),
                 SearchProblem(query.Search),
@@ -104,6 +104,26 @@ internal static partial class SavedViewChecks
         value is null || KeyPattern().IsMatch(value)
             ? null
             : Problem($"{QueryPath}.{field}", $"{label}要是藍圖的 key：小寫字母開頭，只有小寫字母、數字與底線，2 到 40 個字元。");
+
+    // 專案的檢視：類型與狀態可以選好幾個，逗號隔開（和網址同一種寫法）。只選一個時就是以前的寫法。
+    // 「我的工作」的檢視照舊只收一個（KeyProblem）。
+    private static FailureDetail? KeysProblem(string field, string? value, string label)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        var keys = value.Split(',');
+        var isValid = keys.Length <= SavedViewRules.MaxKeysPerCondition
+            && keys.All(key => KeyPattern().IsMatch(key))
+            && keys.Distinct(StringComparer.Ordinal).Count() == keys.Length;
+        return isValid
+            ? null
+            : Problem(
+                $"{QueryPath}.{field}",
+                $"{label}要是藍圖的 key（小寫字母開頭，只有小寫字母、數字與底線，2 到 40 個字元）；好幾個用逗號隔開、不重複，最多 {SavedViewRules.MaxKeysPerCondition} 個。");
+    }
 
     private static FailureDetail? AssigneeProblem(string? value) =>
         value is null or Me or Unassigned || Guid.TryParseExact(value, "D", out _)

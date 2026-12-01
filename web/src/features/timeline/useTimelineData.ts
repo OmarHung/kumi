@@ -1,3 +1,4 @@
+import { filterKeys } from '../../domain/filterKeys';
 import { useEffect } from 'react';
 import type { CalendarDate, Item, ItemQuery } from '../../api/types';
 import type { WeekStart } from '../../lib/weekStart';
@@ -19,8 +20,8 @@ export const TIMELINE_ITEM_LIMIT = 1000;
 function filterQuery(filters: DateViewFilters, todayDate: CalendarDate, weekStart: WeekStart, cycles: readonly Cycle[]): ItemQuery {
   const due = filters.due === 'none' ? {} : dueQuery(filters.due, todayDate, weekStart);
   return {
-    ...(filters.type !== null && { type: [filters.type] }),
-    ...(filters.state !== null && { state: [filters.state] }),
+    ...(filters.type !== null && { type: filterKeys(filters.type) }),
+    ...(filters.state !== null && { state: filterKeys(filters.state) }),
     ...(filters.assignee !== null && { assignee: filters.assignee }),
     ...(filters.createdBy !== null && { createdBy: filters.createdBy }),
     ...(filters.priority !== null && { priority: [filters.priority] }),

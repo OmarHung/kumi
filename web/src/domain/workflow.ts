@@ -1,3 +1,4 @@
+import { filterKeys } from './filterKeys';
 import type {
   ItemTypeDefinition,
   ProjectBlueprint,
@@ -38,10 +39,10 @@ export function filterableStates(
   blueprint: ProjectBlueprint,
   typeKey: string | null,
 ): readonly WorkflowState[] {
-  if (typeKey !== null) {
-    return workflowForType(blueprint, typeKey)?.states ?? [];
-  }
-  const all = blueprint.workflows.flatMap((workflow) => workflow.states);
+  // 類型可以選好幾個（逗號隔開，domain/filterKeys.ts）：它們的流程的聯集。
+  const types = filterKeys(typeKey);
+  const workflows = types.length === 0 ? blueprint.workflows : types.flatMap((key) => workflowForType(blueprint, key) ?? []);
+  const all = workflows.flatMap((workflow) => workflow.states);
   return all.filter((state, index) => all.findIndex((other) => other.key === state.key) === index);
 }
 

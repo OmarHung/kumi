@@ -3,6 +3,7 @@ import type { ItemSort, ProjectRoleKey, SavedViewQuery } from '../api/types';
 import { parseBoardGroup, STATE_GROUP, type BoardGroup } from './boardGroup';
 import { OPEN_CATEGORIES } from './dueFilter';
 import { fieldSort, isSortableField, NO_FIELD_FILTERS } from './fieldFilters';
+import { joinFilterKeys } from './filterKeys';
 import { EMPTY_FILTERS, SORT_FIELDS } from './itemFilters';
 import { queryFromBoardFilters, queryFromTableFilters, type ViewState } from './savedViews';
 import { boardWorkflows, filterableStates, workflowTypes } from './workflow';
@@ -28,11 +29,12 @@ function isVisibleTo(view: ViewDefinition, role: ProjectRoleKey | null): boolean
   return view.visibleTo === undefined || role === null || view.visibleTo.includes(role);
 }
 
-/** 沒限制類型（沒寫，或列了全部）是 null；一個類型是它的 key；好幾個表達不出來。 */
-function typeOf(filter: ViewFilter, blueprint: ProjectBlueprint): string | null | undefined {
-  const wanted = [...new Set(filter.itemTypes ?? [])];
-  if (wanted.length === 0 || blueprint.itemTypes.every((itemType) => wanted.includes(itemType.key))) return null;
-  return wanted.length === 1 ? wanted[0] : undefined;
+/** 沒限制類型（沒寫，或列了全部）是 null；不然是那幾個類型（照藍圖的順序，和篩選列勾出來的寫法一樣）。 */
+function typeOf(filter: ViewFilter, blueprint: ProjectBlueprint): string | null {
+  const wanted = filter.itemTypes ?? [];
+  const known = blueprint.itemTypes.map((itemType) => itemType.key);
+  if (wanted.length === 0 || known.every((key) => wanted.includes(key))) return null;
+  return joinFilterKeys(known.filter((key) => wanted.includes(key)));
 }
 
 interface StateCondition {
@@ -43,8 +45,8 @@ interface StateCondition {
 const NO_STATE_CONDITION: StateCondition = { state: null, open: false };
 
 /**
- * 狀態與狀態類別的條件，算成「留下哪些狀態」再找畫面上有的說法：全部（沒有條件）、一個狀態、還沒結束的。
- * 其他的組合（好幾個狀態）畫面上沒有，回 undefined。
+ * 狀態與狀態類別的條件，算成「留下哪些狀態」再找畫面上有的說法：全部（沒有條件）、還沒結束的、不然就是那幾個狀態。
+ * 一個狀態都不留（藍圖寫的條件對不到任何狀態）回 undefined。
  */
 function stateConditionOf(filter: ViewFilter, blueprint: ProjectBlueprint, type: string | null): StateCondition | undefined {
   const states = filter.states ?? [];
@@ -55,10 +57,10 @@ function stateConditionOf(filter: ViewFilter, blueprint: ProjectBlueprint, type:
     (state) => (states.length === 0 || states.includes(state.key)) && (categories.length === 0 || categories.includes(state.category)),
   );
   if (kept.length === candidates.length) return NO_STATE_CONDITION;
-  if (kept.length === 1) return { state: kept[0]?.key ?? null, open: false };
+  if (kept.length === 0) return undefined;
   const open = candidates.filter((state) => OPEN_CATEGORIES.includes(state.category));
-  const isOpenSet = kept.length > 0 && kept.length === open.length && kept.every((state) => open.includes(state));
-  return isOpenSet ? { state: null, open: true } : undefined;
+  const isOpenSet = kept.length > 1 && kept.length === open.length && kept.every((state) => open.includes(state));
+  return isOpenSet ? { state: null, open: true } : { state: joinFilterKeys(kept.map((state) => state.key)), open: false };
 }
 
 /** 只用第一個排序（畫面一次排一欄）；那一欄不能排序時不排，不改用後面的（順序的意思會變）。 */
@@ -80,7 +82,6 @@ function groupOf(groupBy: string | undefined): BoardGroup {
 function tableQuery(view: ViewDefinition, blueprint: ProjectBlueprint): SavedViewQuery | null {
   const filter = view.filter ?? {};
   const type = typeOf(filter, blueprint);
-  if (type === undefined) return null;
   const condition = stateConditionOf(filter, blueprint, type);
   if (condition === undefined) return null;
   return queryFromTableFilters({
@@ -93,7 +94,7 @@ function tableQuery(view: ViewDefinition, blueprint: ProjectBlueprint): SavedVie
   });
 }
 
-/** 看板一次看一個流程、依狀態分欄：類型只能是全部或預設流程的那幾個，狀態不能有條件。 */
+/** 看板一次看一個流程、依狀態分欄，沒有類型與狀態的條件：類型只能是全部或預設流程的那幾個，狀態不能有條件。 */
 function boardQuery(view: ViewDefinition, blueprint: ProjectBlueprint): SavedViewQuery | null {
   const filter = view.filter ?? {};
   const wanted = [...new Set(filter.itemTypes ?? [])];
@@ -119,7 +120,8 @@ function boardQuery(view: ViewDefinition, blueprint: ProjectBlueprint): SavedVie
 
 /**
  * 這個角色在專案頁看得到的藍圖檢視，照藍圖的順序。
- * 篩選條件畫面上表達不出來的檢視（只列一部分類型、好幾個狀態）不列：套用出來的項目和藍圖寫的不一樣，比沒有這個檢視更糟。
+ * 篩選條件畫面上表達不出來的檢視（看板篩狀態、篩不是預設流程的類型；條件對不到任何狀態）不列：
+ * 套用出來的項目和藍圖寫的不一樣，比沒有這個檢視更糟。
  * 欄位的顯示（columns）不套用：顯示哪些欄是每個人記在瀏覽器的設定，不屬於檢視。
  */
 export function blueprintViewPresets(blueprint: ProjectBlueprint, role: ProjectRoleKey | null): readonly BlueprintViewPreset[] {

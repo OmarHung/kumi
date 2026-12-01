@@ -1,3 +1,4 @@
+import { filterKeys, matchesFilterKeys } from '../../domain/filterKeys';
 import type { ProjectBlueprint } from '../../api/blueprint';
 import type { Cycle, Milestone } from '../../api/planning';
 import type { CalendarDate, FieldValue, Item, Member, Priority, ProjectDetail } from '../../api/types';
@@ -19,7 +20,9 @@ import { FIELD_NONE, type FieldFilters } from '../../domain/fieldFilters';
 /** 篩選只選了一種類型、而且是這個專案有的類型時，預設是它；否則是第一個類型（專案還沒有類型時是空字串）。 */
 export function defaultItemType(detail: ProjectDetail, filterType: string | null): string {
   const { itemTypes } = detail.blueprint;
-  const filtered = itemTypes.find((itemType) => itemType.key === filterType);
+  // 篩了好幾種類型時用其中第一種（照藍圖的順序）：新增出來的項目才會在這份清單裡。
+  const wanted = filterKeys(filterType);
+  const filtered = itemTypes.find((itemType) => wanted.includes(itemType.key));
   return (filtered ?? itemTypes[0])?.key ?? '';
 }
 
@@ -48,8 +51,8 @@ export function matchesTableFilters(
 ): boolean {
   const { assignee, createdBy, due, priority, cycle, milestone, fields, q } = filters;
   return (
-    (filters.type === null || item.type === filters.type) &&
-    (filters.state === null || item.state === filters.state) &&
+    matchesFilterKeys(filters.type, item.type) &&
+    matchesFilterKeys(filters.state, item.state) &&
     // 新增的項目是剛更新的，不會落在「停滯」裡：新增之後的訊息會說它不在這份清單。
     (!(filters.open || filters.stale) || OPEN_CATEGORIES.includes(item.stateCategory)) &&
     (!filters.stale || Date.parse(item.updatedAt) < Date.parse(staleCutoff(now))) &&

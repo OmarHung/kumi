@@ -100,11 +100,22 @@ describe('藍圖的檢視換成專案頁的檢視', () => {
     expect(params).toBe('type=requirement&open=1');
   });
 
-  it('條件表達不出來的檢視不列出來：只列一部分類型、好幾個狀態', () => {
+  it('好幾個類型、好幾個狀態照藍圖的順序用逗號接起來', () => {
+    // Arrange
+    const types: ViewDefinition = { key: 'a', name: '兩種類型', type: 'table', filter: { itemTypes: ['change_request', 'requirement'] } };
+    const states: ViewDefinition = { key: 'b', name: '兩個狀態', type: 'table', filter: { itemTypes: ['requirement'], states: ['developing', 'confirming'] } };
+
+    // Act
+    const params = [paramsOf(types), paramsOf(states)];
+
+    // Assert
+    expect(params).toEqual(['type=requirement,change_request', 'type=requirement&state=confirming,developing']);
+  });
+
+  it('條件對不到任何狀態的檢視不列出來', () => {
     // Arrange
     const blueprint = blueprintWith([
-      { key: 'some_types', name: '兩種類型', type: 'table', filter: { itemTypes: ['requirement', 'change_request'] } },
-      { key: 'some_states', name: '兩個狀態', type: 'table', filter: { itemTypes: ['requirement'], states: ['confirming', 'developing'] } },
+      { key: 'none', name: '對不到', type: 'table', filter: { itemTypes: ['task'], states: ['developing'] } },
       { key: 'ok', name: '需求', type: 'table', filter: { itemTypes: ['requirement'] } },
     ]);
 

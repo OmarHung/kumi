@@ -292,6 +292,53 @@
   color: inherit;
 }
 
+/*
+ * 多選的方框（規範 7.3）：在選項右邊、原本打勾的位置。點擊區比方框大（撐滿這一列的高度、左右各多一格），
+ * 手指點得到；點它是勾上或取消，點選項其他地方是只選這一個。
+ */
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) 0;
+  padding: 0 var(--space-2);
+}
+
+.toggleBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 1px solid currentColor;
+  /* 和勾選框同一個圓角（global.css 的 --checkbox-radius）：16px 的方框用 --radius-sm 太圓、像一顆圓點。 */
+  border-radius: calc(var(--radius-sm) - 2px);
+}
+
+/* 勾上的方框是實心的：反白的那一列底色已經是強調色，方框跟著字色（白底、強調色的勾）。 */
+.toggleBox[data-checked='true'] {
+  border-color: var(--color-accent-solid);
+  background: var(--color-accent-solid);
+  color: var(--color-accent-contrast);
+}
+
+.option[data-active='true'] .toggleBox[data-checked='true'] {
+  border-color: var(--color-accent-contrast);
+  background: var(--color-accent-contrast);
+  color: var(--color-accent-solid);
+}
+
+/* 多選的說明：清單最下面一行小字，第一次看到方框的人知道它能做什麼。 */
+.multiHint {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 /* 沒有選項、篩選之後沒有符合的：清單裡一列不能選的說明（role="option"、aria-disabled）。 */
 .empty {
   padding: var(--space-1) var(--space-2);
