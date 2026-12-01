@@ -282,8 +282,8 @@ describe('設定的草稿：欄位', () => {
 
     // Act & Assert
     const draft = draftFromBlueprint(withViews);
-    expect(fieldReferences(withViews, draft, 'client_signoff_date')).toEqual(['轉換的必填欄位', '檢視「需求清單」']);
-    expect(fieldReferences(withViews, draft, 'impact')).toEqual([]);
+    expect(fieldReferences(draft, 'client_signoff_date')).toEqual(['轉換的必填欄位', '檢視「需求清單」']);
+    expect(fieldReferences(draft, 'impact')).toEqual([]);
   });
 
   it('檢視篩選的狀態被刪除時換成搬移的目標（去重），還在別的流程裡的留著', () => {

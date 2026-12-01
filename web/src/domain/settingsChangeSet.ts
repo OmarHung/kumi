@@ -223,9 +223,17 @@ function buildBlueprint(base: ProjectBlueprint, draft: SettingsDraft, removed: R
     buildWorkflow(workflow, draft.workflows.find((candidate) => candidate.key === workflow.key), removed),
   );
   const remainingStates = new Set(workflows.flatMap((workflow) => workflow.states.map((state) => state.key)));
-  const views = base.views?.map((view) =>
-    pruneViewTypes(pruneViewRoles(pruneViewStates(pruneViewFields(view, removed.fields), remainingStates, draft), removed.roles), removed.types),
-  );
+  // 檢視照草稿（設定頁改得了）；被刪除的欄位、狀態、角色、類型在檢視裡的引用在這裡拿掉。名稱前後的空白去掉。
+  // 藍圖原本沒有 views、草稿裡也沒有時整個不送，和 API 回的形狀一樣。
+  const views =
+    base.views === undefined && draft.views.length === 0
+      ? undefined
+      : draft.views.map((view) =>
+          pruneViewTypes(
+            pruneViewRoles(pruneViewStates(pruneViewFields(view.name === view.name.trim() ? view : { ...view, name: view.name.trim() }, removed.fields), remainingStates, draft), removed.roles),
+            removed.types,
+          ),
+        );
   const roles = buildRoles(base, draft);
   return {
     ...base,
@@ -288,11 +296,11 @@ export function buildChangeSet(
 }
 
 /** 刪除這個欄位時，除了類型之外還會一起拿掉的引用，給設定頁說明用：「轉換的必填欄位」「檢視「需求清單」」。 */
-export function fieldReferences(base: ProjectBlueprint, draft: SettingsDraft, fieldKey: string): readonly string[] {
+export function fieldReferences(draft: SettingsDraft, fieldKey: string): readonly string[] {
   const inTransitions = draft.workflows.some((workflow) =>
     (visibleTransitions(workflow) ?? []).some((transition) => transition.requireFields?.includes(fieldKey)),
   );
-  const views = (base.views ?? []).filter(
+  const views = draft.views.filter(
     (view) =>
       view.groupBy === fieldKey ||
       (view.columns ?? []).includes(fieldKey) ||

@@ -20,7 +20,7 @@ describe('每個區塊還沒送出的修改', () => {
     const counts = sectionChangeCounts(base, draftFromBlueprint(base));
 
     // Assert
-    expect(counts).toEqual({ workflows: 0, types: 0, fields: 0, roles: 0 });
+    expect(counts).toEqual({ workflows: 0, types: 0, fields: 0, views: 0, roles: 0 });
   });
 
   it('狀態與轉換算在流程，類型、欄位、角色各算各的；加起來就是送出列的項數', () => {
@@ -39,8 +39,8 @@ describe('每個區塊還沒送出的修改', () => {
     const counts = sectionChangeCounts(base, draft);
 
     // Assert
-    expect(counts).toEqual({ workflows: 3, types: 1, fields: 2, roles: 1 });
-    expect(counts.workflows + counts.types + counts.fields + counts.roles).toBe(pendingChangeCount(base, draft));
+    expect(counts).toEqual({ workflows: 3, types: 1, fields: 2, views: 0, roles: 1 });
+    expect(counts.workflows + counts.types + counts.fields + counts.views + counts.roles).toBe(pendingChangeCount(base, draft));
   });
 });
 
@@ -69,7 +69,7 @@ describe('問題落在哪個區塊', () => {
     ];
 
     // Act & Assert
-    expect(sectionIssueCounts(issues)).toEqual({ workflows: 2, types: 0, fields: 1, roles: 0 });
+    expect(sectionIssueCounts(issues)).toEqual({ workflows: 2, types: 0, fields: 1, views: 0, roles: 0 });
   });
 
   it('說明裡的分布：照分頁的順序，再接摘要與其他問題；是 0 的不說', () => {

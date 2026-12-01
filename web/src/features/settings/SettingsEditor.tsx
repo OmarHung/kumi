@@ -20,6 +20,7 @@ import { AppliedNotice, OutdatedNotice, PendingNotice } from './SettingsNotices'
 import { ElsewhereIssues, SettingsTabs, type SectionTallies } from './SettingsSectionNav';
 import { SECTION_LABELS, sectionChangeCounts, sectionHeadingId, sectionIssueCounts } from './settingsSections';
 import { StatesSection } from './StatesSection';
+import { ViewsSection } from './ViewsSection';
 import { SubmitBar } from './SubmitBar';
 import { useSettingsForm } from './useSettingsForm';
 import styles from './Settings.module.css';
@@ -79,6 +80,8 @@ function SectionContent({ section }: { readonly section: SettingsSection }) {
       return <ItemTypesSection />;
     case 'fields':
       return <FieldsSection />;
+    case 'views':
+      return <ViewsSection />;
     case 'roles':
       return <RolesSection />;
   }

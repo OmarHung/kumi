@@ -1,0 +1,79 @@
+import type { ViewDefinition } from '../../api/blueprint';
+import { isSortableField } from '../../domain/fieldFilters';
+import { STATE_CATEGORY_LABELS } from '../../domain/labels';
+import type { SettingsDraft } from '../../domain/settingsDraft';
+import { displayName } from '../../domain/settingsNames';
+import { assignableRoles } from '../../domain/settingsRoles';
+import { STATE_CATEGORY_ORDER } from '../../domain/settingsViews';
+import type { SelectOption } from '../../components/Select/Select';
+import type { ChecklistOption } from './Checklist';
+
+/** 檢視那一列的下拉與勾選的選項，都從草稿算：剛新增、還沒送出的類型、欄位、角色也選得到。 */
+
+export const LAYOUT_OPTIONS: readonly SelectOption[] = [
+  { value: 'table', label: '表格' },
+  { value: 'board', label: '看板' },
+];
+
+export const NO_SORT = '';
+
+/** 專案頁的表格能排序的核心欄位（domain/itemFilters.ts 的 SORT_FIELDS 裡藍圖也認得的那幾個）。 */
+const CORE_SORT_FIELDS: readonly SelectOption[] = [
+  { value: 'title', label: '標題' },
+  { value: 'state', label: '狀態' },
+  { value: 'priority', label: '優先度' },
+  { value: 'start_date', label: '開始日' },
+  { value: 'due_date', label: '到期日' },
+  { value: 'estimate', label: '估計' },
+];
+
+/** 目前的值不在選項裡（藍圖檔寫的、專案頁用不到的）時補一個，下拉才不會是空的；名稱就是那個 key。 */
+function withCurrent(options: readonly SelectOption[], current: string | undefined): readonly SelectOption[] {
+  return current === undefined || options.some((option) => option.value === current) ? options : [...options, { value: current, label: current }];
+}
+
+export function sortFieldOptions(draft: SettingsDraft, view: ViewDefinition): readonly SelectOption[] {
+  const custom = draft.fields.filter(isSortableField).map((field) => ({ value: field.key, label: displayName(field) }));
+  return withCurrent([{ value: NO_SORT, label: '不排序' }, ...CORE_SORT_FIELDS, ...custom], view.sort?.[0]?.field);
+}
+
+export const DIRECTION_OPTIONS: readonly SelectOption[] = [
+  { value: 'asc', label: '遞增' },
+  { value: 'desc', label: '遞減' },
+];
+
+export const STATE_GROUP_VALUE = 'state';
+
+/** 看板可以依什麼分欄：狀態、負責人、單選欄位（專案頁的看板有的那幾種）。 */
+export function groupOptions(draft: SettingsDraft, view: ViewDefinition): readonly SelectOption[] {
+  const fields = draft.fields.filter((field) => field.type === 'single_select').map((field) => ({ value: field.key, label: displayName(field) }));
+  return withCurrent([{ value: STATE_GROUP_VALUE, label: '狀態' }, { value: 'assignee', label: '負責人' }, ...fields], view.groupBy);
+}
+
+export const ANY_ASSIGNEE = '';
+
+export const ASSIGNEE_OPTIONS: readonly SelectOption[] = [
+  { value: ANY_ASSIGNEE, label: '所有人' },
+  { value: 'me', label: '我（看的人自己）' },
+  { value: 'unassigned', label: '沒有負責人' },
+];
+
+export function typeOptions(draft: SettingsDraft): readonly ChecklistOption[] {
+  return draft.itemTypes.map((type) => ({ key: type.key, label: displayName(type) }));
+}
+
+/** 篩選的狀態：選了類型時是它們的流程的狀態，沒選是所有流程的；同一個 key 只列一次。 */
+export function stateOptions(draft: SettingsDraft, view: ViewDefinition): readonly ChecklistOption[] {
+  const types = view.filter?.itemTypes ?? [];
+  const workflowKeys = draft.itemTypes.filter((type) => types.length === 0 || types.includes(type.key)).map((type) => type.workflow);
+  const states = draft.workflows.filter((workflow) => workflowKeys.includes(workflow.key)).flatMap((workflow) => workflow.states);
+  return states
+    .filter((state, index) => states.findIndex((other) => other.key === state.key) === index)
+    .map((state) => ({ key: state.key, label: displayName(state) }));
+}
+
+export const CATEGORY_OPTIONS: readonly ChecklistOption[] = STATE_CATEGORY_ORDER.map((category) => ({ key: category, label: STATE_CATEGORY_LABELS[category] }));
+
+export function roleOptions(draft: SettingsDraft): readonly ChecklistOption[] {
+  return assignableRoles(draft).map((role) => ({ key: role.key, label: displayName(role) }));
+}

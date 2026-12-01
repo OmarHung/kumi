@@ -100,7 +100,7 @@ describe('設定頁的區塊網址', () => {
     ['結尾多一條斜線也算', '/projects/AGY/settings/', { projectKey: 'AGY', section: null }],
     ['區塊', '/projects/AGY/settings/types', { projectKey: 'AGY', section: 'types' }],
     ['代號照網址解碼', '/projects/A%20B/settings/fields', { projectKey: 'A B', section: 'fields' }],
-    ['不認得的區塊不是設定頁', '/projects/AGY/settings/views', null],
+    ['不認得的區塊不是設定頁', '/projects/AGY/settings/automations', null],
     ['區塊底下再多一層不是設定頁', '/projects/AGY/settings/types/extra', null],
     ['專案頁不是設定頁', '/projects/AGY', null],
     ['變更集不是設定頁', '/projects/AGY/changesets', null],

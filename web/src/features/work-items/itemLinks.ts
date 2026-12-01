@@ -51,8 +51,8 @@ export function projectSettingsPath(projectKey: string): string {
   return `${projectPagePath(projectKey)}/settings`;
 }
 
-/** 設定頁的四個區塊，照分頁的順序。網址的最後一段就是它。 */
-export const SETTINGS_SECTIONS = ['workflows', 'types', 'fields', 'roles'] as const;
+/** 設定頁的五個區塊，照分頁的順序。網址的最後一段就是它。 */
+export const SETTINGS_SECTIONS = ['workflows', 'types', 'fields', 'views', 'roles'] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 export const DEFAULT_SETTINGS_SECTION: SettingsSection = 'workflows';
 

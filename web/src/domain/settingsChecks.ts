@@ -192,3 +192,11 @@ export function roleKeyError(base: ProjectBlueprint, draft: SettingsDraft, key: 
   const taken = [...(base.roles ?? []), ...draft.roles].some((role) => role.key === key);
   return taken ? `已經有 key 是 ${key} 的角色。` : undefined;
 }
+
+/** 新檢視的 key：要刪除的檢視的 key 也算用過（和角色一樣）。 */
+export function viewKeyError(base: ProjectBlueprint, draft: SettingsDraft, key: string): string | undefined {
+  const format = keyFormatError(key);
+  if (format !== undefined) return format;
+  const taken = [...(base.views ?? []), ...draft.views].some((view) => view.key === key);
+  return taken ? `已經有 key 是 ${key} 的檢視。` : undefined;
+}

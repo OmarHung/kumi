@@ -82,11 +82,11 @@ describe('設定的草稿：刪除類型', () => {
     const both = removeAll(agy, ['requirement', 'change_request']);
 
     // Act & Assert
-    expect(itemTypeReferences(agy, onlyRequirement, 'requirement')).toEqual([
+    expect(itemTypeReferences(onlyRequirement, 'requirement')).toEqual([
       { kind: 'parent', itemType: 'task', becomesEmpty: false },
       { kind: 'view', view: 'client_view', becomesEmpty: false },
     ]);
-    expect(itemTypeReferences(agy, both, 'change_request')).toEqual([
+    expect(itemTypeReferences(both, 'change_request')).toEqual([
       { kind: 'parent', itemType: 'task', becomesEmpty: true },
       { kind: 'view', view: 'client_view', becomesEmpty: true },
     ]);
@@ -159,8 +159,9 @@ describe('設定的草稿：刪除類型', () => {
     // Act & Assert
     expect(locateIssue('/blueprint/automations/0/conditions/1/in/1', request, { base, draft })).toEqual({ kind: 'itemType', itemType: 'requirement' });
     expect(locateIssue('/blueprint/automations/0/conditions/0/in/0', request, { base, draft })).toBeNull();
-    expect(locateIssue('/blueprint/views/1/filter/itemTypes/0', request, { base, draft })).toEqual({ kind: 'itemType', itemType: 'change_request' });
-    expect(locateIssue('/blueprint/views/1/filter/states/0', request, { base, draft })).toBeNull();
+    // 檢視的問題標在那個檢視（設定頁的「檢視」改得了）；篩選的類型還在草稿裡時也是。
+    expect(locateIssue('/blueprint/views/1/filter/itemTypes/0', request, { base, draft })).toEqual({ kind: 'view', view: 'client_view' });
+    expect(locateIssue('/blueprint/views/1/filter/states/0', request, { base, draft })).toEqual({ kind: 'view', view: 'client_view' });
   });
 
   it('至少要留一個類型', () => {

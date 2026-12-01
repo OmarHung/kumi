@@ -64,7 +64,7 @@ describe('設定頁的區塊', () => {
     signedInAs(exampleOwner, { details: [smkDetail()] });
 
     // Act
-    renderApp('/projects/SMK/settings/views');
+    renderApp('/projects/SMK/settings/automations');
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: '找不到這個頁面' })).toBeInTheDocument();

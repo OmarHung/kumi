@@ -97,7 +97,7 @@ export function roleReferences(base: ProjectBlueprint, draft: SettingsDraft, rol
         becomesEmpty: isEmptied(transition.allowedRoles ?? []),
       })),
   );
-  const views = (base.views ?? [])
+  const views = draft.views
     .filter((view) => view.visibleTo?.includes(roleKey))
     .map((view) => ({ kind: 'view' as const, view: view.key, becomesEmpty: isEmptied(view.visibleTo ?? []) }));
   return [...transitions, ...views];

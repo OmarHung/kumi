@@ -20,6 +20,11 @@ export interface BlueprintViewPreset extends ViewState {
 
 const ID_PREFIX = 'blueprint:';
 
+/** 藍圖裡這個 key 的檢視在選單裡的編號。 */
+export function blueprintViewId(key: string): string {
+  return `${ID_PREFIX}${key}`;
+}
+
 export function isBlueprintViewId(id: string): boolean {
   return id.startsWith(ID_PREFIX);
 }
@@ -128,6 +133,6 @@ export function blueprintViewPresets(blueprint: ProjectBlueprint, role: ProjectR
   return (blueprint.views ?? []).flatMap((view): BlueprintViewPreset[] => {
     if (!isVisibleTo(view, role)) return [];
     const query = view.type === 'table' ? tableQuery(view, blueprint) : boardQuery(view, blueprint);
-    return query === null ? [] : [{ id: `${ID_PREFIX}${view.key}`, name: view.name, layout: view.type, query }];
+    return query === null ? [] : [{ id: blueprintViewId(view.key), name: view.name, layout: view.type, query }];
   });
 }

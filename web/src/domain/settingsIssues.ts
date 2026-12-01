@@ -5,7 +5,7 @@ import { requiredTypeMoves } from './settingsTypes';
 
 /**
  * 設定頁上可以標出問題的地方：一個流程、一個狀態（包含要刪除的）、一條轉換、一個欄位（包含要刪除的）、一個選項、
- * 一個類型、類型換流程的一條搬移（新流程, 舊狀態；共用它的每個類型列上的選單都標）、一個角色（包含要刪除的）。
+ * 一個類型、類型換流程的一條搬移（新流程, 舊狀態；共用它的每個類型列上的選單都標）、一個檢視、一個角色（包含要刪除的）。
  */
 export type SettingsTarget =
   | { readonly kind: 'workflow'; readonly workflow: string }
@@ -15,6 +15,7 @@ export type SettingsTarget =
   | { readonly kind: 'option'; readonly field: string; readonly option: string }
   | { readonly kind: 'itemType'; readonly itemType: string }
   | { readonly kind: 'typeMove'; readonly workflow: string; readonly from: string }
+  | { readonly kind: 'view'; readonly view: string }
   | { readonly kind: 'role'; readonly role: string };
 
 export interface SettingsIssue {
@@ -40,6 +41,8 @@ export function targetId(target: SettingsTarget): string {
       return `itemType-${target.itemType}`;
     case 'typeMove':
       return `typeMove-${target.workflow}-${target.from}`;
+    case 'view':
+      return `view-${target.view}`;
     case 'role':
       return `role-${target.role}`;
   }
@@ -107,12 +110,17 @@ function locateAutomation(request: ChangeSetRequest, rest: readonly string[], co
   return typeTargetOf(at(condition.in, valueIndex), context);
 }
 
-/** 檢視篩選的類型（…/filter/itemTypes/K）標在那個類型；檢視的其他問題設定頁改不了，列在「其他問題」。 */
+/**
+ * 檢視篩選的類型（…/filter/itemTypes/K）是要刪除的類型時標在那個類型（那一列說得出為什麼）；
+ * 檢視的其他問題標在那個檢視（設定頁的「檢視」改得了）。
+ */
 function locateView(request: ChangeSetRequest, rest: readonly string[], context: IssueContext | undefined): SettingsTarget | null {
   const [index, section, list, item] = rest;
   const view = at(request.blueprint.views, index);
-  if (section !== 'filter' || list !== 'itemTypes') return null;
-  return typeTargetOf(at(view?.filter?.itemTypes, item), context);
+  if (view === undefined) return null;
+  const type = section === 'filter' && list === 'itemTypes' ? at(view.filter?.itemTypes, item) : undefined;
+  const isRemovedType = type !== undefined && context !== undefined && !context.draft.itemTypes.some((candidate) => candidate.key === type);
+  return (isRemovedType ? typeTargetOf(type, context) : null) ?? { kind: 'view', view: view.key };
 }
 
 /** 草稿與它的基準：分辨一條搬移是刪除狀態的、還是類型換流程的。 */

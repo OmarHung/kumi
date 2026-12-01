@@ -7,6 +7,7 @@ import { fieldStatus, removedStates, stateStatus } from '../../domain/settingsSt
 import { transitionChangeCount } from '../../domain/settingsTransitions';
 import { removedItemTypes } from '../../domain/settingsTypeRemoval';
 import { itemTypeStatus } from '../../domain/settingsTypes';
+import { viewChangeCount } from '../../domain/settingsViews';
 import { SETTINGS_SECTIONS, type SettingsSection } from '../work-items/itemLinks';
 
 /** 分頁上的名稱，也是送出列「流程 2 個」的說法。 */
@@ -14,6 +15,7 @@ export const SECTION_LABELS: Readonly<Record<SettingsSection, string>> = {
   workflows: '流程',
   types: '類型',
   fields: '欄位',
+  views: '檢視',
   roles: '角色',
 };
 
@@ -34,7 +36,7 @@ function workflowChanges(base: ProjectBlueprint, draft: SettingsDraft): number {
 
 /**
  * 每個區塊還沒送出的修改有幾項。計法和送出列的總數（domain/settingsStatus.ts 的 pendingChangeCount）一樣，
- * 只是照區塊分開：狀態與轉換在流程，類型換流程的搬移算在類型。四個加起來就是總數（有測試看著）。
+ * 只是照區塊分開：狀態與轉換在流程，類型換流程的搬移算在類型。五個加起來就是總數（有測試看著）。
  */
 export function sectionChangeCounts(base: ProjectBlueprint, draft: SettingsDraft): SectionCounts {
   const types = draft.itemTypes.filter((type) => itemTypeStatus(base, draft, type.key) !== 'unchanged').length;
@@ -44,6 +46,7 @@ export function sectionChangeCounts(base: ProjectBlueprint, draft: SettingsDraft
     workflows: workflowChanges(base, draft),
     types: types + removedItemTypes(base, draft).length,
     fields: fields + removedFields(base, draft).length,
+    views: viewChangeCount(base, draft),
     roles: roles + removedRoles(base, draft).length,
   };
 }
@@ -61,6 +64,8 @@ export function issueSection(target: SettingsTarget): SettingsSection {
     case 'field':
     case 'option':
       return 'fields';
+    case 'view':
+      return 'views';
     case 'role':
       return 'roles';
   }
@@ -83,7 +88,7 @@ export function issueBreakdown(issues: readonly SettingsIssue[], hasSummaryProbl
 
 /** 每個區塊要修正的問題有幾個。對不到任何一列的（送出列的「其他問題」）不算在任何區塊。 */
 export function sectionIssueCounts(issues: readonly SettingsIssue[]): SectionCounts {
-  const counts = { workflows: 0, types: 0, fields: 0, roles: 0 };
+  const counts = { workflows: 0, types: 0, fields: 0, views: 0, roles: 0 };
   return issues.reduce<SectionCounts>((current, issue) => {
     if (issue.target === null) return current;
     const section = issueSection(issue.target);

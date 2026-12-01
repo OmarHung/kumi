@@ -23,7 +23,7 @@ function typeName(editor: SettingsEditorValue, typeKey: string): string {
 }
 
 function viewName(editor: SettingsEditorValue, viewKey: string): string {
-  return editor.base.views?.find((view) => view.key === viewKey)?.name ?? viewKey;
+  return editor.draft.views.find((view) => view.key === viewKey)?.name ?? viewKey;
 }
 
 /** 「類型「任務」可以掛的上層」「檢視「給客戶看」的類型篩選」。 */
@@ -52,7 +52,7 @@ interface Note {
 
 function notesOf(editor: SettingsEditorValue, type: ItemTypeDefinition): readonly Note[] {
   const target = typeTarget(type.key);
-  const references = itemTypeReferences(editor.base, editor.draft, type.key);
+  const references = itemTypeReferences(editor.draft, type.key);
   const referenceText = references.length === 0 ? '' : `也會從${references.map((reference) => referenceName(editor, reference)).join('、')}拿掉這個類型。`;
   const notes = [
     { part: 'removal', text: BLOCKED_NOTE, isWarning: false },

@@ -1,3 +1,4 @@
+import { viewChangeCount } from './settingsViews';
 import type { FieldDefinition, ProjectBlueprint, WorkflowState } from '../api/blueprint';
 import { sameName, sameSet, type DraftStatus, type FieldDraft, type SettingsDraft } from './settingsDraft';
 import { removedFields } from './settingsChangeSet';
@@ -86,7 +87,7 @@ export function optionStatus(base: ProjectBlueprint, fieldKey: string, optionKey
 }
 
 /**
- * 還沒送出的修改有幾項：每個新增、改過、移動、要刪除的狀態、欄位與角色，每個新增、改過或要刪除的類型各算一項（選項的修改算在它的欄位）；
+ * 還沒送出的修改有幾項：每個新增、改過、移動、要刪除的狀態、欄位、檢視與角色，每個新增、改過或要刪除的類型各算一項（選項的修改算在它的欄位）；
  * 轉換見 transitionChangeCount。類型換流程的搬移目標算在那個類型。
  */
 export function pendingChangeCount(base: ProjectBlueprint, draft: SettingsDraft): number {
@@ -98,5 +99,5 @@ export function pendingChangeCount(base: ProjectBlueprint, draft: SettingsDraft)
   const types =
     draft.itemTypes.filter((type) => itemTypeStatus(base, draft, type.key) !== 'unchanged').length + removedItemTypes(base, draft).length;
   const roles = draft.roles.filter((role) => roleStatus(base, draft, role.key) !== 'unchanged').length + removedRoles(base, draft).length;
-  return states + transitionChangeCount(base, draft) + fields + removedFields(base, draft).length + types + roles;
+  return states + transitionChangeCount(base, draft) + fields + removedFields(base, draft).length + types + roles + viewChangeCount(base, draft);
 }

@@ -4,6 +4,7 @@ import type {
   ItemTypeDefinition,
   ProjectBlueprint,
   RoleDefinition,
+  ViewDefinition,
   WorkflowState,
   WorkflowTransition,
 } from '../api/blueprint';
@@ -11,7 +12,7 @@ import type { StateMove } from '../api/types';
 
 /**
  * 設定頁的草稿：使用者可以改很多處，最後一次送出成一份變更集。
- * 只放設定頁能改的東西（每個流程的狀態與轉換、自訂欄位與它套用到哪些類型、類型、自訂角色）；其他部分送出時照目前的藍圖帶過去，
+ * 只放設定頁能改的東西（每個流程的狀態與轉換、自訂欄位與它套用到哪些類型、類型、檢視、自訂角色）；其他部分送出時照目前的藍圖帶過去，
  * 類型的 fields、被刪除的東西在別處的引用由 settingsChangeSet.ts 依草稿推出來。每個函式都回傳新的草稿，不改原本的。
  */
 
@@ -56,6 +57,8 @@ export interface SettingsDraft {
   readonly itemTypes: readonly ItemTypeDraft[];
   /** 自訂角色（內建的四個不在這裡），權限照 PERMISSION_ORDER 的順序。 */
   readonly roles: readonly RoleDefinition[];
+  /** 檢視（專案頁「檢視」選單裡專案的那一組），照藍圖的順序。 */
+  readonly views: readonly ViewDefinition[];
   /**
    * 類型換流程時，使用者為舊狀態選的新狀態（workflow 是新的流程、from 是舊的狀態）。
    * 伺服器每個（新流程, 舊狀態）只認一條指示，所以以它為鍵、多個類型共用；沒選過的用預設（settingsTypes.ts）。
@@ -99,6 +102,7 @@ export function draftFromBlueprint(blueprint: ProjectBlueprint): SettingsDraft {
     })),
     itemTypes: blueprint.itemTypes.map(typeDraftOf),
     roles: blueprint.roles ?? [],
+    views: blueprint.views ?? [],
     typeMoves: [],
   };
 }

@@ -13,7 +13,7 @@ function stateName(editor: SettingsEditorValue, workflow: string, state: string)
 /** 「轉換「客戶驗收」→「結案」（交付流程）」「檢視「給客戶看」」。 */
 function referenceName(editor: SettingsEditorValue, reference: RoleReference): string {
   if (reference.kind === 'view') {
-    return `檢視「${editor.base.views?.find((view) => view.key === reference.view)?.name ?? reference.view}」`;
+    return `檢視「${editor.draft.views.find((view) => view.key === reference.view)?.name ?? reference.view}」`;
   }
   const workflow = editor.base.workflows.find((candidate) => candidate.key === reference.workflow)?.name ?? reference.workflow;
   const pair = `「${stateName(editor, reference.workflow, reference.from)}」→「${stateName(editor, reference.workflow, reference.to)}」`;

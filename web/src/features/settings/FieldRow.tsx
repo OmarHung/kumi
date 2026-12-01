@@ -131,7 +131,7 @@ export function FieldRow({ field, addButtonId }: FieldRowProps) {
 export function RemovedFieldRow({ field }: { readonly field: FieldDefinition }) {
   const editor = useSettingsEditor();
   const target = fieldTarget(field.key);
-  const references = fieldReferences(editor.base, editor.draft, field.key);
+  const references = fieldReferences(editor.draft, field.key);
   const automation = fieldAutomationReminder(editor.base, field.key);
   const noteId = elementId(editor.idPrefix, target, 'removal');
   const automationId = elementId(editor.idPrefix, target, 'automation');

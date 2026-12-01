@@ -49,13 +49,13 @@ export type ItemTypeReference =
   | { readonly kind: 'parent'; readonly itemType: string; readonly becomesEmpty: boolean }
   | { readonly kind: 'view'; readonly view: string; readonly becomesEmpty: boolean };
 
-/** 用到這個類型的其他類型（草稿裡還在的，照草稿的順序）與檢視的類型篩選（照目前藍圖的順序）。 */
-export function itemTypeReferences(base: ProjectBlueprint, draft: SettingsDraft, typeKey: string): readonly ItemTypeReference[] {
+/** 用到這個類型的其他類型與檢視的類型篩選（都是草稿裡還在的，照草稿的順序）。 */
+export function itemTypeReferences(draft: SettingsDraft, typeKey: string): readonly ItemTypeReference[] {
   const remaining = remainingTypeKeys(draft);
   const parents = draft.itemTypes
     .filter((type) => type.parents.includes(typeKey))
     .map((type) => ({ kind: 'parent' as const, itemType: type.key, becomesEmpty: !type.parents.some((parent) => remaining.has(parent)) }));
-  const views = (base.views ?? [])
+  const views = draft.views
     .filter((view) => view.filter?.itemTypes?.includes(typeKey))
     .map((view) => ({
       kind: 'view' as const,
