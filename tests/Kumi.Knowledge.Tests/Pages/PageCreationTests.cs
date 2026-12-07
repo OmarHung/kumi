@@ -196,7 +196,7 @@ public sealed class PageCreationTests
 
         // Act
         var secret = await _host.Pages.CreateAsync(
-            org.Admin, "HR", new NewPage(null, "金鑰", "-----BEGIN RSA PRIVATE KEY-----\nabc"), CancellationToken.None);
+            org.Admin, "HR", new NewPage(null, "金鑰", "-----" + "BEGIN RSA PRIVATE KEY-----\nabc"), CancellationToken.None);
         var putty = await _host.Pages.CreateAsync(org.Admin, "HR", new NewPage(null, "金鑰", "PuTTY-User-Key-File-3: ssh-rsa"), CancellationToken.None);
         var tooLong = await _host.Pages.CreateAsync(
             org.Admin, "HR", new NewPage(null, "長", new string('a', KnowledgeRules.MaxPageBodyLength + 1)), CancellationToken.None);

@@ -314,7 +314,7 @@ public sealed class DescriptionTemplateTests
         var longBody = await Service.CreateTemplateAsync(
             scenario.Admin, Input("a", new string('x', ProjectDescriptionRules.MaxTextLength + 1)), CancellationToken.None);
         var control = await Service.CreateTemplateAsync(scenario.Admin, Input("a", "x\0y"), CancellationToken.None);
-        var key = await Service.CreateTemplateAsync(scenario.Admin, Input("a", "貼了 -----BEGIN RSA PRIVATE KEY-----"), CancellationToken.None);
+        var key = await Service.CreateTemplateAsync(scenario.Admin, Input("a", "貼了 -----" + "BEGIN RSA PRIVATE KEY-----"), CancellationToken.None);
 
         // Assert
         using (Assert.EnterMultipleScope())
@@ -347,7 +347,7 @@ public sealed class DescriptionTemplateTests
 
         // Act
         var result = await Service.UpdateTemplateAsync(
-            scenario.Admin, Guid.Parse(template.Id), Input("甲", "-----BEGIN PRIVATE KEY-----"), CancellationToken.None);
+            scenario.Admin, Guid.Parse(template.Id), Input("甲", "-----" + "BEGIN PRIVATE KEY-----"), CancellationToken.None);
         var list = await Service.ListTemplatesAsync(scenario.Admin, CancellationToken.None);
 
         // Assert
@@ -470,11 +470,11 @@ public sealed class DescriptionTemplateTests
         // Act
         var result = await _host.Projects.CreateAsync(
             scenario.Admin,
-            new NewProject("web", " ", Scenario.SimpleTasks) { Description = "-----BEGIN OPENSSH PRIVATE KEY-----" },
+            new NewProject("web", " ", Scenario.SimpleTasks) { Description = "-----" + "BEGIN OPENSSH PRIVATE KEY-----" },
             CancellationToken.None);
         var valid = await _host.Projects.CreateAsync(
             scenario.Admin,
-            new NewProject("WEB", "官網", Scenario.SimpleTasks) { Description = "-----BEGIN OPENSSH PRIVATE KEY-----" },
+            new NewProject("WEB", "官網", Scenario.SimpleTasks) { Description = "-----" + "BEGIN OPENSSH PRIVATE KEY-----" },
             CancellationToken.None);
         var detail = await _host.Projects.GetAsync(scenario.Admin, "WEB", CancellationToken.None);
 

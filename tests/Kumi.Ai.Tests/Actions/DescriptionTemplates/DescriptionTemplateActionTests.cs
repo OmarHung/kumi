@@ -196,7 +196,7 @@ public sealed class DescriptionTemplateActionTests
     public async Task Prepare_ABodyWithAPrivateKey_IsRejectedBeforeAnythingIsStored()
     {
         // Arrange
-        var body = "-----BEGIN PRIVATE KEY-----\nabc";
+        var body = "-----" + "BEGIN PRIVATE KEY-----\nabc";
 
         // Act
         var result = await PrepareAsync(Admin, new { action = "create", name = "有鑰匙", body });

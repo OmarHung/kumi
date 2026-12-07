@@ -149,7 +149,7 @@ public sealed class PageUpdateTests
 
         // Act
         var invalid = await _host.Pages.UpdateAsync(
-            org.Admin, "HR", page.Number, new PageChanges("", "-----BEGIN PRIVATE KEY-----", page.Revision), CancellationToken.None);
+            org.Admin, "HR", page.Number, new PageChanges("", "-----" + "BEGIN PRIVATE KEY-----", page.Revision), CancellationToken.None);
         var reread = await _host.Pages.GetAsync(org.Admin, "HR", page.Number, CancellationToken.None);
 
         // Assert

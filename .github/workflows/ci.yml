@@ -39,6 +39,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # 本機的 scripts/hooks/pre-push 用同一套做法（基準的掃描腳本與允許清單），改一邊要一起改。
       - name: 掃描差異
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -71,6 +72,10 @@ jobs:
       # 發行腳本（write-manifest.sh、prepare.sh）的測試：純 shell，不需要網路。
       - name: 發行腳本的測試
         run: bash scripts/release/tests/release-test.sh
+
+      # pre-push 掛鉤（推送前的掃描）的測試：暫存的 git repo，不需要網路。
+      - name: 推送前掃描的測試
+        run: bash scripts/hooks/tests/pre-push-test.sh
 
   backend:
     runs-on: ubuntu-latest

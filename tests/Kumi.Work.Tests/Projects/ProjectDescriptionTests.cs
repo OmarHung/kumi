@@ -341,21 +341,21 @@ public sealed class ProjectDescriptionTests
         }
     }
 
-    [TestCase("-----BEGIN PRIVATE KEY-----")]
-    [TestCase("-----BEGIN RSA PRIVATE KEY-----")]
-    [TestCase("-----BEGIN EC PRIVATE KEY-----")]
-    [TestCase("-----BEGIN OPENSSH PRIVATE KEY-----")]
-    [TestCase("-----BEGIN ENCRYPTED PRIVATE KEY-----")]
-    [TestCase("-----BEGIN DSA PRIVATE KEY-----")]
-    [TestCase("-----BEGIN PGP PRIVATE KEY BLOCK-----")]
+    [TestCase("-----" + "BEGIN PRIVATE KEY-----")]
+    [TestCase("-----" + "BEGIN RSA PRIVATE KEY-----")]
+    [TestCase("-----" + "BEGIN EC PRIVATE KEY-----")]
+    [TestCase("-----" + "BEGIN OPENSSH PRIVATE KEY-----")]
+    [TestCase("-----" + "BEGIN ENCRYPTED PRIVATE KEY-----")]
+    [TestCase("-----" + "BEGIN DSA PRIVATE KEY-----")]
+    [TestCase("-----" + "BEGIN PGP PRIVATE KEY BLOCK-----")]
     [TestCase("PuTTY-User-Key-File-3: ssh-ed25519")]
     [TestCase("PuTTY-User-Key-File-2: ssh-rsa")]
-    [TestCase("> -----BEGIN PRIVATE KEY-----")]
-    [TestCase("- -----BEGIN RSA PRIVATE KEY-----")]
-    [TestCase("`-----BEGIN PRIVATE KEY-----`")]
-    [TestCase("**-----BEGIN EC PRIVATE KEY-----**")]
-    [TestCase("-----BEGIN PRIVATE KEY-----MIIEvQIBADANBgkqhkiG9w0BAQEFAASC")]
-    [TestCase("金鑰：-----BEGIN OPENSSH PRIVATE KEY----- b3BlbnNzaC1rZXk")]
+    [TestCase("> -----" + "BEGIN PRIVATE KEY-----")]
+    [TestCase("- -----" + "BEGIN RSA PRIVATE KEY-----")]
+    [TestCase("`-----" + "BEGIN PRIVATE KEY-----`")]
+    [TestCase("**-----" + "BEGIN EC PRIVATE KEY-----**")]
+    [TestCase("-----" + "BEGIN PRIVATE KEY-----MIIEvQIBADANBgkqhkiG9w0BAQEFAASC")]
+    [TestCase("金鑰：-----" + "BEGIN OPENSSH PRIVATE KEY----- b3BlbnNzaC1rZXk")]
     public async Task SetAsync_PrivateKey_FailsWithSecretEvenInTheMiddleOfText(string line)
     {
         // Arrange

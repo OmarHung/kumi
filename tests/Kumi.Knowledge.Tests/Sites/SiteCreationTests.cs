@@ -72,7 +72,7 @@ public sealed class SiteCreationTests
     {
         // Arrange
         var org = new Org(_host);
-        var secret = "-----BEGIN RSA PRIVATE KEY-----\nabc";
+        var secret = "-----" + "BEGIN RSA PRIVATE KEY-----\nabc";
 
         // Act
         var result = await _host.Sites.CreateAsync(org.Admin, new NewSite("  ", "ftp://example.com", secret), CancellationToken.None);

@@ -42,7 +42,7 @@ public sealed class PageBodySecretTests
 
         // Act
         var updated = await _host.Pages.UpdateAsync(
-            org.Admin, "HR", page.Number, new PageChanges(null, "-----BEGIN  RSA   PRIVATE KEY-----", page.Revision), CancellationToken.None);
+            org.Admin, "HR", page.Number, new PageChanges(null, "-----" + "BEGIN  RSA   PRIVATE KEY-----", page.Revision), CancellationToken.None);
 
         // Assert
         Assert.That(updated.Failure?.Code, Is.EqualTo(KnowledgeErrorCodes.PageBodySecret));

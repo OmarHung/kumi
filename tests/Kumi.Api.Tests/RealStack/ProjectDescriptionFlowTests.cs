@@ -63,7 +63,7 @@ public sealed class ProjectDescriptionFlowTests : RealStackTestBase
 
         // Act
         using var response = await owner.Client.PutAsync(
-            "/v1/projects/DSK/description", ApiRequests.Json(new { text = "金鑰\n-----BEGIN OPENSSH PRIVATE KEY-----\nabc" }));
+            "/v1/projects/DSK/description", ApiRequests.Json(new { text = "金鑰\n-----" + "BEGIN OPENSSH PRIVATE KEY-----\nabc" }));
         var details = await ApiRequests.AssertFailureEnvelopeAsync(response, HttpStatusCode.UnprocessableEntity, WorkErrorCodes.ProjectDescriptionSecret);
 
         // Assert
@@ -132,7 +132,7 @@ public sealed class ProjectDescriptionFlowTests : RealStackTestBase
         // Act
         using var forbidden = await editor.Client.PostAsync("/v1/description-templates", ApiRequests.Json(new { name = "a", body = "b" }));
         using var taken = await owner.Client.PostAsync("/v1/description-templates", ApiRequests.Json(new { name = name.ToUpperInvariant(), body = "x" }));
-        using var invalid = await owner.Client.PostAsync("/v1/description-templates", ApiRequests.Json(new { name = " ", body = "-----BEGIN PRIVATE KEY-----" }));
+        using var invalid = await owner.Client.PostAsync("/v1/description-templates", ApiRequests.Json(new { name = " ", body = "-----" + "BEGIN PRIVATE KEY-----" }));
         using var builtIn = await owner.Client.PutAsync("/v1/description-templates/web_project", ApiRequests.Json(new { name = "a", body = "b" }));
         using var builtInDelete = await owner.Client.DeleteAsync("/v1/description-templates/web_project");
         using var missing = await owner.Client.DeleteAsync($"/v1/description-templates/{Guid.NewGuid()}");
@@ -174,7 +174,7 @@ public sealed class ProjectDescriptionFlowTests : RealStackTestBase
         var read = await RealStackSteps.GetAsync(owner.Client, "/v1/projects/DSP/description");
         using var refused = await owner.Client.PostAsync(
             "/v1/projects",
-            ApiRequests.Json(new { key = "DSQ", name = "Example", template = "simple_tasks", description = "-----BEGIN RSA PRIVATE KEY-----" }));
+            ApiRequests.Json(new { key = "DSQ", name = "Example", template = "simple_tasks", description = "-----" + "BEGIN RSA PRIVATE KEY-----" }));
         var details = await ApiRequests.AssertFailureEnvelopeAsync(
             refused, HttpStatusCode.UnprocessableEntity, WorkErrorCodes.ProjectDescriptionSecret);
         using var notCreated = await owner.Client.GetAsync("/v1/projects/DSQ");

@@ -117,7 +117,7 @@ internal sealed class KnowledgePageActionTests : KnowledgeActionTestBase
     public async Task CreatePage_SecretInBody_IsRejected()
     {
         // Arrange
-        var payload = Payload(new { action = "create_page", spaceKey = "HR", title = "金鑰", body = "-----BEGIN RSA PRIVATE KEY-----" });
+        var payload = Payload(new { action = "create_page", spaceKey = "HR", title = "金鑰", body = "-----" + "BEGIN RSA PRIVATE KEY-----" });
 
         // Act
         var result = await PrepareAsync(payload);

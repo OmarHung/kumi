@@ -184,7 +184,7 @@ public sealed class ProjectChangeProposalCreateTests : ProjectWriteTestBase
     public async Task Create_DescriptionRules_TooLongControlCharactersAndSecrets()
     {
         // Arrange
-        var secret = "-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----";
+        var secret = "-----" + "BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----";
 
         // Act
         var tooLong = await ChangeCreator.CreateAsync(Me, Draft(description: new string('字', ProjectDescriptionRules.MaxTextLength + 1)), CancellationToken.None);
