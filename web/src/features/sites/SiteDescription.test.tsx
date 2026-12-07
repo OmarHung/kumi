@@ -20,6 +20,17 @@ function openSite(site = exampleSite()) {
   return { backend, ...renderApp('/sites/1') };
 }
 
+/**
+ * 儲存成功、編輯器關掉之後畫出來的說明。編輯器裡也有同樣的字：直接 findByText 會先找到編輯器裡的那一段，
+ * 那時儲存可能還沒完成，接著編輯器一關、那一段就不在畫面上了（CI 慢的時候才會發生）。
+ */
+async function findSavedText(text: string | RegExp): Promise<HTMLElement> {
+  await waitFor(() => {
+    expect(screen.queryByRole('textbox', { name: '說明' })).not.toBeInTheDocument();
+  });
+  return screen.findByText(text);
+}
+
 describe('網站頁：說明', () => {
   it('有說明：照 Markdown 畫，下面寫最後由誰在什麼時候更新', async () => {
     // Arrange / Act
@@ -64,7 +75,7 @@ describe('網站頁：說明', () => {
     await user.click(screen.getByRole('button', { name: '儲存' }));
 
     // Assert
-    expect(await screen.findByText('正式站在示範主機')).toBeInTheDocument();
+    expect(await findSavedText('正式站在示範主機')).toBeInTheDocument();
     expect(backend.writes[0]?.body).toEqual({ description: '正式站在示範主機', expectedDescriptionRevision: 0 });
     expect(window.sessionStorage.getItem(DRAFT_KEY)).toBeNull();
   });
@@ -122,7 +133,7 @@ describe('網站頁：說明', () => {
     await user.click(screen.getByRole('button', { name: '儲存' }));
 
     // Assert
-    expect(await screen.findByText(/別人改的說明，補一句/)).toBeInTheDocument();
+    expect(await findSavedText(/別人改的說明，補一句/)).toBeInTheDocument();
     expect(backend.writes.at(-1)?.body).toMatchObject({ expectedDescriptionRevision: 2 });
   });
 
@@ -139,7 +150,7 @@ describe('網站頁：說明', () => {
     await user.click(await screen.findByRole('button', { name: '用我的版本覆蓋' }));
 
     // Assert
-    expect(await screen.findByText('我寫的字')).toBeInTheDocument();
+    expect(await findSavedText('我寫的字')).toBeInTheDocument();
     expect(backend.writes.at(-1)?.body).toEqual({ description: '我寫的字', expectedDescriptionRevision: 2 });
     expect(backend.current()[0]?.description).toBe('我寫的字');
     expect(window.sessionStorage.getItem(DRAFT_KEY)).toBeNull();
