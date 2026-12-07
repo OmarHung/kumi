@@ -265,6 +265,7 @@ public sealed class AssistantStartChecksTests
 
         _h.Script.Reply("快的");
         var quick = await _h.StartAsync(conversations[0].Id);
+        await _h.Script.WaitForCallsAsync(1);
         _h.Script.Enqueue(Turn.Create().WaitFor(gate.Task).Text("好").Finish(ChatFinishReason.Stop));
         var slow = await _h.StartAsync(conversations[1].Id);
         await AssistantHarness.ReadAllAsync(quick);
@@ -293,6 +294,7 @@ public sealed class AssistantStartChecksTests
             mine.Add(await _h.StartAsync(conversation.Id, actor: _h.Admin));
         }
 
+        await _h.Script.WaitForCallsAsync(AiRules.MaxConcurrentRunsPerPerson);
         var other = await _h.NewConversationAsync();
         _h.Script.Reply("我的");
 
@@ -345,6 +347,7 @@ public sealed class AssistantStartChecksTests
         var newGate = new TaskCompletionSource();
         _h.Script.Enqueue(Turn.Create().WaitFor(oldGate.Task).Text("舊的").Finish(ChatFinishReason.Stop));
         var old = await _h.StartAsync(conversation.Id);
+        await _h.Script.WaitForCallsAsync(1);
         _h.Clock.Advance(AiRules.RunLease + TimeSpan.FromSeconds(1));
         _h.Script.Enqueue(Turn.Create().WaitFor(newGate.Task).Text("新的").Finish(ChatFinishReason.Stop));
         var current = await _h.StartAsync(conversation.Id, "再問一次");

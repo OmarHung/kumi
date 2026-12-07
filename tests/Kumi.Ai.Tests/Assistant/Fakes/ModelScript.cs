@@ -100,6 +100,9 @@ internal sealed record ModelCall(IReadOnlyList<ChatMessage> Messages, ChatOption
 /// <summary>模型的腳本：每呼叫一次取下一個 <see cref="Turn"/>；腳本用完還被呼叫就丟例外，測試才看得到多呼叫了。</summary>
 internal sealed class ModelScript
 {
+    private static readonly TimeSpan CallWaitLimit = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan CallPollInterval = TimeSpan.FromMilliseconds(10);
+
     private readonly ConcurrentQueue<Turn> _turns = new();
     private readonly ConcurrentQueue<ModelCall> _calls = new();
 
@@ -112,6 +115,24 @@ internal sealed class ModelScript
     }
 
     public ModelScript Reply(string text) => Enqueue(Turn.Create().Text(text).Finish(ChatFinishReason.Stop));
+
+    /// <summary>
+    /// 等到模型總共被呼叫了 <paramref name="count"/> 次（每一次都已經取走自己那一段）。回覆在背景真的呼叫模型時才取下一段，
+    /// 好幾則回覆各拿不同的一段時，先開始的還沒取之前就排進下一段、開始下一則，慢的機器上兩則會拿錯，各等對方的 gate 到逾時。
+    /// </summary>
+    public async Task WaitForCallsAsync(int count)
+    {
+        var deadline = DateTime.UtcNow + CallWaitLimit;
+        while (_calls.Count < count)
+        {
+            if (DateTime.UtcNow > deadline)
+            {
+                throw new TimeoutException($"模型在 {CallWaitLimit.TotalSeconds} 秒內只被呼叫了 {_calls.Count} 次，預期 {count} 次。");
+            }
+
+            await Task.Delay(CallPollInterval);
+        }
+    }
 
     public async IAsyncEnumerable<ChatResponseUpdate> NextAsync(
         IEnumerable<ChatMessage> messages, ChatOptions? options, [EnumeratorCancellation] CancellationToken cancellationToken)
