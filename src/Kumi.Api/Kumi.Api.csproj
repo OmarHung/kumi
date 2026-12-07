@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- 伺服器自己的版本，和 kumi CLI 的版號分開（internal/HANDOFF-server-upgrade.md 第 3 節）。 -->
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <!-- 可以直接升級過來的最舊版本：發行時寫進 kumi-release.txt 的 min_from。 -->
     <KumiMinUpgradeFrom>0.2.0</KumiMinUpgradeFrom>
     <!-- 由 Dockerfile 的建置參數帶進來；沒帶就是本機建置。提交編號走標準的 SourceRevisionId（InformationalVersion 的 + 後面）。 -->
