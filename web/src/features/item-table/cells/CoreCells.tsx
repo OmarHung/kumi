@@ -5,6 +5,7 @@ import { errorMessage } from '../../../api/http';
 import { findItemType, itemTypeName } from '../../../domain/blueprint';
 import { formatDate } from '../../../domain/dates';
 import { formatNumber } from '../../../domain/fields';
+import { memberDisplayName, selectableMembers } from '../../../domain/members';
 import { PRIORITY_LABELS } from '../../../domain/labels';
 import { NO_TITLES, usePersonTitles, type PersonTitles } from '../../people/usePersonTitles';
 import { DueDateText, EmptyValue, PriorityText } from '../../work-items/ItemCells';
@@ -88,8 +89,8 @@ export function TitleCell({ item }: ItemCellProps) {
 }
 
 /**
- * 成員的選項。current 是目前的值：他已經不是成員（被移出專案）時接在最後，選單才選得到他、不會看起來像沒有人；
- * 伺服器不讓再把他填進去，但選回他就是沒改，不會送出。
+ * 成員的選項。停用的人不列（不能再被選成新的值）。current 是目前的值：他已經不是成員（被移出專案）或帳號停用時接在最後
+ * （停用的人名稱加「（已停用）」），選單才選得到他、不會看起來像沒有人；伺服器不讓再把他填進去，但選回他就是沒改，不會送出。
  * 每一個選項前面都有小圖（規範 7.3）：成員是頭像，「沒有負責人」是虛線的空圓，字才對齊。
  */
 export function memberOptions(
@@ -98,11 +99,14 @@ export function memberOptions(
   current: PersonRef | null = null,
   titles: PersonTitles = NO_TITLES,
 ): SelectOption[] {
-  const isFormer = current !== null && !members.some((member) => member.personId === current.personId);
+  const selectable = selectableMembers(members);
+  const isKept = current !== null && !selectable.some((member) => member.personId === current.personId);
+  const known = isKept ? members.find((member) => member.personId === current.personId) : undefined;
+  const keptRef = isKept ? { personId: current.personId, displayName: known === undefined ? current.displayName : memberDisplayName(known) } : null;
   return [
     { value: '', label: emptyLabel, leading: <NobodyMark /> },
-    ...members.map((member) => personOption(member, false, titles.get(member.personId))),
-    ...(isFormer ? [personOption(current, false, titles.get(current.personId))] : []),
+    ...selectable.map((member) => personOption(member, false, titles.get(member.personId))),
+    ...(keptRef === null ? [] : [personOption(keptRef, false, titles.get(keptRef.personId))]),
   ];
 }
 

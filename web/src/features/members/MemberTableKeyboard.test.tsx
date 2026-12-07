@@ -13,7 +13,7 @@ import { renderApp } from '../../test/renderApp';
  * 表格不跟著動；要上下移動先用 ← 回到名稱那一格。F2 不按「移除」（它不是編輯）。
  */
 
-const designer: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例設計師', role: 'project_manager' };
+const designer: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例設計師', role: 'project_manager', disabled: false };
 
 const people: Person[] = [
   { ...ownerAsAdmin, email: exampleOwner.email, role: 'owner', disabled: false, jobTitle: null, responsibilities: null },

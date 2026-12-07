@@ -225,6 +225,35 @@ public sealed class ProjectEndpointTests
     }
 
     [Test]
+    public async Task GetProject_DisabledMember_IsMarkedDisabledWhileActiveOnesAreNot()
+    {
+        // Arrange：停用的人還留在專案成員裡，網頁要靠 disabled 不再列進選單。
+        var disabledId = Guid.Parse("0190a000-0000-7000-8000-0000000000d8");
+        using var factory = new ApiFactory(FakeBlueprintValidator.Passing());
+        factory.Modules.People.Add(TestUsers.OrganizationId, new PersonSummary(
+            disabledId, "停用範例", "disabled@example.com", OrganizationRole.Member, IsDisabled: true));
+        factory.Modules.Projects.OnGet = (_, key) => new ProjectDetail(
+            TestData.Project(key),
+            TestData.Blueprint(),
+            [new ProjectMember(TestUsers.Member.PersonId, "editor"), new ProjectMember(disabledId, "viewer")],
+            [WorkPermissions.ItemRead]);
+        using var client = await SignedInClientAsync(factory);
+
+        // Act
+        using var response = await client.GetAsync("/v1/projects/WEB");
+        var data = await ApiRequests.AssertSuccessEnvelopeAsync(response, HttpStatusCode.OK);
+
+        // Assert
+        var members = data?["members"]?.AsArray();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(members?[0]?["disabled"]?.GetValue<bool>(), Is.False);
+            Assert.That(members?[1]?["displayName"]?.GetValue<string>(), Is.EqualTo("停用範例"));
+            Assert.That(members?[1]?["disabled"]?.GetValue<bool>(), Is.True);
+        }
+    }
+
+    [Test]
     public async Task GetProject_Found_ReturnsProjectBlueprintMembersWithNamesAndPermissions()
     {
         // Arrange：成員裡有一個已經不在組織的人，名稱要給替代文字，不能讓整個回應失敗。
@@ -249,8 +278,8 @@ public sealed class ProjectEndpointTests
             Assert.That(data?["blueprint"]?["apiVersion"]?.GetValue<string>(), Is.EqualTo("blueprint/v0"));
             Assert.That(data?["blueprint"]?["workflows"]?[0]?["states"]?[1]?["category"]?.GetValue<string>(), Is.EqualTo("in_progress"));
             Assert.That(JsonNode.DeepEquals(data?["members"], new JsonArray(
-                new JsonObject { ["personId"] = TestUsers.Member.PersonId, ["displayName"] = TestUsers.Member.DisplayName, ["role"] = "editor" },
-                new JsonObject { ["personId"] = departed, ["displayName"] = "（已不在組織）", ["role"] = "viewer" })), Is.True, data?["members"]?.ToJsonString());
+                new JsonObject { ["personId"] = TestUsers.Member.PersonId, ["displayName"] = TestUsers.Member.DisplayName, ["role"] = "editor", ["disabled"] = false },
+                new JsonObject { ["personId"] = departed, ["displayName"] = "（已不在組織）", ["role"] = "viewer", ["disabled"] = true })), Is.True, data?["members"]?.ToJsonString());
             Assert.That(data?["myPermissions"]?.AsArray().Select(p => p?.GetValue<string>()), Is.EqualTo(new[] { "item.read", "item.update" }));
             Assert.That(factory.Modules.People.FindManyCalls, Has.Count.EqualTo(1), "成員的名稱一次查完");
         }
@@ -292,6 +321,7 @@ public sealed class ProjectEndpointTests
                 ["personId"] = person,
                 ["displayName"] = TestUsers.Member.DisplayName,
                 ["role"] = "editor",
+                ["disabled"] = false,
             }), Is.True, data?.ToJsonString());
             Assert.That(factory.Modules.Projects.SetMemberCalls, Is.EqualTo(new[] { (TestUsers.Owner.ToActor(), "WEB", person, "editor") }));
             Assert.That(factory.Modules.People.FindManyCalls.Single().OrganizationId, Is.EqualTo(TestUsers.OrganizationId));

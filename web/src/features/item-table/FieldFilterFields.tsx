@@ -6,6 +6,7 @@ import type { SelectOption } from '../../components/Select/Select';
 import { FIELD_NONE, filterableFields, type FieldFilters } from '../../domain/fieldFilters';
 import { EveryoneMark, NobodyMark, PersonMark, personOption } from '../work-items/selectOptionMarks';
 import { useProjectTable } from './ProjectTableContext';
+import { memberDisplayName } from '../../domain/members';
 import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
 
 interface FieldFilterContext {
@@ -28,7 +29,7 @@ export function fieldFilterOptions(definition: FieldDefinition, { members, me }:
         { ...all, leading: <EveryoneMark /> },
         { value: 'me', label: '我', leading: <PersonMark name={me.displayName} /> },
         { value: FIELD_NONE, label: '沒有填', leading: <NobodyMark /> },
-        ...members.filter((member) => member.personId !== me.personId).map((member, index) => personOption(member, index === 0)),
+        ...members.filter((member) => member.personId !== me.personId).map((member, index) => personOption({ personId: member.personId, displayName: memberDisplayName(member) }, index === 0)),
       ];
     case 'checkbox':
       return [all, { value: 'true', label: '已勾選' }, { value: 'false', label: '沒勾選' }];
@@ -47,7 +48,8 @@ function withCurrent(
 ): { options: SelectOption[]; value: string } {
   const current = value === me.personId ? 'me' : value;
   if (current === '' || options.some((option) => option.value === current)) return { options, value: current };
-  const memberName = members.find((member) => member.personId === current)?.displayName;
+  const known = members.find((member) => member.personId === current);
+  const memberName = known === undefined ? undefined : memberDisplayName(known);
   const label = definition.type === 'person' ? (memberName ?? '已不在的人員') : current;
   return { options: [...options, { value: current, label }], value: current };
 }

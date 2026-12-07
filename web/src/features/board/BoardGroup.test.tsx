@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Item, NewItemRequest } from '../../api/types';
 import { failure, ok, signedInAs } from '../../test/api';
 import { serveGroupedItems } from '../../test/boardGroup';
-import { agyDetail, agyItem, exampleMember, exampleOwner, smkDetail, smkItem } from '../../test/fixtures';
+import { agyDetail, agyItem, exampleMember, exampleOwner, memberAsEditor, ownerAsAdmin, smkDetail, smkItem } from '../../test/fixtures';
 import { renderApp } from '../../test/renderApp';
 import { chooseOption } from '../../test/select';
 import { server } from '../../test/server';
@@ -124,6 +124,36 @@ describe('依負責人分組', () => {
     // Assert
     expect(await within(board).findByRole('region', { name: exampleMember.displayName })).toBeInTheDocument();
     expect(within(lane(board, exampleMember.displayName)).getByText('這一欄沒有項目')).toBeInTheDocument();
+  });
+
+  it('停用的成員：有項目才有欄（名稱加「已停用」），「移到…」的選單不列他', async () => {
+    // Arrange
+    const disabledDetail = smkDetail({ members: [ownerAsAdmin, { ...memberAsEditor, disabled: true }] });
+    signedInAs(exampleOwner, { details: [disabledDetail] });
+    serveGroupedItems('SMK', [bugOne, featureTwo], nameOf);
+    const { board, user } = await openBoard('/projects/SMK?view=board&group=assignee');
+    const stoppedLane = `${exampleMember.displayName}（已停用）`;
+
+    // Act
+    const { menu } = await openMoveMenu(user, board, bugOne);
+
+    // Assert
+    expect(cardKeys(lane(board, stoppedLane))).toEqual(['SMK-2']);
+    expect(within(menu).getAllByRole('menuitem').map((entry) => entry.textContent)).toEqual(['沒有負責人']);
+  });
+
+  it('停用的成員沒有項目時不出現欄', async () => {
+    // Arrange
+    signedInAs(exampleOwner, { details: [smkDetail({ members: [ownerAsAdmin, { ...memberAsEditor, disabled: true }] })] });
+    serveGroupedItems('SMK', [bugOne], nameOf);
+
+    // Act
+    const { board } = await openBoard('/projects/SMK?view=board&group=assignee');
+    await within(board).findByRole('article', { name: '修錯字' });
+
+    // Assert
+    expect(within(board).queryByRole('region', { name: /已停用/ })).not.toBeInTheDocument();
+    expect(within(board).queryByRole('region', { name: exampleMember.displayName })).not.toBeInTheDocument();
   });
 
   it('「移到…」換負責人：送 assigneeId，卡片換欄，說「已把…移到…」', async () => {

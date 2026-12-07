@@ -12,6 +12,7 @@ import {
   groupPatch,
   movedItem,
   NO_VALUE_KEY,
+  optionTargets,
 } from './boardGroupColumns';
 import { boardFiltersFromSearchParams } from './projectView';
 
@@ -61,6 +62,45 @@ describe('groupColumns', () => {
 
     // Assert
     expect(columns.map((column) => column.name)).toEqual([exampleOwner.displayName, exampleMember.displayName, '離開的人', '沒有負責人']);
+  });
+
+  it('負責人：停用的成員有項目才有欄，名稱加（已停用）、不能當落點', () => {
+    // Arrange
+    const gone = { ...memberAsEditor, disabled: true };
+    const members = [ownerAsAdmin, gone];
+    const items = [agyItem({ assignee: { personId: gone.personId, displayName: gone.displayName } })];
+
+    // Act
+    const withItems = groupColumns(byAssignee, agencyBlueprint, members, items);
+    const withoutItems = groupColumns(byAssignee, agencyBlueprint, members, []);
+
+    // Assert
+    expect(withItems.map((column) => column.name)).toEqual([ownerAsAdmin.displayName, `${gone.displayName}（已停用）`, '沒有負責人']);
+    expect(withItems[1]).toMatchObject({ key: gone.personId, isTarget: false });
+    expect(withoutItems.map((column) => column.key)).toEqual([ownerAsAdmin.personId, NO_VALUE_KEY]);
+  });
+
+  it('負責人：已不在組織的人的欄名稱不重複加（已停用）', () => {
+    // Arrange
+    const left = { ...memberAsEditor, displayName: '（已不在組織）', disabled: true };
+    const items = [agyItem({ assignee: { personId: left.personId, displayName: left.displayName } })];
+
+    // Act
+    const columns = groupColumns(byAssignee, agencyBlueprint, [ownerAsAdmin, left], items);
+
+    // Assert
+    expect(columns.map((column) => column.name)).toContain('（已不在組織）');
+  });
+
+  it('「移到…」的目標不列停用的成員', () => {
+    // Arrange
+    const gone = { ...memberAsEditor, disabled: true };
+
+    // Act
+    const targets = optionTargets(byAssignee, agencyBlueprint, [ownerAsAdmin, gone]);
+
+    // Assert
+    expect(targets.map((target) => target.key)).toEqual([ownerAsAdmin.personId, NO_VALUE_KEY]);
   });
 
   it('單選欄位：只列有項目的選項，照選項的順序，最後是「沒有填」', () => {

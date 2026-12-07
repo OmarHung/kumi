@@ -122,7 +122,7 @@ export function projectDetail(project: Project = webProject): ProjectDetail {
   return {
     project,
     blueprint: exampleBlueprint,
-    members: [{ personId: exampleOwner.personId, displayName: '範例使用者', role: 'admin' }],
+    members: [{ personId: exampleOwner.personId, displayName: '範例使用者', role: 'admin', disabled: false }],
     myPermissions: ['item.read', 'item.create', 'item.update', 'item.transition'],
   };
 }
@@ -172,12 +172,22 @@ export const ownerAsAdmin: Member = {
   personId: exampleOwner.personId,
   displayName: exampleOwner.displayName,
   role: 'admin',
+  disabled: false,
 };
 
 export const memberAsEditor: Member = {
   personId: exampleMember.personId,
   displayName: exampleMember.displayName,
   role: 'editor',
+  disabled: false,
+};
+
+/** 帳號已停用、還留在專案成員裡的人，測「不能再被選」用。 */
+export const disabledMember: Member = {
+  personId: '0190a000-0000-7000-8000-0000000000d9',
+  displayName: '範例停用者',
+  role: 'editor',
+  disabled: true,
 };
 
 /** 用模板 simple_tasks 開的專案，和本機測試環境的 SMK 同樣的設定。 */

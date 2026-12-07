@@ -91,6 +91,7 @@ public sealed class SessionAndProjectTests : RealStackTestBase
                 ["personId"] = owner.PersonId,
                 ["displayName"] = RealStackFactory.OwnerName,
                 ["role"] = "admin",
+                ["disabled"] = false,
             })), Is.True, detail["members"]?.ToJsonString());
         }
     }

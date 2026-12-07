@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { failure, signedInAs } from '../../test/api';
-import { agyDetail, agyItem, exampleMember, exampleOwner, smkDetail, smkItem } from '../../test/fixtures';
+import { agyDetail, agyItem, exampleMember, exampleOwner, memberAsEditor, ownerAsAdmin, smkDetail, smkItem } from '../../test/fixtures';
 import { serveItems } from '../../test/items';
 import { renderApp } from '../../test/renderApp';
 import { chooseOption, openOptions } from '../../test/select';
@@ -138,6 +138,38 @@ describe('篩選', () => {
     await waitFor(() => {
       expect(lastParams(requests).get('assignee')).toBe(exampleMember.personId);
     });
+  });
+
+  it('負責人篩選照樣列出停用的成員（找他留下的項目），名稱加（已停用）', async () => {
+    // Arrange
+    signedInAs(exampleOwner, { details: [agyDetail({ members: [ownerAsAdmin, { ...memberAsEditor, disabled: true }] })] });
+    const requests = serveItems('AGY', [agyItem({ number: 1, title: '官網需求' })]);
+    const { user } = renderApp('/projects/AGY');
+    const filters = await screen.findByRole('group', { name: '篩選項目' });
+
+    // Act
+    await chooseOption(user, within(filters).getByRole('combobox', { name: '負責人' }), `${exampleMember.displayName}（已停用）`);
+
+    // Assert
+    await waitFor(() => {
+      expect(lastParams(requests).get('assignee')).toBe(exampleMember.personId);
+    });
+  });
+
+  it('負責人篩選裡已不在組織的人，名稱不重複加（已停用）', async () => {
+    // Arrange
+    const left = { ...memberAsEditor, displayName: '（已不在組織）', disabled: true };
+    signedInAs(exampleOwner, { details: [agyDetail({ members: [ownerAsAdmin, left] })] });
+    serveItems('AGY', [agyItem({ number: 1, title: '官網需求' })]);
+    const { user } = renderApp('/projects/AGY');
+    const filters = await screen.findByRole('group', { name: '篩選項目' });
+
+    // Act
+    await user.click(within(filters).getByRole('combobox', { name: '負責人' }));
+
+    // Assert
+    expect(await screen.findByRole('option', { name: '（已不在組織）' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: '（已不在組織）（已停用）' })).not.toBeInTheDocument();
   });
 
   it('搜尋文字打完停一下就查，按 Enter 馬上查', async () => {

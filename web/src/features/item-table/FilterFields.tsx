@@ -15,6 +15,7 @@ import { FieldFilterFields } from './FieldFilterFields';
 import type { CollapsibleCondition, MoreOnlyCondition } from './inlineConditions';
 import { CycleField, MilestoneField, usePlanningVisibility } from './PlanningFilterFields';
 import { useProjectTable } from './ProjectTableContext';
+import { memberDisplayName } from '../../domain/members';
 import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
 import styles from './ItemToolbar.module.css';
 
@@ -187,7 +188,7 @@ function PersonFilterField({ value, onChange, isToolbar, label, hasNobody = fals
     { value: '', label: '所有人', leading: <EveryoneMark /> },
     { value: 'me', label: '我', leading: <PersonMark name={user.displayName} /> },
     ...(hasNobody ? [{ value: 'unassigned', label: '沒有負責人', leading: <NobodyMark /> }] : []),
-    ...others.map((member, index) => personOption(member, index === 0)),
+    ...others.map((member, index) => personOption({ personId: member.personId, displayName: memberDisplayName(member) }, index === 0)),
   ];
   return (
     <SelectField

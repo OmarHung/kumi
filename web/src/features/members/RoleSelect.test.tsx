@@ -14,7 +14,7 @@ import { chooseOption, openOptions } from '../../test/select';
  * 方向鍵、打字只移動反白，Esc 關上，都不送出。最後一位管理員的其他角色是不能選的選項，原因寫在選項裡。
  */
 
-const designer: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例設計師', role: 'project_manager' };
+const designer: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例設計師', role: 'project_manager', disabled: false };
 
 const people: Person[] = [
   { ...ownerAsAdmin, email: exampleOwner.email, role: 'owner', disabled: false, jobTitle: null, responsibilities: null },

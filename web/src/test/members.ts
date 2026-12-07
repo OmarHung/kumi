@@ -32,7 +32,7 @@ function isLastAdmin(members: readonly Member[], personId: string): boolean {
 function withRole(detail: ProjectDetail, people: readonly Person[], personId: string, role: string): ProjectDetail {
   const person = people.find((candidate) => candidate.personId === personId);
   const others = detail.members.filter((member) => member.personId !== personId);
-  const changed = { personId, displayName: person?.displayName ?? personId, role };
+  const changed: Member = { personId, displayName: person?.displayName ?? personId, role, disabled: person?.disabled ?? false };
   return { ...detail, members: [...others, changed] };
 }
 

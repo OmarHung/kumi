@@ -18,6 +18,7 @@ const crew: readonly Member[] = Array.from({ length: 11 }, (_, index) => ({
   personId: `0190a000-0000-7000-8000-0000000002${String(index).padStart(2, '0')}`,
   displayName: index === 4 ? '範例設計師' : `範例成員${String(index + 1)}`,
   role: 'editor',
+  disabled: false,
 }));
 
 const task = smkItem({ number: 7, title: '整理素材', assignee: { personId: exampleOwner.personId, displayName: exampleOwner.displayName } });

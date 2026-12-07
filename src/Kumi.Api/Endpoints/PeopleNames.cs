@@ -30,5 +30,8 @@ internal sealed class PeopleNames
 
     public PersonReference Reference(Guid personId) => new(personId, NameOf(personId));
 
+    /// <summary>不能再被選成負責人或提及的對象：帳號停用，或已經不在組織（查不到）。</summary>
+    public bool IsUnselectable(Guid personId) => _people.TryGetValue(personId, out var person) ? person.IsDisabled : true;
+
     public PersonSummary? Find(Guid personId) => _people.GetValueOrDefault(personId);
 }

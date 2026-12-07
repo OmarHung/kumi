@@ -5,8 +5,8 @@ import { Markdown } from '../../components/Markdown/Markdown';
 import { exampleMember } from '../../test/fixtures';
 import { descriptionAdditions, linkTargets } from './descriptionAdditions';
 
-const MEMBERS = [{ personId: exampleMember.personId, displayName: exampleMember.displayName, role: 'editor' as const }];
-const DASHED_MEMBERS = [{ personId: 'person-1', displayName: '有橫線的人', role: 'editor' as const }];
+const MEMBERS = [{ personId: exampleMember.personId, displayName: exampleMember.displayName, role: 'editor' as const, disabled: false }];
+const DASHED_MEMBERS = [{ personId: 'person-1', displayName: '有橫線的人', role: 'editor' as const, disabled: false }];
 
 describe('說明新增的連結與提及', () => {
   it('連結顯示實際的網域，不是連結上寫的字', () => {

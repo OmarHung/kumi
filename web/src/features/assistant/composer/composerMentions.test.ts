@@ -7,7 +7,7 @@ const JOHN = { personId: 'p-2', displayName: 'John Smith' };
 describe('輸入框的提及', () => {
   it('選人時寫成 @名稱 加一個空白，游標在後面', () => {
     // Act
-    const inserted = plainMentionInsert('請 @小', { start: 2, query: '小' }, { ...XIAO_MING, role: 'x' });
+    const inserted = plainMentionInsert('請 @小', { start: 2, query: '小' }, { ...XIAO_MING, role: 'x', disabled: false });
 
     // Assert
     expect(inserted).toEqual({ value: '請 @小明 ', caret: 6 });

@@ -10,6 +10,7 @@ import { cycleDefault, milestoneDefault } from '../../domain/planningFilter';
 import { matchesBoardFilters } from '../../domain/projectView';
 import { STATE_GROUP } from '../../domain/boardGroup';
 import { findItemType } from '../../domain/blueprint';
+import { selectableMembers } from '../../domain/members';
 import { FIELD_NONE, type FieldFilters } from '../../domain/fieldFilters';
 
 /**
@@ -28,12 +29,13 @@ export function defaultItemType(detail: ProjectDetail, filterType: string | null
 
 /**
  * 篩選的負責人（「我」或某個成員）。沒有篩選、篩「沒有負責人」、不是這個專案的成員（例如網址手打、
- * 自己是沒加入專案的組織管理員）時不帶：後端只接受成員，帶了只會被擋下。
+ * 自己是沒加入專案的組織管理員）時不帶：後端只接受成員，帶了只會被擋下。篩選的是停用的人時也不帶：
+ * 停用的人不能再被指派（selectableMembers），新項目不會一建立就指給他。
  */
 export function assigneeFromFilter(detail: ProjectDetail, assignee: string | null, me: string): string | undefined {
   if (assignee === null || assignee === 'unassigned') return undefined;
   const personId = assignee === 'me' ? me : assignee;
-  return detail.members.some((member) => member.personId === personId) ? personId : undefined;
+  return selectableMembers(detail.members).some((member) => member.personId === personId) ? personId : undefined;
 }
 
 /**
@@ -84,7 +86,7 @@ function fieldDefault(blueprint: ProjectBlueprint, key: string, wanted: string, 
     case 'person': {
       // 和負責人一樣只收專案成員：後端不收別人，帶了新增會被整個擋下。
       const personId = wanted === 'me' ? me : wanted;
-      return members.some((member) => member.personId === personId) ? personId : undefined;
+      return selectableMembers(members).some((member) => member.personId === personId) ? personId : undefined;
     }
     case 'checkbox':
       return wanted === 'true' ? true : undefined;

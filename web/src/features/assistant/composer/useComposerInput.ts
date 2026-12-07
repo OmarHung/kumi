@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useState, type KeyboardEvent, ty
 import type { AssistantScope } from '../../../api/assistant';
 import { useProjectDetails, usePeople } from '../../../api/queries';
 import type { Member } from '../../../api/types';
+import { selectableMembers } from '../../../domain/members';
 import { useCurrentUser } from '../../../auth/CurrentUser';
 import { isCommitEnter } from '../../../lib/keyboard';
 import { useMentionInput } from '../../item-page/mentions/useMentionInput';
@@ -21,11 +22,12 @@ function useCandidates(projectKey: AssistantScope): readonly Member[] | undefine
   const { role } = useCurrentUser();
   const details = useProjectDetails(projectKey === null ? NO_PROJECT_KEYS : [projectKey]);
   const people = usePeople(projectKey === null && role !== 'guest');
-  const projectMembers = projectKey === null ? undefined : details.get(projectKey)?.members;
+  const allMembers = projectKey === null ? undefined : details.get(projectKey)?.members;
+  const projectMembers = useMemo(() => (allMembers === undefined ? undefined : selectableMembers(allMembers)), [allMembers]);
   const organizationPeople = people.data;
   return useMemo(() => {
     if (projectKey !== null) return projectMembers;
-    return organizationPeople?.filter((person) => !person.disabled).map((person) => ({ personId: person.personId, displayName: person.displayName, role: person.role }));
+    return organizationPeople?.filter((person) => !person.disabled).map((person) => ({ personId: person.personId, displayName: person.displayName, role: person.role, disabled: false }));
   }, [projectKey, projectMembers, organizationPeople]);
 }
 

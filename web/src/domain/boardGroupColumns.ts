@@ -5,6 +5,7 @@ import type { WeekStart } from '../lib/weekStart';
 import type { BoardGroup } from './boardGroup';
 import { dueQuery } from './dueFilter';
 import { typeHasField } from './fields';
+import { memberDisplayName, selectableMembers } from './members';
 import { FIELD_NONE } from './fieldFilters';
 import { fieldsQuery } from './itemFilters';
 import { cycleQuery, milestoneQuery } from './planningFilter';
@@ -31,6 +32,8 @@ export interface GroupColumn {
   readonly isEmpty: boolean;
   /** 能把卡片放進來：不是專案成員的負責人、藍圖裡已經沒有的選項只是讓項目有地方放，不能當落點。 */
   readonly isTarget: boolean;
+  /** 不能當落點時的原因；沒給就用 notTargetReason（不是成員、選項已不在藍圖）。 */
+  readonly notTargetReason?: string;
 }
 
 /** 分組的清單條件：看板的篩選，加上沒結束的類別，不分類型與狀態。 */
@@ -85,14 +88,22 @@ function emptyColumn(group: BoardGroup): GroupColumn {
   return { key: NO_VALUE_KEY, name: emptyColumnName(group), isEmpty: true, isTarget: true };
 }
 
+const DISABLED_MEMBER_REASON = '這個人的帳號已停用';
+
 function assigneeColumns(members: readonly Member[], items: readonly Item[]): readonly GroupColumn[] {
   const memberIds = new Set(members.map((member) => member.personId));
+  const assigned = new Set(items.flatMap((item) => (item.assignee === null ? [] : [item.assignee.personId])));
+  // 帳號停用的人：欄只在還有他的項目時出現，卡片可以拖出去、但不能拖進來（不能再把項目指給他）。
+  const disabled = members
+    .filter((member) => member.disabled && assigned.has(member.personId))
+    .map((member) => ({ key: member.personId, name: memberDisplayName(member), isEmpty: false, isTarget: false, notTargetReason: DISABLED_MEMBER_REASON }));
   // 已經不是成員、但還有項目的人：欄留著，項目才有地方放；它不是拖得過去的落點（沒有成員資格）。
   const former = new Map(
     items.flatMap((item) => (item.assignee !== null && !memberIds.has(item.assignee.personId) ? [[item.assignee.personId, item.assignee.displayName] as const] : [])),
   );
   return [
-    ...members.map((member) => ({ key: member.personId, name: member.displayName, isEmpty: false, isTarget: true })),
+    ...selectableMembers(members).map((member) => ({ key: member.personId, name: member.displayName, isEmpty: false, isTarget: true })),
+    ...disabled,
     ...[...former].map(([key, name]) => ({ key, name, isEmpty: false, isTarget: false })),
   ];
 }
@@ -109,7 +120,7 @@ function optionColumns(field: FieldDefinition | undefined, items: readonly Item[
 }
 
 /**
- * 看板的欄。負責人：每一位專案成員一欄（沒有項目也要有，才拖得過去），再來是不是成員的負責人，最後是「沒有負責人」；
+ * 看板的欄。負責人：每一位沒停用的專案成員一欄（沒有項目也要有，才拖得過去），再來是停用的成員（有項目才有欄）、不是成員的負責人，最後是「沒有負責人」；
  * 單選欄位：只列有項目的選項（照選項的順序），最後是「沒有填」。其他選項用卡片的「移到…」選。
  */
 export function groupColumns(group: BoardGroup, blueprint: ProjectBlueprint, members: readonly Member[], items: readonly Item[]): readonly GroupColumn[] {
@@ -157,7 +168,7 @@ export function movedItem(item: Item, group: BoardGroup, columnKey: string, memb
 export function optionTargets(group: BoardGroup, blueprint: ProjectBlueprint, members: readonly Member[]): readonly GroupColumn[] {
   const none = emptyColumn(group);
   if (group.kind === 'assignee') {
-    return [...members.map((member) => ({ key: member.personId, name: member.displayName, isEmpty: false, isTarget: true })), none];
+    return [...selectableMembers(members).map((member) => ({ key: member.personId, name: member.displayName, isEmpty: false, isTarget: true })), none];
   }
   if (group.kind === 'field') {
     return [...(fieldOf(blueprint, group.key)?.options ?? []).map((option) => ({ key: option.key, name: option.name, isEmpty: false, isTarget: true })), none];

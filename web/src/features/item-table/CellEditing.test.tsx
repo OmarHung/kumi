@@ -8,6 +8,8 @@ import {
   agyItem,
   exampleMember,
   exampleOwner,
+  memberAsEditor,
+  ownerAsAdmin,
   smkDetail,
   smkItem,
 } from '../../test/fixtures';
@@ -254,6 +256,23 @@ describe('格內編輯：日期與選項', () => {
     // Assert
     expect(await within(row).findByRole('button', { name: '負責人：未填' })).toBeInTheDocument();
     expect(bodies).toEqual([{ assigneeId: exampleMember.personId }, { assigneeId: null }]);
+  });
+
+  it('負責人的選項不列停用的成員；目前的負責人是停用的人時接在最後，名稱加（已停用）', async () => {
+    // Arrange
+    const stopped = { ...memberAsEditor, disabled: true };
+    signedInAs(exampleOwner, { details: [smkDetail({ members: [ownerAsAdmin, stopped] })] });
+    serveItems('SMK', [{ ...task, assignee: { personId: stopped.personId, displayName: stopped.displayName } }]);
+    const { user } = renderApp('/projects/SMK');
+    const row = within(await screen.findByRole('table', { name: '項目' })).getByRole('row', { name: /SMK-7/ });
+
+    // Act
+    await user.click(within(row).getByRole('button', { name: `負責人：${stopped.displayName}` }));
+    const options = await openOptions(user, within(row).getByRole('combobox', { name: '負責人' }));
+
+    // Assert
+    expect(options.map((option) => option.dataset.value)).toEqual(['', ownerAsAdmin.personId, stopped.personId]);
+    expect(options.at(-1)).toHaveTextContent(`${stopped.displayName}（已停用）`);
   });
 
   it('負責人的選項名稱下面寫職稱（打開編輯時才讀人員清單）', async () => {

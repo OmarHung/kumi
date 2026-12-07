@@ -6,7 +6,7 @@ import type { Member } from '../../api/types';
 import { findEditor } from '../../test/richText';
 import { RichTextEditor } from '../rich-text/RichTextEditor';
 
-const members: readonly Member[] = [{ personId: 'p-1', displayName: 'Alice Wang', role: 'commenter' }];
+const members: readonly Member[] = [{ personId: 'p-1', displayName: 'Alice Wang', role: 'commenter', disabled: false }];
 
 function Harness({ autoFocus = false }: { readonly autoFocus?: boolean }) {
   const [value, setValue] = useState('');

@@ -13,7 +13,7 @@ const ITEMS = [
 ];
 
 async function openSmk(path = '/projects/SMK') {
-  signedInAs(exampleOwner, { details: [smkDetail({ members: [{ ...exampleOwner, role: 'admin' }, { ...OTHER, role: 'member' }] })] });
+  signedInAs(exampleOwner, { details: [smkDetail({ members: [{ ...exampleOwner, role: 'admin', disabled: false }, { ...OTHER, role: 'member', disabled: false }] })] });
   const server = serveItemsByQuery('SMK', ITEMS);
   const view = renderApp(path);
   await screen.findByRole('table', { name: '項目' });

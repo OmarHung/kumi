@@ -14,7 +14,7 @@ import { serveMembers } from '../../test/members';
 import { chooseOption } from '../../test/select';
 import { MembersDialog } from './MembersDialog';
 
-const designer: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例設計師', role: 'project_manager' };
+const designer: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例設計師', role: 'project_manager', disabled: false };
 
 const people: Person[] = [
   { ...ownerAsAdmin, email: exampleOwner.email, role: 'owner', disabled: false, jobTitle: null, responsibilities: null },
@@ -96,6 +96,20 @@ describe('成員對話框：寬螢幕', () => {
 describe('成員對話框：窄螢幕', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('帳號停用的成員名稱後面有「已停用」的標籤，其他人沒有；照樣可以移除', async () => {
+    // Arrange
+    stubCompactScreen();
+    const detail = agyDetail({ members: [ownerAsAdmin, memberAsEditor, { ...designer, disabled: true }] });
+
+    // Act
+    const { list } = await openDialog(detail);
+
+    // Assert
+    expect(await within(itemOf(list, '範例設計師')).findByText('已停用')).toBeInTheDocument();
+    expect(within(itemOf(list, '範例設計師')).getByRole('button', { name: /移除/ })).toBeEnabled();
+    expect(within(itemOf(list, '範例成員')).queryByText('已停用')).not.toBeInTheDocument();
   });
 
   it('成員的名稱後面寫職稱（灰字），沒有職稱的人沒有', async () => {

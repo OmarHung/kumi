@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { exampleOwner } from '../../test/fixtures';
+import { exampleOwner, memberAsEditor, ownerAsAdmin, smkDetail } from '../../test/fixtures';
 import { signedInAs } from '../../test/api';
 import { ok } from '../../test/api';
 import { renderApp } from '../../test/renderApp';
@@ -43,6 +43,21 @@ describe('助理輸入框：@ 提及', () => {
     await waitFor(() => {
       expect(within(screen.getByRole('listbox', { name: '提及成員' })).getAllByRole('option')).toHaveLength(1);
     });
+  });
+
+  it('專案的停用成員不在清單裡', async () => {
+    // Arrange
+    signedInAs(exampleOwner, { details: [smkDetail({ members: [ownerAsAdmin, { ...memberAsEditor, disabled: true }] })] });
+    serveAiOptions(makeAiOptions());
+    serveConversations('SMK', []);
+    const { user } = renderApp('/projects/SMK/assistant');
+
+    // Act
+    const { list } = await openList(user, '@');
+
+    // Assert
+    expect(within(list).getAllByRole('option')).toHaveLength(1);
+    expect(within(list).queryByText(memberAsEditor.displayName)).not.toBeInTheDocument();
   });
 
   it('↑↓ 選、Enter 選人而不是送出：輸入框只寫 @名稱', async () => {

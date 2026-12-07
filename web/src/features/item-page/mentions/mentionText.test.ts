@@ -3,7 +3,7 @@ import type { Member } from '../../../api/types';
 import { filterMembers, findMentionTrigger, insertMention } from './mentionText';
 
 function member(personId: string, displayName: string): Member {
-  return { personId, displayName, role: 'editor' };
+  return { personId, displayName, role: 'editor', disabled: false };
 }
 
 describe('findMentionTrigger', () => {

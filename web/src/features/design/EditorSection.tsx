@@ -9,9 +9,9 @@ import styles from './Design.module.css';
 
 // 假資料（沒有真的人）。
 const MEMBERS: readonly Member[] = [
-  { personId: '00000000-0000-0000-0000-000000000001', displayName: '範例甲', role: 'editor' },
-  { personId: '00000000-0000-0000-0000-000000000002', displayName: '範例乙', role: 'viewer' },
-  { personId: '00000000-0000-0000-0000-000000000003', displayName: 'Example Chen', role: 'editor' },
+  { personId: '00000000-0000-0000-0000-000000000001', displayName: '範例甲', role: 'editor', disabled: false },
+  { personId: '00000000-0000-0000-0000-000000000002', displayName: '範例乙', role: 'viewer', disabled: false },
+  { personId: '00000000-0000-0000-0000-000000000003', displayName: 'Example Chen', role: 'editor', disabled: false },
 ];
 
 const SAMPLE = [

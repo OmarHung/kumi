@@ -241,6 +241,7 @@ function Faq() {
   return (
     <HelpSection id="faq" title="常見問題">
       <FaqItem question="側欄沒有我要的專案。">你還不是那個專案的成員，請專案的管理員把你加進去。</FaqItem>
+      <FaqItem question="負責人的選單裡找不到某個人。">帳號被停用的人不能再被指派，也不能被 @ 提及；他原本負責的項目照舊顯示，名稱後面寫著「（已停用）」，篩選時還找得到。要換人，把項目改派給別人就好。</FaqItem>
       <FaqItem question="我看得到專案，卻只看得到幾個項目。">你的角色只能看自己負責或建立的項目（「執行者」）；要看全部請管理員調整角色。</FaqItem>
       <FaqItem question="看板上拖不動卡片，或選不到某個狀態。">流程限制了這一步：可能要先經過別的狀態、先填某個欄位，或只有特定的角色能做。</FaqItem>
       <FaqItem question="沒收到 Email。">

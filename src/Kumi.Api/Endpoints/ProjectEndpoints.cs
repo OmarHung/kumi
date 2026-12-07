@@ -41,7 +41,7 @@ internal sealed record ProjectData(
         project.Id, project.Key, project.Name, project.BlueprintVersion, project.MyRole, project.CreatedAt, project.ArchivedAt);
 }
 
-internal sealed record MemberData(Guid PersonId, string DisplayName, string Role);
+internal sealed record MemberData(Guid PersonId, string DisplayName, string Role, bool Disabled);
 
 internal sealed record ProjectDetailData(
     ProjectData Project, JsonElement Blueprint, IReadOnlyList<MemberData> Members, IReadOnlyList<string> MyPermissions);
@@ -192,7 +192,7 @@ internal static class ProjectEndpoints
             return EndpointResults.Ok(new ProjectDetailData(
                 ProjectData.From(detail.Project),
                 BlueprintSerializer.ToElement(detail.Blueprint),
-                [.. detail.Members.Select(m => new MemberData(m.PersonId, names.NameOf(m.PersonId), m.Role))],
+                [.. detail.Members.Select(m => new MemberData(m.PersonId, names.NameOf(m.PersonId), m.Role, names.IsUnselectable(m.PersonId)))],
                 detail.MyPermissions));
         });
     }
@@ -267,6 +267,6 @@ internal static class ProjectEndpoints
 
         return result.Failure is { } failure
             ? EndpointResults.Fail(failure)
-            : EndpointResults.Ok(new MemberData(result.Value.PersonId, names.NameOf(result.Value.PersonId), result.Value.Role));
+            : EndpointResults.Ok(new MemberData(result.Value.PersonId, names.NameOf(result.Value.PersonId), result.Value.Role, names.IsUnselectable(result.Value.PersonId)));
     }
 }

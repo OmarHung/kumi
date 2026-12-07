@@ -15,10 +15,10 @@ beforeEach(() => {
 });
 
 const task = detailOf(smkItem({ number: 7, title: '首頁設計稿' }), '第一段說明');
-const alice: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: 'Alice Wang', role: 'commenter' };
+const alice: Member = { personId: '0190a000-0000-7000-8000-000000000003', displayName: 'Alice Wang', role: 'commenter', disabled: false };
 
-async function openItem() {
-  signedInAs(exampleOwner, { details: [smkDetail({ members: [ownerAsAdmin, memberAsEditor, alice] })] });
+async function openItem(members: readonly Member[] = [ownerAsAdmin, memberAsEditor, alice]) {
+  signedInAs(exampleOwner, { details: [smkDetail({ members })] });
   serveItem(task);
   const activity = serveActivity(task.key, [created()]);
   const view = renderApp('/projects/SMK/items/SMK-7');
@@ -65,6 +65,17 @@ describe('提及：打 @ 打開成員的清單', () => {
     expect(input).toHaveAttribute('aria-activedescendant', first?.id);
     expect(first).toHaveAttribute('aria-selected', 'true');
     expect(input).toHaveFocus();
+  });
+
+  it('停用的成員不列在提及的清單裡', async () => {
+    // Arrange
+    const { user, comment } = await openItem([ownerAsAdmin, memberAsEditor, { ...alice, disabled: true }]);
+
+    // Act
+    await typeInEditor(user, comment, '@');
+
+    // Assert
+    expectOptions(['範例成員']);
   });
 
   it('照打的字篩，不分大小寫；打到沒有符合的就只剩一列說明', async () => {

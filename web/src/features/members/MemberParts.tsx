@@ -4,6 +4,7 @@ import { isOrganizationAdmin, useCurrentUser } from '../../auth/CurrentUser';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { projectRoleLabel } from '../../domain/labels';
+import { hasLeftOrganization } from '../../domain/members';
 import { usePersonTitles } from '../people/usePersonTitles';
 import { isLastAdmin, roleOptions, type MemberFeedback } from './memberRoles';
 import { RemoveMemberButton } from './RemoveMember';
@@ -70,6 +71,7 @@ export function useMemberParts(props: MemberPartsProps, avatarSize: 'sm' | 'md')
     <>
       {member.displayName}
       {member.personId === user.personId && <> <Badge>你</Badge></>}
+      {member.disabled && !hasLeftOrganization(member) && <> <Badge>已停用</Badge></>}
       {jobTitle !== undefined && <> <span className={styles.jobTitle}>{jobTitle}</span></>}
     </>
   );

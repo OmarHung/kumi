@@ -154,7 +154,7 @@ interface NameContext {
   /** null：清單讀不到，名稱用中性的說法（不說已刪除）。 */
   readonly cycles: readonly Cycle[] | null;
   readonly milestones: readonly Milestone[] | null;
-  readonly members: readonly Member[];
+  readonly members: readonly Pick<Member, 'personId' | 'displayName'>[];
   /** 目前使用者的人員編號：負責人是自己時寫「我」。 */
   readonly me: string;
 }

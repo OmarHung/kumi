@@ -171,7 +171,7 @@ describe('「限制…」對話框：設定', () => {
   it('專案空間：專案成員排在前面，其他人在後面', async () => {
     // Arrange
     const space = knowledgeSpaceOf({ id: 'space-web', key: 'WEB', project: { key: 'WEB', name: '官網改版', isArchived: false } });
-    const detail = { ...projectDetail(webProject), members: [{ personId: adminPerson.personId, displayName: adminPerson.displayName, role: 'editor' }] };
+    const detail = { ...projectDetail(webProject), members: [{ personId: adminPerson.personId, displayName: adminPerson.displayName, role: 'editor', disabled: false }] };
     const view = openPage('/knowledge/WEB/1', { spaces: [space], trees: { WEB: [pageNodeOf({ number: 1, title: '部署' })] } }, { details: [detail] });
     await view.user.click(await screen.findByRole('button', { name: '限制…' }));
     const dialog = await screen.findByRole('dialog', { name: '限制「部署」' });

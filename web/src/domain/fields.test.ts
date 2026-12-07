@@ -11,7 +11,7 @@ import {
   typeHasField,
 } from './fields';
 
-const members = [{ personId: 'p-1', displayName: '範例使用者', role: 'admin' }];
+const members = [{ personId: 'p-1', displayName: '範例使用者', role: 'admin', disabled: false }];
 
 function definition(key: string): FieldDefinition {
   const found = fieldDefinition(simpleTasksBlueprint, key);

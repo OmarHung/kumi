@@ -25,7 +25,7 @@ function useDropBlock(column: GroupColumnModel): { readonly isTarget: boolean; r
   if (activeItem === null || columnKeyOf(activeItem, group) === column.key) {
     return { isTarget: false, reason: null };
   }
-  const reason = column.isTarget ? dropBlockedReason(activeItem, group, column.key, detail.blueprint) : notTargetReason(group);
+  const reason = column.isTarget ? dropBlockedReason(activeItem, group, column.key, detail.blueprint) : (column.notTargetReason ?? notTargetReason(group));
   return { isTarget: true, reason };
 }
 

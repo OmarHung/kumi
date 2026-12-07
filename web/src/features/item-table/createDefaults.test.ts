@@ -28,6 +28,15 @@ describe('新增時沿用的條件', () => {
     expect(assigneeFromFilter(agyDetail({ members: [memberAsEditor] }), 'me', me)).toBeUndefined();
   });
 
+  it('負責人：篩選的人已停用時不帶（不能再指派給他）', () => {
+    // Arrange
+    const stopped = agyDetail({ members: [ownerAsAdmin, { ...memberAsEditor, disabled: true }] });
+
+    // Act & Assert
+    expect(assigneeFromFilter(stopped, memberAsEditor.personId, me)).toBeUndefined();
+    expect(assigneeFromFilter(stopped, 'me', me)).toBe(me);
+  });
+
   it('符不符合表格的條件：類型、狀態、負責人、搜尋都要對', () => {
     // Arrange
     const item = smkItem({ number: 2, title: '新的任務', state: 'todo' });

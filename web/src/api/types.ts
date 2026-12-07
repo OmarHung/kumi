@@ -104,10 +104,10 @@ export interface NewProjectRequest {
   readonly description?: string;
 }
 
-export interface Member {
-  readonly personId: string;
-  readonly displayName: string;
+export interface Member extends PersonRef {
   readonly role: ProjectRoleKey;
+  /** 帳號停用或已不在組織：不能再被選成新的值，既有的值照樣顯示。 */
+  readonly disabled: boolean;
 }
 
 export interface UpdateMemberRequest {

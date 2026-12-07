@@ -34,7 +34,7 @@ async function showSection(user: ReturnType<typeof renderApp>['user'], name: str
 const withClient = () =>
   agyDetail({
     blueprint: agencyFullBlueprint,
-    members: [ownerAsAdmin, { personId: exampleMember.personId, displayName: exampleMember.displayName, role: 'client' }],
+    members: [ownerAsAdmin, { personId: exampleMember.personId, displayName: exampleMember.displayName, role: 'client', disabled: false }],
   });
 
 const [projectManager, client] = agencyBlueprint.roles ?? [];

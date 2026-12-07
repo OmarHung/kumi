@@ -254,7 +254,7 @@ describe('defaultViewName', () => {
     blueprint: BLUEPRINT,
     cycles: [cycleOf('衝刺 2', '2026-11-16', '2026-11-29', { id: SPRINT_ID })],
     milestones: [milestoneOf('v1.0 上線', '2026-12-20', { id: V1_ID })],
-    members: [{ personId: exampleMember.personId, displayName: '範例成員', role: 'editor' }], me: exampleOwner.personId,
+    members: [{ personId: exampleMember.personId, displayName: '範例成員', role: 'editor', disabled: false }], me: exampleOwner.personId,
   } as const;
 
   it('用條件的簡短說法，中間用・隔開', () => {
