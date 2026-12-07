@@ -75,6 +75,10 @@ export function signedInAs(user: SessionUser, options: SignedInOptions = {}): vo
     ),
     // 專案頁的頁列問有沒有綁這個專案的知識庫空間；預設一個都沒有，要空間的測試用 serveKnowledge 蓋掉。
     http.get('/v1/knowledge/spaces', () => ok([])),
+    // 網站清單（側欄、快速跳轉、專案資訊頁、項目的「網站」列都會問）：預設一個網站都沒有，要內容的測試用 serveSites 蓋掉。
+    http.get('/v1/sites', () => ok([])),
+    http.get('/v1/projects/:projectKey/sites', () => ok([])),
+    http.get('/v1/items/:itemKey/sites', () => ok([])),
     http.get('/v1/my-work/saved-views', () => ok([])),
     // 專案總覽：預設沒有專案，要列的測試用 serveOverview 蓋掉。
     http.get('/v1/overview/projects', () => ok([])),

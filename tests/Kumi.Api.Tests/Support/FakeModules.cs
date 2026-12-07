@@ -51,6 +51,8 @@ internal sealed class FakeModules
 
     public FakeKnowledgeSpaceService KnowledgeSpaces { get; } = new();
 
+    public FakeSiteService Sites { get; } = new();
+
     public FakeKnowledgePageService KnowledgePages { get; } = new();
 
     public FakeKnowledgeAttachmentService KnowledgeAttachments { get; } = new();

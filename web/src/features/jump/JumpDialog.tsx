@@ -12,6 +12,7 @@ import { JumpResults, jumpOptionId } from './JumpResults';
 import { readRecentItems } from './recentItems';
 import { useItemSearch, type ItemSearchStatus } from './useItemSearch';
 import { useProjectSearch } from './useProjectSearch';
+import { useSiteSearch } from './useSiteSearch';
 import { useJumpCombobox } from './useJumpCombobox';
 import styles from './JumpDialog.module.css';
 
@@ -24,27 +25,42 @@ export const JUMP_TITLE = '搜尋或跳到';
 // 範圍要說清楚：項目是跨專案搜尋，在不在專案裡都一樣，所以提示只有一句。
 const HINT = '輸入編號、標題、專案、主機名稱或頁面';
 
-/** 兩個伺服器搜尋（項目、專案說明）合起來的狀態：任何一個還在等就是 pending；失敗的是哪一個決定提示怎麼寫。 */
+/** 三個伺服器搜尋（項目、專案說明、網站）合起來的狀態：任何一個還在等就是 pending；失敗的是哪一個決定提示怎麼寫。 */
 interface JumpSearch {
   readonly status: 'off' | 'pending' | 'done';
   readonly isSettled: boolean;
   readonly failure: string | null;
 }
 
-function failureMessage(items: ItemSearchStatus, projects: ItemSearchStatus): string | null {
-  if (items === 'error' && projects === 'error') return '搜尋失敗，請稍後再試。';
-  if (items === 'error') return '項目搜尋失敗，請稍後再試。';
-  if (projects === 'error') return '專案說明搜尋失敗，請稍後再試。';
-  return null;
+interface SearchStatuses {
+  readonly items: ItemSearchStatus;
+  readonly projects: ItemSearchStatus;
+  readonly sites: ItemSearchStatus;
 }
 
-function combineSearches(items: ItemSearchStatus, projects: ItemSearchStatus, isSettled: boolean): JumpSearch {
-  const isPending = items === 'pending' || projects === 'pending';
-  const isOff = items === 'off' && projects === 'off';
+const FAILED_NAMES: readonly { readonly key: keyof SearchStatuses; readonly name: string }[] = [
+  { key: 'items', name: '項目' },
+  { key: 'projects', name: '專案說明' },
+  { key: 'sites', name: '網站' },
+];
+
+/** 全部失敗說「搜尋失敗」；只有一部分失敗時說是哪幾個，其他組照樣有結果。 */
+function failureMessage(statuses: SearchStatuses): string | null {
+  const failed = FAILED_NAMES.filter(({ key }) => statuses[key] === 'error');
+  if (failed.length === 0) return null;
+  const searched = FAILED_NAMES.filter(({ key }) => statuses[key] !== 'off');
+  if (failed.length === searched.length && failed.length > 1) return '搜尋失敗，請稍後再試。';
+  return `${failed.map(({ name }) => name).join('、')}搜尋失敗，請稍後再試。`;
+}
+
+function combineSearches(statuses: SearchStatuses, isSettled: boolean): JumpSearch {
+  const all = Object.values(statuses);
+  const isPending = all.includes('pending');
+  const isOff = all.every((status) => status === 'off');
   return {
     status: isPending ? 'pending' : isOff ? 'off' : 'done',
     isSettled,
-    failure: failureMessage(items, projects),
+    failure: failureMessage(statuses),
   };
 }
 
@@ -78,7 +94,11 @@ function useJumpSources(query: string) {
   const [recent] = useState(readRecentItems);
   const itemSearch = useItemSearch(query);
   const projectSearch = useProjectSearch(query);
-  const search = combineSearches(itemSearch.status, projectSearch.status, itemSearch.isSettled && projectSearch.isSettled);
+  const siteSearch = useSiteSearch(query);
+  const search = combineSearches(
+    { items: itemSearch.status, projects: projectSearch.status, sites: siteSearch.status },
+    itemSearch.isSettled && projectSearch.isSettled && siteSearch.isSettled,
+  );
   const pages = jumpPages({ user, project });
   const groups = buildJumpGroups({
     query,
@@ -87,6 +107,7 @@ function useJumpSources(query: string) {
     pages,
     searchResults: itemSearch.items,
     descriptionHits: projectSearch.hits,
+    siteResults: siteSearch.sites,
     currentProjectKey: project?.project.key ?? null,
   });
   return { groups, search };

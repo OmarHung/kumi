@@ -43,6 +43,8 @@ import {
   LazyPlanningPage,
   LazyProjectInfoPage,
   LazySettingsPage,
+  LazySiteListPage,
+  LazySitePage,
 } from './lazyPages';
 import { RequireAuth } from './RequireAuth';
 
@@ -80,6 +82,9 @@ export const routes: RouteObject[] = [
               { path: 'knowledge/:spaceKey/trash', element: <LazyKnowledgeTrashPage /> },
               { path: 'knowledge/:spaceKey/settings', element: <LazyKnowledgeSpaceSettingsPage /> },
               { path: 'knowledge/:spaceKey/:pageNumber?', element: <LazyKnowledgeSpacePage /> },
+              // 網站清單：每個網站一頁（組織的資料，不屬於專案）。
+              { path: 'sites', element: <LazySiteListPage /> },
+              { path: 'sites/:siteNumber', element: <LazySitePage /> },
               { path: 'projects', element: <ProjectListPage /> },
               { path: 'projects/:projectKey', element: <ProjectPage /> },
               { path: 'projects/:projectKey/items/:itemKey', element: <ItemPage /> },

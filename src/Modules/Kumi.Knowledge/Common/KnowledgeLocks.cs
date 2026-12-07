@@ -22,4 +22,9 @@ internal static class KnowledgeLocks
     public static Task PageAsync(KnowledgeDbContext db, Guid organizationId, Guid pageId, CancellationToken cancellationToken) =>
         db.Database.ExecuteSqlAsync(
             $"SELECT 1 FROM knowledge.pages WHERE organization_id = {organizationId} AND id = {pageId} FOR UPDATE", cancellationToken);
+
+    /// <summary>網站的寫入（建立、修改、封存、連結）排隊：上限、同名與流水號不會被同時的寫入繞過。量很小，不必細分到每個網站。</summary>
+    public static Task SitesAsync(KnowledgeDbContext db, Guid organizationId, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({"sites:" + organizationId}, 0))", cancellationToken);
 }

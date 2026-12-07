@@ -413,3 +413,38 @@ describe('buildJumpGroups', () => {
     expect(groups).toEqual([]);
   });
 });
+
+describe('buildJumpGroups：網站', () => {
+  const site = (number: number, name: string, url: string | null, archivedAt: string | null = null) => ({
+    number,
+    name,
+    url,
+    archivedAt,
+    updatedAt: '2026-12-01T02:00:00Z',
+    updatedBy: { personId: 'p-owner', displayName: '範例擁有者' },
+    projects: [],
+  });
+
+  it('網站組接在頁面組後面、項目組前面：名稱、靠右是網址，選了到網站頁', () => {
+    // Arrange
+    const siteResults = [site(3, '範例電商', 'https://shop.example.com'), site(4, '舊站', null, '2026-12-01T00:00:00Z')];
+
+    // Act
+    const groups = buildJumpGroups(sources({ query: '站', pages: [], recent: [], projects: [], siteResults, searchResults: [agyItem()] }));
+
+    // Assert
+    expect(groups.map((group) => group.key)).toEqual(['sites', 'search']);
+    expect(groups[0]?.options).toEqual([
+      { key: 'site:3', label: '範例電商', icon: 'sites', hint: 'https://shop.example.com', action: { kind: 'navigate', to: '/sites/3' } },
+      { key: 'site:4', label: '舊站', icon: 'sites', tag: '已封存', action: { kind: 'navigate', to: '/sites/4' } },
+    ]);
+  });
+
+  it('沒給網站結果：沒有網站組', () => {
+    // Arrange、Act
+    const groups = buildJumpGroups(sources({ query: '站' }));
+
+    // Assert
+    expect(groups.map((group) => group.key)).not.toContain('sites');
+  });
+});

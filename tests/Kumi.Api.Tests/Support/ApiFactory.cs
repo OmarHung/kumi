@@ -252,6 +252,7 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
         services.RemoveAll<IKnowledgeSpaceService>();
         services.RemoveAll<IKnowledgePageService>();
         services.RemoveAll<IKnowledgeAttachmentService>();
+        services.RemoveAll<ISiteService>();
         services.RemoveAll<ISavedViewService>();
         services.RemoveAll<IPlanningService>();
         services.RemoveAll<IProjectOverviewService>();
@@ -326,6 +327,7 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
         services.AddSingleton<IKnowledgeSpaceService>(Modules.KnowledgeSpaces);
         services.AddSingleton<IKnowledgePageService>(Modules.KnowledgePages);
         services.AddSingleton<IKnowledgeAttachmentService>(Modules.KnowledgeAttachments);
+        services.AddSingleton<ISiteService>(Modules.Sites);
         services.AddSingleton<ISavedViewService>(Modules.SavedViews);
         services.AddSingleton<IPlanningService>(Modules.Planning);
         services.AddSingleton<IProjectOverviewService>(Modules.Overview);

@@ -46,6 +46,8 @@ internal sealed class KnowledgeTestHost : IAsyncDisposable
 
     public IKnowledgeSpaceService Spaces => _scope.ServiceProvider.GetRequiredService<IKnowledgeSpaceService>();
 
+    public ISiteService Sites => _scope.ServiceProvider.GetRequiredService<ISiteService>();
+
     public IKnowledgePageService Pages => _scope.ServiceProvider.GetRequiredService<IKnowledgePageService>();
 
     /// <param name="configure">測試另外要換掉的服務，例如把附件的上限調小；在模組註冊之前套用。</param>

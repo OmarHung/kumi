@@ -26,11 +26,11 @@ interface JumpPagesContext {
   readonly project: ProjectDetail | null;
 }
 
-const GLOBAL_PAGES: readonly JumpOption[] = [
-  { key: 'page:my-work', label: '我的工作', icon: 'myWork', action: { kind: 'navigate', to: '/my-work' } },
-  { key: 'page:knowledge', label: '知識庫', icon: 'knowledge', action: { kind: 'navigate', to: '/knowledge' } },
-  { key: 'page:projects', label: '專案', icon: 'projects', action: { kind: 'navigate', to: '/projects' } },
-];
+const MY_WORK_PAGE: JumpOption = { key: 'page:my-work', label: '我的工作', icon: 'myWork', action: { kind: 'navigate', to: '/my-work' } };
+const KNOWLEDGE_PAGE: JumpOption = { key: 'page:knowledge', label: '知識庫', icon: 'knowledge', action: { kind: 'navigate', to: '/knowledge' } };
+/** 訪客看不到網站（清單是空的、單頁 404），頁面清單也不列，和側欄一致。 */
+const SITES_PAGE: JumpOption = { key: 'page:sites', label: '網站', icon: 'sites', action: { kind: 'navigate', to: '/sites' } };
+const PROJECTS_PAGE: JumpOption = { key: 'page:projects', label: '專案', icon: 'projects', action: { kind: 'navigate', to: '/projects' } };
 
 const LEARN_PAGE: JumpOption = { key: 'page:learn', label: '學習中心', icon: 'learn', action: { kind: 'navigate', to: '/learn' } };
 
@@ -88,10 +88,13 @@ function projectPages(detail: ProjectDetail): readonly JumpOption[] {
   return canReadSettings ? [settings, members, changeSets] : [members];
 }
 
-/** 「頁面」分組：我的工作、專案、人員（組織管理員）、設定中心的各頁（照權限）、學習中心、使用說明，以及目前專案的設定、成員、變更集。 */
+/** 「頁面」分組：我的工作、知識庫、網站（訪客沒有）、專案、人員（組織管理員）、設定中心的各頁（照權限）、學習中心、使用說明，以及目前專案的設定、成員、變更集。 */
 export function jumpPages({ user, project }: JumpPagesContext): readonly JumpOption[] {
   return [
-    ...GLOBAL_PAGES,
+    MY_WORK_PAGE,
+    KNOWLEDGE_PAGE,
+    ...(user.role === 'guest' ? [] : [SITES_PAGE]),
+    PROJECTS_PAGE,
     ...(isOrganizationAdmin(user) ? [PEOPLE_PAGE] : []),
     ...settingsHubPages(user),
     LEARN_PAGE,

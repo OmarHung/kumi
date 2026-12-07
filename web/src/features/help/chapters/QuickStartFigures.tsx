@@ -21,6 +21,7 @@ const MOCK_NAV: readonly MockNavItem[] = [
   { icon: 'overview', label: '專案總覽' },
   { icon: 'notifications', label: '收件匣', marker: 3 },
   { icon: 'knowledge', label: '知識庫' },
+  { icon: 'sites', label: '網站' },
   { icon: 'projects', label: '專案', marker: 4 },
   { icon: 'settings', label: '設定' },
 ];

@@ -65,6 +65,10 @@ const KnowledgeSpaceSettingsPage = lazy(() =>
   import('../features/knowledge/settings/KnowledgeSpaceSettingsPage').then((module) => ({ default: module.KnowledgeSpaceSettingsPage })),
 );
 
+// 網站清單與網站頁：用到說明的編輯器，整組延後下載。
+const SiteListPage = lazy(() => import('../features/sites/SiteListPage').then((module) => ({ default: module.SiteListPage })));
+const SitePage = lazy(() => import('../features/sites/SitePage').then((module) => ({ default: module.SitePage })));
+
 // 使用說明只有要查的人才打開，也延後下載。
 const HelpPage = lazy(() => import('../features/help/HelpPage').then((module) => ({ default: module.HelpPage })));
 
@@ -83,6 +87,22 @@ export function LazyLearnPage() {
   return (
     <Suspense fallback={<StatusPage title="學習中心"><LoadingState label="正在載入學習中心…" /></StatusPage>}>
       <LearnPage />
+    </Suspense>
+  );
+}
+
+export function LazySiteListPage() {
+  return (
+    <Suspense fallback={<StatusPage title="網站"><LoadingState label="正在載入網站…" /></StatusPage>}>
+      <SiteListPage />
+    </Suspense>
+  );
+}
+
+export function LazySitePage() {
+  return (
+    <Suspense fallback={<StatusPage title="網站"><LoadingState label="正在載入網站…" /></StatusPage>}>
+      <SitePage />
     </Suspense>
   );
 }

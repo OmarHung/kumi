@@ -1,4 +1,5 @@
 using Kumi.Abstractions;
+using Kumi.Blueprint.Model;
 
 namespace Kumi.Work;
 
@@ -48,7 +49,30 @@ public interface IWorkAccessQueries
     /// <summary>這些專案裡，這個人現在看得到的（範圍同 <see cref="VisibleProjectsAsync"/>）。給知識庫的搜尋一次過濾用。</summary>
     Task<IReadOnlyDictionary<Guid, ProjectAccessSummary>> FindVisibleProjectsAsync(
         Actor actor, IReadOnlyCollection<Guid> projectIds, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// 網站頁用（internal/HANDOFF-sites.md）：這些項目裡，這個人現在看得到的（照 ItemScope；不存在、已刪除、看不到的不在結果裡），
+    /// 帶清單要的幾個欄位。範圍和 <see cref="ReadableItemIdsAsync"/> 相同，專案看不看得到和 <see cref="VisibleProjectsAsync"/> 相同。
+    /// 預設實作丟 <see cref="NotSupportedException"/>，讓各處的假物件不必跟著改。
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, VisibleItem>> FindVisibleItemsAsync(
+        Actor actor, IReadOnlyCollection<Guid> itemIds, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 }
+
+/// <summary>看得到的一個項目（讀的當下的標題與狀態）。</summary>
+/// <param name="StateName">狀態在藍圖裡的名稱；藍圖已經沒有這個狀態時是 key。</param>
+public sealed record VisibleItem(
+    Guid ItemId,
+    Guid ProjectId,
+    string ProjectKey,
+    string ItemKey,
+    string Title,
+    string State,
+    string StateName,
+    StateCategory StateCategory,
+    Guid? AssigneeId,
+    DateTimeOffset UpdatedAt);
 
 /// <summary>看得到的一個專案與呼叫者在裡面的權限（知識庫依它決定專案空間誰能看、能改、能留言）。</summary>
 /// <param name="Permissions">和 <see cref="ProjectDetail.MyPermissions"/> 相同。</param>

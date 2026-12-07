@@ -7,6 +7,7 @@ using Kumi.Knowledge.Attachments;
 using Kumi.Knowledge.Pages;
 using Kumi.Knowledge.Common;
 using Kumi.Knowledge.Persistence;
+using Kumi.Knowledge.Sites;
 using Kumi.Knowledge.Spaces;
 using Kumi.Storage;
 
@@ -46,6 +47,7 @@ public static class KnowledgeModule
         services.TryAddScoped<IKnowledgeSpaceService, KnowledgeSpaceService>();
         services.TryAddScoped<IKnowledgePageService, KnowledgePageService>();
         services.TryAddScoped<IKnowledgeAttachmentService, KnowledgeAttachmentService>();
+        services.TryAddScoped<ISiteService, SiteService>();
 
         // 儲存空間的配額：兩個模組各報自己的用量，加總的實作在 Storage。上限由組合根先註冊，沒註冊就用預設值。
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IStorageUsageSource, PageAttachmentUsage>());

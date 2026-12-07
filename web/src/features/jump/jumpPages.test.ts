@@ -32,15 +32,24 @@ const exampleAdmin: SessionUser = { ...exampleOwner, role: 'admin' };
 const PERSONAL_PAGES = ['我的帳號', '通知', '我的 AI 助理', '命令列與整合'];
 
 describe('jumpPages', () => {
-  it('不在專案裡：我的工作、知識庫、專案，加上個人的設定頁；成員沒有人員與組織的設定頁', () => {
+  it('訪客沒有「網站」：清單是空的、單頁是 404，和側欄一致', () => {
+    // Arrange、Act
+    const pages = jumpPages({ user: { ...exampleMember, role: 'guest' }, project: null });
+
+    // Assert
+    expect(pages.map((page) => page.label)).not.toContain('網站');
+  });
+
+  it('不在專案裡：我的工作、知識庫、網站、專案，加上個人的設定頁；成員沒有人員與組織的設定頁', () => {
     // Arrange、Act
     const pages = jumpPages({ user: exampleMember, project: null });
 
     // Assert
-    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '專案', ...PERSONAL_PAGES, '學習中心', '使用說明']);
-    expect(pages.slice(0, 3).map((page) => page.action)).toEqual([
+    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '網站', '專案', ...PERSONAL_PAGES, '學習中心', '使用說明']);
+    expect(pages.slice(0, 4).map((page) => page.action)).toEqual([
       { kind: 'navigate', to: '/my-work' },
       { kind: 'navigate', to: '/knowledge' },
+      { kind: 'navigate', to: '/sites' },
       { kind: 'navigate', to: '/projects' },
     ]);
   });
@@ -65,7 +74,7 @@ describe('jumpPages', () => {
     const pages = jumpPages({ user: exampleAdmin, project: null });
 
     // Assert
-    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '專案', '人員', ...PERSONAL_PAGES, '說明格式', '寄信設定', '儲存空間', 'AI 助理設定', '學習中心', '使用說明']);
+    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '網站', '專案', '人員', ...PERSONAL_PAGES, '說明格式', '寄信設定', '儲存空間', 'AI 助理設定', '學習中心', '使用說明']);
     expect(pages.map((page) => page.action)).toContainEqual({ kind: 'navigate', to: '/people' });
   });
 
@@ -83,7 +92,7 @@ describe('jumpPages', () => {
     const pages = jumpPages({ user: exampleMember, project: agyDetail() });
 
     // Assert
-    expect(pages.slice(3 + PERSONAL_PAGES.length + 2).map((page) => [page.label, page.hint, page.action])).toEqual([
+    expect(pages.slice(4 + PERSONAL_PAGES.length + 2).map((page) => [page.label, page.hint, page.action])).toEqual([
       ['設定', '接案測試', { kind: 'navigate', to: '/projects/AGY/settings' }],
       ['成員', '接案測試', { kind: 'members', projectKey: 'AGY' }],
       ['變更集', '接案測試', { kind: 'navigate', to: '/projects/AGY/changesets' }],
@@ -98,7 +107,7 @@ describe('jumpPages', () => {
     const pages = jumpPages({ user: exampleMember, project });
 
     // Assert
-    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '專案', ...PERSONAL_PAGES, '學習中心', '使用說明', '成員']);
+    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '網站', '專案', ...PERSONAL_PAGES, '學習中心', '使用說明', '成員']);
   });
 
   it('每一頁都有圖示，鍵在全部頁面裡不重複', () => {

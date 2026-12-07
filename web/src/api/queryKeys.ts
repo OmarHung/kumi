@@ -118,6 +118,17 @@ export const queryKeys = {
     pageNumber,
     'attachments',
   ],
+  // 網站清單（internal/HANDOFF-sites.md）：清單與單一網站都在 ['sites'] 底下，任何網站的寫入讓整組失效（api/sites.ts 的 afterSiteWrite）。
+  // 專案與項目的「網站」區放在專案、項目底下，跟著它們一起清掉；寫入之後也要另外失效（連結改的是兩邊）。
+  sites: ['sites'],
+  siteList: (query: { readonly q?: string; readonly archived?: boolean; readonly limit?: number }) => [
+    'sites',
+    'list',
+    { q: query.q?.trim() ?? '', archived: query.archived === true, limit: query.limit ?? null },
+  ],
+  site: (number: number) => ['sites', 'site', number],
+  projectSites: (projectKey: string) => ['project', projectKey, 'sites'],
+  itemSites: (itemKey: string) => ['item', itemKey, 'sites'],
   item: (itemKey: string) => ['item', itemKey],
   // 前綴：讓活動失效、重抓時兩份（留言、全部）一起處理；讀資料用下面那個，各自一份快取（條件換了要從第一頁讀）。
   activity: (itemKey: string) => ['item', itemKey, 'activity'],

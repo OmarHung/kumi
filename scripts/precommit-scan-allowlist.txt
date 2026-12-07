@@ -31,6 +31,7 @@ tests/Kumi.Ai.Tests/Actions/Knowledge/KnowledgePageActionTests.cs  private-key  
 tests/Kumi.Api.Tests/RealStack/ProjectDescriptionFlowTests.cs    private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
 tests/Kumi.Knowledge.Tests/Pages/PageCreationTests.cs            private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
 tests/Kumi.Knowledge.Tests/Pages/PageUpdateTests.cs              private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
+tests/Kumi.Knowledge.Tests/Sites/SiteCreationTests.cs            private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
 tests/Kumi.Work.Tests/Projects/DescriptionTemplateTests.cs       private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
 tests/Kumi.Work.Tests/Projects/ProjectDescriptionTests.cs        private-key  -----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----
 

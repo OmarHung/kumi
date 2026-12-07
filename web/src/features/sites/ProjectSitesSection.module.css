@@ -1,0 +1,81 @@
+/*
+ * 資訊頁的「網站」區：和專案說明同一欄寬（閱讀頁版面），一個網站一列：名稱、封存徽章、網址、取消連結。
+ * 沒有卡片與裝飾色條；列之間靠細線分開。
+ */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--reading-max);
+  margin-bottom: var(--space-6);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  font-size: var(--text-md);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.name {
+  flex: none;
+  line-height: var(--target-min);
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.url {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--target-min);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.urlText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unlink {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

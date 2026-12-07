@@ -1,0 +1,33 @@
+/*
+ * 網站的小標籤（項目的欄位區）：外框是細線，名稱連結加（封存時的）徽章加取消連結，沒有裝飾色條。
+ * 名稱太長時在標籤裡截斷、徽章與取消連結不收縮，才一定看得到。
+ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  padding-inline-start: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+
+.name {
+  min-width: 0;
+  /* 名稱連結的點擊高度至少 --target-min（滑鼠 24、觸控 44）。 */
+  line-height: var(--target-min);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.tag > :not(.name) {
+  flex: none;
+}
+
+.tag:not(:has(button)) {
+  padding-inline-end: var(--space-2);
+}

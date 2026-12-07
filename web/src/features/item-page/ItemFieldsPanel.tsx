@@ -21,6 +21,7 @@ import { FieldCell } from '../item-table/cells/FieldCells';
 import { CycleCell, MilestoneCell } from '../item-table/cells/PlanningCells';
 import { StateCell } from '../item-table/cells/StateCell';
 import { useProjectTable } from '../item-table/ProjectTableContext';
+import { ItemSitesValue, useItemSitesRow, type ItemSitesRowData } from '../sites/ItemSitesRow';
 import { usePlanning } from '../item-table/usePlanning';
 import { itemPagePath } from '../work-items/itemLinks';
 import { useLeaveWhenHidden } from './useLeaveWhenHidden';
@@ -120,7 +121,7 @@ function customFields(item: ItemDetail, detail: ProjectDetail): FieldDefinition[
 }
 
 /** 欄位那一列一列（狀態、核心欄位、週期與里程碑、這個類型的自訂欄位）。 */
-function FieldList({ item }: { readonly item: ItemDetail }) {
+function FieldList({ item, sites }: { readonly item: ItemDetail; readonly sites: ItemSitesRowData | null }) {
   const { detail } = useProjectTable();
   const leaveWhenHidden = useLeaveWhenHidden();
   const showsParent = typeAllowsParent(detail.blueprint, item.type) || item.parentKey !== null;
@@ -157,6 +158,11 @@ function FieldList({ item }: { readonly item: ItemDetail }) {
           <FieldCell item={item} definition={definition} />
         </FieldRow>
       ))}
+      {sites !== null && (
+        <FieldRow label="網站" isWide>
+          <ItemSitesValue item={item} row={sites} />
+        </FieldRow>
+      )}
     </dl>
   );
 }
@@ -166,17 +172,18 @@ function FieldList({ item }: { readonly item: ItemDetail }) {
  * 寬的時候是右邊的一欄，窄的時候排在標題下面（原始碼在說明之前）：兩種排法裡它都在第一筆內容的位置
  * （寬螢幕和說明同一列、窄螢幕最上面），所以 data-content-start 標在這裡（docs/DESIGN.md 第 14 節）。
  * 這個項目自己專案的週期與里程碑（收件匣、我的工作開的面板也是）載入完才畫列：專案有沒有它們決定欄位區有幾列，
- * 載入後才出現會把下面往下推。
+ * 載入後才出現會把下面往下推。「網站」列（組織的網站清單加這個項目連的網站）也一樣，兩個查詢載入完才一起畫。
  */
 export function ItemFieldsPanel({ item }: { readonly item: ItemDetail }) {
   const headingId = useId();
   const planning = usePlanning(item.projectKey);
+  const sites = useItemSitesRow(item);
   return (
     <section className={styles.panel} aria-labelledby={headingId} data-content-start>
       <SectionHeading id={headingId} className={styles.heading}>
         欄位
       </SectionHeading>
-      {planning.isPending ? <LoadingState /> : <FieldList item={item} />}
+      {planning.isPending || sites.isPending ? <LoadingState /> : <FieldList item={item} sites={sites.row} />}
     </section>
   );
 }

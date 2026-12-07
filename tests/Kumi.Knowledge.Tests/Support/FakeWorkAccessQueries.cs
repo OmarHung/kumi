@@ -97,8 +97,75 @@ internal sealed class FakeWorkAccessQueries : IWorkAccessQueries
         }
     }
 
-    public Task<Result<ItemReference>> ResolveItemAsync(Actor actor, string itemKey, CancellationToken cancellationToken) =>
-        throw new NotSupportedException("知識庫不解析項目編號。");
+    private readonly Dictionary<(Guid Organization, Guid Person), Dictionary<Guid, VisibleItem>> _visibleItems = [];
+
+    /// <summary>這個人看得到這個項目（網站頁用）。項目屬於哪個專案、專案的權限另外用 <see cref="Grant"/> 設定。</summary>
+    public VisibleItem GrantItem(
+        Guid organizationId, Guid personId, Guid projectId, string projectKey, long number, DateTimeOffset? updatedAt = null, Guid? assigneeId = null)
+    {
+        var item = new VisibleItem(
+            Guid.NewGuid(),
+            projectId,
+            projectKey,
+            $"{projectKey}-{number}",
+            $"項目 {projectKey}-{number}",
+            "todo",
+            "待辦",
+            Kumi.Blueprint.Model.StateCategory.NotStarted,
+            assigneeId,
+            updatedAt ?? new DateTimeOffset(2026, 11, 2, 9, 0, 0, TimeSpan.Zero));
+        ShareItem(organizationId, personId, item);
+        return item;
+    }
+
+    /// <summary>讓另一個人也看得到同一個項目。</summary>
+    public void ShareItem(Guid organizationId, Guid personId, VisibleItem item)
+    {
+        lock (_gate)
+        {
+            if (!_visibleItems.TryGetValue((organizationId, personId), out var items))
+            {
+                _visibleItems[(organizationId, personId)] = items = [];
+            }
+
+            items[item.ItemId] = item;
+        }
+    }
+
+    /// <summary>項目刪除了：所有人都看不到。</summary>
+    public void DeleteItem(Guid itemId)
+    {
+        lock (_gate)
+        {
+            foreach (var items in _visibleItems.Values)
+            {
+                items.Remove(itemId);
+            }
+        }
+    }
+
+    public Task<Result<ItemReference>> ResolveItemAsync(Actor actor, string itemKey, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            var found = _visibleItems.GetValueOrDefault((actor.OrganizationId, actor.PersonId))?.Values
+                .FirstOrDefault(i => string.Equals(i.ItemKey, itemKey, StringComparison.OrdinalIgnoreCase));
+            return Task.FromResult<Result<ItemReference>>(found is null
+                ? new Failure(FailureKind.NotFound, WorkErrorCodes.ItemNotFound, "找不到項目。")
+                : new ItemReference(found.ProjectId, found.ProjectKey, found.ItemId, found.ItemKey, found.Title));
+        }
+    }
+
+    public Task<IReadOnlyDictionary<Guid, VisibleItem>> FindVisibleItemsAsync(
+        Actor actor, IReadOnlyCollection<Guid> itemIds, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            var items = _visibleItems.GetValueOrDefault((actor.OrganizationId, actor.PersonId)) ?? [];
+            return Task.FromResult<IReadOnlyDictionary<Guid, VisibleItem>>(
+                itemIds.Where(items.ContainsKey).Distinct().ToDictionary(id => id, id => items[id]));
+        }
+    }
 
     public Task<IReadOnlySet<Guid>> FilterReadersAsync(
         Guid organizationId, Guid projectId, IReadOnlyCollection<Guid> personIds, CancellationToken cancellationToken) =>

@@ -112,4 +112,45 @@ public static class KnowledgeErrorCodes
 
     /// <summary>只有設定這個限制的人或空間的管理者能放寬限制（拿掉限制、加人、搬出有限制的範圍）。對應 403。</summary>
     public const string RestrictionOwnerRequired = "knowledge.restriction_owner_required";
+
+    // 網站清單（internal/HANDOFF-sites.md）。
+
+    /// <summary>網站不存在、在別的組織，或呼叫者看不到（訪客、不在組織）（404）。看不到和不存在一樣。</summary>
+    public const string SiteNotFound = "site.not_found";
+
+    /// <summary>細項（422，路徑 name）：名稱空白，或有換行、控制字元、看不見的格式字元。</summary>
+    public const string SiteNameRequired = "site.name_required";
+
+    /// <summary>細項（422，路徑 name）：超過 <see cref="SiteRules.MaxNameLength"/> 個字。</summary>
+    public const string SiteNameTooLong = "site.name_too_long";
+
+    /// <summary>組織裡已經有同名的網站（409，細項的路徑 name）。不分大小寫，封存的也算。</summary>
+    public const string SiteNameTaken = "site.name_taken";
+
+    /// <summary>細項（422，路徑 url）：不是 http 或 https 的絕對網址、有空白或控制字元，或超過 <see cref="SiteRules.MaxUrlLength"/> 個字。</summary>
+    public const string SiteUrlInvalid = "site.url_invalid";
+
+    /// <summary>細項（422，路徑 description）：超過 <see cref="SiteRules.MaxDescriptionLength"/> 個字。</summary>
+    public const string SiteDescriptionTooLong = "site.description_too_long";
+
+    /// <summary>細項（422，路徑 description）：有 NUL、換行與 Tab 以外的控制字元，或無效的字元。</summary>
+    public const string SiteDescriptionInvalid = "site.description_invalid";
+
+    /// <summary>細項（422，路徑 description）：內容裡有私鑰、Kumi 的權杖或看得出格式的雲端金鑰（和專案說明同一套判斷）。</summary>
+    public const string SiteDescriptionSecret = "site.description_secret";
+
+    /// <summary>送出的 expectedDescriptionRevision 不是現在的（別人先改了說明），什麼都沒改（409）。</summary>
+    public const string SiteDescriptionConflict = "site.description_conflict";
+
+    /// <summary>組織的網站已經有 <see cref="SiteRules.MaxSitesPerOrganization"/> 個（409）。</summary>
+    public const string SiteLimitReached = "site.limit_reached";
+
+    /// <summary>網站封存了（409）：只能看、取消連結與取消封存。</summary>
+    public const string SiteArchived = "site.archived";
+
+    /// <summary>連結的數量到了上限（409）：見 <see cref="SiteRules"/> 的四個 Max*Per*。</summary>
+    public const string SiteLinkLimitReached = "site.link_limit_reached";
+
+    /// <summary>細項（422，路徑 itemKey）：要連結的項目不存在、已刪除，或呼叫者看不到。</summary>
+    public const string SiteItemNotFound = "site.item_not_found";
 }

@@ -116,6 +116,15 @@ internal sealed class WorkAccessQueries(IDbContextFactory<WorkDbContext> context
         return await SummariesAsync(db, actor, VisibleProjects.Of(db, actor).Where(x => ids.Contains(x.Project.Id)), cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, VisibleItem>> FindVisibleItemsAsync(
+        Actor actor, IReadOnlyCollection<Guid> itemIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        ArgumentNullException.ThrowIfNull(itemIds);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await VisibleItemQueries.FindAsync(db, cache, actor, itemIds, cancellationToken);
+    }
+
     /// <summary>權限用 <see cref="ProjectAccess.For"/> 算，和專案本身的 MyPermissions 同一份；藍圖有快取，通常不會多查資料庫。</summary>
     private async Task<IReadOnlyDictionary<Guid, ProjectAccessSummary>> SummariesAsync(
         WorkDbContext db, Actor actor, IQueryable<ProjectWithRole> visible, CancellationToken cancellationToken)

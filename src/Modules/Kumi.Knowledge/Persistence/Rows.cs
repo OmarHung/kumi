@@ -131,3 +131,66 @@ internal sealed record PageAttachmentRow
 
     public required DateTimeOffset UploadedAt { get; init; }
 }
+
+/// <summary><c>knowledge.sites</c> 的一列（internal/HANDOFF-sites.md）。<see cref="Number"/> 是組織裡的流水號，不重複使用。</summary>
+internal sealed record SiteRow
+{
+    public required Guid Id { get; init; }
+
+    public required Guid OrganizationId { get; init; }
+
+    public required long Number { get; init; }
+
+    public required string Name { get; init; }
+
+    public string? Url { get; init; }
+
+    public string? Description { get; init; }
+
+    /// <summary>說明的版本：0 是沒寫過，說明每真的改一次加 1。</summary>
+    public required long DescriptionRevision { get; init; }
+
+    public DateTimeOffset? DescriptionUpdatedAt { get; init; }
+
+    public Guid? DescriptionUpdatedBy { get; init; }
+
+    public DateTimeOffset? ArchivedAt { get; init; }
+
+    public Guid? ArchivedBy { get; init; }
+
+    public required Guid CreatedBy { get; init; }
+
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    public required Guid UpdatedBy { get; init; }
+
+    public required DateTimeOffset UpdatedAt { get; init; }
+}
+
+/// <summary><c>knowledge.site_projects</c> 的一列。專案在工作引擎，模組之間不建外鍵。</summary>
+internal sealed record SiteProjectRow
+{
+    public required Guid SiteId { get; init; }
+
+    public required Guid ProjectId { get; init; }
+
+    public required Guid OrganizationId { get; init; }
+
+    public required DateTimeOffset LinkedAt { get; init; }
+
+    public required Guid LinkedBy { get; init; }
+}
+
+/// <summary><c>knowledge.site_items</c> 的一列。項目是軟刪除，刪除時這一列留著，讀的時候不列。</summary>
+internal sealed record SiteItemRow
+{
+    public required Guid SiteId { get; init; }
+
+    public required Guid ItemId { get; init; }
+
+    public required Guid OrganizationId { get; init; }
+
+    public required DateTimeOffset LinkedAt { get; init; }
+
+    public required Guid LinkedBy { get; init; }
+}

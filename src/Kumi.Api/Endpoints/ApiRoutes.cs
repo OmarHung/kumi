@@ -27,6 +27,7 @@ internal static class ApiRoutes
             .MapKnowledgeSpaceEndpoints()
             .MapKnowledgePageEndpoints()
             .MapKnowledgeAttachmentEndpoints()
+            .MapSiteEndpoints()
             .MapSavedViewEndpoints()
             .MapMyWorkSavedViewEndpoints()
             .MapPlanningEndpoints()

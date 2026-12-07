@@ -16,6 +16,12 @@ internal static class KnowledgeFailures
     public static Failure SpaceArchived(string name) =>
         new(FailureKind.Conflict, KnowledgeErrorCodes.SpaceArchived, $"空間「{Shorten(name)}」已經封存（或它的專案已封存），只能看不能改。");
 
+    public static Failure SiteNotFound(long number) =>
+        new(FailureKind.NotFound, KnowledgeErrorCodes.SiteNotFound, $"找不到第 {number} 個網站。");
+
+    public static Failure SiteArchived(string name) =>
+        new(FailureKind.Conflict, KnowledgeErrorCodes.SiteArchived, $"網站「{Shorten(name)}」已經封存，只能看、取消連結或取消封存。");
+
     public static Failure RestrictionOwnerRequired() =>
         new(FailureKind.Forbidden, KnowledgeErrorCodes.RestrictionOwnerRequired, "只有設定這個限制的人或空間的管理者能放寬（拿掉限制、加人、搬出有限制的範圍）。");
 

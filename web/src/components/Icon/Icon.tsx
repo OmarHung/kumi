@@ -43,6 +43,7 @@ import {
   EyeOff,
   FolderKanban,
   GraduationCap,
+  Globe,
   Heading2,
   Inbox,
   Info,
@@ -146,6 +147,8 @@ const ICONS = {
   projects: FolderKanban,
   // 知識庫（側欄、快速跳轉、專案頁列）。
   knowledge: BookOpen,
+  // 網站清單（側欄、快速跳轉、專案與項目的「網站」）：地球，一看就是網站。
+  sites: Globe,
   people: Users,
   // 寄信設定（Email 通知那一輪）：側欄的「寄信設定」。
   mail: Mail,

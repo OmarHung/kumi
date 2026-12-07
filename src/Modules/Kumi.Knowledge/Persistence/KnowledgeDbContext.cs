@@ -11,6 +11,9 @@ internal sealed class KnowledgeDbContext(DbContextOptions<KnowledgeDbContext> op
     /// <summary>一個專案最多一個空間：專案空間的唯一索引，建立空間時靠它擋下同時的寫入。</summary>
     public const string SpaceProjectIndex = "ux_spaces_organization_project";
 
+    /// <summary>同一個組織裡網站名稱不分大小寫唯一。EF 不能宣告運算式索引，這個索引寫在遷移裡（<c>lower(name)</c>）。</summary>
+    public const string SiteNameIndex = "ux_sites_organization_lower_name";
+
     private const int MaxFileNameLength = 255;
 
     private const int MaxContentTypeLength = 255;
@@ -26,6 +29,12 @@ internal sealed class KnowledgeDbContext(DbContextOptions<KnowledgeDbContext> op
     public DbSet<PageVersionRow> PageVersions => Set<PageVersionRow>();
 
     public DbSet<PageAttachmentRow> PageAttachments => Set<PageAttachmentRow>();
+
+    public DbSet<SiteRow> Sites => Set<SiteRow>();
+
+    public DbSet<SiteProjectRow> SiteProjects => Set<SiteProjectRow>();
+
+    public DbSet<SiteItemRow> SiteItems => Set<SiteItemRow>();
 
     /// <summary>執行時與設計時（產生遷移）共用同一套設定，兩邊才不會產生不一樣的模型。</summary>
     public static DbContextOptionsBuilder Configure(DbContextOptionsBuilder options, string connectionString) =>
@@ -111,6 +120,38 @@ internal sealed class KnowledgeDbContext(DbContextOptions<KnowledgeDbContext> op
             attachment.HasIndex(a => new { a.OrganizationId, a.UploadedBy, a.UploadedAt })
                 .IncludeProperties(a => a.SizeBytes)
                 .HasDatabaseName("ix_page_attachments_quota");
+        });
+
+        modelBuilder.Entity<SiteRow>(site =>
+        {
+            site.ToTable("sites");
+            site.HasKey(s => s.Id);
+            site.Property(s => s.Id).ValueGeneratedNever();
+            site.Property(s => s.Name).HasMaxLength(SiteRules.MaxNameLength);
+            site.Property(s => s.Url).HasMaxLength(SiteRules.MaxUrlLength);
+            site.Property(s => s.Description).HasMaxLength(SiteRules.MaxDescriptionLength);
+            site.Property(s => s.DescriptionRevision).HasDefaultValue(0L);
+            site.HasIndex(s => new { s.OrganizationId, s.Number }).IsUnique();
+        });
+
+        modelBuilder.Entity<SiteProjectRow>(link =>
+        {
+            link.ToTable("site_projects");
+            link.HasKey(l => new { l.SiteId, l.ProjectId });
+            link.HasOne<SiteRow>().WithMany().HasForeignKey(l => l.SiteId).OnDelete(DeleteBehavior.Cascade);
+
+            // 專案頁「連了哪些網站」：每次開專案資訊頁都用到。
+            link.HasIndex(l => new { l.OrganizationId, l.ProjectId });
+        });
+
+        modelBuilder.Entity<SiteItemRow>(link =>
+        {
+            link.ToTable("site_items");
+            link.HasKey(l => new { l.SiteId, l.ItemId });
+            link.HasOne<SiteRow>().WithMany().HasForeignKey(l => l.SiteId).OnDelete(DeleteBehavior.Cascade);
+
+            // 項目頁「連了哪些網站」。
+            link.HasIndex(l => new { l.OrganizationId, l.ItemId });
         });
     }
 }

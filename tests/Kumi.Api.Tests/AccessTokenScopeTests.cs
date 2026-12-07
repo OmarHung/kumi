@@ -165,6 +165,18 @@ public sealed class AccessTokenScopeTests
         yield return new TestCaseData("GET", "/v1/knowledge/spaces/HR/pages/1/attachments").SetArgDisplayNames("列知識庫頁面的附件");
         yield return new TestCaseData("POST", "/v1/knowledge/spaces/HR/pages/1/attachments").SetArgDisplayNames("上傳知識庫頁面的附件");
         yield return new TestCaseData("GET", "/v1/knowledge/attachments/00000000-0000-0000-0000-000000000001/content").SetArgDisplayNames("下載知識庫頁面的附件");
+        yield return new TestCaseData("GET", "/v1/sites").SetArgDisplayNames("列網站");
+        yield return new TestCaseData("POST", "/v1/sites").SetArgDisplayNames("建立網站");
+        yield return new TestCaseData("GET", "/v1/sites/12").SetArgDisplayNames("讀網站");
+        yield return new TestCaseData("PATCH", "/v1/sites/12").SetArgDisplayNames("修改網站");
+        yield return new TestCaseData("POST", "/v1/sites/12/archive").SetArgDisplayNames("封存網站");
+        yield return new TestCaseData("POST", "/v1/sites/12/unarchive").SetArgDisplayNames("取消封存網站");
+        yield return new TestCaseData("POST", "/v1/sites/12/projects").SetArgDisplayNames("把專案連到網站");
+        yield return new TestCaseData("DELETE", "/v1/sites/12/projects/WEB").SetArgDisplayNames("取消專案與網站的連結");
+        yield return new TestCaseData("POST", "/v1/sites/12/items").SetArgDisplayNames("把項目連到網站");
+        yield return new TestCaseData("DELETE", "/v1/sites/12/items/WEB-1").SetArgDisplayNames("取消項目與網站的連結");
+        yield return new TestCaseData("GET", "/v1/projects/WEB/sites").SetArgDisplayNames("列專案連結的網站");
+        yield return new TestCaseData("GET", "/v1/items/WEB-1/sites").SetArgDisplayNames("列項目連結的網站");
         yield return new TestCaseData("GET", "/v1/account/tokens").SetArgDisplayNames("列出權杖");
         yield return new TestCaseData("POST", "/v1/account/tokens").SetArgDisplayNames("建立權杖");
         yield return new TestCaseData("DELETE", "/v1/account/tokens/00000000-0000-0000-0000-000000000001").SetArgDisplayNames("撤銷權杖");

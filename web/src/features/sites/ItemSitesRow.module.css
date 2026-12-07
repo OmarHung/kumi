@@ -1,0 +1,16 @@
+.value {
+  display: flex;
+  /* 和其他欄位的值一樣：名稱和值之間的距離是值的格子自己的左內距（docs/DESIGN.md 項目頁的欄位面板）。 */
+  padding-inline-start: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}

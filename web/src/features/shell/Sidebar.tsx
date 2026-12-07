@@ -154,6 +154,7 @@ export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = '主
           <InboxCount id={inboxCountId} />
         </MainLink>
         <MainLink to="/knowledge" icon="knowledge" label="知識庫" />
+        {user.role !== 'guest' && <MainLink to="/sites" icon="sites" label="網站" />}
         <MainLink to="/projects" icon="projects" label="專案" end className={styles.sectionLink} />
         <div className={styles.projects}>
           <ProjectLinks />

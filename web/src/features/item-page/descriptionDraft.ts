@@ -7,25 +7,33 @@ const OUTDATED_DRAFT: OutdatedDraft = {
   discardText: '看伺服器上的內容',
 };
 
+// 記了版本的草稿（網站說明）儲存時會被伺服器擋成衝突、讓人選，不會直接蓋掉：提示不能說「會蓋掉」。
+const OUTDATED_CHECKED_DRAFT: OutdatedDraft = {
+  message: '說明在你離開之後被別人改過；這是你上次沒送出的內容。儲存時會先問你要看新的內容，還是用你的版本覆蓋。',
+  discardText: '看伺服器上的內容',
+};
+
 /**
  * 說明的草稿（項目的說明、專案的說明共用）：只在和伺服器上的內容不同時才存，連同打草稿時伺服器上的說明（base）一起存（lib/useDraft.ts 的 withBase）。
  * 還原時伺服器上的說明已經和 base 不同，就是別人在你離開之後改過：照樣還原自己的版本，但說明儲存會蓋掉新的（outdated）。
  * key 是 lib/draftStorage.ts 的 draftKey；server 是伺服器現在的說明（沒有說明是空字串）。
  * 項目的說明還帶說明的版本（serverRevision）：開始編輯時記下，儲存時送出（expectedDescriptionRevision），別人改過就被伺服器擋下。
  * 還原的草稿即使已經過時（outdated），版本也是現在的：使用者看過提示、照提示蓋掉。專案的說明沒有版本。
+ * 例外：remembersRevision（網站說明）把草稿依據的版本一起記下，還原時送那個版本，過時的草稿儲存就被伺服器擋成衝突，
+ * 不會悄悄蓋掉別人的修改；舊格式的草稿沒有版本，照現在的版本。
  */
-export function useServerBasedDraft(key: string, server: string, serverRevision?: string) {
+export function useServerBasedDraft(key: string, server: string, serverRevision?: string, remembersRevision = false) {
   const stored = useDraft(key, { isWorthKeeping: (value) => value !== server, withBase: true });
   // 這一次編輯是在哪一個伺服器內容上打的：還原時是草稿記下的（舊的純文字草稿不知道，當成現在的），開始編輯或捨棄時是當時的內容。
   const [base, setBase] = useState(stored.restoredBase ?? server);
-  const [revision, setRevision] = useState(serverRevision);
+  const [revision, setRevision] = useState(remembersRevision ? (stored.restoredRevision ?? serverRevision) : serverRevision);
   const isOutdated = stored.isRestored && stored.restoredBase !== undefined && stored.restoredBase !== server;
   return {
     restored: stored.restored,
     isRestored: stored.isRestored,
-    outdated: isOutdated ? OUTDATED_DRAFT : null,
+    outdated: isOutdated ? (remembersRevision && stored.restoredRevision !== undefined ? OUTDATED_CHECKED_DRAFT : OUTDATED_DRAFT) : null,
     save: (value: string) => {
-      stored.save(value, base);
+      stored.save(value, base, remembersRevision ? revision : undefined);
     },
     clear: stored.clear,
     /** 這一次編輯開始時說明的版本（沒有版本的說明是 undefined）。 */

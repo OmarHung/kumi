@@ -1,3 +1,5 @@
+import { sitePagePath } from '../../api/sites';
+import type { SiteListEntry } from '../../api/siteTypes';
 import type { Item, Project, ProjectSearchHit } from '../../api/types';
 import type { IconName } from '../../components/Icon/Icon';
 import { projectPageLink } from '../projects/projectViewPreference';
@@ -6,7 +8,7 @@ import type { RecentItem } from './recentItems';
 
 /**
  * 快速跳轉的結果（docs/DESIGN.md 8.3「快速跳轉」）：照輸入的字分組，純邏輯，不碰畫面與網路。
- * 分組的順序固定：編號（像 AGY-12 的輸入）、最近看過、專案、頁面、項目（跨專案的伺服器搜尋結果）。
+ * 分組的順序固定：編號（像 AGY-12 的輸入）、最近看過、專案、頁面、網站、項目（跨專案的伺服器搜尋結果）。
  */
 
 /** 選了之後做什麼：換頁，或在原地打開成員對話框（成員沒有自己的網址）。 */
@@ -28,7 +30,7 @@ export interface JumpOption {
   readonly action: JumpAction;
 }
 
-export type JumpGroupKey = 'goto' | 'recent' | 'projects' | 'pages' | 'search';
+export type JumpGroupKey = 'goto' | 'recent' | 'projects' | 'pages' | 'sites' | 'search';
 
 export interface JumpGroup {
   readonly key: JumpGroupKey;
@@ -50,6 +52,8 @@ export interface JumpSources {
    * 代號與名稱就比對到的前端自己找得到、而且是即時的。沒有輸入或還在搜尋時是空的。
    */
   readonly descriptionHits: readonly ProjectSearchHit[];
+  /** 網站清單的搜尋結果（GET /v1/sites?q=），照伺服器的順序；沒有輸入、還在搜尋或訪客時是空的（沒給等於空的）。 */
+  readonly siteResults?: readonly SiteListEntry[];
   /** 目前所在的專案代號；不在專案裡是 null。搜尋結果在這個專案以外的才帶專案名稱。 */
   readonly currentProjectKey: string | null;
 }
@@ -137,6 +141,18 @@ function projectOptions(needle: string, sources: JumpSources): readonly JumpOpti
   return [...byName, ...byDescription].slice(0, PROJECT_LIMIT);
 }
 
+/** 網站：名稱，靠右是網址（沒有網址不放）；封存的標「已封存」（清單預設不列封存的，所以平常看不到）。 */
+function siteOption(site: SiteListEntry): JumpOption {
+  return {
+    key: `site:${String(site.number)}`,
+    label: site.name,
+    icon: 'sites',
+    ...(site.archivedAt === null ? {} : { tag: ARCHIVED_TAG }),
+    ...(site.url === null ? {} : { hint: site.url }),
+    action: { kind: 'navigate', to: sitePagePath(site.number) },
+  };
+}
+
 function knownTitleOf(itemKey: string, sources: JumpSources): string | undefined {
   const known = [...sources.recent, ...sources.searchResults].find((item) => item.key.toUpperCase() === itemKey);
   return known?.title;
@@ -156,6 +172,7 @@ function candidateGroups(sources: JumpSources): readonly JumpGroup[] {
     { key: 'recent', label: '最近看過', options: recent },
     { key: 'projects', label: '專案', options: projectOptions(needle, sources) },
     { key: 'pages', label: '頁面', options: pages },
+    { key: 'sites', label: '網站', options: (sources.siteResults ?? []).map(siteOption) },
     { key: 'search', label: '項目', options: search },
   ];
 }
