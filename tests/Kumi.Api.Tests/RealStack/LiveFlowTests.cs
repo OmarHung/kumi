@@ -238,20 +238,21 @@ public sealed class LiveFlowTests : LiveFlowTestBase
     }
 
     [Test]
-    public async Task SignedOutSession_IsDisconnectedOnTheNextCheckAndOtherPeopleStayConnected()
+    public async Task SignedOutSession_IsDisconnectedRightAway_AndAFullCheckKeepsOtherPeopleConnected()
     {
         // Arrange
         await using var leaver = await ConnectAsync(_leaver);
         await using var outsider = await ConnectAsync(_outsider);
 
-        // Act
+        // Act：登出發「憑證作廢」的訊號，跨程序的訊號關著也會在這個程序裡分送，連線在背景立刻被斷開。
+        // 不數重新檢查斷了幾條：背景那條路和測試叫的那一輪誰先斷是競爭（數到 0 的失敗只在 CI 偶爾出現）；
+        // 重新檢查自己斷幾條由 LiveRefresherTests 測（那裡結束工作階段不發訊號）。
         using var signOut = await _leaver.Client.DeleteAsync(Sessions.Route);
-        var abortedBefore = await Factory.RunLiveRefresherOnceAsync();
         await leaver.WaitUntilClosedAsync();
+        await Factory.RunLiveRefresherOnceAsync();
 
         // Assert
         Assert.That(signOut.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(abortedBefore, Is.EqualTo(1));
         Assert.That(outsider.Closed, Is.False);
         await WaitForNoConnectionsOfAsync(_leaver.PersonId);
     }
