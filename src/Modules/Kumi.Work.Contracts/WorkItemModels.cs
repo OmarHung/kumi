@@ -226,6 +226,12 @@ public sealed record WorkItemQuery
     /// <summary>自訂欄位的條件，彼此是「而且」。最多 <see cref="FieldFilter.MaxPerQuery"/> 個，同一個欄位只能出現一次。</summary>
     public IReadOnlyList<FieldFilter> FieldFilters { get; init; } = [];
 
+    /// <summary>
+    /// 只看這些項目（依網站篩選：API 先問知識庫模組這個網站連了哪些項目，internal/HANDOFF-sites-2.md）。null 是不限；
+    /// 空的清單是什麼都不符合。和其他條件取交集，看得到的範圍照舊是 ItemScope。
+    /// </summary>
+    public IReadOnlyList<Guid>? ItemIds { get; init; }
+
     public WorkItemSortField SortBy { get; init; } = WorkItemSortField.Number;
 
     /// <summary><see cref="SortBy"/> 是 <see cref="WorkItemSortField.Field"/> 時，要排的自訂欄位的 key；其他時候要是 null。</summary>

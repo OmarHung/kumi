@@ -2,6 +2,7 @@ import { useRef, type RefObject } from 'react';
 import { remInPixels, useElementWidth } from '../../lib/useElementWidth';
 import { filterableFields } from '../../domain/fieldFilters';
 import { usePlanningVisibility } from './PlanningFilterFields';
+import { useSiteFilterVisible } from './SiteFilterField';
 import { useProjectTable } from './ProjectTableContext';
 
 /**
@@ -27,8 +28,8 @@ const MORE_BUTTON_REM = 7;
 /** 列上可以收起來的條件（搜尋與看板的流程不收）。建立者排在負責人後面，是專案頁的條件，「我的工作」沒有。 */
 export type CollapsibleCondition = 'type' | 'state' | 'assignee' | 'createdBy' | 'due' | 'priority';
 
-/** 一律在「更多條件」裡、不在列上的條件：週期、里程碑，以及專案的自訂欄位（每個欄位一個下拉，數量不定，擠不進列）。 */
-export type MoreOnlyCondition = 'cycle' | 'milestone' | 'fields';
+/** 一律在「更多條件」裡、不在列上的條件：週期、里程碑、網站，以及專案的自訂欄位（每個欄位一個下拉，數量不定，擠不進列）。 */
+export type MoreOnlyCondition = 'cycle' | 'milestone' | 'site' | 'fields';
 
 /**
  * 放不下時收起來的先後：比較少用的先收。建立者最少用，最先收；接著優先度、到期，之後是類型、狀態、負責人；搜尋一律留在列上。
@@ -115,7 +116,9 @@ export interface InlineConditions {
  */
 export function useInlineConditions(
   layout: Omit<InlineLayout, 'hasPlanning'> & { readonly hasGroup?: boolean },
-  filters: { readonly cycle: string | null; readonly milestone: string | null },
+  filters: { readonly cycle: string | null; readonly milestone: string | null; readonly site?: number | null },
+  /** 這個版面有沒有網站的條件（只有項目表格有）。 */
+  hasSiteCondition = false,
 ): InlineConditions {
   const barRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(barRef);
@@ -123,7 +126,8 @@ export function useInlineConditions(
   const { detail } = useProjectTable();
   // 自訂欄位和週期、里程碑一樣一律在「更多條件」裡：欄位數不定，不能擠掉常用的條件。
   const hasFields = filterableFields(detail.blueprint).length > 0;
-  const hasPlanning = hasCycles || hasMilestones || hasFields;
+  const hasSites = useSiteFilterVisible(filters.site ?? null, hasSiteCondition);
+  const hasPlanning = hasCycles || hasMilestones || hasSites || hasFields;
   const widthRem = width === null ? null : width / remInPixels();
   const { hasGroup = false, ...barLayout } = layout;
   const placement = hasGroup
@@ -131,7 +135,7 @@ export function useInlineConditions(
     : { inline: inlineConditionKeys(widthRem, { ...barLayout, hasPlanning }), isGroupInline: true };
   const inlineKeys = placement.inline;
   const collapsed = COLLAPSE_ORDER.filter((key) => layout.present.includes(key) && !inlineKeys.has(key));
-  const moreKeys = new Set<CollapsibleCondition | MoreOnlyCondition>([...collapsed, 'cycle', 'milestone', 'fields']);
+  const moreKeys = new Set<CollapsibleCondition | MoreOnlyCondition>([...collapsed, 'cycle', 'milestone', ...(hasSiteCondition ? (['site'] as const) : []), 'fields']);
   const hasMore = hasPlanning || collapsed.length > 0 || !placement.isGroupInline;
   return { barRef, inlineKeys, moreKeys, hasMore, isGroupInline: placement.isGroupInline };
 }

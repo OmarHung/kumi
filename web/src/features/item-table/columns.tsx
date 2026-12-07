@@ -18,6 +18,7 @@ import {
 import { SelectCell } from '../bulk-edit/SelectCells';
 import { FieldCell } from './cells/FieldCells';
 import { CycleCell, MilestoneCell } from './cells/PlanningCells';
+import { SiteCell } from './cells/SiteCell';
 import { StateCell } from './cells/StateCell';
 
 /**
@@ -37,6 +38,11 @@ export interface ItemColumnMeta {
   /** 沒有給的是 name。 */
   readonly width?: ColumnWidthKind;
   readonly isNumeric?: boolean;
+  /**
+   * false：沒拉過時不照內容量，用預設寬度。給內容要等另一個請求的欄（網站）：打開這一欄、重新整理時量的當下格子還是空的，
+   * 量出來只剩標題的寬度，名稱全被省略號吃掉（2026-12-08 演練環境實測）。沒有給的照內容量。
+   */
+  readonly isMeasured?: boolean;
   /** 回 false 時格子顯示「不適用」，不能編輯（例如類型沒有這個自訂欄位）。 */
   readonly appliesTo?: (item: Item) => boolean;
 }
@@ -109,6 +115,11 @@ function planningColumns({ hasCycles, hasMilestones }: PlanningColumns): ItemCol
   ];
 }
 
+/** 預設不顯示（columnVisibility.ts 的 DEFAULT_HIDDEN），從「顯示的欄位」打開；訪客看不到網站，沒有這一欄。 */
+function siteColumn(hasSites: boolean): ItemColumn[] {
+  return hasSites ? [column('sites', { label: '網站', width: 'text', isMeasured: false }, (item) => <SiteCell item={item} />)] : [];
+}
+
 const FIELD_WIDTHS: Readonly<Record<FieldType, ColumnWidthKind>> = {
   text: 'text',
   long_text: 'text',
@@ -145,19 +156,21 @@ function selectColumn(): ItemColumn[] {
 }
 
 /**
- * 表格的欄：多選的勾選框（canSelect）、核心欄位、週期與里程碑（專案有才有），再加上藍圖的每個自訂欄位。
+ * 表格的欄：多選的勾選框（canSelect）、核心欄位、週期與里程碑（專案有才有）、網站（hasSites），再加上藍圖的每個自訂欄位。
  * 類型只有一種時不顯示類型欄。
  */
 export function buildColumns(
   blueprint: ProjectBlueprint,
   planning: PlanningColumns = NO_PLANNING_COLUMNS,
   canSelect = false,
+  hasSites = false,
 ): ItemColumn[] {
   return [
     ...(canSelect ? selectColumn() : []),
     ...coreColumns(blueprint),
     ...parentColumn(blueprint),
     ...planningColumns(planning),
+    ...siteColumn(hasSites),
     ...fieldColumns(blueprint),
   ];
 }

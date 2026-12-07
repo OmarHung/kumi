@@ -74,4 +74,20 @@ public interface ISiteService
     /// 訪客看得到項目時是空的清單。
     /// </summary>
     Task<Result<IReadOnlyList<SiteSummary>>> ListForItemAsync(Actor actor, string itemKey, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// 項目清單依網站篩選用（internal/HANDOFF-sites-2.md）：連到這個網站的全部項目的編號（Guid），含已刪除與呼叫者看不到的——
+    /// 看不看得到交給工作引擎的清單照 ItemScope 過濾，這裡不重複判斷。網站看不到（不存在、別的組織、訪客）是 <see cref="KnowledgeErrorCodes.SiteNotFound"/>；
+    /// 封存的網站照樣回。預設實作丟 <see cref="NotSupportedException"/>，讓各處的假物件不必跟著改。
+    /// </summary>
+    Task<Result<IReadOnlyList<Guid>>> LinkedItemIdsAsync(Actor actor, long number, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    /// <summary>
+    /// 項目表格的「網站」欄用：這個專案裡呼叫者看得到（照 ItemScope、沒刪除）、而且連了至少一個網站的項目，各自連的網站（含封存的，依名稱）。
+    /// 專案看不到或不存在是 404 <c>project.not_found</c>（工作引擎的代碼）；訪客看得到專案時是空的清單。順序不保證。
+    /// 預設實作丟 <see cref="NotSupportedException"/>。
+    /// </summary>
+    Task<Result<IReadOnlyList<ItemSites>>> ListForProjectItemsAsync(Actor actor, string projectKey, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 }

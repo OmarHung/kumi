@@ -18,6 +18,7 @@ import { buildColumns, type ItemColumn } from './columns';
 import { useColumnVisibility, type ColumnVisibility } from './columnVisibility';
 import { widthStorageKey } from './itemColumnWidths';
 import { usePlanning } from './usePlanning';
+import { useSiteChoices } from './useSiteChoices';
 import { useStaleAnchor } from './useStaleAnchor';
 import { useQuickAddState, type QuickAddState } from './useQuickAdd';
 
@@ -52,7 +53,13 @@ export interface ItemTableState {
 export function useItemTableState(detail: ProjectDetail): ItemTableState {
   const [searchParams, setSearchParams] = useSearchParams();
   // 網址可能是舊的（欄位被刪、型別被改）：去掉藍圖裡不在的欄位條件與排序，才不會整張表被 422 擋掉。
-  const filters = useMemo(() => knownItemFilters(filtersFromSearchParams(searchParams), detail.blueprint), [searchParams, detail.blueprint]);
+  const { sites } = useSiteChoices();
+  // 組織沒有網站（訪客也看不到任何網站）時沒有「網站」欄；欄預設隱藏，打開之前不查資料。
+  const hasSites = (sites?.length ?? 0) > 0;
+  const filters = useMemo(
+    () => knownItemFilters(filtersFromSearchParams(searchParams), detail.blueprint, sites),
+    [searchParams, detail.blueprint, sites],
+  );
   const [visibility, setVisibility] = useColumnVisibility(detail.project.key);
   const widths = useMemo(() => createColumnWidthStore(widthStorageKey(detail.project.key)), [detail.project.key]);
   const { cycles, milestones } = usePlanning(detail.project.key);
@@ -62,8 +69,8 @@ export function useItemTableState(detail: ProjectDetail): ItemTableState {
   const abilities = abilitiesOf(detail);
   const canSelect = abilities.update || abilities.transition || abilities.delete;
   const columns = useMemo(
-    () => buildColumns(detail.blueprint, { hasCycles, hasMilestones }, canSelect),
-    [detail.blueprint, hasCycles, hasMilestones, canSelect],
+    () => buildColumns(detail.blueprint, { hasCycles, hasMilestones }, canSelect, hasSites),
+    [detail.blueprint, hasCycles, hasMilestones, canSelect, hasSites],
   );
   // 快速新增的類型跟著篩選的類型（新增沿用當下的條件）。
   const staleNow = useStaleAnchor(filters);

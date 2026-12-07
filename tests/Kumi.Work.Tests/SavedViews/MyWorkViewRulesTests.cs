@@ -34,6 +34,7 @@ public sealed class MyWorkViewRulesTests
     [TestCase("state", "review")]
     [TestCase("project", "CM")]
     [TestCase("project", "cm")]
+    [TestCase("site", "12")]
     [TestCase("group", "project")]
     [TestCase("due", "week")]
     [TestCase("priority", "high")]
@@ -52,6 +53,7 @@ public sealed class MyWorkViewRulesTests
         Assert.That(result.Succeeded, Is.True, () => result.Failure!.Message);
     }
 
+    [TestCase("site", "0")]
     [TestCase("category", "nope")]
     [TestCase("category", "Done")]
     [TestCase("category", "open")]
@@ -226,6 +228,7 @@ public sealed class MyWorkViewRulesTests
         "group" => query with { Group = value },
         "cycle" => query with { Cycle = value },
         "milestone" => query with { Milestone = value },
+        "site" => query with { Site = long.Parse(value!, System.Globalization.CultureInfo.InvariantCulture) },
         "due" => query with { Due = value },
         "priority" => query with { Priority = value },
         "sort" => query with { Sort = value },

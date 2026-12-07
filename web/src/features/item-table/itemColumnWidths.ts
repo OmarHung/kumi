@@ -30,12 +30,15 @@ export function boundsOf(meta: ItemColumnMeta | undefined): WidthBounds {
 /**
  * 沒拉過時照內容量寬度的欄（照顯示的順序，index 是第幾格）：固定的編號與標題以外的每一欄。
  * 固定欄維持原本的預設寬度（編號 6.5rem、標題看表格的寬度 16rem／22rem）：標題照內容量會把長標題撐得很寬。
+ * 標了 isMeasured: false 的（內容另外讀的網站欄）也用預設寬度：量的當下內容還沒來。
  */
 export function measuredColumnsOf(
   columns: readonly { readonly id: string; readonly meta: ItemColumnMeta | undefined }[],
 ): readonly MeasuredColumn[] {
   return columns.flatMap((column, index) =>
-    column.meta?.pin === undefined ? [{ id: column.id, index, bounds: boundsOf(column.meta) }] : [],
+    column.meta?.pin === undefined && column.meta?.isMeasured !== false
+      ? [{ id: column.id, index, bounds: boundsOf(column.meta) }]
+      : [],
   );
 }
 

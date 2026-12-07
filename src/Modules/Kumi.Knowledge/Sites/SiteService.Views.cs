@@ -12,7 +12,7 @@ internal sealed partial class SiteService
 
     /// <summary>清單的幾列，連同各自連結的專案（只列呼叫者看得到的）。工作引擎只問一次。</summary>
     private async Task<IReadOnlyList<SiteListEntry>> EntriesAsync(
-        KnowledgeDbContext db, Actor actor, IReadOnlyList<SiteRow> rows, CancellationToken cancellationToken)
+        KnowledgeDbContext db, Actor actor, IReadOnlyList<SiteRow> rows, string? search, CancellationToken cancellationToken)
     {
         if (rows.Count == 0)
         {
@@ -34,8 +34,24 @@ internal sealed partial class SiteService
                         .Select(l => visible[l.ProjectId])
                         .OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
                         .Select(p => new SiteProjectRef(p.Key, p.Name, p.IsArchived)),
-                ])),
+                ])
+            {
+                Snippet = SnippetOf(row, search),
+            }),
         ];
+    }
+
+    /// <summary>名稱與網址都沒比對到、只有說明比對到時才帶摘錄（和專案搜尋同一份規則）：其他情況看名稱或網址就知道為什麼出現。</summary>
+    private static string? SnippetOf(SiteRow row, string? search)
+    {
+        if (search is null
+            || row.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
+            || row.Url?.Contains(search, StringComparison.OrdinalIgnoreCase) == true)
+        {
+            return null;
+        }
+
+        return TextSnippet.From(row.Description, search);
     }
 
     /// <summary>一個網站的全部：專案與項目只列呼叫者看得到的，項目照 ItemScope、已刪除的不列。</summary>

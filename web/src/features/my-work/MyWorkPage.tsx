@@ -24,6 +24,7 @@ import { UndoableArrival } from '../bulk-edit/UndoableArrival';
 import { ItemPanelHost } from '../item-page/ItemPanelHost';
 import { StateAnnouncementContext, type StateAnnouncement } from '../item-table/cells/stateAnnouncement';
 import { flattenItemPages } from '../item-table/itemCache';
+import { useSiteChoices } from '../item-table/useSiteChoices';
 import { createColumnOrderStore, MY_WORK_ORDER_KEY } from './myWorkColumnOrder';
 import { MY_WORK_WIDTHS_KEY } from './myWorkColumns';
 import { pruneToProject } from './myWorkChoices';
@@ -93,8 +94,11 @@ function useMyWorkData(urlFilters: MyWorkFilters, setFilters: (next: MyWorkFilte
     if (filters !== urlFilters) setFilters(filters);
   }, [filters, urlFilters, setFilters]);
   const { conditions, todayDate, isLeaving } = useMyWorkConditions(filters);
+  // 網址上的網站可能看不到（useMyWorkUrlState 等清單回來才拿掉）：先送會被後端 422 擋下，閃一下錯誤。四種版面都等。
+  const sites = useSiteChoices();
+  const isReady = scope.isReady && !(urlFilters.site !== null && sites.isPending);
   // 表格的清單只有表格要：看板、行事曆、時間軸各自讀，不必多打一份。
-  const result = useMyWorkItems(conditions, scope.isReady && isTable);
+  const result = useMyWorkItems(conditions, isReady && isTable);
   const listed = useMemo(() => (conditions === null ? NO_ITEMS : flattenItemPages(result.data)), [conditions, result.data]);
   // 條件換了就重新開始記：原本的列是在原本的條件下記的。
   const rows = useMyWorkRows(listed, JSON.stringify(conditions));
@@ -104,7 +108,7 @@ function useMyWorkData(urlFilters: MyWorkFilters, setFilters: (next: MyWorkFilte
   if (result.isSuccess && !hasLoaded) setHasLoaded(true);
   return {
     filters,
-    isReady: scope.isReady,
+    isReady,
     isLoadFailed: conditions !== null && result.isLoadingError && !hasLoaded,
     isImpossible: conditions === null,
     isFiltered: hasActiveMyWorkFilters(filters),

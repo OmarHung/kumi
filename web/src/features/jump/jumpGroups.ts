@@ -141,14 +141,14 @@ function projectOptions(needle: string, sources: JumpSources): readonly JumpOpti
   return [...byName, ...byDescription].slice(0, PROJECT_LIMIT);
 }
 
-/** 網站：名稱，靠右是網址（沒有網址不放）；封存的標「已封存」（清單預設不列封存的，所以平常看不到）。 */
+/** 網站：名稱，靠右是說明的摘錄（搜尋只比對到說明時才有）或網址（沒有就不放）；封存的標「已封存」（清單預設不列封存的，所以平常看不到）。 */
 function siteOption(site: SiteListEntry): JumpOption {
   return {
     key: `site:${String(site.number)}`,
     label: site.name,
     icon: 'sites',
     ...(site.archivedAt === null ? {} : { tag: ARCHIVED_TAG }),
-    ...(site.url === null ? {} : { hint: site.url }),
+    ...(site.snippet === null && site.url === null ? {} : { hint: site.snippet ?? site.url ?? '' }),
     action: { kind: 'navigate', to: sitePagePath(site.number) },
   };
 }

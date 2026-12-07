@@ -7,6 +7,7 @@ internal static class CommandRegistry
         .. AuthCommands.Specs,
         .. ProjectCommands.Specs,
         .. ProjectDescriptionCommands.Specs,
+        .. SiteCommands.Specs,
         .. ItemCommands.Specs,
         .. CommentCommands.Specs,
         .. ItemRecoveryCommands.Specs,

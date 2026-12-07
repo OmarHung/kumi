@@ -4,6 +4,7 @@ import { blueprintViewPresets } from '../../domain/blueprintViews';
 import { defaultViewName, hasViewConditions, viewMatches, type ViewState } from '../../domain/savedViews';
 import { usePlanning } from '../item-table/usePlanning';
 import { useProjectTable } from '../item-table/ProjectTableContext';
+import { useSiteChoices } from '../item-table/useSiteChoices';
 import { useViewActions } from './useViewActions';
 import { ViewMenuShell } from './ViewMenuShell';
 
@@ -24,6 +25,7 @@ export function ViewMenu({ current, onShowColumns }: ViewMenuProps) {
   const me = useCurrentUser().personId;
   const views = useSavedViews(detail.project.key).data ?? [];
   const planning = usePlanning(detail.project.key);
+  const { sites } = useSiteChoices();
   const actions = useViewActions(detail.project.key, detail.blueprint, current);
   const presets = blueprintViewPresets(detail.blueprint, detail.project.myRole);
   // 專案的檢視寫了欄位時，套用也換掉「顯示的欄位」（記在這個瀏覽器，之後照樣可以自己調）；自己存的檢視不帶欄位。
@@ -39,7 +41,7 @@ export function ViewMenu({ current, onShowColumns }: ViewMenuProps) {
       currentLayout={current.layout}
       matches={(view) => viewMatches(view, current, detail.blueprint)}
       hasConditions={hasViewConditions(current, detail.blueprint)}
-      suggestedName={defaultViewName(current.layout, current.query, { blueprint: detail.blueprint, cycles: planning.isCyclesFailed ? null : planning.cycles, milestones: planning.isMilestonesFailed ? null : planning.milestones, members: detail.members, me })}
+      suggestedName={defaultViewName(current.layout, current.query, { blueprint: detail.blueprint, cycles: planning.isCyclesFailed ? null : planning.cycles, milestones: planning.isMilestonesFailed ? null : planning.milestones, members: detail.members, me, sites })}
       actions={{ ...actions, apply }}
     />
   );

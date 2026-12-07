@@ -3,6 +3,7 @@ import type { CalendarDate, Item, ItemQuery, ItemSort, Priority } from '../api/t
 import type { WeekStart } from '../lib/weekStart';
 import { dueQuery, matchesDue, OPEN_CATEGORIES, parseDueFilter, parsePriority, type DueFilter } from './dueFilter';
 import { matchesSearch, type ProjectView } from './projectView';
+import { parseSiteFilter } from './siteFilter';
 
 /**
  * 「我的工作」的版面與條件（internal/HANDOFF-my-work-views.md 第 3 節）。和專案頁同一種做法：網址就是狀態，
@@ -45,6 +46,8 @@ export interface MyWorkFilters {
   readonly priority: Priority | null;
   /** 專案代號（大寫）；null 是所有看得到的專案。 */
   readonly project: string | null;
+  /** 網站的流水號；null 是不限。 */
+  readonly site: number | null;
   /** 範圍：我負責的或我建立的。不算條件（「清除條件」留著它）：切換的是這一頁在看哪一份。 */
   readonly mine: MyWorkMine;
 }
@@ -56,6 +59,7 @@ export const DEFAULT_MY_WORK_FILTERS: MyWorkFilters = {
   due: null,
   priority: null,
   project: null,
+  site: null,
   mine: 'assigned',
 };
 
@@ -105,6 +109,7 @@ export function myWorkFiltersFromParams(params: URLSearchParams): MyWorkFilters 
     due: parseDueFilter(params.get('due')),
     priority: parsePriority(params.get('priority')),
     project,
+    site: parseSiteFilter(params.get('site')),
     mine: myWorkMineOf(params),
   };
 }
@@ -131,6 +136,7 @@ export function myWorkFilterEntries(filters: MyWorkFilters): [string, string][] 
   if (filters.due !== null) entries.push(['due', filters.due]);
   if (filters.priority !== null) entries.push(['priority', filters.priority]);
   if (filters.project !== null) entries.push(['project', filters.project]);
+  if (filters.site !== null) entries.push(['site', String(filters.site)]);
   return entries;
 }
 
@@ -201,6 +207,7 @@ export function myWorkConditions(filters: MyWorkFilters, todayDate: CalendarDate
     ...dueRange,
     ...(filters.q !== '' && { q: filters.q }),
     ...(filters.project !== null && { project: [filters.project] }),
+    ...(filters.site !== null && { site: filters.site }),
   };
 }
 
@@ -211,7 +218,7 @@ function matchesStatus(item: Item, status: MyWorkStatus): boolean {
 }
 
 /**
- * 項目符不符合條件，和 myWorkConditions 送給後端的是同一個意思。只用在伺服器的結果還沒反映的項目
+ * 項目符不符合條件，和 myWorkConditions 送給後端的是同一個意思（網站除外：項目連到哪個網站前端不知道，不擋）。只用在伺服器的結果還沒反映的項目
  * （看板上剛拖過去、送出中的卡片）；清單一律以伺服器的結果為準。me 是目前使用者的人員編號。
  */
 export function matchesMyWorkFilters(item: Item, filters: MyWorkFilters, me: string, todayDate: CalendarDate, weekStart: WeekStart): boolean {

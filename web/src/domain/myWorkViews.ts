@@ -1,3 +1,4 @@
+import type { SiteRef } from '../api/siteTypes';
 import type { ItemTypeSummary, SavedViewLayout, SavedViewQuery } from '../api/types';
 import type { MyWorkGrouping } from '../features/my-work/myWorkGroups';
 import { effectiveMyWorkSort, myWorkSortValue, parseMyWorkSort, SORT_PARAM, type MyWorkSort } from '../features/my-work/myWorkSort';
@@ -10,6 +11,7 @@ import {
   type MyWorkLayout,
   type MyWorkStatus,
 } from './myWorkView';
+import { siteLabel } from './siteFilter';
 import { LAYOUT_NAMES, SAVED_VIEW_NAME_MAX_LENGTH } from './savedViews';
 
 /**
@@ -73,6 +75,7 @@ export function myWorkQueryOf({ layout, filters, grouping, sort }: MyWorkViewSta
     priority: filters.priority,
     cycle: null,
     milestone: null,
+    site: filters.site,
     fields: null,
     category: hasState ? null : categoryOf(filters.status),
     project: filters.project,
@@ -98,6 +101,7 @@ function paramsOfQuery(query: SavedViewQuery): URLSearchParams {
   add('due', query.due);
   add('priority', query.priority);
   add('project', query.project);
+  add('site', query.site == null ? null : String(query.site));
   return new URLSearchParams(entries);
 }
 
@@ -132,6 +136,8 @@ export interface MyWorkNameContext {
   readonly types: readonly ItemTypeSummary[];
   /** 選了專案時那個專案的狀態；null：讀不到，名稱用狀態的 key。 */
   readonly projectStates: readonly { readonly key: string; readonly name: string }[] | null;
+  /** 看得到的網站；沒給或 null：讀不到，名稱用編號。 */
+  readonly sites?: readonly Pick<SiteRef, 'number' | 'name' | 'archivedAt'>[] | null;
 }
 
 function typeName(key: string, { types }: MyWorkNameContext): string {
@@ -162,6 +168,7 @@ export function defaultMyWorkViewName(current: MyWorkViewState, context: MyWorkN
     filters.mine === 'created' ? '我建立的' : null,
     filters.type === null ? null : typeName(filters.type, context),
     filters.project,
+    filters.site === null ? null : siteLabel(filters.site, context.sites ?? null),
     statusName(filters, context),
     filters.due === null ? null : DUE_FILTER_LABELS[filters.due],
     filters.priority === null ? null : filters.priority === 'none' ? '優先度未設定' : PRIORITY_FILTER_LABELS[filters.priority],

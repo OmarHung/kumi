@@ -26,3 +26,26 @@ describe('停滯清單的條件（updatedBefore）', () => {
     expect(touchesConditions(conditions, before, before)).toBe(false);
   });
 });
+
+describe('網站清單的條件（site）', () => {
+  it('從查詢鍵讀得到，算「由伺服器判斷」：項目連到哪個網站不在項目上，前端不猜', () => {
+    // Arrange
+    const projectKey = ['project', 'SMK', 'items', { site: 12 }];
+    const myWorkKey = ['my-work', 'items', { site: 12 }];
+
+    // Act / Assert
+    expect(conditionsOf(projectKey).site).toBe(12);
+    expect(dependsOnServer(conditionsOf(projectKey))).toBe(true);
+    expect(conditionsOf(myWorkKey, 2).site).toBe(12);
+    expect(dependsOnServer(conditionsOf(myWorkKey, 2))).toBe(true);
+  });
+
+  it('沒有網站條件的清單不受影響', () => {
+    // Arrange / Act
+    const conditions = conditionsOf(['project', 'SMK', 'items', {}]);
+
+    // Assert
+    expect(conditions.site).toBeUndefined();
+    expect(dependsOnServer(conditions)).toBe(false);
+  });
+});

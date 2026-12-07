@@ -13,6 +13,7 @@ import {
   sortFieldKey,
   type FieldFilters,
 } from './fieldFilters';
+import { parseSiteFilter } from './siteFilter';
 import { STALE_DAYS } from './overviewRules';
 import { cycleQuery, milestoneQuery, parseCycleFilter, parseMilestoneFilter } from './planningFilter';
 
@@ -32,6 +33,8 @@ export interface ItemFilters {
   readonly cycle: string | null;
   /** `none` 或里程碑編號。 */
   readonly milestone: string | null;
+  /** 網站的流水號（網址 `site=12`）：只看連到這個網站的項目。 */
+  readonly site: number | null;
   /** 只看還沒結束的（網址 `open=1`）：總覽的「沒有負責人」「停滯」點進來帶的條件，篩選列上看得到、能拿掉。 */
   readonly open: boolean;
   /** 停滯：STALE_DAYS 天沒有更新（網址 `stale=1`）。換成時間是送出時的事（staleCutoff），所以網址與存的檢視存的是這個說法。 */
@@ -51,6 +54,7 @@ export const EMPTY_FILTERS: ItemFilters = {
   priority: null,
   cycle: null,
   milestone: null,
+  site: null,
   open: false,
   stale: false,
   fields: NO_FIELD_FILTERS,
@@ -112,6 +116,7 @@ export function filtersFromSearchParams(params: URLSearchParams): ItemFilters {
     priority: parsePriority(params.get('priority')),
     cycle: parseCycleFilter(params.get('cycle')),
     milestone: parseMilestoneFilter(params.get('milestone')),
+    site: parseSiteFilter(params.get('site')),
     open: params.get('open') === '1',
     stale: params.get('stale') === '1',
     fields: fieldFiltersFromSearchParams(params),
@@ -130,6 +135,7 @@ export function filtersToSearchParams(filters: ItemFilters): URLSearchParams {
   if (filters.priority !== null) entries.push(['priority', filters.priority]);
   if (filters.cycle !== null) entries.push(['cycle', filters.cycle]);
   if (filters.milestone !== null) entries.push(['milestone', filters.milestone]);
+  if (filters.site !== null) entries.push(['site', String(filters.site)]);
   if (filters.open) entries.push(['open', '1']);
   if (filters.stale) entries.push(['stale', '1']);
   entries.push(...fieldFilterEntries(filters.fields));
@@ -162,6 +168,7 @@ export function toItemQuery(
     ...(filters.stale && { updatedBefore: staleCutoff(now) }),
     ...cycleQuery(filters.cycle, cycles, todayDate),
     ...milestoneQuery(filters.milestone),
+    ...(filters.site !== null && { site: filters.site }),
     ...fieldsQuery(filters.fields),
     ...(filters.q !== '' && { q: filters.q }),
     ...(filters.sort !== null && { sort: filters.sort }),
@@ -180,6 +187,7 @@ export function hasActiveFilters(filters: ItemFilters): boolean {
     filters.priority !== null ||
     filters.cycle !== null ||
     filters.milestone !== null ||
+    filters.site !== null ||
     filters.open ||
     filters.stale ||
     hasFieldFilters(filters.fields) ||

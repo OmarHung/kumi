@@ -178,6 +178,7 @@ internal static class ProposalSummaries
         ActionKinds.Attachments => "附件",
         ActionKinds.SavedViews => "存的檢視",
         ActionKinds.DescriptionTemplates => "說明格式",
+        ActionKinds.Sites => "網站",
         _ => "動作",
     };
 

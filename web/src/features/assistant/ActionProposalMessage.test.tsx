@@ -26,6 +26,7 @@ const TOOLS = [
   'propose_attachment_changes',
   'propose_saved_view_changes',
   'propose_description_template_changes',
+  'propose_site_changes',
 ] as const;
 
 const tool = { type: 'tool', status: 'done', changeSetNumber: null, error: null, itemProposalId: null, projectProposalId: null, newItemProposalId: null, memberProposalId: null, itemDeletionProposalId: null, itemBatchProposalId: null, proposalId: null } as const;
@@ -46,7 +47,7 @@ function openConversation(parts: AssistantMessage['parts']) {
   return renderApp('/projects/SMK/assistant/conv-1');
 }
 
-describe('MessageView：五個動作建議工具', () => {
+describe('MessageView：六個動作建議工具', () => {
   it.each(TOOLS)('%s 做完且帶 proposalId 時畫成動作建議卡片', async (name) => {
     // Arrange
     serveActionProposal(makeActionProposal({ title: `卡片 ${name}` }));
@@ -69,7 +70,7 @@ describe('MessageView：五個動作建議工具', () => {
   });
 });
 
-describe('十四個新工具的說法', () => {
+describe('新工具的說法', () => {
   it.each([
     ['list_spaces', '看知識庫空間'],
     ['get_page_tree', '看頁面樹'],
@@ -85,6 +86,9 @@ describe('十四個新工具的說法', () => {
     ['propose_attachment_changes', '提出附件的變更'],
     ['propose_saved_view_changes', '提出檢視的變更'],
     ['propose_description_template_changes', '提出說明格式的變更'],
+    ['list_sites', '查網站清單'],
+    ['get_site', '讀網站'],
+    ['propose_site_changes', '提出網站的變更'],
   ])('%s → %s', (name, label) => {
     expect(toolLabel(name)).toBe(label);
   });

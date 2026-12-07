@@ -79,6 +79,9 @@ const TOOL_LABELS: Readonly<Record<string, string>> = {
   propose_attachment_changes: '提出附件的變更',
   propose_saved_view_changes: '提出檢視的變更',
   propose_description_template_changes: '提出說明格式的變更',
+  list_sites: '查網站清單',
+  get_site: '讀網站',
+  propose_site_changes: '提出網站的變更',
 };
 
 /** itemKey：工具的段落帶得到編號時給（get_item 寫「讀取 WEB-12」）；沒有就寫「讀取項目」。 */

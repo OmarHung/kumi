@@ -35,6 +35,7 @@ function queryString(query: ItemQuery): string {
   if (query.noCycle === true) params.append('cycle', 'none');
   if (query.milestoneId !== undefined) params.append('milestone', query.milestoneId);
   if (query.noMilestone === true) params.append('milestone', 'none');
+  if (query.site !== undefined) params.append('site', String(query.site));
   if (query.assignee !== undefined) params.append('assignee', query.assignee);
   if (query.createdBy !== undefined) params.append('createdBy', query.createdBy);
   if (query.updatedBefore !== undefined) params.append('updatedBefore', query.updatedBefore);

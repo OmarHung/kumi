@@ -63,6 +63,29 @@ public sealed class SiteListTests
     }
 
     [Test]
+    public async Task ListAsync_SnippetOnlyWhenTheDescriptionAloneMatched()
+    {
+        // Arrange
+        var org = new Org(_host);
+        await org.CreateAsync("後台", description: "## 主機\n- 備援在 db01 上");
+        await org.CreateAsync("db01 儀表板", description: "- db01 的監控");
+        await org.CreateAsync("商店", url: "https://db01.example.com", description: "- db01");
+
+        // Act
+        var hits = (await _host.Sites.ListAsync(org.Admin, new SiteQuery("db01"), CancellationToken.None)).Succeeded();
+        var all = (await _host.Sites.ListAsync(org.Admin, new SiteQuery(), CancellationToken.None)).Succeeded();
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(hits.Single(e => e.Site.Name == "後台").Snippet, Is.EqualTo("備援在 db01 上"));
+            Assert.That(hits.Single(e => e.Site.Name == "db01 儀表板").Snippet, Is.Null);
+            Assert.That(hits.Single(e => e.Site.Name == "商店").Snippet, Is.Null);
+            Assert.That(all.Select(e => e.Snippet), Is.All.Null, "沒有搜尋文字就沒有摘錄");
+        }
+    }
+
+    [Test]
     public async Task ListAsync_SearchEscapesLikeWildcards()
     {
         // Arrange

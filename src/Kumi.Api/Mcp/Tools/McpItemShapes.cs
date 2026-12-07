@@ -67,6 +67,18 @@ internal static class McpItemShapes
         return shaped;
     }
 
+    /// <summary>項目連到的網站（含封存的）；讀不到（訪客等）時給空陣列，其他照常回。</summary>
+    public static async Task<List<object>> SitesOfAsync(McpToolContext context, string itemKey, CancellationToken cancellationToken)
+    {
+        var result = await context.Services.Sites.ListForItemAsync(context.Actor, itemKey, cancellationToken);
+        if (result.Failure is not null)
+        {
+            return [];
+        }
+
+        return [.. result.Value.Select(site => (object)new { number = site.Number, name = site.Name, url = site.Url, archived = site.ArchivedAt is not null })];
+    }
+
     /// <summary>活動的形狀和 API 的一樣，多一個 mine：是不是授權的人自己做的（要編輯、刪除自己的留言前先知道）。</summary>
     public static async Task<IReadOnlyList<McpActivityData>> ActivitiesAsync(
         McpToolContext context, IReadOnlyList<ItemActivity> activities, CancellationToken cancellationToken)

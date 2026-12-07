@@ -35,4 +35,23 @@ describe('knownBoardFields', () => {
 
     expect(knownBoardFields(filters, simpleTasksBlueprint)).toEqual({ q: 'a', fields: { blocked: 'true' } });
   });
+
+  it('網站不在看得到的清單裡（含訪客的空清單）就拿掉，在的（含封存的）留著', () => {
+    // Arrange
+    const filters = { ...EMPTY_FILTERS, site: 5 };
+
+    // Act / Assert
+    expect(knownItemFilters(filters, simpleTasksBlueprint, [{ number: 5 }]).site).toBe(5);
+    expect(knownItemFilters(filters, simpleTasksBlueprint, [{ number: 3 }]).site).toBeNull();
+    expect(knownItemFilters(filters, simpleTasksBlueprint, []).site).toBeNull();
+  });
+
+  it('網站清單還沒載入（null 或沒給）時先留著', () => {
+    // Arrange
+    const filters = { ...EMPTY_FILTERS, site: 5 };
+
+    // Act / Assert
+    expect(knownItemFilters(filters, simpleTasksBlueprint, null).site).toBe(5);
+    expect(knownItemFilters(filters, simpleTasksBlueprint).site).toBe(5);
+  });
 });

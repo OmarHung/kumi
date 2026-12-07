@@ -23,6 +23,8 @@ export interface ListConditions {
   readonly noCycle: boolean | undefined;
   readonly milestoneId: string | undefined;
   readonly noMilestone: boolean | undefined;
+  /** 網站的流水號。項目連到哪個網站不在項目身上，前端判斷不了。 */
+  readonly site: number | undefined;
   readonly q: string | undefined;
   readonly parent: string | undefined;
   /** 自訂欄位的條件：欄位的 key 對到值（`ItemQuery.fields`）。 */
@@ -72,6 +74,10 @@ function stringsOf(value: unknown): readonly string[] | undefined {
   return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : undefined;
 }
 
+function positiveIntOf(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
 function textOf(value: unknown): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined;
 }
@@ -99,6 +105,7 @@ export function conditionsOf(queryKey: QueryKey, queryIndex = 3): ListConditions
     noCycle: read(query, 'noCycle') === true ? true : undefined,
     milestoneId: textOf(read(query, 'milestoneId')),
     noMilestone: read(query, 'noMilestone') === true ? true : undefined,
+    site: positiveIntOf(read(query, 'site')),
     q: textOf(read(query, 'q')),
     parent: textOf(read(query, 'parent')),
     fields: fieldConditionsOf(read(query, 'fields')),
@@ -156,7 +163,7 @@ export function acceptsStateAndType(conditions: ListConditions, item: Item): boo
 /**
  * 負責人（「我」是誰、「沒有負責人」）、建立者（「我」是誰）、搜尋（標題的部分比對、項目編號）、優先度、到期（「今天」「本週」已換成日期，
  * 但日期的比對與「沒有到期日」仍以伺服器為準）、「已過期」帶的狀態類別，自訂欄位的條件，以及週期與里程碑（「目前的週期」已換成編號，
- * 但週期是不是還在、屬於哪個專案以伺服器為準）由後端判斷，前端不猜：
+ * 但週期是不是還在、屬於哪個專案以伺服器為準）、網站由後端判斷，前端不猜：
  * 有這些條件的清單要不要放進某個項目，交給重抓。
  */
 export function dependsOnServer(conditions: ListConditions): boolean {
@@ -175,6 +182,8 @@ export function dependsOnServer(conditions: ListConditions): boolean {
     conditions.noCycle !== undefined ||
     conditions.milestoneId !== undefined ||
     conditions.noMilestone !== undefined ||
+    // 連到哪個網站是網站的資料，不在項目上：前端不猜，交給重抓。
+    conditions.site !== undefined ||
     conditions.stateCategory !== undefined ||
     // 欄位值的比對（選項、人員、多選的「或」）交給後端，前端不猜。
     Object.keys(conditions.fields ?? {}).length > 0

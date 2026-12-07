@@ -1,6 +1,7 @@
 import { useItemTypes, useMyWorkViews, useProjectDetails } from '../../api/queries';
 import { defaultMyWorkViewName, hasMyWorkViewConditions, myWorkQueryOf, myWorkViewMatches, myWorkViewParams, type MyWorkViewState } from '../../domain/myWorkViews';
 import { filterableStates } from '../../domain/workflow';
+import { useSiteChoices } from '../item-table/useSiteChoices';
 import { MY_WORK_VIEW_API } from './useSavedViewMutations';
 import { useViewActionsFor } from './useViewActions';
 import { ViewMenuShell } from './ViewMenuShell';
@@ -16,6 +17,7 @@ interface MyWorkViewMenuProps {
  */
 export function MyWorkViewMenu({ current }: MyWorkViewMenuProps) {
   const views = useMyWorkViews().data ?? [];
+  const { sites } = useSiteChoices();
   const types = useItemTypes().data ?? [];
   // 只有選了專案才會有個別的狀態；名稱要那個專案的藍圖。
   const { project: projectKey, type } = current.filters;
@@ -30,7 +32,7 @@ export function MyWorkViewMenu({ current }: MyWorkViewMenuProps) {
       currentLayout={current.layout}
       matches={(view) => myWorkViewMatches(view, current)}
       hasConditions={hasMyWorkViewConditions(current)}
-      suggestedName={defaultMyWorkViewName(current, { types, projectStates })}
+      suggestedName={defaultMyWorkViewName(current, { types, projectStates, sites })}
       actions={actions}
     />
   );

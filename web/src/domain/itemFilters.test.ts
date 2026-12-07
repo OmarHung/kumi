@@ -32,6 +32,7 @@ describe('filtersFromSearchParams', () => {
       priority: null,
       cycle: null,
       milestone: null,
+      site: null,
       open: false,
       stale: false,
       fields: {},
@@ -181,5 +182,42 @@ describe('nextSort', () => {
     expect(descending).toEqual({ field: 'due_date', direction: 'desc' });
     expect(cleared).toBeNull();
     expect(other).toEqual({ field: 'title', direction: 'asc' });
+  });
+});
+
+describe('網站的網址參數', () => {
+  it('讀出 site：正整數；手打的不認得就略過', () => {
+    // Arrange / Act / Assert
+    expect(filtersFromSearchParams(new URLSearchParams('site=12')).site).toBe(12);
+    expect(filtersFromSearchParams(new URLSearchParams('site=abc')).site).toBeNull();
+    expect(filtersFromSearchParams(new URLSearchParams('site=0')).site).toBeNull();
+  });
+
+  it('寫回網址，讀回來和原本一樣', () => {
+    // Arrange
+    const filters = { ...EMPTY_FILTERS, site: 12 };
+
+    // Act
+    const params = filtersToSearchParams(filters);
+
+    // Assert
+    expect(params.get('site')).toBe('12');
+    expect(filtersFromSearchParams(params)).toEqual(filters);
+  });
+
+  it('送 API 的條件帶 site（數字）；沒選就不送', () => {
+    // Arrange / Act
+    const withSite = toItemQuery({ ...EMPTY_FILTERS, site: 12 }, 50, TODAY, 'monday', CYCLES);
+    const without = toItemQuery(EMPTY_FILTERS, 50, TODAY, 'monday', CYCLES);
+
+    // Assert
+    expect(withSite.site).toBe(12);
+    expect('site' in without).toBe(false);
+  });
+
+  it('選了網站算有條件（清除條件、空白狀態用）', () => {
+    // Arrange / Act / Assert
+    expect(hasActiveFilters({ ...EMPTY_FILTERS, site: 12 })).toBe(true);
+    expect(hasActiveFilters(EMPTY_FILTERS)).toBe(false);
   });
 });

@@ -50,6 +50,12 @@ internal sealed class FakeSiteService : ISiteService
     public Func<Actor, Result<IReadOnlyList<SiteSummary>>> OnListFor { get; set; } =
         _ => new List<SiteSummary> { SiteSamples.Summary() };
 
+    public Func<Actor, long, Result<IReadOnlyList<Guid>>> OnLinkedItemIds { get; set; } =
+        (_, _) => new List<Guid>();
+
+    public Func<Actor, string, Result<IReadOnlyList<ItemSites>>> OnListItemSites { get; set; } =
+        (_, _) => new List<ItemSites>();
+
     public IReadOnlyList<(string Name, object[] Arguments)> Calls => _calls.ToArray();
 
     public Task<Result<IReadOnlyList<SiteListEntry>>> ListAsync(Actor actor, SiteQuery query, CancellationToken cancellationToken)
@@ -113,5 +119,17 @@ internal sealed class FakeSiteService : ISiteService
     {
         _calls.Enqueue((nameof(ListForItemAsync), [itemKey]));
         return Task.FromResult(OnListFor(actor));
+    }
+
+    public Task<Result<IReadOnlyList<Guid>>> LinkedItemIdsAsync(Actor actor, long number, CancellationToken cancellationToken)
+    {
+        _calls.Enqueue((nameof(LinkedItemIdsAsync), [number]));
+        return Task.FromResult(OnLinkedItemIds(actor, number));
+    }
+
+    public Task<Result<IReadOnlyList<ItemSites>>> ListForProjectItemsAsync(Actor actor, string projectKey, CancellationToken cancellationToken)
+    {
+        _calls.Enqueue((nameof(ListForProjectItemsAsync), [projectKey]));
+        return Task.FromResult(OnListItemSites(actor, projectKey));
     }
 }

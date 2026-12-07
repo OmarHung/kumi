@@ -49,7 +49,7 @@ public sealed class SiteEndpointTests
         var expected = JsonNode.Parse(
             $$$"""
             [{"number":12,"name":"Example 官網","url":"https://example.com","archivedAt":null,"updatedAt":"2026-12-07T04:00:00Z",
-              "updatedBy":{{{MemberJson}}},"projects":[{"key":"WEB","name":"Example 網站","isArchived":false}]}]
+              "updatedBy":{{{MemberJson}}},"projects":[{"key":"WEB","name":"Example 網站","isArchived":false}],"snippet":null}]
             """);
         Assert.That(JsonNode.DeepEquals(data, expected), Is.True, data?.ToJsonString());
     }

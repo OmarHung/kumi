@@ -415,7 +415,7 @@ describe('buildJumpGroups', () => {
 });
 
 describe('buildJumpGroups：網站', () => {
-  const site = (number: number, name: string, url: string | null, archivedAt: string | null = null) => ({
+  const site = (number: number, name: string, url: string | null, archivedAt: string | null = null, snippet: string | null = null) => ({
     number,
     name,
     url,
@@ -423,6 +423,7 @@ describe('buildJumpGroups：網站', () => {
     updatedAt: '2026-12-01T02:00:00Z',
     updatedBy: { personId: 'p-owner', displayName: '範例擁有者' },
     projects: [],
+    snippet,
   });
 
   it('網站組接在頁面組後面、項目組前面：名稱、靠右是網址，選了到網站頁', () => {
@@ -438,6 +439,17 @@ describe('buildJumpGroups：網站', () => {
       { key: 'site:3', label: '範例電商', icon: 'sites', hint: 'https://shop.example.com', action: { kind: 'navigate', to: '/sites/3' } },
       { key: 'site:4', label: '舊站', icon: 'sites', tag: '已封存', action: { kind: 'navigate', to: '/sites/4' } },
     ]);
+  });
+
+  it('網站只有說明比對到：靠右放摘錄，不放網址', () => {
+    // Arrange
+    const siteResults = [site(3, '範例電商', 'https://shop.example.com', null, '備援在 db01 上')];
+
+    // Act
+    const groups = buildJumpGroups(sources({ query: 'db01', pages: [], recent: [], projects: [], siteResults, searchResults: [] }));
+
+    // Assert
+    expect(groups[0]?.options[0]?.hint).toBe('備援在 db01 上');
   });
 
   it('沒給網站結果：沒有網站組', () => {

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Kumi.Api.Security;
 using Kumi.Identity;
+using Kumi.Knowledge;
 using Kumi.Work;
 
 namespace Kumi.Api.Endpoints;
@@ -33,6 +34,7 @@ internal static class CrossProjectEndpoints
         HttpRequest request,
         ClaimsPrincipal principal,
         [FromServices] IWorkItemService items,
+        [FromServices] ISiteService sites,
         [FromServices] IPeopleDirectory people,
         CancellationToken cancellationToken)
     {
@@ -45,7 +47,13 @@ internal static class CrossProjectEndpoints
 
         // project 可以重複給；個數與字元由模組檢查，規則只有一份。
         var scope = new CrossProjectScope(QueryParameters.NonEmpty(request.Query["project"]));
-        var result = await items.ListAcrossProjectsAsync(actor, scope, query.Value, cancellationToken);
+        var withSite = await SiteItemFilter.ApplyAsync(query.Value, request.Query, actor, sites, cancellationToken);
+        if (withSite.Failure is { } siteFailure)
+        {
+            return EndpointResults.Fail(siteFailure);
+        }
+
+        var result = await items.ListAcrossProjectsAsync(actor, scope, withSite.Value, cancellationToken);
         return await EndpointResults.OkOrFailAsync(result, async page => EndpointResults.Ok(new ItemPageData(
             await ItemData.FromManyAsync(page.Items, people, actor.OrganizationId, cancellationToken), page.NextCursor)));
     }

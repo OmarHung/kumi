@@ -60,13 +60,16 @@ public sealed class McpToolCatalogTests
             ["propose_attachment_changes"] = (AccessTokenScope.AgentRun, false),
             ["propose_saved_view_changes"] = (AccessTokenScope.AgentRun, false),
             ["propose_description_template_changes"] = (AccessTokenScope.AgentRun, false),
+            ["list_sites"] = (AccessTokenScope.ItemsRead, true),
+            ["get_site"] = (AccessTokenScope.ItemsRead, true),
+            ["propose_site_changes"] = (AccessTokenScope.AgentRun, false),
         };
 
     private static readonly string[] AgentOnlyTools =
     [
         "propose_item_changes", "propose_project", "propose_member_changes", "propose_item_deletions", "propose_bulk_item_changes", "withdraw_proposal",
         "propose_planning_changes", "propose_comment_changes", "propose_item_restores", "propose_project_changes",
-        "propose_knowledge_changes", "propose_people_changes", "propose_attachment_changes", "propose_saved_view_changes", "propose_description_template_changes",
+        "propose_knowledge_changes", "propose_people_changes", "propose_attachment_changes", "propose_saved_view_changes", "propose_description_template_changes", "propose_site_changes",
     ];
 
     // CLAUDE.md：JSON Schema 只能用這幾個關鍵字（同一份 Schema 要能直接拿去約束語言模型的輸出），description 是說明，不算約束。
@@ -262,6 +265,7 @@ public sealed class McpToolCatalogTests
         "propose_item_changes" => new { projectKey = "WEB", itemKey = "WEB-1", changes = new[] { new { field = "title", value = "x" } } },
         "preview_changeset" or "propose_changeset" => new { projectKey = "WEB", changeset = new { baseVersion = 1 } },
         "get_changeset" => new { projectKey = "WEB", number = 1 },
+        "get_site" => new { number = 12 },
         _ => new { },
     };
 }

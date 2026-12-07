@@ -11,8 +11,8 @@ export interface ScopeOption {
 
 /** 範圍的名稱（對外的值是合約，internal/HANDOFF-pat-cli.md 第 4 節）與說明；順序就是畫面上的順序。 */
 export const SCOPE_OPTIONS: readonly ScopeOption[] = [
-  { scope: 'items:read', label: '讀取項目', description: '看專案、項目、活動、我的工作與人員。' },
-  { scope: 'items:write', label: '修改項目', description: '新增、修改、刪除項目，改狀態與類型，留言。' },
+  { scope: 'items:read', label: '讀取項目', description: '看專案、項目、網站、活動、我的工作與人員。' },
+  { scope: 'items:write', label: '修改項目', description: '新增、修改、刪除項目，改狀態與類型，留言，改網站與連結。' },
   { scope: 'blueprint:read', label: '讀取設定', description: '匯出專案的設定（CLI 裡叫 blueprint），預覽與查看變更集。' },
   { scope: 'blueprint:write', label: '修改設定', description: '送出、套用與退回變更集；專案改名、封存與取消封存。' },
   { scope: 'agent:run', label: '本機代理', description: '讓這台電腦的 Claude Code／Codex 接網頁的 AI 助理。' },

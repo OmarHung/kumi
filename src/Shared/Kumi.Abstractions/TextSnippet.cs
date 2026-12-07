@@ -1,10 +1,15 @@
 using System.Text.RegularExpressions;
 
-namespace Kumi.Work.Projects;
+namespace Kumi.Abstractions;
 
-/// <summary>專案搜尋的摘錄（<see cref="ProjectSearchHit.Snippet"/>）：不碰資料庫，好單獨測邊界。</summary>
-internal static partial class ProjectSnippet
+/// <summary>
+/// 搜尋結果的摘錄：說明裡比對到的那一行（專案搜尋與網站清單共用一份規則，internal/HANDOFF-sites-2.md）。不碰資料庫，好單獨測邊界。
+/// </summary>
+public static partial class TextSnippet
 {
+    /// <summary>摘錄的長度上限：快速跳轉與清單一行放得下。</summary>
+    public const int MaxLength = 80;
+
     private const string Ellipsis = "…";
 
     // 符號後面要有空白才算 Markdown 的標記：「**粗體**」「#標籤」「-x」是內容，不能吃掉。
@@ -48,7 +53,7 @@ internal static partial class ProjectSnippet
 
     private static string Clip(string content, int matchStart, int matchLength)
     {
-        var limit = ProjectDescriptionRules.MaxSnippetLength;
+        var limit = MaxLength;
         if (content.Length <= limit)
         {
             return content;

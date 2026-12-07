@@ -1,5 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
+import { knownSite } from '../../domain/siteFilter';
+import { useSiteChoices } from '../item-table/useSiteChoices';
 import { myWorkFiltersFromParams, myWorkLayoutOf, type MyWorkFilters, type MyWorkLayout } from '../../domain/myWorkView';
 import { withMyWorkFilters } from './myWorkUrl';
 
@@ -15,7 +17,12 @@ export interface MyWorkUrlState {
 export function useMyWorkUrlState(): MyWorkUrlState {
   const [searchParams, setSearchParams] = useSearchParams();
   const layout = myWorkLayoutOf(searchParams);
-  const urlFilters = useMemo(() => myWorkFiltersFromParams(searchParams), [searchParams]);
+  const { sites } = useSiteChoices();
+  // 網址指到看不到的網站（手打、訪客）時拿掉，不讓後端回 422 把整頁擋掉；清單還沒載入時先留著。
+  const urlFilters = useMemo(() => {
+    const filters = myWorkFiltersFromParams(searchParams);
+    return { ...filters, site: knownSite(filters.site, sites) };
+  }, [searchParams, sites]);
   const setFilters = useCallback(
     (next: MyWorkFilters) => {
       setSearchParams((previous) => withMyWorkFilters(previous, next), { replace: true });

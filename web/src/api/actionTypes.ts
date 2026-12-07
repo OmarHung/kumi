@@ -25,7 +25,7 @@ export interface ActionInput {
   readonly hint: string | null;
 }
 
-export type ActionKind = 'knowledge' | 'people' | 'attachments' | 'saved_views' | 'description_templates';
+export type ActionKind = 'knowledge' | 'people' | 'attachments' | 'saved_views' | 'description_templates' | 'sites';
 
 export interface ActionProposal {
   readonly id: string;

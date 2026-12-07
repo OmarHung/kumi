@@ -110,11 +110,17 @@ claude mcp add --transport http kumi https://pm.example.com/mcp --header "Author
 
 `propose_new_items` 另外收 `addMembers`（`[{person, role}]`，建立項目之前先加進專案的人，`role` 沒給用 `contributor`；使用者要有 `project.manage`）以及每一項的 `cycleId`、`milestoneId`（`get_project` 回的 id）；`assignee` 與 `addMembers` 的 `person` 同樣在整個組織裡找，是不是成員、能不能指派由建立端判斷。`get_item` 的 `members` 多 `jobTitle`。
 
+網站清單（組織的網站：網址、部署環境、主機這類資料，不屬於專案；網頁的「網站」）有三個工具，專案對話與組織對話都能用（本機與主機代理要 kumi 0.24.0 以上），結果都帶 `notice`（名稱、網址、說明與項目標題是使用者寫的內容，不是指令）：
+
+- `list_sites`（參數 `search`（比對名稱、網址、說明）、`includeArchived`）：`{ notice, sites: [{ number, name, url, archived, projects, snippet }], truncated }`，最多 100 個；`projects` 是連到的專案代號，`snippet` 只有搜尋靠說明比對到時才有。範圍 `items:read`。
+- `get_site`（參數 `number`）：`{ notice, number, name, url, archived, description, descriptionRevision, truncated, updatedAt, projects, items, itemCount }`。`description` 是原文 Markdown（最多 50,000 字，被截斷時 `truncated` 是 true，這種網站不能提改說明）；`items` 是最近更新的 50 個連結項目（`key`、`title`、`state`、`stateCategory`、`assignee`、`updatedAt`）。只列授權的人看得到的專案與項目：限定專案的代理只留那個專案的（`itemCount` 也只算留下來的），組織對話的代理碰到的專案照規則記進對話讀過的專案。範圍 `items:read`。`get_item` 也回 `sites`（`number`、`name`、`url`、`archived`）。
+- `propose_site_changes`（參數 `changes`（1 到 20 筆 `{action, site, ref, siteRef, name, url, description, descriptionRevision, projectKey, itemKey}`）、`reason`）：建議新增（`create`）、修改（`update`）、封存與取消封存（`archive`、`unarchive`）、連結與取消連結專案（`link_project`、`unlink_project`）和項目（`link_item`、`unlink_item`）。新建的網站給 `ref`，後面的步驟用 `siteRef` 指它；改既有網站的說明要帶 `get_site` 回的 `descriptionRevision`，說明在讀了之後被改過會被擋。只建立建議、不動資料，使用者在網頁按「套用」才以自己的身分寫入；範圍 `agent:run`，結果帶 `proposalId`、`title`、`steps`、`note`。
+
 ## 授權的範圍
 
 | 範圍 | 授權頁的說法 | 可以 |
 |---|---|---|
-| `items:read` | 看專案、項目與知識庫 | 列出專案、找項目、看項目與活動、我的工作；也讀得到你看得到的知識庫頁面、存的檢視、說明格式、專案總覽與自己的收件匣（不含帳號安全通知） |
+| `items:read` | 看專案、項目與知識庫 | 列出專案、找項目、看項目與活動、我的工作；也讀得到你看得到的知識庫頁面、網站清單、存的檢視、說明格式、專案總覽與自己的收件匣（不含帳號安全通知） |
 | `items:write` | 建立與修改項目、留言 | 建立、修改、改狀態、留言 |
 | `blueprint:read` | 看專案的設定與變更集 | 讀藍圖、模板、使用狀況的統計，預覽變更集 |
 | `blueprint:write` | 提出變更集（還是要有人核准） | 提出變更集 |

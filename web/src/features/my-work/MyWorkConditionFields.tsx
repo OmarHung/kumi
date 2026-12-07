@@ -14,13 +14,14 @@ import {
   statusValueOf,
   typeOptions,
 } from './myWorkChoices';
+import { SiteField, useSiteFilterVisible } from '../item-table/SiteFilterField';
 import { useMyWorkScope } from './useMyWorkScope';
 
 /**
  * 「我的工作」可以篩選的條件。和專案頁一樣由 keys 決定畫哪幾個、一律照固定的順序（類型、狀態、到期、優先度、專案），
  * 列上留幾個、「更多條件」與「篩選」浮層裡放幾個都是同一份順序。狀態用 'state'（和 inlineConditions.ts 的名稱一致）。
  */
-export type MyWorkConditionKey = CollapsibleCondition | 'project';
+export type MyWorkConditionKey = CollapsibleCondition | 'project' | 'site';
 
 export const ALL_MY_WORK_CONDITIONS: ReadonlySet<MyWorkConditionKey> = new Set<MyWorkConditionKey>([
   'type',
@@ -28,6 +29,7 @@ export const ALL_MY_WORK_CONDITIONS: ReadonlySet<MyWorkConditionKey> = new Set<M
   'due',
   'priority',
   'project',
+  'site',
 ]);
 
 /** 這個條件和預設不一樣嗎：「更多條件」按鈕上的數字數的是這個。 */
@@ -47,6 +49,8 @@ export function isConditionActive(filters: MyWorkFilters, key: MyWorkConditionKe
       return filters.priority !== null;
     case 'project':
       return filters.project !== null;
+    case 'site':
+      return filters.site !== null;
   }
 }
 
@@ -124,6 +128,7 @@ interface MyWorkConditionFieldsProps extends ToolbarFieldProps {
 /** 條件那一組下拉，寬螢幕的列上、「更多條件」與窄螢幕的「篩選」浮層共用：由 keys 決定畫哪幾個。 */
 export function MyWorkConditionFields({ filters, onChange, keys, isToolbar }: MyWorkConditionFieldsProps) {
   const field = { filters, onChange, fieldProps: toolbarFieldProps(isToolbar) };
+  const hasSites = useSiteFilterVisible(filters.site, keys.has('site'));
   return (
     <>
       {keys.has('type') && <TypeField {...field} />}
@@ -133,6 +138,7 @@ export function MyWorkConditionFields({ filters, onChange, keys, isToolbar }: My
         <PriorityField isToolbar={isToolbar} value={filters.priority} onChange={(priority) => { onChange({ ...filters, priority }); }} />
       )}
       {keys.has('project') && <ProjectField {...field} />}
+      {keys.has('site') && hasSites && <SiteField isToolbar={isToolbar} value={filters.site} onChange={(site) => { onChange({ ...filters, site }); }} />}
     </>
   );
 }

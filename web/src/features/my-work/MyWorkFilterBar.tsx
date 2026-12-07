@@ -39,7 +39,7 @@ export function MyWorkFilterBar({ filters, onChange, onClear, searchRef }: MyWor
   const { hasChoice } = useTypeChoices(filters);
   const present: readonly CollapsibleCondition[] = hasChoice ? ['type', 'state', 'due', 'priority'] : ['state', 'due', 'priority'];
   const inlineKeys = inlineConditionKeys(width === null ? null : width / remInPixels(), { present, fixedCount: 1, hasPlanning: true });
-  const moreKeys = new Set<MyWorkConditionKey>([...COLLAPSE_ORDER.filter((key) => present.includes(key) && !inlineKeys.has(key)), 'project']);
+  const moreKeys = new Set<MyWorkConditionKey>([...COLLAPSE_ORDER.filter((key) => present.includes(key) && !inlineKeys.has(key)), 'project', 'site']);
   return (
     <FilterBar label="篩選項目" barRef={barRef}>
       <SearchField isToolbar inputRef={searchRef} value={filters.q} onSearch={(q) => { onChange({ ...filters, q }); }} />

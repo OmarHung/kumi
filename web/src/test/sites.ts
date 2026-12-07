@@ -1,6 +1,6 @@
 import { http } from 'msw';
 import type { PersonRef } from '../api/types';
-import type { NewSite, Site, SiteItemLink, SiteListEntry, SitePatch, SiteProjectLink, SiteRef } from '../api/siteTypes';
+import type { ItemSites, NewSite, Site, SiteItemLink, SiteListEntry, SitePatch, SiteProjectLink, SiteRef } from '../api/siteTypes';
 import { failure, ok } from './api';
 import type { RecordedRequest } from './items';
 import { server } from './server';
@@ -66,6 +66,7 @@ function toListEntry(site: Site): SiteListEntry {
     updatedAt: site.updatedAt,
     updatedBy: site.updatedBy,
     projects: site.projects.map(({ key, name, isArchived }) => ({ key, name, isArchived })),
+    snippet: null,
   };
 }
 
@@ -242,6 +243,15 @@ export function serveSites(initial: readonly Site[] = [], options: ServeSitesOpt
           : sites.filter((site) => site.projects.some((project) => project.key === params.projectKey)).sort(byName).map(toSiteRef),
       ),
     ),
+    http.get('/v1/projects/:projectKey/item-sites', ({ params }) => {
+      if (options.asGuest === true) return ok([]);
+      const itemKeys = [...new Set(sites.flatMap((site) => site.items.filter((item) => item.projectKey === params.projectKey).map((item) => item.key)))];
+      const entries: ItemSites[] = itemKeys.map((itemKey) => ({
+        itemKey,
+        sites: sites.filter((site) => site.items.some((item) => item.key === itemKey)).sort(byName).map(toSiteRef),
+      }));
+      return ok(entries);
+    }),
     http.get('/v1/items/:itemKey/sites', ({ params }) =>
       ok(
         options.asGuest === true

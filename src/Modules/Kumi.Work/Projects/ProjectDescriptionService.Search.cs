@@ -30,7 +30,7 @@ internal sealed partial class ProjectDescriptionService
         await using var db = await contexts.CreateDbContextAsync(cancellationToken);
         var rows = await FindAsync(db, actor, query, limit, cancellationToken);
         var hits = rows
-            .Select(row => new ProjectSearchHit(row.Summary, row.Rank == DescriptionOnlyRank ? ProjectSnippet.From(row.Text, query) : null))
+            .Select(row => new ProjectSearchHit(row.Summary, row.Rank == DescriptionOnlyRank ? TextSnippet.From(row.Text, query) : null))
             .ToArray();
         return hits;
     }

@@ -55,7 +55,7 @@ internal sealed partial class SiteService(
             .ThenBy(s => s.Number)
             .Take(limit)
             .ToListAsync(cancellationToken);
-        return (await EntriesAsync(db, actor, rows, cancellationToken)).ToList();
+        return (await EntriesAsync(db, actor, rows, search, cancellationToken)).ToList();
     }
 
     public async Task<Result<SiteDetail>> GetAsync(Actor actor, long number, CancellationToken cancellationToken)

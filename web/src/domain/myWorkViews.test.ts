@@ -38,7 +38,7 @@ describe('條件轉成檢視的條件', () => {
   it('預設的條件全是 null：負責人存 null、狀態「未結束」不存類別', () => {
     expect(myWorkQueryOf(state())).toEqual({
       type: null, state: null, assignee: null, createdBy: null, mine: null, q: null, sort: null, due: null, priority: null,
-      cycle: null, milestone: null, fields: null, category: null, project: null, group: null,
+      cycle: null, milestone: null, site: null, fields: null, category: null, project: null, group: null,
     });
   });
 
@@ -226,5 +226,31 @@ describe('預設名稱', () => {
   it('不超過名稱的長度上限', () => {
     const name = defaultMyWorkViewName(state({ q: '長'.repeat(80) }), context);
     expect(Array.from(name)).toHaveLength(SAVED_VIEW_NAME_MAX_LENGTH);
+  });
+});
+
+describe('網站存進「我的工作」的檢視', () => {
+  it('條件存 site，套用的網址帶回 site，名稱帶網站名稱', () => {
+    // Arrange
+    const current = state({ site: 12 });
+    const sites = [{ number: 12, name: '範例官網', archivedAt: null }];
+
+    // Act
+    const query = myWorkQueryOf(current);
+
+    // Assert
+    expect(query.site).toBe(12);
+    expect(myWorkViewParams({ layout: 'table', query }).get('site')).toBe('12');
+    expect(defaultMyWorkViewName(current, { ...context, sites })).toBe('範例官網');
+  });
+
+  it('網站不同就不是同一個檢視，有網站就算有條件', () => {
+    // Arrange
+    const view = viewOf({ site: 12 });
+
+    // Act / Assert
+    expect(myWorkViewMatches(view, state({ site: 12 }))).toBe(true);
+    expect(myWorkViewMatches(view, state({ site: 13 }))).toBe(false);
+    expect(hasMyWorkViewConditions(state({ site: 12 }))).toBe(true);
   });
 });

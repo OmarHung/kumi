@@ -32,8 +32,9 @@ internal static class SavedViewPayload
     // 「我的工作」的檢視沒有負責人的條件（範圍存在 mine）：工作引擎套用時才會擋，建立時先擋下並告訴模型怎麼寫。
     private static readonly string[] ProjectOnly = ["cycle", "milestone", "createdBy", "open", "stale", "assignee"];
 
+    // 網站編號是整數，不走字串；專案與「我的工作」的檢視都能用。
     private static readonly HashSet<string> Known =
-        new(["action", "viewId", "name", "layout", "fields", .. StringProperties, .. BoolProperties]);
+        new(["action", "viewId", "name", "layout", "fields", "site", .. StringProperties, .. BoolProperties]);
 
     public static Result<IReadOnlyList<SavedViewStep>> Read(JsonElement payload, bool isMyWork, IReadOnlyList<SavedView> existing)
     {
@@ -219,6 +220,10 @@ internal static class SavedViewPayload
             {
                 query = SetBool(query, name, property.Value, $"{path}.{name}", issues);
             }
+            else if (name == "site")
+            {
+                query = SetSite(query, property.Value, $"{path}.site", issues);
+            }
             else if (name == "fields")
             {
                 query = query with { Fields = ReadFields(property.Value, $"{path}.fields", issues) };
@@ -281,6 +286,22 @@ internal static class SavedViewPayload
         }
 
         issues.Add(Issue(path, "mine 只能是 created（我建立的）；要看我負責的不用給。"));
+        return query;
+    }
+
+    private static SavedViewQuery SetSite(SavedViewQuery query, JsonElement value, string path, List<FailureDetail> issues)
+    {
+        if (value.ValueKind == JsonValueKind.Null)
+        {
+            return query with { Site = null };
+        }
+
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number) && number > 0)
+        {
+            return query with { Site = number };
+        }
+
+        issues.Add(Issue(path, "site 要是網站編號（list_sites 回的 number，正整數），或 null 表示清掉這個條件。"));
         return query;
     }
 

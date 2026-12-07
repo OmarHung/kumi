@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { http } from 'msw';
-import { failure, signedInAs } from '../../test/api';
+import { failure, ok, signedInAs } from '../../test/api';
 import { exampleMember, exampleOwner } from '../../test/fixtures';
 import { currentPath, renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -43,6 +43,35 @@ describe('網站清單：看', () => {
     expect(external).toHaveAttribute('rel', expect.stringContaining('noopener'));
     expect(screen.getByText(/WEB/)).toBeInTheDocument();
     expect(screen.getAllByText(/範例擁有者/).length).toBeGreaterThan(0);
+  });
+
+  it('搜尋只比對到說明的那一列，第二行帶「說明裡的」摘錄', async () => {
+    // Arrange
+    openList();
+    server.use(
+      http.get('/v1/sites', () =>
+        ok([
+          {
+            number: 1,
+            name: '範例官網',
+            url: null,
+            archivedAt: null,
+            updatedAt: '2026-12-01T02:00:00Z',
+            updatedBy: { personId: 'p-owner', displayName: '範例擁有者' },
+            projects: [],
+            snippet: '備援在 db01 上',
+          },
+        ]),
+      ),
+    );
+
+    // Act
+    const link = await screen.findByRole('link', { name: /範例官網/ });
+
+    // Assert
+    const row = link.closest('li');
+    expect(row).not.toBeNull();
+    expect(within(row as HTMLElement).getByText('備援在 db01 上')).toBeInTheDocument();
   });
 
   it('預設不列封存的網站，勾「顯示已封存」才列、標「已封存」', async () => {

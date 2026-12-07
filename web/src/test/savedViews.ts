@@ -16,6 +16,7 @@ export const NO_CONDITIONS: SavedViewQuery = {
   priority: null,
   cycle: null,
   milestone: null,
+  site: null,
   fields: null,
   category: null,
   project: null,

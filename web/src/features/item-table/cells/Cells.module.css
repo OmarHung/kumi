@@ -431,3 +431,19 @@
   min-height: var(--target-min);
   cursor: pointer;
 }
+
+/* 「網站」欄裡的網站名稱：平常和其他唯讀的格子一樣安靜，滑過或用鍵盤到這裡時才像連結（和標題連結同一套）。 */
+.siteLink {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.siteLink:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.siteLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}

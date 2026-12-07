@@ -47,6 +47,7 @@ const ACTION_PROPOSAL_TOOLS: ReadonlySet<string> = new Set([
   'propose_attachment_changes',
   'propose_saved_view_changes',
   'propose_description_template_changes',
+  'propose_site_changes',
 ]);
 const DEFAULT_FAILURE = '回覆失敗了，請再試一次。';
 

@@ -24,6 +24,8 @@ const SKELETON_ROWS = 4;
 function metaOf(site: SiteListEntry, now: number): readonly ListMeta[] {
   return [
     ...(site.archivedAt === null ? [] : [{ key: 'archived', content: <Badge>已封存</Badge> }]),
+    // 只有搜尋比對到說明、名稱與網址都沒比對到時才有：讓人看得出這一列為什麼出現。
+    ...(site.snippet === null ? [] : [{ key: 'snippet', label: '說明裡的', content: site.snippet }]),
     ...(site.url === null ? [] : [{ key: 'url', label: '網址', content: <SiteUrl url={site.url} /> }]),
     ...(site.projects.length === 0
       ? []

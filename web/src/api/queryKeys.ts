@@ -129,6 +129,8 @@ export const queryKeys = {
   site: (number: number) => ['sites', 'site', number],
   projectSites: (projectKey: string) => ['project', projectKey, 'sites'],
   itemSites: (itemKey: string) => ['item', itemKey, 'sites'],
+  // 項目表格的「網站」欄（internal/HANDOFF-sites-2.md）：放在 ['sites'] 底下，任何網站的寫入跟著失效。
+  projectItemSites: (projectKey: string) => ['sites', 'item-links', projectKey],
   item: (itemKey: string) => ['item', itemKey],
   // 前綴：讓活動失效、重抓時兩份（留言、全部）一起處理；讀資料用下面那個，各自一份快取（條件換了要從第一頁讀）。
   activity: (itemKey: string) => ['item', itemKey, 'activity'],

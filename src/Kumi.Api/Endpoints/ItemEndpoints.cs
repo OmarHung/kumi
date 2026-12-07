@@ -5,6 +5,7 @@ using Kumi.Api.Json;
 using Kumi.Api.Responses;
 using Kumi.Api.Security;
 using Kumi.Identity;
+using Kumi.Knowledge;
 using Kumi.Work;
 
 namespace Kumi.Api.Endpoints;
@@ -50,6 +51,7 @@ internal static class ItemEndpoints
         HttpRequest request,
         ClaimsPrincipal principal,
         [FromServices] IWorkItemService items,
+        [FromServices] ISiteService sites,
         [FromServices] IPeopleDirectory people,
         CancellationToken cancellationToken)
     {
@@ -60,7 +62,13 @@ internal static class ItemEndpoints
             return EndpointResults.Fail(queryFailure);
         }
 
-        var result = await items.ListAsync(actor, projectKey, query.Value, cancellationToken);
+        var withSite = await SiteItemFilter.ApplyAsync(query.Value, request.Query, actor, sites, cancellationToken);
+        if (withSite.Failure is { } siteFailure)
+        {
+            return EndpointResults.Fail(siteFailure);
+        }
+
+        var result = await items.ListAsync(actor, projectKey, withSite.Value, cancellationToken);
         return await EndpointResults.OkOrFailAsync(result, async page => EndpointResults.Ok(new ItemPageData(
             await ItemData.FromManyAsync(page.Items, people, actor.OrganizationId, cancellationToken), page.NextCursor)));
     }

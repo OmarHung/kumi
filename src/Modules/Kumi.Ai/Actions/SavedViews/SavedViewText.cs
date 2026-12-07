@@ -28,6 +28,11 @@ internal static class SavedViewText
         Add(lines, "優先順序", query.Priority);
         Add(lines, "週期", query.Cycle);
         Add(lines, "里程碑", query.Milestone);
+        if (query.Site is { } site)
+        {
+            lines.Add($"網站：#{site}");
+        }
+
         Add(lines, "分組", query.Group);
         Add(lines, "排序", query.Sort);
         if (query.Open == true)

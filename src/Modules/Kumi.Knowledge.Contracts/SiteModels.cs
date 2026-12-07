@@ -23,7 +23,17 @@ public sealed record SiteSummary(
     Guid UpdatedBy);
 
 /// <summary>清單的一列：網站與它連結的專案（只列呼叫者看得到的專案）。</summary>
-public sealed record SiteListEntry(SiteSummary Site, IReadOnlyList<SiteProjectRef> Projects);
+public sealed record SiteListEntry(SiteSummary Site, IReadOnlyList<SiteProjectRef> Projects)
+{
+    /// <summary>
+    /// 搜尋只在說明比對到（名稱、網址都沒比對到）時，說明裡比對到的那一行（去掉行首的 Markdown 符號、以比對到的字為中心截到
+    /// <see cref="TextSnippet.MaxLength"/> 字，被截的一邊加「…」）；其他情形是 null。規則和專案搜尋的摘錄同一份。
+    /// </summary>
+    public string? Snippet { get; init; }
+}
+
+/// <summary>項目表格的「網站」欄：一個項目與它連的網站（含封存的，依名稱）。</summary>
+public sealed record ItemSites(string ItemKey, IReadOnlyList<SiteSummary> Sites);
 
 /// <summary>連結的專案（讀的當下的代號與名稱）。</summary>
 public sealed record SiteProjectRef(string Key, string Name, bool IsArchived);

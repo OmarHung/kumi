@@ -1,3 +1,5 @@
+using Kumi.Abstractions;
+
 namespace Kumi.Work;
 
 /// <summary>
@@ -34,8 +36,8 @@ public sealed record ProjectSearchHit(ProjectSummary Project, string? Snippet);
 
 public static class ProjectDescriptionRules
 {
-    /// <summary>搜尋結果摘錄的長度上限：快速跳轉與清單一行放得下。</summary>
-    public const int MaxSnippetLength = 80;
+    /// <summary>搜尋結果摘錄的長度上限（和網站清單同一個，見 <see cref="TextSnippet.MaxLength"/>）。</summary>
+    public const int MaxSnippetLength = TextSnippet.MaxLength;
 
     /// <summary>和項目的說明同一個上限。</summary>
     public const int MaxTextLength = 50_000;

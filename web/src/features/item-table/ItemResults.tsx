@@ -20,6 +20,7 @@ import { QuickAddSlot } from './QuickAddSlot';
 import { ProjectItemList } from './ProjectItemList';
 import { useProjectTable } from './ProjectTableContext';
 import { isPlanningFilterBlocked, usePlanning } from './usePlanning';
+import { useSiteChoices } from './useSiteChoices';
 import type { ItemTableState } from './useItemTableState';
 import styles from './ItemTableView.module.css';
 import { useWeekStart } from '../../lib/weekStart';
@@ -119,10 +120,13 @@ function useItemResults(filters: ItemFilters, staleNow: Date) {
   const planning = usePlanning(detail.project.key);
   const weekStart = useWeekStart();
   const isWaitingForCycles = filters.cycle === CURRENT_CYCLE && planning.isCyclesPending;
+  // 網址上的網站可能看不到（useItemTableState 等清單回來才拿掉）：先送會被後端 422 擋下，表格閃一下錯誤。
+  const sites = useSiteChoices();
+  const isWaitingForSites = filters.site !== null && sites.isPending;
   const isBlocked = isPlanningFilterBlocked(planning, filters);
   const hasNoCurrent = !isWaitingForCycles && !isBlocked && hasNoCurrentCycle(filters.cycle, planning.cycles, todayDate);
   const query = toItemQuery(filters, ITEMS_PAGE_SIZE, todayDate, weekStart, planning.cycles, staleNow);
-  const result = useProjectItems(detail.project.key, query, !isWaitingForCycles && !isBlocked && !hasNoCurrent);
+  const result = useProjectItems(detail.project.key, query, !isWaitingForCycles && !isWaitingForSites && !isBlocked && !hasNoCurrent);
   return { planning, isBlocked, hasNoCurrent, result };
 }
 

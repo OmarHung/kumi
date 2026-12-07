@@ -17,7 +17,7 @@ import {
 const BLUEPRINT = agyDetail().blueprint;
 const SPRINT_ID = '0190a000-0000-7000-8000-0000000000d1';
 const V1_ID = '0190a000-0000-7000-8000-0000000000e1';
-const NOTHING: SavedViewQuery = { type: null, state: null, assignee: null, q: null, sort: null, due: null, priority: null, cycle: null, milestone: null, fields: null, group: null, category: null, project: null, createdBy: null, mine: null };
+const NOTHING: SavedViewQuery = { type: null, state: null, assignee: null, q: null, sort: null, due: null, priority: null, cycle: null, milestone: null, site: null, fields: null, group: null, category: null, project: null, createdBy: null, mine: null };
 
 function savedView(layout: SavedView['layout'], query: Partial<SavedViewQuery>): SavedView {
   return {
@@ -322,5 +322,47 @@ describe('hasViewConditions', () => {
     expect(hasViewConditions({ layout: 'table', query: { ...NOTHING, q: '首頁' } }, BLUEPRINT)).toBe(true);
     expect(hasViewConditions({ layout: 'table', query: { ...NOTHING, sort: 'title:asc' } }, BLUEPRINT)).toBe(true);
     expect(hasViewConditions({ layout: 'board', query: { ...NOTHING, priority: 'none' } }, BLUEPRINT)).toBe(true);
+  });
+});
+
+describe('網站的檢視', () => {
+  it('表格的條件存 site；看板、行事曆與時間軸沒有網站的條件，存 null', () => {
+    // Arrange / Act
+    const table = queryFromTableFilters({ ...EMPTY_FILTERS, site: 12 });
+
+    // Assert
+    expect(table.site).toBe(12);
+    expect(queryFromTableFilters(EMPTY_FILTERS).site).toBeNull();
+  });
+
+  it('套用時網址帶 site；舊的檢視沒有這個欄位（undefined）時不冒出 site=undefined', () => {
+    // Arrange
+    const view = savedView('table', { site: 12 });
+    const legacy = { layout: 'table', query: { ...NOTHING, site: undefined } } as unknown as Parameters<typeof savedViewParams>[0];
+
+    // Act / Assert
+    expect(savedViewParams(view, BLUEPRINT).get('site')).toBe('12');
+    expect(savedViewParams(legacy, BLUEPRINT).has('site')).toBe(false);
+  });
+
+  it('網站不同就不是同一個檢視，有網站就算有條件', () => {
+    // Arrange
+    const view = savedView('table', { site: 12 });
+
+    // Act / Assert
+    expect(viewMatches(view, { layout: 'table', query: { ...NOTHING, site: 12 } }, BLUEPRINT)).toBe(true);
+    expect(viewMatches(view, { layout: 'table', query: { ...NOTHING, site: 13 } }, BLUEPRINT)).toBe(false);
+    expect(hasViewConditions({ layout: 'table', query: { ...NOTHING, site: 12 } }, BLUEPRINT)).toBe(true);
+  });
+
+  it('預設名稱帶網站名稱，封存的標「已封存」，清單讀不到時用編號', () => {
+    // Arrange
+    const context = { blueprint: BLUEPRINT, cycles: [], milestones: [], members: [], me: 'p-me' };
+    const sites = [{ number: 12, name: '範例官網', archivedAt: null }, { number: 13, name: '舊站', archivedAt: '2026-12-01T00:00:00Z' }];
+
+    // Act / Assert
+    expect(defaultViewName('table', { ...NOTHING, site: 12 }, { ...context, sites })).toBe('範例官網');
+    expect(defaultViewName('table', { ...NOTHING, site: 13 }, { ...context, sites })).toBe('舊站（已封存）');
+    expect(defaultViewName('table', { ...NOTHING, site: 12 }, context)).toBe('網站 #12');
   });
 });

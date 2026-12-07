@@ -230,6 +230,9 @@ describe('動作建議卡片：套用後依種類讓快取失效', () => {
     ['saved_views', ['project', 'SMK', 'saved-views']],
     ['saved_views', [...queryKeys.myWorkViews]],
     ['description_templates', [...queryKeys.descriptionTemplates]],
+    ['sites', [...queryKeys.site(3)]],
+    ['sites', ['project', 'SMK', 'sites']],
+    ['sites', ['item', 'SMK-1', 'sites']],
   ] as const)('%s：讓 %j 失效', (kind, key) => {
     // Arrange
     const queryClient = createQueryClient({ queries: { retry: false } });

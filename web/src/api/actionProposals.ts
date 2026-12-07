@@ -3,6 +3,7 @@ import type { ActionKind, ActionProposal } from './aiTypes';
 import { apiRequest } from './http';
 import { pollWhileApplying, useProposalDecision } from './proposalDecision';
 import { queryKeys } from './queryKeys';
+import { invalidateSiteQueries } from './sites';
 
 const proposalPath = (proposalId: string) => `/v1/ai/action-proposals/${encodeURIComponent(proposalId)}`;
 
@@ -67,6 +68,9 @@ export function invalidateForActionKind(queryClient: QueryClient, kind: ActionKi
       return;
     case 'description_templates':
       void queryClient.invalidateQueries({ queryKey: queryKeys.descriptionTemplates });
+      return;
+    case 'sites':
+      invalidateSiteQueries(queryClient);
       return;
   }
 }

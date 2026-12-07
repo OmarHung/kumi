@@ -125,6 +125,9 @@ public static class LocalAgentTools
         "propose_attachment_changes",
         "propose_saved_view_changes",
         "propose_description_template_changes",
+        "list_sites",
+        "get_site",
+        "propose_site_changes",
     ];
 
     public static IReadOnlyList<string> Allowed { get; } =

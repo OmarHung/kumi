@@ -1,11 +1,11 @@
 using System.Text;
-using Kumi.Work.Projects;
+using Kumi.Abstractions;
 
-namespace Kumi.Work.Tests.Projects;
+namespace Kumi.Storage.Tests;
 
-/// <summary>專案搜尋的摘錄：第一個比對到的行、去掉行首符號、截斷（internal/HANDOFF-project-info.md 第 6.3 節）。</summary>
+/// <summary>搜尋結果的摘錄（專案搜尋與網站清單共用）：第一個比對到的行、去掉行首符號、截斷（internal/HANDOFF-project-info.md 第 6.3 節）。</summary>
 [TestFixture]
-public sealed class ProjectSnippetTests
+public sealed class TextSnippetTests
 {
     [TestCase("# 主機：web01.example.com", "主機：web01.example.com")]
     [TestCase("### 主機：web01.example.com", "主機：web01.example.com")]
@@ -20,7 +20,7 @@ public sealed class ProjectSnippetTests
     public void From_LineWithMarkdownPrefix_StripsPrefixAndWhitespace(string line, string expected)
     {
         // Act
-        var snippet = ProjectSnippet.From($"## 主機\n{line}\n", "web01");
+        var snippet = TextSnippet.From($"## 主機\n{line}\n", "web01");
 
         // Assert
         Assert.That(snippet, Is.EqualTo(expected));
@@ -33,7 +33,7 @@ public sealed class ProjectSnippetTests
     public void From_SymbolsThatAreNotMarkdownPrefix_AreKept(string line)
     {
         // Act
-        var snippet = ProjectSnippet.From(line, "web01");
+        var snippet = TextSnippet.From(line, "web01");
 
         // Assert
         Assert.That(snippet, Is.EqualTo(line));
@@ -46,7 +46,7 @@ public sealed class ProjectSnippetTests
         var text = "## 網址\n- 正式：https://www.example.com\n- 測試：https://test.example.com\n- 主機：web01.example.com";
 
         // Act
-        var snippet = ProjectSnippet.From(text, "EXAMPLE.com");
+        var snippet = TextSnippet.From(text, "EXAMPLE.com");
 
         // Assert
         Assert.That(snippet, Is.EqualTo("正式：https://www.example.com"));
@@ -56,7 +56,7 @@ public sealed class ProjectSnippetTests
     public void From_CrLfText_DoesNotLeakCarriageReturn()
     {
         // Act
-        var snippet = ProjectSnippet.From("a\r\n- web01\r\nc", "web01");
+        var snippet = TextSnippet.From("a\r\n- web01\r\nc", "web01");
 
         // Assert
         Assert.That(snippet, Is.EqualTo("web01"));
@@ -66,7 +66,7 @@ public sealed class ProjectSnippetTests
     public void From_QueryOverlapsThePrefix_KeepsThePrefixSoTheMatchIsVisible()
     {
         // Act
-        var snippet = ProjectSnippet.From("  - 主機", "- ");
+        var snippet = TextSnippet.From("  - 主機", "- ");
 
         // Assert
         Assert.That(snippet, Is.EqualTo("- 主機"));
@@ -80,14 +80,14 @@ public sealed class ProjectSnippetTests
         var line = head + new string('字', 200);
 
         // Act
-        var snippet = ProjectSnippet.From(line, query)!;
+        var snippet = TextSnippet.From(line, query)!;
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
             Assert.That(snippet, Does.StartWith(query));
             Assert.That(snippet, Does.EndWith("…"));
-            Assert.That(snippet.Length, Is.EqualTo(ProjectDescriptionRules.MaxSnippetLength));
+            Assert.That(snippet.Length, Is.EqualTo(TextSnippet.MaxLength));
         }
     }
 
@@ -98,7 +98,7 @@ public sealed class ProjectSnippetTests
         var line = "    1. " + new string('字', 200);
 
         // Act
-        var snippet = ProjectSnippet.From(line, "1.")!;
+        var snippet = TextSnippet.From(line, "1.")!;
 
         // Assert
         Assert.That(snippet, Does.StartWith("1. "));
@@ -108,7 +108,7 @@ public sealed class ProjectSnippetTests
     public void From_LineIsOnlyAPrefix_KeepsTheTrimmedLine()
     {
         // Act
-        var snippet = ProjectSnippet.From("a\n- \nb", "-");
+        var snippet = TextSnippet.From("a\n- \nb", "-");
 
         // Assert
         Assert.That(snippet, Is.EqualTo("-"));
@@ -118,10 +118,10 @@ public sealed class ProjectSnippetTests
     public void From_ShortLine_IsNotTruncated()
     {
         // Arrange
-        var line = new string('字', ProjectDescriptionRules.MaxSnippetLength);
+        var line = new string('字', TextSnippet.MaxLength);
 
         // Act
-        var snippet = ProjectSnippet.From(line, "字");
+        var snippet = TextSnippet.From(line, "字");
 
         // Assert
         Assert.That(snippet, Is.EqualTo(line));
@@ -134,14 +134,14 @@ public sealed class ProjectSnippetTests
         var line = "web01 " + new string('字', 200);
 
         // Act
-        var snippet = ProjectSnippet.From(line, "web01")!;
+        var snippet = TextSnippet.From(line, "web01")!;
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
             Assert.That(snippet, Does.StartWith("web01 "));
             Assert.That(snippet, Does.EndWith("…"));
-            Assert.That(snippet.Length, Is.EqualTo(ProjectDescriptionRules.MaxSnippetLength));
+            Assert.That(snippet.Length, Is.EqualTo(TextSnippet.MaxLength));
         }
     }
 
@@ -152,14 +152,14 @@ public sealed class ProjectSnippetTests
         var line = new string('字', 200) + " web01";
 
         // Act
-        var snippet = ProjectSnippet.From(line, "web01")!;
+        var snippet = TextSnippet.From(line, "web01")!;
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
             Assert.That(snippet, Does.StartWith("…"));
             Assert.That(snippet, Does.EndWith(" web01"));
-            Assert.That(snippet.Length, Is.EqualTo(ProjectDescriptionRules.MaxSnippetLength));
+            Assert.That(snippet.Length, Is.EqualTo(TextSnippet.MaxLength));
         }
     }
 
@@ -170,14 +170,14 @@ public sealed class ProjectSnippetTests
         var line = new string('左', 150) + "web01" + new string('右', 150);
 
         // Act
-        var snippet = ProjectSnippet.From(line, "web01")!;
+        var snippet = TextSnippet.From(line, "web01")!;
 
         // Assert
         var at = snippet.IndexOf("web01", StringComparison.Ordinal);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(snippet, Does.StartWith("…").And.EndWith("…"));
-            Assert.That(snippet.Length, Is.EqualTo(ProjectDescriptionRules.MaxSnippetLength));
+            Assert.That(snippet.Length, Is.EqualTo(TextSnippet.MaxLength));
             Assert.That(at, Is.InRange(30, 45));
         }
     }
@@ -189,13 +189,13 @@ public sealed class ProjectSnippetTests
         var line = string.Concat(Enumerable.Repeat("主機 host ", 30)) + "web01.example.com" + string.Concat(Enumerable.Repeat(" 資料庫 db", 30));
 
         // Act
-        var snippet = ProjectSnippet.From(line, "web01.example.com")!;
+        var snippet = TextSnippet.From(line, "web01.example.com")!;
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
             Assert.That(snippet, Does.Contain("web01.example.com"));
-            Assert.That(snippet.Length, Is.LessThanOrEqualTo(ProjectDescriptionRules.MaxSnippetLength));
+            Assert.That(snippet.Length, Is.LessThanOrEqualTo(TextSnippet.MaxLength));
         }
     }
 
@@ -207,14 +207,14 @@ public sealed class ProjectSnippetTests
         var line = "前綴 " + query + " 後綴";
 
         // Act
-        var snippet = ProjectSnippet.From(line, query)!;
+        var snippet = TextSnippet.From(line, query)!;
 
         // Assert
         using (Assert.EnterMultipleScope())
         {
             Assert.That(snippet, Does.StartWith("…xxxx"));
             Assert.That(snippet, Does.EndWith("x…"));
-            Assert.That(snippet.Length, Is.EqualTo(ProjectDescriptionRules.MaxSnippetLength));
+            Assert.That(snippet.Length, Is.EqualTo(TextSnippet.MaxLength));
         }
     }
 
@@ -225,7 +225,7 @@ public sealed class ProjectSnippetTests
         var line = string.Concat(Enumerable.Repeat("😀", 100)) + "web01" + string.Concat(Enumerable.Repeat("😀", 100));
 
         // Act
-        var snippet = ProjectSnippet.From(line, "web01")!;
+        var snippet = TextSnippet.From(line, "web01")!;
 
         // Assert
         using (Assert.EnterMultipleScope())
@@ -239,7 +239,7 @@ public sealed class ProjectSnippetTests
     public void From_CaseDiffers_StillMatches()
     {
         // Act
-        var snippet = ProjectSnippet.From("- Host: WEB01", "web01");
+        var snippet = TextSnippet.From("- Host: WEB01", "web01");
 
         // Assert
         Assert.That(snippet, Is.EqualTo("Host: WEB01"));
@@ -251,7 +251,7 @@ public sealed class ProjectSnippetTests
     public void From_NoTextOrNoMatchingLine_FallsBackToTheFirstNonBlankLine(string? text)
     {
         // Act
-        var snippet = ProjectSnippet.From(text, "web01");
+        var snippet = TextSnippet.From(text, "web01");
 
         // Assert
         Assert.That(snippet, Is.EqualTo(string.IsNullOrEmpty(text) ? null : text));

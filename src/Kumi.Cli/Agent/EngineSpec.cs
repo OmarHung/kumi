@@ -41,6 +41,8 @@ internal static partial class JobValidation
         "list_saved_views", "list_description_templates", "get_overview", "list_notifications", "list_changesets",
         "propose_knowledge_changes", "propose_people_changes", "propose_attachment_changes",
         "propose_saved_view_changes", "propose_description_template_changes",
+        // 0.24.0 起：網站清單。
+        "list_sites", "get_site", "propose_site_changes",
     ];
 
     private const string McpPath = "/mcp";

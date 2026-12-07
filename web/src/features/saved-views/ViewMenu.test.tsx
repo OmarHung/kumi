@@ -5,11 +5,13 @@ import { serveItemsByQuery } from '../../test/board';
 import { agyDetail, agyItem, exampleOwner } from '../../test/fixtures';
 import { currentPath, renderApp } from '../../test/renderApp';
 import { savedViewOf, serveSavedViews } from '../../test/savedViews';
+import { exampleSite, serveSites } from '../../test/sites';
 
 type App = ReturnType<typeof renderApp>;
 
-async function openAgy(path: string, views = [savedViewOf('本週要交', { due: 'week', priority: 'high' })], options?: Parameters<typeof serveSavedViews>[2]) {
+async function openAgy(path: string, views = [savedViewOf('本週要交', { due: 'week', priority: 'high' })], options?: Parameters<typeof serveSavedViews>[2], sites: Parameters<typeof serveSites>[0] = []) {
   signedInAs(exampleOwner, { details: [agyDetail()] });
+  if (sites.length > 0) serveSites(sites);
   serveItemsByQuery('AGY', [agyItem({ number: 1, title: '官網需求' })]);
   const backend = serveSavedViews('AGY', views, options);
   const app = renderApp(path);
@@ -65,6 +67,18 @@ describe('檢視選單：套用', () => {
 
     // Assert
     expect(currentPath(app.router)).toBe('/projects/AGY?cycle=current&milestone=none');
+  });
+
+  it('存了網站的檢視：套用之後網址是 site=3；目前的條件和它一樣時，選單標示這個檢視是目前的', async () => {
+    // Arrange
+    const app = await openAgy('/projects/AGY', [savedViewOf('官網的項目', { site: 3 })], undefined, [exampleSite({ number: 3, name: '範例官網' })]);
+
+    // Act
+    await chooseItem(app, '官網的項目');
+
+    // Assert
+    expect(currentPath(app.router)).toBe('/projects/AGY?site=3');
+    expect(await screen.findByRole('button', { name: '檢視，目前是「官網的項目」' })).toBeInTheDocument();
   });
 
   it('看板的檢視切到看板，只帶看板有的條件', async () => {
@@ -153,7 +167,7 @@ describe('檢視選單：目前的檢視', () => {
     expect(app.backend.replaced[0]?.body).toEqual({
       name: '本週要交',
       layout: 'table',
-      query: { type: null, state: null, assignee: null, createdBy: null, mine: null, q: null, sort: null, due: null, priority: 'urgent', cycle: null, milestone: null, fields: null, group: null, category: null, project: null },
+      query: { type: null, state: null, assignee: null, createdBy: null, mine: null, q: null, sort: null, due: null, priority: 'urgent', cycle: null, milestone: null, site: null, fields: null, group: null, category: null, project: null },
     });
     expect(await screen.findByRole('button', { name: '檢視，目前是「本週要交」' })).toBeInTheDocument();
   });

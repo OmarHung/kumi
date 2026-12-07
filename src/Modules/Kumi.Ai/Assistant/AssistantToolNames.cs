@@ -101,4 +101,10 @@ internal static class AssistantToolNames
     public const string ListProjects = "list_projects";
 
     public const string ProposeProject = "propose_project";
+
+    public const string ListSites = "list_sites";
+
+    public const string GetSite = "get_site";
+
+    public const string ProposeSiteChanges = "propose_site_changes";
 }

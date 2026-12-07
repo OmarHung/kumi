@@ -39,7 +39,7 @@ export function assigneeFromFilter(detail: ProjectDetail, assignee: string | nul
 }
 
 /**
- * 新的項目符不符合表格目前的條件：類型、狀態，再加上負責人、到期、優先度、週期、里程碑與搜尋（和看板、後端同一套比對）。
+ * 新的項目符不符合表格目前的條件：類型、狀態、網站，再加上負責人、到期、優先度、週期、里程碑與搜尋（和看板、後端同一套比對）。
  * 不符合時新增的訊息要說一聲：它先放在清單最上面，重抓之後就不在這份清單裡了。
  */
 export function matchesTableFilters(
@@ -53,6 +53,8 @@ export function matchesTableFilters(
 ): boolean {
   const { assignee, createdBy, due, priority, cycle, milestone, fields, q } = filters;
   return (
+    // 剛建立的項目還沒連任何網站：篩了網站就一定不在這份清單。
+    filters.site === null &&
     matchesFilterKeys(filters.type, item.type) &&
     matchesFilterKeys(filters.state, item.state) &&
     // 新增的項目是剛更新的，不會落在「停滯」裡：新增之後的訊息會說它不在這份清單。

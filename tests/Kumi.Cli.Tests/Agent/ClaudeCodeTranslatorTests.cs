@@ -118,6 +118,7 @@ public sealed class ClaudeCodeTranslatorTests
     [TestCase("claude-attachment-action-proposal.jsonl", "propose_attachment_changes", "3f2b8c1e-9a4d-4e6b-8f10-2c5d7a9b0e53")]
     [TestCase("claude-saved-view-action-proposal.jsonl", "propose_saved_view_changes", "3f2b8c1e-9a4d-4e6b-8f10-2c5d7a9b0e54")]
     [TestCase("claude-description-template-action-proposal.jsonl", "propose_description_template_changes", "3f2b8c1e-9a4d-4e6b-8f10-2c5d7a9b0e55")]
+    [TestCase("claude-site-action-proposal.jsonl", "propose_site_changes", "3f2b8c1e-9a4d-4e6b-8f10-2c5d7a9b0e56")]
     public void ProjectWriteProposal_Claude_CarriesTheGenericProposalIdOnlyOnTheFinishedProposalTool(string fixture, string toolName, string proposalId)
     {
         // Act

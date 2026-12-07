@@ -1,10 +1,12 @@
 import { filterKeys, knownFilterKeys } from './filterKeys';
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { Cycle, Milestone } from '../api/planning';
+import type { SiteRef } from '../api/siteTypes';
 import type { Member, Priority, SavedViewLayout, SavedViewQuery } from '../api/types';
 import { itemTypeName } from './blueprint';
 import { DUE_FILTER_LABELS, PRIORITY_FILTER_LABELS, parseDueFilter, parsePriority } from './dueFilter';
 import { CURRENT_CYCLE, displayCycleName, displayMilestoneName, NO_PLANNING } from './planningFilter';
+import { siteLabel } from './siteFilter';
 import { filtersFromSearchParams, filtersToSearchParams, type ItemFilters } from './itemFilters';
 import { boardFiltersToSearchParams, type BoardFilters, type DateViewTypeState } from './projectView';
 import { boardGroupParam, knownBoardGroup, parseBoardGroup, STATE_GROUP } from './boardGroup';
@@ -46,6 +48,7 @@ export function queryFromTableFilters(filters: ItemFilters): SavedViewQuery {
     priority: filters.priority,
     cycle: filters.cycle,
     milestone: filters.milestone,
+    site: filters.site,
     fields: fieldsOrNull(filters.fields),
     category: null,
     project: null,
@@ -73,6 +76,8 @@ export function queryFromBoardFilters(filters: BoardFilters & Partial<DateViewTy
     priority: filters.priority,
     cycle: filters.cycle,
     milestone: filters.milestone,
+    // 看板、行事曆與時間軸沒有網站的條件（卡片前端判斷不了）。
+    site: null,
     fields: fieldsOrNull(filters.fields),
     group: boardGroupParam(filters.group),
     category: null,
@@ -94,6 +99,7 @@ function paramsOfQuery(query: SavedViewQuery): URLSearchParams {
   add('priority', query.priority);
   add('cycle', query.cycle);
   add('milestone', query.milestone);
+  add('site', query.site == null ? null : String(query.site));
   if (query.open === true) entries.push(['open', '1']);
   if (query.stale === true) entries.push(['stale', '1']);
   entries.push(...fieldFilterEntries(query.fields ?? {}));
@@ -154,6 +160,8 @@ interface NameContext {
   /** null：清單讀不到，名稱用中性的說法（不說已刪除）。 */
   readonly cycles: readonly Cycle[] | null;
   readonly milestones: readonly Milestone[] | null;
+  /** 看得到的網站；沒給或 null：讀不到，名稱用編號。 */
+  readonly sites?: readonly Pick<SiteRef, 'number' | 'name' | 'archivedAt'>[] | null;
   readonly members: readonly Pick<Member, 'personId' | 'displayName'>[];
   /** 目前使用者的人員編號：負責人是自己時寫「我」。 */
   readonly me: string;
@@ -238,6 +246,7 @@ export function defaultViewName(layout: SavedViewLayout, query: SavedViewQuery, 
     priority === null ? null : priorityName(priority),
     query.cycle === null ? null : cycleName(query.cycle, context),
     query.milestone === null ? null : milestoneName(query.milestone, context),
+    query.site == null ? null : siteLabel(query.site, context.sites ?? null),
     ...fieldFilterNames(query.fields, context),
     query.q === null ? null : `「${query.q}」`,
   ].filter((part): part is string => part !== null);

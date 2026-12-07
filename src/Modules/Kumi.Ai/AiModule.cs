@@ -155,6 +155,7 @@ public static class AiModule
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Actions.IActionProposalHandler, Actions.Attachments.AttachmentActionHandler>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Actions.IActionProposalHandler, Actions.SavedViews.SavedViewActionHandler>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Actions.IActionProposalHandler, Actions.DescriptionTemplates.DescriptionTemplateActionHandler>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<Actions.IActionProposalHandler, Actions.Sites.SiteActionHandler>());
         services.TryAddScoped<IAssistantConversationReads, ItemFinding.AssistantConversationReads>();
 
         // 這則對話的建議與現在的狀態（每次回覆前告訴模型）、撤回：從對話存下的工具段落讀編號，問各服務。

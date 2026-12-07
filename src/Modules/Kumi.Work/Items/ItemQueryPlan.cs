@@ -159,6 +159,7 @@ internal sealed record ItemQueryPlan(WorkItemQuery Query, int Offset, string? Se
         filtered = query.UpdatedBefore?.ToUniversalTime() is { } updatedBefore ? filtered.Where(i => i.UpdatedAt < updatedBefore) : filtered;
         filtered = FilterByPriorityAndDue(filtered, query);
         filtered = FilterByPlanning(filtered, query);
+        filtered = FilterByItemIds(filtered, query);
         filtered = query.FieldFilters.Count > 0 ? FieldQuery.Filter(filtered, query.FieldFilters, schema, me) : filtered;
         filtered = Parent is null ? filtered : ChildrenOf(filtered, items, project, Parent);
         return Search is null ? filtered : Searching(filtered, project, Search);
@@ -209,6 +210,18 @@ internal sealed record ItemQueryPlan(WorkItemQuery Query, int Offset, string? Se
         return query.OnlyWithoutMilestone ? filtered.Where(i => i.MilestoneId == null)
             : query.MilestoneId is { } milestone ? filtered.Where(i => i.MilestoneId == milestone)
             : filtered;
+    }
+
+    // 依網站篩選：呼叫端先換成項目編號。空的清單是什麼都不符合（網站沒連任何項目），不是不限。
+    internal static IQueryable<ItemEntity> FilterByItemIds(IQueryable<ItemEntity> filtered, WorkItemQuery query)
+    {
+        if (query.ItemIds is not { } itemIds)
+        {
+            return filtered;
+        }
+
+        var ids = itemIds.ToArray();
+        return filtered.Where(i => ids.Contains(i.Id));
     }
 
     /// <summary>只要直接掛在這個上層底下的；上層在別的專案時一定沒有，不必查。</summary>

@@ -29,6 +29,7 @@ internal static partial class SavedViewChecks
                 KeyProblem("type", query.Type, "類型"),
                 KeyProblem("state", query.State, "狀態"),
                 CategoryProblem(query),
+                SiteProblem(query.Site),
                 MyWorkAssigneeProblem(query.Assignee),
                 ProjectProblem(query.Project),
                 OneOfProblem("mine", query.Mine, [CreatedMine], "範圍"),

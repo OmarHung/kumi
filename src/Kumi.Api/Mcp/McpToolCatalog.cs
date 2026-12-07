@@ -20,6 +20,7 @@ internal static class McpToolCatalog
         .. ItemRevisionTools.All,
         .. ProjectProposalTools.All,
         .. KnowledgeTools.All,
+        .. SiteTools.All,
         .. PeopleAttachmentTools.All,
         .. WorkspaceTools.All,
         .. ProjectDetailReadTools.All,

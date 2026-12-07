@@ -86,7 +86,8 @@ public sealed record SavedViewQuery(
     string? CreatedBy = null,
     string? Mine = null,
     bool? Open = null,
-    bool? Stale = null);
+    bool? Stale = null,
+    long? Site = null);
 
 public sealed record SavedViewDraft(string Name, SavedViewLayout Layout, SavedViewQuery Query);
 

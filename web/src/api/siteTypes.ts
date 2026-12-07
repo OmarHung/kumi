@@ -29,6 +29,14 @@ export interface SiteListEntry extends SiteRef {
   readonly updatedAt: Instant;
   readonly updatedBy: PersonRef;
   readonly projects: readonly SiteProjectRef[];
+  /** 搜尋只在說明比對到時，說明裡比對到的那一行（最多 80 字）；其他情形是 null。 */
+  readonly snippet: string | null;
+}
+
+/** 項目表格的「網站」欄：GET /v1/projects/{key}/item-sites 的一筆。 */
+export interface ItemSites {
+  readonly itemKey: string;
+  readonly sites: readonly SiteRef[];
 }
 
 /** 網站頁上的一個專案。canUnlink：自己在那個專案有 project.manage。 */

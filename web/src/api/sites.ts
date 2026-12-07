@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiRequest } from './http';
 import { queryKeys } from './queryKeys';
-import type { NewSite, Site, SiteListEntry, SiteListQuery, SitePatch, SiteRef } from './siteTypes';
+import type { ItemSites, NewSite, Site, SiteListEntry, SiteListQuery, SitePatch, SiteRef } from './siteTypes';
 
 /**
  * 網站清單的端點（internal/HANDOFF-sites.md 第 3 節）。全部只能用 Cookie。
@@ -87,6 +87,11 @@ export function listItemSites(itemKey: string, signal?: AbortSignal): Promise<re
   return apiRequest<readonly SiteRef[]>(`/v1/items/${encodeURIComponent(itemKey)}/sites`, { signal });
 }
 
+/** 專案裡每個連了網站的項目各連到哪些網站（含封存的）：項目表格的「網站」欄用。沒有連網站的項目不在清單裡；訪客是空的。 */
+export function getProjectItemSites(projectKey: string, signal?: AbortSignal): Promise<readonly ItemSites[]> {
+  return apiRequest<readonly ItemSites[]>(`/v1/projects/${encodeURIComponent(projectKey)}/item-sites`, { signal });
+}
+
 interface SiteListOptions {
   readonly enabled?: boolean;
   /**
@@ -120,6 +125,15 @@ export function useProjectSites(projectKey: string, options: { readonly enabled?
   });
 }
 
+/** 表格的「網站」欄：只在這一欄顯示時才呼叫（元件有掛上才查）。 */
+export function useProjectItemSites(projectKey: string, options: { readonly enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: queryKeys.projectItemSites(projectKey),
+    queryFn: ({ signal }) => getProjectItemSites(projectKey, signal),
+    enabled: options.enabled ?? true,
+  });
+}
+
 export function useItemSites(itemKey: string, options: { readonly enabled?: boolean } = {}) {
   return useQuery({
     queryKey: queryKeys.itemSites(itemKey),
@@ -134,8 +148,24 @@ export function useItemSites(itemKey: string, options: { readonly enabled?: bool
  */
 export function afterSiteWrite(queryClient: QueryClient, saved: Site): void {
   queryClient.setQueryData(queryKeys.site(saved.number), saved);
+  invalidateSiteQueries(queryClient);
+}
+
+/**
+ * 網站的資料變了（自己寫的、或套用了 AI 的網站建議）：清單、每個網站、專案與項目的「網站」區、表格的「網站」欄、依網站篩的項目清單一起失效。
+ * 不知道改了哪幾個網站時（動作建議一次可能改好幾個）用它。
+ */
+export function invalidateSiteQueries(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: queryKeys.sites, exact: false, refetchType: 'active' });
   void queryClient.invalidateQueries({ predicate: (query) => isSitesOfProjectOrItem(query.queryKey) });
+  // 依網站篩的項目清單：連結或取消連結之後，哪些項目符合變了，前端判斷不了，整份重抓。
+  void queryClient.invalidateQueries({ predicate: (query) => isSiteFilteredItemList(query.queryKey) });
+}
+
+// 專案的清單 ['project', 專案, 'items', 條件, …]、「我的工作」的清單 ['my-work', 'items', 條件, …]。
+function isSiteFilteredItemList(key: readonly unknown[]): boolean {
+  const query = key[0] === 'project' && key[2] === 'items' ? key[3] : key[0] === 'my-work' && key[1] === 'items' ? key[2] : undefined;
+  return typeof query === 'object' && query !== null && Reflect.get(query, 'site') !== undefined;
 }
 
 function isSitesOfProjectOrItem(key: readonly unknown[]): boolean {

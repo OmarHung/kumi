@@ -463,6 +463,7 @@ public sealed class AssistantReplyTests
                 "list_spaces", "get_page_tree", "get_page", "list_page_trash", "propose_knowledge_changes", "propose_people_changes",
                 "propose_attachment_changes", "list_saved_views", "list_description_templates", "get_overview", "list_notifications",
                 "list_changesets", "propose_saved_view_changes", "propose_description_template_changes",
+                "list_sites", "get_site", "propose_site_changes",
             }));
             Assert.That(options.MaxOutputTokens, Is.EqualTo(AiRules.MaxOutputTokens));
             Assert.That(_h.Gateway.ChatEndpoints.Single().Kind, Is.EqualTo(AiProviderKind.Anthropic));

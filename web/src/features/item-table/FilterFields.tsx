@@ -15,6 +15,7 @@ import { FieldFilterFields } from './FieldFilterFields';
 import type { CollapsibleCondition, MoreOnlyCondition } from './inlineConditions';
 import { CycleField, MilestoneField, usePlanningVisibility } from './PlanningFilterFields';
 import { useProjectTable } from './ProjectTableContext';
+import { SiteField, useSiteFilterVisible } from './SiteFilterField';
 import { memberDisplayName } from '../../domain/members';
 import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
 import styles from './ItemToolbar.module.css';
@@ -276,12 +277,14 @@ export function TypeStateFields({ filters, onChange, isToolbar, hasType = true, 
   );
 }
 
-/** 篩選的條件：類型、狀態、負責人、建立者、到期、優先度、週期、里程碑、自訂欄位（工具列上的順序，也是「更多條件」浮層裡的順序）。 */
+/** 篩選的條件：類型、狀態、負責人、建立者、到期、優先度、週期、里程碑、網站、自訂欄位（工具列上的順序，也是「更多條件」浮層裡的順序）。 */
 export type ConditionKey = CollapsibleCondition | MoreOnlyCondition;
 
-export const ALL_CONDITIONS: ReadonlySet<ConditionKey> = new Set<ConditionKey>(['type', 'state', 'assignee', 'createdBy', 'due', 'priority', 'cycle', 'milestone', 'fields']);
+export const ALL_CONDITIONS: ReadonlySet<ConditionKey> = new Set<ConditionKey>(['type', 'state', 'assignee', 'createdBy', 'due', 'priority', 'cycle', 'milestone', 'site', 'fields']);
 
-export type ConditionValues = Pick<ItemFilters, 'type' | 'state' | 'assignee' | 'createdBy' | 'due' | 'priority' | 'cycle' | 'milestone' | 'fields'>;
+/** 看板、行事曆與時間軸沒有網站的條件（site 沒有也行）：它們的卡片前端判斷不了連到哪個網站。 */
+export type ConditionValues = Pick<ItemFilters, 'type' | 'state' | 'assignee' | 'createdBy' | 'due' | 'priority' | 'cycle' | 'milestone' | 'fields'> &
+  Partial<Pick<ItemFilters, 'site'>>;
 
 interface ConditionFieldsProps extends ToolbarFieldProps {
   readonly filters: ConditionValues;
@@ -296,6 +299,7 @@ interface ConditionFieldsProps extends ToolbarFieldProps {
  */
 export function ConditionFields({ filters, onChange, isToolbar, keys }: ConditionFieldsProps) {
   const { hasCycles, hasMilestones } = usePlanningVisibility(filters.cycle, filters.milestone);
+  const hasSites = useSiteFilterVisible(filters.site ?? null, keys.has('site'));
   return (
     <>
       {(keys.has('type') || keys.has('state')) && (
@@ -315,6 +319,7 @@ export function ConditionFields({ filters, onChange, isToolbar, keys }: Conditio
       {keys.has('milestone') && hasMilestones && (
         <MilestoneField isToolbar={isToolbar} value={filters.milestone} onChange={(milestone) => { onChange({ milestone }); }} />
       )}
+      {keys.has('site') && hasSites && <SiteField isToolbar={isToolbar} value={filters.site ?? null} onChange={(site) => { onChange({ site }); }} />}
       {keys.has('fields') && <FieldFilterFields isToolbar={isToolbar} fields={filters.fields} onChange={(fields) => { onChange({ fields }); }} />}
     </>
   );
@@ -333,6 +338,7 @@ interface MoreConditionsProps {
 function moreConditionCount(filters: ConditionValues, keys: ReadonlySet<ConditionKey>): number {
   return [...keys].reduce((sum, key) => {
     if (key === 'fields') return sum + Object.keys(filters.fields).length;
+    if (key === 'site') return filters.site == null ? sum : sum + 1;
     return filters[key] === null ? sum : sum + 1;
   }, 0);
 }

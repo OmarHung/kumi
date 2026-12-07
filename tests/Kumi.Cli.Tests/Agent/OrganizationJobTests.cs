@@ -126,14 +126,14 @@ public sealed class OrganizationJobTests
     }
 
     [Test]
-    public void KnownTools_IncludeAllFourteenSharedTools()
+    public void KnownTools_IncludeAllSeventeenSharedTools()
     {
         // Assert
         Assert.That(JobValidation.KnownTools, Is.SupersetOf(new[]
         {
             "list_spaces", "get_page_tree", "get_page", "list_page_trash", "list_saved_views", "list_description_templates", "get_overview",
             "list_notifications", "list_changesets", "propose_knowledge_changes", "propose_people_changes", "propose_attachment_changes",
-            "propose_saved_view_changes", "propose_description_template_changes",
+            "propose_saved_view_changes", "propose_description_template_changes", "list_sites", "get_site", "propose_site_changes",
         }));
     }
 

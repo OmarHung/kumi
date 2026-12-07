@@ -60,6 +60,7 @@ internal static partial class SavedViewChecks
                 OneOfProblem("priority", query.Priority, PriorityValues, "優先度"),
                 CycleProblem(query.Cycle),
                 MilestoneProblem(query.Milestone),
+                SiteProblem(query.Site),
             }
             .Concat(FieldsProblems(query.Fields))
             .OfType<FailureDetail>()
@@ -99,6 +100,12 @@ internal static partial class SavedViewChecks
         value is null or None || Guid.TryParseExact(value, "D", out _)
             ? null
             : Problem($"{QueryPath}.milestone", $"里程碑要是 {None} 或里程碑編號。");
+
+    // 網站是組織層級的，專案與「我的工作」的檢視都能用。只檢查格式：網站之後可能被封存或看不到，和週期、里程碑一樣，套用時由畫面處理。
+    private static FailureDetail? SiteProblem(long? value) =>
+        value is null or > 0
+            ? null
+            : Problem($"{QueryPath}.site", "網站要是網站編號（正整數）。");
 
     private static FailureDetail? KeyProblem(string field, string? value, string label) =>
         value is null || KeyPattern().IsMatch(value)

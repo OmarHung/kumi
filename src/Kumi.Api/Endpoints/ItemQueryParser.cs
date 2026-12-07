@@ -50,8 +50,19 @@ internal static class ItemQueryParser
             DateRange(query, "datesFrom", "datesTo"),
             QueryParameters.Single(query, "noDue").Then(ParseNoDue),
             QueryParameters.Single(query, "cycle").Then(value => ParseReference(value, "cycle", "週期")),
-            QueryParameters.Single(query, "milestone").Then(value => ParseReference(value, "milestone", "里程碑")));
+            QueryParameters.Single(query, "milestone").Then(value => ParseReference(value, "milestone", "里程碑")),
+            ParseSite(query));
     }
+
+    /// <summary>
+    /// <c>site=網站編號</c>（正整數）。解析不碰服務：編號換成項目編號要問知識庫模組，那一步在端點（<see cref="SiteItemFilter"/>），
+    /// 這裡只確認格式，所以每一條用 <see cref="Parse"/> 的路都會擋下不合法的值，不會默默忽略。
+    /// </summary>
+    public static Parsed<long?> ParseSite(IQueryCollection query) =>
+        QueryParameters.Single(query, "site").Then(value =>
+            value is null ? new Parsed<long?>(null)
+            : long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number > 0 ? new Parsed<long?>(number)
+            : Parsed<long?>.Invalid(null, "site", "網站編號要是正整數。"));
 
     private static DateBounds DateRange(IQueryCollection query, string from, string to) =>
         new(QueryParameters.Single(query, from).Then(value => ParseDate(value, from)),
@@ -62,7 +73,7 @@ internal static class ItemQueryParser
         var failure = QueryParameters.FailureOf(
             [.. p.Fields.Problems,
             p.Categories.Problem, p.Assignee.Problem, p.CreatedBy.Problem, p.UpdatedBefore.Problem, p.Sort.Problem, p.Limit.Problem, p.Search.Problem, p.Parent.Problem, p.Cursor.Problem,
-            p.Priorities.Problem, p.Due.From.Problem, p.Due.To.Problem, p.Dates.From.Problem, p.Dates.To.Problem, p.NoDue.Problem, p.Cycle.Problem, p.Milestone.Problem]);
+            p.Priorities.Problem, p.Due.From.Problem, p.Due.To.Problem, p.Dates.From.Problem, p.Dates.To.Problem, p.NoDue.Problem, p.Cycle.Problem, p.Milestone.Problem, p.Site.Problem]);
         if (failure is not null)
         {
             return failure;
@@ -266,7 +277,8 @@ internal static class ItemQueryParser
         DateBounds Dates,
         Parsed<bool> NoDue,
         Parsed<ReferenceFilter> Cycle,
-        Parsed<ReferenceFilter> Milestone);
+        Parsed<ReferenceFilter> Milestone,
+        Parsed<long?> Site);
 
     private sealed record ParsedFields(IReadOnlyList<FieldFilter> Filters, IReadOnlyList<FailureDetail> Problems);
 }

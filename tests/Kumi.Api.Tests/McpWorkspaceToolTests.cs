@@ -263,6 +263,28 @@ public sealed class McpWorkspaceToolTests
     }
 
     [Test]
+    public async Task ProposeSavedViewChanges_SiteCondition_IsAcceptedAndPassedOnAsANumber()
+    {
+        // Arrange
+        await using var mcp = await McpHarness.StartForAgentAsync("WEB", AgentScopes);
+
+        // Act
+        var (isError, body) = await mcp.CallAsync("propose_saved_view_changes", new
+        {
+            projectKey = "WEB",
+            changes = new object[] { new { action = "create", name = "官網的", site = 12 } },
+        });
+
+        // Assert
+        var change = mcp.Modules.ActionProposals.Creates.Single().Draft.Payload.GetProperty("changes")[0];
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(isError, Is.False, body.ToJsonString());
+            Assert.That(change.GetProperty("site").GetInt64(), Is.EqualTo(12L));
+        }
+    }
+
+    [Test]
     public async Task ProposeSavedViewChanges_BuildsTheDraftWithTheProjectReasonAndConversation()
     {
         // Arrange

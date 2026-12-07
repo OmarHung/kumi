@@ -244,6 +244,9 @@ function Faq() {
       <FaqItem question="側欄沒有我要的專案。">你還不是那個專案的成員，請專案的管理員把你加進去。</FaqItem>
       <FaqItem question="負責人的選單裡找不到某個人。">帳號被停用的人不能再被指派，也不能被 @ 提及；他原本負責的項目照舊顯示，名稱後面寫著「（已停用）」，篩選時還找得到。要換人，把項目改派給別人就好。</FaqItem>
       <FaqItem question="我看得到專案，卻只看得到幾個項目。">你的角色只能看自己負責或建立的項目（「執行者」）；要看全部請管理員調整角色。</FaqItem>
+      <FaqItem question="怎麼只看和某個網站有關的項目？">
+        專案的表格與<Link to="/my-work">我的工作</Link>的 <UiButton>更多條件</UiButton> 裡有「網站」，選了之後只剩連到那個網站的項目，<UiButton>更多條件</UiButton> 上的數字會算進它，選回「所有網站」就拿掉（組織還沒有網站時不會出現）。專案的表格另外可以從 <UiButton>顯示的欄位</UiButton> 打開「網站」欄，一眼看到每個項目連到哪些網站；這一欄預設不顯示。
+      </FaqItem>
       <FaqItem question="看板上拖不動卡片，或選不到某個狀態。">流程限制了這一步：可能要先經過別的狀態、先填某個欄位，或只有特定的角色能做。</FaqItem>
       <FaqItem question="沒收到 Email。">
         確認 <Link to="/account/notifications">設定 → 通知</Link>的 Email 開著；5 分鐘內在網頁上讀過的不寄，組織還沒設定寄信時也不寄。

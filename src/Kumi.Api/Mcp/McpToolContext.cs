@@ -70,6 +70,8 @@ internal sealed class McpServices(IServiceProvider provider)
 
     public Kumi.Knowledge.IKnowledgePageService KnowledgePages => provider.GetRequiredService<Kumi.Knowledge.IKnowledgePageService>();
 
+    public Kumi.Knowledge.ISiteService Sites => provider.GetRequiredService<Kumi.Knowledge.ISiteService>();
+
     public ISavedViewService SavedViews => provider.GetRequiredService<ISavedViewService>();
 
     public IProjectOverviewService Overview => provider.GetRequiredService<IProjectOverviewService>();

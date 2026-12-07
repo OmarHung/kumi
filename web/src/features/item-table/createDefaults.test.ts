@@ -50,6 +50,14 @@ describe('新增時沿用的條件', () => {
     expect(matchesTableFilters(item, { ...EMPTY_FILTERS, q: '首頁' }, me, TODAY, 'monday')).toBe(false);
     expect(matchesTableFilters(item, { ...EMPTY_FILTERS, q: 'smk-2' }, me, TODAY, 'monday')).toBe(true);
   });
+
+  it('篩了網站：新的項目一定不符合（剛建立的還沒連任何網站），新增的訊息才會說它不在這份清單', () => {
+    // Arrange
+    const item = smkItem({ number: 2, title: '新的任務', state: 'todo' });
+
+    // Act & Assert
+    expect(matchesTableFilters(item, { ...EMPTY_FILTERS, site: 3 }, me, TODAY, 'monday')).toBe(false);
+  });
 });
 
 describe('itemDefaultsFromFilters：優先度與到期日', () => {

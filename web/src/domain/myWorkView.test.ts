@@ -70,6 +70,7 @@ describe('myWorkFiltersFromParams', () => {
       due: 'week',
       priority: 'high',
       project: 'AGY',
+      site: null,
       mine: 'assigned',
     });
   });
@@ -160,6 +161,7 @@ describe('myWorkSearchParams', () => {
       due: 'overdue',
       priority: 'urgent',
       project: 'CM',
+      site: null,
       mine: 'assigned',
     };
 
@@ -230,7 +232,7 @@ describe('myWorkConditions', () => {
   it('帶上類型、狀態、優先度、搜尋與專案', () => {
     // Act
     const query = myWorkConditions(
-      { q: 'API', type: 'bug', status: { kind: 'state', state: 'waiting_client' }, due: null, priority: 'high', project: 'CM', mine: 'assigned' },
+      { q: 'API', type: 'bug', status: { kind: 'state', state: 'waiting_client' }, due: null, priority: 'high', project: 'CM', site: null, mine: 'assigned' },
       TODAY,
       'monday',
     );
@@ -278,6 +280,7 @@ describe('matchesMyWorkFilters', () => {
       due: 'week',
       priority: 'high',
       project: 'AGY',
+      site: null,
       mine: 'assigned',
     };
 
@@ -286,5 +289,19 @@ describe('matchesMyWorkFilters', () => {
     expect(matchesMyWorkFilters(item({ projectKey: 'CM' }), filters, ME, TODAY, 'monday')).toBe(false);
     expect(matchesMyWorkFilters(item({ state: 'todo' }), filters, ME, TODAY, 'monday')).toBe(false);
     expect(matchesMyWorkFilters(item({ dueDate: '2026-12-31' }), filters, ME, TODAY, 'monday')).toBe(false);
+  });
+});
+
+describe('我的工作的網站條件', () => {
+  it('網址的 site 讀成條件，寫回網址，送給後端；手打的略過', () => {
+    // Arrange
+    const filters = myWorkFiltersFromParams(new URLSearchParams('site=12'));
+
+    // Act / Assert
+    expect(filters.site).toBe(12);
+    expect(myWorkFilterEntries(filters)).toContainEqual(['site', '12']);
+    expect(myWorkConditions(filters, TODAY, 'monday')?.site).toBe(12);
+    expect(myWorkFiltersFromParams(new URLSearchParams('site=abc')).site).toBeNull();
+    expect(hasActiveMyWorkFilters(filters)).toBe(true);
   });
 });

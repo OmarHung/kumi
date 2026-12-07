@@ -64,6 +64,9 @@ public static class ActionKinds
     public const string SavedViews = "saved_views";
 
     public const string DescriptionTemplates = "description_templates";
+
+    /// <summary>網站清單：建立、修改、封存、連結專案與項目（internal/HANDOFF-sites-2.md）。</summary>
+    public const string Sites = "sites";
 }
 
 /// <summary>步驟的「之前」「之後」怎麼顯示：純文字，或 Markdown（頁面內文、說明格式的內容，卡片照修改建議的說明差異顯示）。</summary>

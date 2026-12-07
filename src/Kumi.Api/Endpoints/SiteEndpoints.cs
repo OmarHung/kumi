@@ -10,7 +10,9 @@ using Kumi.Work;
 namespace Kumi.Api.Endpoints;
 
 /// <summary>
-/// 網站清單（internal/HANDOFF-sites.md）。全部只能用 Cookie：不宣告 <c>RequireTokenScope</c>，權杖一律 403（CLI 與 MCP 留到第二段）。
+/// 網站清單（internal/HANDOFF-sites.md、HANDOFF-sites-2.md）。讀取是 <c>items:read</c>、寫入是 <c>items:write</c>（kumi 的 <c>site</c> 指令用）：
+/// 網站是維運的日常資料，和項目同一層，不是專案的設定。範圍只是上限，能不能做照舊由知識庫模組依組織角色與專案權限判斷；
+/// 本機代理的權杖（<c>agent:run</c>）不能和 <c>items:write</c> 並存，代理只能經 MCP 提建議。
 /// 權限與規則都在知識庫模組，這裡只讀請求、換成回應的形狀。
 /// </summary>
 internal static class SiteEndpoints
@@ -18,18 +20,19 @@ internal static class SiteEndpoints
     public static RouteGroupBuilder MapSiteEndpoints(this RouteGroupBuilder v1)
     {
         var sites = v1.MapGroup("/sites");
-        sites.MapGet("", ListAsync).WithName("ListSites");
-        sites.MapPost("", CreateAsync).WithName("CreateSite");
-        sites.MapGet("/{number:long}", GetAsync).WithName("GetSite");
-        sites.MapPatch("/{number:long}", UpdateAsync).WithName("UpdateSite");
-        sites.MapPost("/{number:long}/archive", ArchiveAsync).WithName("ArchiveSite");
-        sites.MapPost("/{number:long}/unarchive", UnarchiveAsync).WithName("UnarchiveSite");
-        sites.MapPost("/{number:long}/projects", LinkProjectAsync).WithName("LinkSiteProject");
-        sites.MapDelete("/{number:long}/projects/{projectKey}", UnlinkProjectAsync).WithName("UnlinkSiteProject");
-        sites.MapPost("/{number:long}/items", LinkItemAsync).WithName("LinkSiteItem");
-        sites.MapDelete("/{number:long}/items/{itemKey}", UnlinkItemAsync).WithName("UnlinkSiteItem");
-        v1.MapGet("/projects/{projectKey}/sites", ListForProjectAsync).WithName("ListProjectSites");
-        v1.MapGet("/items/{itemKey}/sites", ListForItemAsync).WithName("ListItemSites");
+        sites.MapGet("", ListAsync).WithName("ListSites").RequireTokenScope(AccessTokenScope.ItemsRead);
+        sites.MapPost("", CreateAsync).WithName("CreateSite").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        sites.MapGet("/{number:long}", GetAsync).WithName("GetSite").RequireTokenScope(AccessTokenScope.ItemsRead);
+        sites.MapPatch("/{number:long}", UpdateAsync).WithName("UpdateSite").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        sites.MapPost("/{number:long}/archive", ArchiveAsync).WithName("ArchiveSite").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        sites.MapPost("/{number:long}/unarchive", UnarchiveAsync).WithName("UnarchiveSite").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        sites.MapPost("/{number:long}/projects", LinkProjectAsync).WithName("LinkSiteProject").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        sites.MapDelete("/{number:long}/projects/{projectKey}", UnlinkProjectAsync).WithName("UnlinkSiteProject").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        sites.MapPost("/{number:long}/items", LinkItemAsync).WithName("LinkSiteItem").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        sites.MapDelete("/{number:long}/items/{itemKey}", UnlinkItemAsync).WithName("UnlinkSiteItem").RequireTokenScope(AccessTokenScope.ItemsWrite);
+        v1.MapGet("/projects/{projectKey}/sites", ListForProjectAsync).WithName("ListProjectSites").RequireTokenScope(AccessTokenScope.ItemsRead);
+        v1.MapGet("/projects/{projectKey}/item-sites", ListItemSitesAsync).WithName("ListProjectItemSites").RequireTokenScope(AccessTokenScope.ItemsRead);
+        v1.MapGet("/items/{itemKey}/sites", ListForItemAsync).WithName("ListItemSites").RequireTokenScope(AccessTokenScope.ItemsRead);
         return v1;
     }
 
@@ -203,6 +206,20 @@ internal static class SiteEndpoints
     {
         var actor = SessionPrincipal.Read(principal).ToActor();
         return RefsOf(await sites.ListForItemAsync(actor, itemKey, cancellationToken));
+    }
+
+    /// <summary>項目表格的「網站」欄：一個專案一次問完。</summary>
+    private static async Task<IResult> ListItemSitesAsync(
+        string projectKey,
+        ClaimsPrincipal principal,
+        [FromServices] ISiteService sites,
+        CancellationToken cancellationToken)
+    {
+        var actor = SessionPrincipal.Read(principal).ToActor();
+        var result = await sites.ListForProjectItemsAsync(actor, projectKey, cancellationToken);
+        return result.Failure is { } failure
+            ? EndpointResults.Fail(failure)
+            : EndpointResults.Ok(result.Value.Select(ItemSitesData.From).ToArray());
     }
 
     private static IResult RefsOf(Result<IReadOnlyList<SiteSummary>> result) =>

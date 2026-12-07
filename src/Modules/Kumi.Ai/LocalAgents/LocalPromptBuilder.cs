@@ -52,11 +52,12 @@ internal static partial class LocalPromptBuilder
         bool supportsMyWork = true,
         bool supportsFindItems = true,
         bool supportsProjectWrites = true,
-        bool supportsEverything = true) =>
+        bool supportsEverything = true,
+        bool supportsSites = true) =>
         Join(
             AssistantPrompt.SystemPrompt,
             AssistantPrompt.ProjectNote(projectKey, permissions, asker),
-            ToolSection("local-agent.md", new ToolSupport(supportsNewItems, supportsStaffing, supportsRevision, supportsMyWork, supportsFindItems, supportsProjectWrites, supportsEverything), "這台電腦的 kumi 太舊、請在終端機執行 `kumi update`"),
+            ToolSection("local-agent.md", new ToolSupport(supportsNewItems, supportsStaffing, supportsRevision, supportsMyWork, supportsFindItems, supportsProjectWrites, supportsEverything, supportsSites), "這台電腦的 kumi 太舊、請在終端機執行 `kumi update`"),
             itemKey is not null ? AssistantPrompt.ItemNote(itemKey) : string.Empty);
 
     /// <summary>主機代理（組織來源）的版本：工具的說法和本機相同，只是引擎跑在 Kumi 主機上、代替發問的人操作，不提「你的電腦」。</summary>
@@ -71,24 +72,27 @@ internal static partial class LocalPromptBuilder
         bool supportsMyWork = true,
         bool supportsFindItems = true,
         bool supportsProjectWrites = true,
-        bool supportsEverything = true) =>
+        bool supportsEverything = true,
+        bool supportsSites = true) =>
         Join(
             AssistantPrompt.SystemPrompt,
             AssistantPrompt.ProjectNote(projectKey, permissions, asker),
-            ToolSection("host-agent.md", new ToolSupport(supportsNewItems, supportsStaffing, supportsRevision, supportsMyWork, supportsFindItems, supportsProjectWrites, supportsEverything), "主機上的 kumi 太舊、請組織擁有者更新主機的 kumi"),
+            ToolSection("host-agent.md", new ToolSupport(supportsNewItems, supportsStaffing, supportsRevision, supportsMyWork, supportsFindItems, supportsProjectWrites, supportsEverything, supportsSites), "主機上的 kumi 太舊、請組織擁有者更新主機的 kumi"),
             itemKey is not null ? AssistantPrompt.ItemNote(itemKey) : string.Empty);
 
     // 沒有的段落（沒選項目、沒有建議）是空字串，不留空行。
     private static string Join(params string[] sections) => string.Join("\n\n", sections.Where(section => section.Length > 0));
 
     /// <summary>kumi 的版本放得進哪些較新的工具（<see cref="AgentToolLists"/>）；舊版少了的工具，提示裡也要拿掉。</summary>
-    private readonly record struct ToolSupport(bool NewItems, bool Staffing, bool Revision, bool MyWork, bool FindItems, bool ProjectWrites = true, bool Everything = true);
+    private readonly record struct ToolSupport(bool NewItems, bool Staffing, bool Revision, bool MyWork, bool FindItems, bool ProjectWrites = true, bool Everything = true, bool Sites = true);
 
     private static readonly string[] StaffingToolLines =
         [AssistantToolNames.GetProject, AssistantToolNames.ListPeople, AssistantToolNames.ProposeMemberChanges];
 
     private static readonly string[] RevisionToolLines =
         [AssistantToolNames.WithdrawProposal, AssistantToolNames.ProposeItemDeletions, AssistantToolNames.ProposeBulkItemChanges];
+
+    private static readonly string[] SiteToolLines = [AssistantToolNames.ListSites, AssistantToolNames.GetSite, AssistantToolNames.ProposeSiteChanges];
 
     private static readonly string[] ProjectWriteToolLines =
     [
@@ -110,7 +114,7 @@ internal static partial class LocalPromptBuilder
     private static string ToolSection(string resource, ToolSupport support, string updateAdvice)
     {
         var text = AssistantPrompt.ReadResource(resource).Trim();
-        if (support is { NewItems: true, Staffing: true, Revision: true, MyWork: true, FindItems: true, ProjectWrites: true, Everything: true })
+        if (support is { NewItems: true, Staffing: true, Revision: true, MyWork: true, FindItems: true, ProjectWrites: true, Everything: true, Sites: true })
         {
             return text;
         }
@@ -149,6 +153,11 @@ internal static partial class LocalPromptBuilder
         if (!support.ProjectWrites)
         {
             removed.AddRange(ProjectWriteToolLines);
+        }
+
+        if (!support.Sites)
+        {
+            removed.AddRange(SiteToolLines);
         }
 
         var isOrganization = resource.Contains("organization", StringComparison.Ordinal);
@@ -213,6 +222,13 @@ internal static partial class LocalPromptBuilder
                   $"要讀知識庫、管理人員、附件、存的檢視、說明格式、專案總覽、收件匣、變更集清單，或提出這些的建議時，告訴使用者{updateAdvice}。");
         }
 
+        // 沒有第二段的工具時網站的三個工具已經包含在上面的說明裡，不重複說。
+        if (!support.Sites && support.Everything)
+        {
+            builder.Append(
+                $"\n\n這一次沒有 {string.Join("、", SiteToolLines)} 這 {SiteToolLines.Length} 個工具（前面提到它們的地方都不適用）：要查網站清單（網址、部署環境、主機）、讀網站的說明與連的專案和項目，或提出網站的建議時，告訴使用者{updateAdvice}。");
+        }
+
         return builder.ToString();
     }
 
@@ -234,11 +250,12 @@ internal static partial class LocalPromptBuilder
         bool supportsRevision = true,
         bool supportsMyWork = true,
         bool supportsFindItems = true,
-        bool supportsEverything = true) =>
+        bool supportsEverything = true,
+        bool supportsSites = true) =>
         Join(
             AssistantPrompt.OrganizationSystemPrompt,
             AssistantPrompt.OrganizationNote(canCreateProjects, asker),
-            ToolSection("local-agent-organization.md", new ToolSupport(true, true, supportsRevision, supportsMyWork, supportsFindItems, Everything: supportsEverything), "這台電腦的 kumi 太舊、請在終端機執行 `kumi update`"));
+            ToolSection("local-agent-organization.md", new ToolSupport(true, true, supportsRevision, supportsMyWork, supportsFindItems, Everything: supportsEverything, Sites: supportsSites), "這台電腦的 kumi 太舊、請在終端機執行 `kumi update`"));
 
     /// <summary>不選專案的組織對話（主機代理）。</summary>
     public static string HostOrganizationSystemPrompt(
@@ -247,11 +264,12 @@ internal static partial class LocalPromptBuilder
         bool supportsRevision = true,
         bool supportsMyWork = true,
         bool supportsFindItems = true,
-        bool supportsEverything = true) =>
+        bool supportsEverything = true,
+        bool supportsSites = true) =>
         Join(
             AssistantPrompt.OrganizationSystemPrompt,
             AssistantPrompt.OrganizationNote(canCreateProjects, asker),
-            ToolSection("host-agent-organization.md", new ToolSupport(true, true, supportsRevision, supportsMyWork, supportsFindItems, Everything: supportsEverything), "主機上的 kumi 太舊、請組織擁有者更新主機的 kumi"));
+            ToolSection("host-agent-organization.md", new ToolSupport(true, true, supportsRevision, supportsMyWork, supportsFindItems, Everything: supportsEverything, Sites: supportsSites), "主機上的 kumi 太舊、請組織擁有者更新主機的 kumi"));
 
     /// <summary>
     /// 對話排成文字：<c>&lt;&lt;&lt;使用者&gt;&gt;&gt;</c>、<c>&lt;&lt;&lt;助理&gt;&gt;&gt;</c> 開頭、<c>&lt;&lt;&lt;結束&gt;&gt;&gt;</c> 結尾，一則一段，工具只寫「（用了 get_blueprint）」，最後一則是這次的訊息。

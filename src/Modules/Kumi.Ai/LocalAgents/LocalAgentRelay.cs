@@ -78,7 +78,8 @@ internal sealed class LocalAgentRelay(
                     request.Actor.IsOrganizationAdmin, request.Asker, AgentToolLists.SupportsRevision(request.Selection.Endpoint.AgentVersion),
                     AgentToolLists.SupportsMyWork(request.Selection.Endpoint.AgentVersion),
                     AgentToolLists.SupportsFindItems(request.Selection.Endpoint.AgentVersion),
-                    AgentToolLists.SupportsEverything(request.Selection.Endpoint.AgentVersion))
+                    AgentToolLists.SupportsEverything(request.Selection.Endpoint.AgentVersion),
+                    AgentToolLists.SupportsSites(request.Selection.Endpoint.AgentVersion))
                 : LocalPromptBuilder.SystemPrompt(
                     request.ProjectKey, request.Permissions, request.ItemKey, request.Asker, AgentToolLists.SupportsNewItems(request.Selection.Endpoint.AgentVersion),
                     AgentToolLists.SupportsStaffing(request.Selection.Endpoint.AgentVersion),
@@ -86,7 +87,8 @@ internal sealed class LocalAgentRelay(
                     AgentToolLists.SupportsMyWork(request.Selection.Endpoint.AgentVersion),
                     AgentToolLists.SupportsFindItems(request.Selection.Endpoint.AgentVersion),
                     AgentToolLists.SupportsProjectWrites(request.Selection.Endpoint.AgentVersion),
-                    AgentToolLists.SupportsEverything(request.Selection.Endpoint.AgentVersion)),
+                    AgentToolLists.SupportsEverything(request.Selection.Endpoint.AgentVersion),
+                    AgentToolLists.SupportsSites(request.Selection.Endpoint.AgentVersion)),
             LocalPromptBuilder.Prompt(
                 request.History,
                 request.UserText,

@@ -26,13 +26,14 @@ internal sealed record SavedViewQueryData(
     string? CreatedBy = null,
     string? Mine = null,
     bool? Open = null,
-    bool? Stale = null)
+    bool? Stale = null,
+    long? Site = null)
 {
     public static SavedViewQueryData From(SavedViewQuery query) => new(
         query.Type, query.State, query.Assignee, query.Search, query.Sort, query.Due, query.Priority, query.Cycle, query.Milestone,
-        query.Fields, query.Group, query.Category, query.Project, query.CreatedBy, query.Mine, query.Open, query.Stale);
+        query.Fields, query.Group, query.Category, query.Project, query.CreatedBy, query.Mine, query.Open, query.Stale, query.Site);
 
-    public SavedViewQuery ToQuery() => new(Type, State, Assignee, Q, Sort, Due, Priority, Cycle, Milestone, Fields, Group, Category, Project, CreatedBy, Mine, Open, Stale);
+    public SavedViewQuery ToQuery() => new(Type, State, Assignee, Q, Sort, Due, Priority, Cycle, Milestone, Fields, Group, Category, Project, CreatedBy, Mine, Open, Stale, Site);
 }
 
 /// <summary>新增與整個換掉用的內文。</summary>

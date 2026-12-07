@@ -51,6 +51,7 @@ internal static class CrossProjectQuery
         filtered = query.UpdatedBefore?.ToUniversalTime() is { } updatedBefore ? filtered.Where(i => i.UpdatedAt < updatedBefore) : filtered;
         filtered = ItemQueryPlan.FilterByPriorityAndDue(filtered, query);
         filtered = ItemQueryPlan.FilterByPlanning(filtered, query);
+        filtered = ItemQueryPlan.FilterByItemIds(filtered, query);
         filtered = plan.Parent is null ? filtered : ChildrenOf(filtered, items, plan.Parent, projects);
         return plan.Search is null ? filtered : Searching(filtered, plan.Search, projects);
     }

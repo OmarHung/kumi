@@ -11,6 +11,11 @@ internal sealed record SiteRefData(long Number, string Name, string? Url, DateTi
 
 internal sealed record SiteProjectRefData(string Key, string Name, bool IsArchived);
 
+internal sealed record ItemSitesData(string ItemKey, IReadOnlyList<SiteRefData> Sites)
+{
+    public static ItemSitesData From(ItemSites item) => new(item.ItemKey, [.. item.Sites.Select(SiteRefData.From)]);
+}
+
 internal sealed record SiteListEntryData(
     long Number,
     string Name,
@@ -18,7 +23,8 @@ internal sealed record SiteListEntryData(
     DateTimeOffset? ArchivedAt,
     DateTimeOffset UpdatedAt,
     PersonReference UpdatedBy,
-    IReadOnlyList<SiteProjectRefData> Projects)
+    IReadOnlyList<SiteProjectRefData> Projects,
+    string? Snippet)
 {
     public static SiteListEntryData From(SiteListEntry entry, PeopleNames names) => new(
         entry.Site.Number,
@@ -27,7 +33,8 @@ internal sealed record SiteListEntryData(
         entry.Site.ArchivedAt,
         entry.Site.UpdatedAt,
         names.Reference(entry.Site.UpdatedBy),
-        [.. entry.Projects.Select(p => new SiteProjectRefData(p.Key, p.Name, p.IsArchived))]);
+        [.. entry.Projects.Select(p => new SiteProjectRefData(p.Key, p.Name, p.IsArchived))],
+        entry.Snippet);
 }
 
 internal sealed record SiteProjectLinkData(string Key, string Name, bool IsArchived, bool CanUnlink);

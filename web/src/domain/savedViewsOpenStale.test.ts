@@ -5,7 +5,7 @@ import { EMPTY_FILTERS } from './itemFilters';
 import { queryFromTableFilters, savedViewParams, viewMatches } from './savedViews';
 
 const BLUEPRINT = agyDetail().blueprint;
-const NOTHING: SavedViewQuery = { type: null, state: null, assignee: null, q: null, sort: null, due: null, priority: null, cycle: null, milestone: null, fields: null, group: null, category: null, project: null, createdBy: null, mine: null };
+const NOTHING: SavedViewQuery = { type: null, state: null, assignee: null, q: null, sort: null, due: null, priority: null, cycle: null, milestone: null, site: null, fields: null, group: null, category: null, project: null, createdBy: null, mine: null };
 
 function savedView(layout: SavedView['layout'], query: Partial<SavedViewQuery>): SavedView {
   return { id: 'v-1', name: '停滯的', layout, query: { ...NOTHING, ...query }, createdAt: '2026-11-18T01:00:00Z', updatedAt: '2026-11-18T01:00:00Z' };

@@ -46,6 +46,9 @@ internal static class AssistantToolSet
         new ListChangeSetsTool(context),
         new ProposeSavedViewChangesTool(context),
         new ProposeDescriptionTemplateChangesTool(context),
+        new ListSitesTool(context),
+        new GetSiteTool(context),
+        new ProposeSiteChangesTool(context),
     ];
 
     /// <summary>專案對話的工具（每個是「用這個上下文建出工具」的工廠）：組織對話包一層 <see cref="OrganizationProjectTool"/> 時要在呼叫當下換成專案的上下文。</summary>
@@ -91,6 +94,9 @@ internal static class AssistantToolSet
         c => new ListChangeSetsTool(c),
         c => new ProposeSavedViewChangesTool(c),
         c => new ProposeDescriptionTemplateChangesTool(c),
+        c => new ListSitesTool(c),
+        c => new GetSiteTool(c),
+        c => new ProposeSiteChangesTool(c),
     ];
 
     private static IList<AITool> CreateForProject(AssistantToolContext context) =>

@@ -74,7 +74,7 @@ function labels(menu: HTMLElement): string[] {
 
 const EMPTY_QUERY = {
   type: null, state: null, assignee: null, createdBy: null, mine: null, q: null, sort: null, due: null, priority: null,
-  cycle: null, milestone: null, fields: null, category: null, project: null, group: null,
+  cycle: null, milestone: null, site: null, fields: null, category: null, project: null, group: null,
 };
 
 describe('「我的工作」的檢視選單：套用', () => {

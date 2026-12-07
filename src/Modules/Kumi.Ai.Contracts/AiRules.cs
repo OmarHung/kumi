@@ -80,6 +80,12 @@ public static class AiRules
     /// </summary>
     public const string MinAgentVersionForEverything = "0.21.0";
 
+    /// <summary>
+    /// 本機代理與主機的 worker 要這個版本以上，工作的工具清單才放網站的 list_sites、get_site、propose_site_changes
+    /// （理由同 <see cref="MinAgentVersionForNewItemProposals"/>；internal/HANDOFF-sites-2.md）。
+    /// </summary>
+    public const string MinAgentVersionForSites = "0.24.0";
+
     /// <summary>一份動作建議最多幾步。</summary>
     public const int MaxActionSteps = 20;
 

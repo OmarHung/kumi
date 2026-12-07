@@ -41,6 +41,9 @@ internal static class AgentToolLists
         [AssistantToolNames.ProposeAttachmentChanges] = AiRules.MinAgentVersionForEverything,
         [AssistantToolNames.ProposeSavedViewChanges] = AiRules.MinAgentVersionForEverything,
         [AssistantToolNames.ProposeDescriptionTemplateChanges] = AiRules.MinAgentVersionForEverything,
+        [AssistantToolNames.ListSites] = AiRules.MinAgentVersionForSites,
+        [AssistantToolNames.GetSite] = AiRules.MinAgentVersionForSites,
+        [AssistantToolNames.ProposeSiteChanges] = AiRules.MinAgentVersionForSites,
     };
 
     public static bool SupportsNewItems(string? agentVersion) => Supports(AssistantToolNames.ProposeNewItems, agentVersion);
@@ -55,6 +58,9 @@ internal static class AgentToolLists
 
     /// <summary>八個「專案裡的寫入與讀取」工具（<see cref="AiRules.MinAgentVersionForProjectWrites"/>）一起放、一起不放。</summary>
     public static bool SupportsProjectWrites(string? agentVersion) => Supports(AssistantToolNames.ProposeProjectChanges, agentVersion);
+
+    /// <summary>網站的三個工具（<see cref="AiRules.MinAgentVersionForSites"/>）一起放、一起不放。</summary>
+    public static bool SupportsSites(string? agentVersion) => Supports(AssistantToolNames.ProposeSiteChanges, agentVersion);
 
     public static IReadOnlyList<string> For(string? projectKey, string? agentVersion)
     {
