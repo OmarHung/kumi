@@ -1,0 +1,53 @@
+/* 一直在的 live region，不佔版面。 */
+.layer {
+  display: contents;
+}
+
+/*
+ * 畫面上緣置中的浮動提示（右下角是新通知與 AI 助理按鈕）。popover="manual" 在 top layer：蓋掉瀏覽器給 [popover] 的預設（置中、inset: 0、外框與底色）。
+ * 窄螢幕貼齊左右的頁面邊距。
+ */
+.card {
+  position: fixed;
+  inset: calc(var(--space-4) + env(safe-area-inset-top)) auto auto 50%;
+  z-index: var(--z-popover);
+  box-sizing: border-box;
+  width: min(32rem, calc(100% - 2 * var(--page-gutter)));
+  height: auto;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--text-sm);
+  animation: stale-build-in var(--duration-normal) var(--ease-out);
+  container-type: inline-size;
+}
+
+/*
+ * 卡片窄（手機）時按鈕換到文字下面：和文字並排的話，320 寬的畫面上文字被擠成一欄五、六個字，要讀四行。
+ * 提示的最後一個子元素是動作那一格（這裡沒有「知道了」）。
+ */
+@container (width < 24rem) {
+  .notice > :last-child {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@keyframes stale-build-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-1 * var(--space-2)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

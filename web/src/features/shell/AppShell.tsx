@@ -8,6 +8,7 @@ import { createItemPanelRegistry, ItemPanelRegistryContext } from '../item-page/
 import { useLiveUpdates } from '../live/LiveUpdates';
 import { NotificationToasts } from '../notification-toasts/NotificationToasts';
 import { useNotificationToasts } from '../notification-toasts/useNotificationToasts';
+import { StaleBuildNotice } from '../build-update/StaleBuildNotice';
 import { AssistantPanel } from '../assistant-panel/AssistantPanel';
 import { JumpProvider } from '../jump/JumpProvider';
 import { Rail } from './Rail';
@@ -55,6 +56,17 @@ function BarStart({ drawer, menuButtonRef, isCollapsed, onToggleCollapsed }: Bar
         />
       </span>
     </div>
+  );
+}
+
+/** 浮在頁面上的東西：新通知的提示、右下角的 AI 助理、舊分頁的重新整理提示。 */
+function FloatingLayers({ toastsView }: { readonly toastsView: ReturnType<typeof useNotificationToasts>['view'] }) {
+  return (
+    <>
+      <NotificationToasts view={toastsView} />
+      <AssistantPanel />
+      <StaleBuildNotice />
+    </>
   );
 }
 
@@ -118,8 +130,7 @@ export function AppShell() {
               <Outlet />
             </main>
             <TabBar isDrawerOpen={drawer.isOpen} onToggleDrawer={drawer.toggle} onCloseDrawer={drawer.close} moreButtonRef={moreButtonRef} sidebarId={SIDEBAR_ID} />
-            <NotificationToasts view={toasts.view} />
-            <AssistantPanel />
+            <FloatingLayers toastsView={toasts.view} />
           </div>
         </JumpProvider>
       </ItemPanelRegistryContext>

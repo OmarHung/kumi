@@ -56,7 +56,7 @@ app.CheckTransportSettings();
 await app.RunStartupTasksAsync();
 
 // 順序有意義：
-// - 安全標頭在最外層，連轉到 https 的 308 與 500 都帶得到；
+// - 安全標頭在最外層，連轉到 https 的 308 與 500 都帶得到；網頁的建置編號（X-Kumi-Build）同理，緊接在後；
 // - 接著讀轉送的標頭，之後的每一層（轉到 https、Cookie 的 Secure、限流的來源 IP）看到的都是用戶端的，不是代理的；
 // - 轉到 https 排在其他東西之前，轉走的請求不讀 Cookie、不吃限流的額度；
 // - 不需要知道是誰的請求（靜態檔、網頁的後備、健康檢查）都在確認登入之前就回應，不讀 Cookie，也不吃限流的額度；
@@ -64,6 +64,7 @@ await app.RunStartupTasksAsync();
 // - 範圍的檢查要看端點的宣告，所以排在路由之後、授權之前：沒登入的請求不受影響，由授權回 401；
 // - 即時連線的來源與名額檢查也看端點的宣告，同樣排在授權之前。
 app.UseSecurityHeaders();
+app.UseWebBuildHeader();
 app.UseForwardedProxyHeaders();
 app.UseHttpsRequirement();
 app.UseEnvelopeErrorResponses();

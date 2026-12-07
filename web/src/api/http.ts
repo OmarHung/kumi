@@ -1,3 +1,5 @@
+import { BUILD_HEADER } from '../config/buildId';
+import { reportServerBuild } from './buildStatus';
 import { parseEnvelope, type ApiErrorDetail } from './envelope';
 
 export type { ApiErrorDetail } from './envelope';
@@ -193,5 +195,7 @@ export function networkError(): ApiError {
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const response = await send(path, buildInit(options));
+  // 成功或失敗都看：升級之後第一個回應常常就是 401。
+  reportServerBuild(response.headers.get(BUILD_HEADER));
   return unwrapResponse(response.status, await response.text(), response.headers.get('Retry-After')) as T;
 }

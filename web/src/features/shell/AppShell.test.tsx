@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reportServerBuild, resetBuildStatusForTests } from '../../api/buildStatus';
 import { PRODUCT_NAME } from '../../config/product';
 import { badgedFaviconUrl, DEFAULT_TAB_BADGE } from '../inbox/faviconBadge';
 import { failure, ok, signedInAs } from '../../test/api';
@@ -196,3 +197,29 @@ async function signOutFromMenu(user: ReturnType<typeof renderApp>['user']) {
 function HttpError() {
   return failure(500, 'server.internal_error', 'boom');
 }
+
+describe('外框的舊分頁提示', () => {
+  afterEach(() => {
+    document.head.querySelector('meta[name="kumi-build"]')?.remove();
+    resetBuildStatusForTests();
+  });
+
+  it('API 回應帶了和頁面不同的建置編號，就提示重新整理', async () => {
+    // Arrange
+    const meta = document.createElement('meta');
+    meta.name = 'kumi-build';
+    meta.content = '0123456789abcdef';
+    document.head.append(meta);
+    signedInAs(exampleOwner);
+    renderApp('/my-work');
+    await screen.findByText('範例使用者');
+
+    // Act
+    act(() => {
+      reportServerBuild('fedcba9876543210');
+    });
+
+    // Assert
+    expect(await screen.findByText('Kumi 已經更新了。重新整理這個頁面，才會用到新的版本。')).toBeInTheDocument();
+  });
+});

@@ -1,6 +1,8 @@
+import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '../test/server';
+import { resetBuildStatusForTests, useStaleBuild } from './buildStatus';
 import { ApiError, apiRequest, onAuthRequired, tooManyAttemptsMessage } from './http';
 
 function fail(status: number, code: string, message: string, details?: unknown) {
@@ -290,5 +292,50 @@ describe('apiRequest', () => {
 
     // Assert
     expect(data).toBeNull();
+  });
+});
+
+describe('apiRequest 與網頁的建置編號', () => {
+  let meta: HTMLMetaElement;
+  beforeEach(() => {
+    resetBuildStatusForTests();
+    meta = document.createElement('meta');
+    meta.name = 'kumi-build';
+    meta.content = '0123456789abcdef';
+    document.head.append(meta);
+  });
+  afterEach(() => {
+    meta.remove();
+    resetBuildStatusForTests();
+  });
+
+  it('把回應的 X-Kumi-Build 交給建置狀態（失敗的回應也算）', async () => {
+    // Arrange
+    server.use(
+      http.get('/v1/stale-ok', () => HttpResponse.json({ success: true, data: 1, error: null }, { headers: { 'X-Kumi-Build': 'fedcba9876543210' } })),
+    );
+    const { result } = renderHook(() => useStaleBuild());
+
+    // Act
+    await apiRequest('/v1/stale-ok');
+
+    // Assert
+    await waitFor(() => {
+      expect(result.current.isStale).toBe(true);
+    });
+  });
+
+  it('401 的回應也帶編號時一樣記下', async () => {
+    // Arrange
+    server.use(http.get('/v1/stale-401', () => HttpResponse.json({ success: false, data: null, error: { code: 'auth.required', message: '請先登入。', details: [] } }, { status: 401, headers: { 'X-Kumi-Build': 'fedcba9876543210' } })));
+    const { result } = renderHook(() => useStaleBuild());
+
+    // Act
+    await catchApiError(apiRequest('/v1/stale-401'));
+
+    // Assert
+    await waitFor(() => {
+      expect(result.current.isStale).toBe(true);
+    });
   });
 });

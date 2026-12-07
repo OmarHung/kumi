@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { buildIdPlugin } from './src/config/buildIdPlugin.ts';
 import { PRODUCT_NAME } from './src/config/product.ts';
 
 const API_ORIGIN = 'http://localhost:8080';
@@ -14,7 +15,7 @@ function productNamePlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), productNamePlugin()],
+  plugins: [react(), productNamePlugin(), buildIdPlugin()],
   server: {
     proxy: {
       // 即時更新（SignalR）走 WebSocket：要放在 /v1 前面，代理才會做協定升級。
