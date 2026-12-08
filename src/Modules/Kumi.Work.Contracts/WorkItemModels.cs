@@ -218,6 +218,13 @@ public sealed record WorkItemQuery
     /// <summary>只要沒有週期的。</summary>
     public bool OnlyWithoutCycle { get; init; }
 
+    /// <summary>
+    /// 只要排進「目前的週期」的：每個專案今天落在哪一個週期（開始日與結束日當天都算；同一個專案的週期不重疊，最多一個）。
+    /// 今天依組織的時區（<c>IOrganizationClock</c>），由工作引擎算，呼叫端不用給日期。今天不在任何週期裡的專案沒有符合的項目。
+    /// 和 <see cref="CycleId"/>、<see cref="OnlyWithoutCycle"/> 不能同時用（internal/HANDOFF-my-work-planning.md）。
+    /// </summary>
+    public bool OnlyCurrentCycle { get; init; }
+
     /// <summary>只要歸在這個里程碑的。規則同 <see cref="CycleId"/>。</summary>
     public Guid? MilestoneId { get; init; }
 

@@ -85,16 +85,18 @@ export function deleteMilestone(projectKey: string, id: string): Promise<unknown
 }
 
 /** 專案的週期，依開始日排序。 */
-export function useCycles(projectKey: string) {
+export function useCycles(projectKey: string, isEnabled = true) {
   return useQuery({
+    enabled: isEnabled,
     queryKey: queryKeys.cycles(projectKey),
     queryFn: ({ signal }) => listCycles(projectKey, signal),
   });
 }
 
 /** 專案的里程碑，依到期日排序。 */
-export function useMilestones(projectKey: string) {
+export function useMilestones(projectKey: string, isEnabled = true) {
   return useQuery({
+    enabled: isEnabled,
     queryKey: queryKeys.milestones(projectKey),
     queryFn: ({ signal }) => listMilestones(projectKey, signal),
   });

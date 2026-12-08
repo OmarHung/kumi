@@ -16,10 +16,11 @@ internal sealed class FindItemsTool(AssistantToolContext context) : AssistantToo
     + "assignee：anyone（不限，預設）、me、none（沒有負責人）或人員 id（使用者訊息裡的 @ 提及、或 list_people 找到的）；createdBy：me 或人員 id。"
     + "projectKey 只查那一個專案。stateCategory 是狀態類別（可以給好幾個），沒給時只列還沒結束的（backlog、not_started、in_progress）。"
     + "dueFrom、dueTo 是到期日的範圍（yyyy-MM-dd，含那一天）；overdue 為 true 是到期日在今天之前、還沒結束的。「今天」「下週」請照 Kumi 附註的現在換算成日期。"
+    + "currentCycle 為 true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）。"
     + "text 是標題或編號包含的文字。"
     + $"結果最多 {AiRules.MaxFindItemsLimit} 筆，hasMore 為 true 表示還有，可以加條件縮小範圍。" + FindItemsNotices.UserContent,
     $$$"""
-    {"type":"object","properties":{"assignee":{"type":"string","description":"anyone（不限，預設）、me、none（沒有負責人）或人員 id"},"createdBy":{"type":"string","description":"me 或人員 id"},"projectKey":{"type":"string","description":"只查這個專案的代號"},"stateCategory":{"type":"array","description":"狀態類別，沒給是還沒結束的三類","items":{"type":"string","enum":["backlog","not_started","in_progress","done","canceled"]}},"dueFrom":{"type":"string","description":"到期日從這一天起（yyyy-MM-dd）"},"dueTo":{"type":"string","description":"到期日到這一天為止（yyyy-MM-dd）"},"overdue":{"type":"boolean","description":"true 是到期日在今天之前、還沒結束的"},"text":{"type":"string","description":"標題或編號包含這段文字，最長 {{{AiRules.MaxFindItemsTextLength}}} 個字"},"limit":{"type":"integer","description":"最多回幾筆，1 到 {{{AiRules.MaxFindItemsLimit}}}，預設 {{{DefaultLimit}}}"}},"additionalProperties":false}
+    {"type":"object","properties":{"assignee":{"type":"string","description":"anyone（不限，預設）、me、none（沒有負責人）或人員 id"},"createdBy":{"type":"string","description":"me 或人員 id"},"projectKey":{"type":"string","description":"只查這個專案的代號"},"stateCategory":{"type":"array","description":"狀態類別，沒給是還沒結束的三類","items":{"type":"string","enum":["backlog","not_started","in_progress","done","canceled"]}},"dueFrom":{"type":"string","description":"到期日從這一天起（yyyy-MM-dd）"},"dueTo":{"type":"string","description":"到期日到這一天為止（yyyy-MM-dd）"},"overdue":{"type":"boolean","description":"true 是到期日在今天之前、還沒結束的"},"currentCycle":{"type":"boolean","description":"true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）"},"text":{"type":"string","description":"標題或編號包含這段文字，最長 {{{AiRules.MaxFindItemsTextLength}}} 個字"},"limit":{"type":"integer","description":"最多回幾筆，1 到 {{{AiRules.MaxFindItemsLimit}}}，預設 {{{DefaultLimit}}}"}},"additionalProperties":false}
     """,
     context)
 {
@@ -109,6 +110,7 @@ internal static class FindItemsArguments
             DueFrom = dueFrom,
             DueTo = dueTo,
             Overdue = overdue,
+            CurrentCycle = ToolArguments.Bool(arguments, "currentCycle") ?? false,
             Text = text,
         }, null);
     }

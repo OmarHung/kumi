@@ -50,7 +50,8 @@ internal static class ItemReadTools
         new("my_work",
             "你自己的工作，跨你看得到的所有專案，依到期日排序（沒有到期日的在後面）。scope 是 assigned（你負責的，預設）或 created（你建立的）；" +
             "沒給 stateCategory 是還沒結束的（backlog、not_started、in_progress），給 done 可以看完成的。" +
-            "可以用 dueFrom、dueTo 限定到期日，overdue 為 true 是到期日在今天以前、還沒結束的。「今天」「明天」請先照附註的現在換成日期。",
+            "可以用 dueFrom、dueTo 限定到期日，overdue 為 true 是到期日在今天以前、還沒結束的。「今天」「明天」請先照附註的現在換成日期。" +
+            "currentCycle 為 true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）。",
             McpSchemas.Object(
                 required: [],
                 ("scope", McpSchemas.Enum("assigned 是你負責的（預設），created 是你建立的。", "assigned", "created")),
@@ -58,6 +59,7 @@ internal static class ItemReadTools
                 ("dueFrom", McpSchemas.Text("到期日在這天或之後，YYYY-MM-DD。")),
                 ("dueTo", McpSchemas.Text("到期日在這天或之前，YYYY-MM-DD。")),
                 ("overdue", McpSchemas.Boolean("true 是到期日在今天（組織的時區）以前、還沒結束的；不能和 stateCategory 的 done 一起用。")),
+                ("currentCycle", McpSchemas.Boolean("true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）。")),
                 ("limit", McpSchemas.Integer($"一頁最多幾筆，1 到 {McpLimits.MaxListLimit}，預設 {McpLimits.DefaultListLimit}。")),
                 ("cursor", McpSchemas.Text("上一頁回傳的 nextCursor。"))),
             AccessTokenScope.ItemsRead, ReadOnly: true, MyWorkAsync),
@@ -182,6 +184,7 @@ internal static class ItemReadTools
             StateCategories = category is { } one ? [one] : OpenCategories,
             DueFrom = arguments.OptionalDate("dueFrom"),
             DueTo = dueTo,
+            OnlyCurrentCycle = arguments.OptionalBool("currentCycle") ?? false,
             SortBy = WorkItemSortField.DueDate,
             Limit = arguments.OptionalInt("limit", 1, McpLimits.MaxListLimit) ?? McpLimits.DefaultListLimit,
             Cursor = arguments.OptionalPlain("cursor"),

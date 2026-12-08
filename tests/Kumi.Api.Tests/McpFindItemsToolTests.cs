@@ -60,6 +60,24 @@ public sealed class McpFindItemsToolTests
         }
     }
 
+    [TestCase(true, true)]
+    [TestCase(null, false)]
+    public async Task FindItems_CurrentCycle_IsPassedToTheFinder(bool? given, bool expected)
+    {
+        // Arrange
+        await using var mcp = await McpHarness.StartAsync();
+
+        // Act
+        var (isError, _) = await mcp.CallAsync("find_items", given is { } value ? (object)new { currentCycle = value } : new { });
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(isError, Is.False);
+            Assert.That(mcp.Modules.ItemFinder.Calls.Single().Query.CurrentCycle, Is.EqualTo(expected));
+        }
+    }
+
     [Test]
     public async Task FindItems_LocalAgentProjectJob_CanLookAtOtherProjects()
     {

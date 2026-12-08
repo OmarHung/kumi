@@ -273,6 +273,11 @@ export interface ItemQuery {
   readonly cycleId?: string;
   /** 只要沒有週期的。不能和 cycleId 一起用。 */
   readonly noCycle?: boolean;
+  /**
+   * 只要排進各專案「目前的週期」的（送 `cycle=current`，今天依組織時區由伺服器算）。跨專案的清單（「我的工作」）用它：
+   * 瀏覽器不知道每個專案的週期。專案頁照舊在前端換成 cycleId。不能和 cycleId、noCycle 一起用。
+   */
+  readonly currentCycle?: boolean;
   readonly milestoneId?: string;
   readonly noMilestone?: boolean;
   /** 只要連到這個網站的（網站的流水號）。 */

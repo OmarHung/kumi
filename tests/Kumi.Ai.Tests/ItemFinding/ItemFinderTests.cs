@@ -182,6 +182,17 @@ public sealed class ItemFinderTests
         }
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Find_CurrentCycle_BecomesOnlyCurrentCycleInTheWorkQuery(bool currentCycle)
+    {
+        // Act
+        await Finder.FindAsync(_h.Actor, null, new ItemFindQuery(10) { CurrentCycle = currentCycle }, CancellationToken.None);
+
+        // Assert：「今天」與週期的比對都在工作引擎，這裡只轉參數。
+        Assert.That(_h.WorkItems.AcrossCalls.Single().Query.OnlyCurrentCycle, Is.EqualTo(currentCycle));
+    }
+
     [TestCase("done")]
     [TestCase("canceled")]
     public async Task Find_OverdueWithAFinishedCategory_IsAFieldError(string category)

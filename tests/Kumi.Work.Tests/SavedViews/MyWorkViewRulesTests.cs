@@ -4,7 +4,7 @@ using static Kumi.Work.Tests.SavedViews.SavedViewCrudTests;
 namespace Kumi.Work.Tests.SavedViews;
 
 /// <summary>
-/// 兩種檢視的條件檢查不同：專案的檢視不收 category、project，group 是看板的分組；「我的工作」的不收 cycle、milestone、fields
+/// 兩種檢視的條件檢查不同：專案的檢視不收 category、project，group 是看板的分組；「我的工作」的不收 fields、open、stale
 /// 與依欄位的排序，group 只有 project，
 /// assignee 只能是 null：「我的工作」就是自己負責的項目，沒有負責人的條件。
 /// </summary>
@@ -35,6 +35,11 @@ public sealed class MyWorkViewRulesTests
     [TestCase("project", "CM")]
     [TestCase("project", "cm")]
     [TestCase("site", "12")]
+    [TestCase("cycle", "current")]
+    [TestCase("cycle", "none")]
+    [TestCase("cycle", "018f0000-0000-7000-8000-000000000001")]
+    [TestCase("milestone", "none")]
+    [TestCase("milestone", "018f0000-0000-7000-8000-000000000002")]
     [TestCase("group", "project")]
     [TestCase("due", "week")]
     [TestCase("priority", "high")]
@@ -72,9 +77,11 @@ public sealed class MyWorkViewRulesTests
     [TestCase("project", "W")]
     [TestCase("project", "WEB\n")]
     [TestCase("state", "Review")]
-    [TestCase("cycle", "current")]
-    [TestCase("cycle", "none")]
-    [TestCase("milestone", "none")]
+    [TestCase("cycle", "now")]
+    [TestCase("cycle", "Current")]
+    [TestCase("cycle", "018f0000-0000-7000-8000-000000000001x")]
+    [TestCase("milestone", "current")]
+    [TestCase("milestone", "")]
     [TestCase("due", "tomorrow")]
     [TestCase("priority", "critical")]
     [TestCase("sort", "nope:asc")]
@@ -100,6 +107,24 @@ public sealed class MyWorkViewRulesTests
         Assert.That(result.Failure.Details[0].Message, Is.Not.Empty);
     }
 
+    [TestCase("current", "none")]
+    [TestCase("none", null)]
+    [TestCase(null, "018f0000-0000-7000-8000-000000000002")]
+    public async Task CreateMyWorkAsync_PlanningConditions_AreStoredAndListedBack(string? cycle, string? milestone)
+    {
+        // Arrange
+        var person = new Scenario(_host).Person();
+        var query = Empty with { Cycle = cycle, Milestone = milestone };
+
+        // Act
+        var created = await CreateAsync(person, query);
+        var listed = await _host.SavedViews.ListMyWorkAsync(person, CancellationToken.None);
+
+        // Assert
+        Assert.That(created.Succeeded, Is.True, () => created.Failure!.Message);
+        Assert.That(listed.Single().Query, Is.EqualTo(query));
+    }
+
     [Test]
     public async Task CreateMyWorkAsync_BothStateAndCategory_IsInvalidAtCategory()
     {
@@ -119,7 +144,7 @@ public sealed class MyWorkViewRulesTests
     {
         // Arrange
         var person = new Scenario(_host).Person();
-        var draft = new SavedViewDraft(" ", (SavedViewLayout)9, Empty with { Category = "x", Group = "y", Cycle = "current" });
+        var draft = new SavedViewDraft(" ", (SavedViewLayout)9, Empty with { Category = "x", Group = "y", Cycle = "now" });
 
         // Act
         var result = await _host.SavedViews.CreateMyWorkAsync(person, draft, CancellationToken.None);

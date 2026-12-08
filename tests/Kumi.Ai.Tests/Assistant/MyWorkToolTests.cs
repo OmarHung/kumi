@@ -117,6 +117,17 @@ public sealed class MyWorkToolTests
         }
     }
 
+    [TestCase(true, true)]
+    [TestCase(null, false)]
+    public async Task MyWork_CurrentCycle_IsPassedToTheFinder(bool? given, bool expected)
+    {
+        // Act
+        await RunAsync(given is { } value ? (object)new { currentCycle = value } : new { });
+
+        // Assert
+        Assert.That(_h.ItemFinder.Calls.Single().Query.CurrentCycle, Is.EqualTo(expected));
+    }
+
     [TestCase("done", "done")]
     [TestCase("in_progress", "in_progress")]
     [TestCase("not_started", "not_started")]

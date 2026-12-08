@@ -21,7 +21,8 @@ internal static class CrossProjectQuery
 {
     /// <param name="items">範圍內（組織、專案、沒刪除）的項目。</param>
     /// <param name="projects">範圍內的專案，用來把項目編號與上層的代號對到專案。</param>
-    public static IQueryable<ItemEntity> Filter(IQueryable<ItemEntity> items, ItemQueryPlan plan, IReadOnlyList<ScopedProject> projects)
+    public static IQueryable<ItemEntity> Filter(
+        IQueryable<ItemEntity> items, ItemQueryPlan plan, IReadOnlyList<ScopedProject> projects, IQueryable<CycleEntity>? currentCycles)
     {
         var query = plan.Query;
         var filtered = items;
@@ -50,7 +51,7 @@ internal static class CrossProjectQuery
         // timestamptz 只收 Offset 是 0 的值，呼叫端傳進來的可能是別的時區。
         filtered = query.UpdatedBefore?.ToUniversalTime() is { } updatedBefore ? filtered.Where(i => i.UpdatedAt < updatedBefore) : filtered;
         filtered = ItemQueryPlan.FilterByPriorityAndDue(filtered, query);
-        filtered = ItemQueryPlan.FilterByPlanning(filtered, query);
+        filtered = ItemQueryPlan.FilterByPlanning(filtered, query, currentCycles);
         filtered = ItemQueryPlan.FilterByItemIds(filtered, query);
         filtered = plan.Parent is null ? filtered : ChildrenOf(filtered, items, plan.Parent, projects);
         return plan.Search is null ? filtered : Searching(filtered, plan.Search, projects);

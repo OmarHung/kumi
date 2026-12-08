@@ -67,7 +67,7 @@ public sealed class SavedViewActionTests
     {
         // Arrange
         var ok = new { action = "create", name = "我建立的", mine = "created", category = "all" };
-        var bad = new { action = "create", name = "壞的", cycle = "current" };
+        var bad = new { action = "create", name = "壞的", createdBy = "me" };
 
         // Act
         var prepared = await PrepareOkAsync(null, ok);
@@ -79,7 +79,27 @@ public sealed class SavedViewActionTests
         {
             Assert.That(prepared.Title, Is.EqualTo("建議調整「我的工作」的檢視"));
             Assert.That(_views.Calls, Is.EqualTo(new[] { "create:my_work" }));
-            Assert.That(rejected.Failure?.Details.Select(d => d.Path), Is.EqualTo(new[] { "changes[0].cycle" }));
+            Assert.That(rejected.Failure?.Details.Select(d => d.Path), Is.EqualTo(new[] { "changes[0].createdBy" }));
+        }
+    }
+
+    [Test]
+    public async Task Create_InMyWorkWithCycleAndMilestone_IsAcceptedAndPassedToTheMyWorkService()
+    {
+        // Arrange：「我的工作」的檢視也收週期（current 是各專案目前的週期）與里程碑，格式由工作引擎檢查。
+        var view = new { action = "create", name = "本週期", cycle = "current", milestone = "none" };
+
+        // Act
+        var prepared = await PrepareOkAsync(null, view);
+        await ApplyAsync(null, prepared, 0);
+
+        // Assert
+        var query = _views.Drafts.Single().Query;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_views.Calls, Is.EqualTo(new[] { "create:my_work" }));
+            Assert.That(query.Cycle, Is.EqualTo("current"));
+            Assert.That(query.Milestone, Is.EqualTo("none"));
         }
     }
 

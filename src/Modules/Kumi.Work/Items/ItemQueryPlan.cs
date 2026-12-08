@@ -82,6 +82,9 @@ internal sealed record ItemQueryPlan(WorkItemQuery Query, int Offset, string? Se
         ?? (query.CycleId is not null && query.OnlyWithoutCycle
             ? Problem(QueryPaths.Cycle, "不能同時篩選「某個週期」和「沒有週期」。")
             : null)
+        ?? (query.OnlyCurrentCycle && (query.CycleId is not null || query.OnlyWithoutCycle)
+            ? Problem(QueryPaths.Cycle, "不能同時篩選「目前的週期」和「某個週期」或「沒有週期」。")
+            : null)
         ?? (query.MilestoneId is not null && query.OnlyWithoutMilestone
             ? Problem(QueryPaths.Milestone, "不能同時篩選「某個里程碑」和「沒有里程碑」。")
             : null);
@@ -124,10 +127,12 @@ internal sealed record ItemQueryPlan(WorkItemQuery Query, int Offset, string? Se
     public Failure? CheckAgainst(ProjectSchema schema) =>
         FieldQueryRules.Check(Query, schema) is { Count: > 0 } details ? WorkFailures.Invalid(details) : null;
 
-    public IQueryable<ItemEntity> Apply(IQueryable<ItemEntity> items, ProjectAccess access, Guid me) =>
-        Sort(access.Items.Apply(Filter(items, access.Project, access.Schema, me)), access.Schema).Skip(Offset).Take(Query.Limit + 1);
+    /// <param name="currentCycles">今天落在裡面的週期；只有 <see cref="WorkItemQuery.OnlyCurrentCycle"/> 時才用得到。</param>
+    public IQueryable<ItemEntity> Apply(IQueryable<ItemEntity> items, ProjectAccess access, Guid me, IQueryable<CycleEntity>? currentCycles) =>
+        Sort(access.Items.Apply(Filter(items, access.Project, access.Schema, me, currentCycles)), access.Schema).Skip(Offset).Take(Query.Limit + 1);
 
-    private IQueryable<ItemEntity> Filter(IQueryable<ItemEntity> items, ProjectEntity project, ProjectSchema schema, Guid me)
+    private IQueryable<ItemEntity> Filter(
+        IQueryable<ItemEntity> items, ProjectEntity project, ProjectSchema schema, Guid me, IQueryable<CycleEntity>? currentCycles)
     {
         var query = Query;
 
@@ -158,7 +163,7 @@ internal sealed record ItemQueryPlan(WorkItemQuery Query, int Offset, string? Se
         // timestamptz 只收 Offset 是 0 的值，呼叫端傳進來的可能是別的時區。
         filtered = query.UpdatedBefore?.ToUniversalTime() is { } updatedBefore ? filtered.Where(i => i.UpdatedAt < updatedBefore) : filtered;
         filtered = FilterByPriorityAndDue(filtered, query);
-        filtered = FilterByPlanning(filtered, query);
+        filtered = FilterByPlanning(filtered, query, currentCycles);
         filtered = FilterByItemIds(filtered, query);
         filtered = query.FieldFilters.Count > 0 ? FieldQuery.Filter(filtered, query.FieldFilters, schema, me) : filtered;
         filtered = Parent is null ? filtered : ChildrenOf(filtered, items, project, Parent);
@@ -202,14 +207,39 @@ internal sealed record ItemQueryPlan(WorkItemQuery Query, int Offset, string? Se
     }
 
     // 別的專案或不存在的編號：這個專案的項目不會指到它，自然是空的，不算錯。
-    internal static IQueryable<ItemEntity> FilterByPlanning(IQueryable<ItemEntity> filtered, WorkItemQuery query)
+    // 「目前的週期」在資料庫裡用子查詢比對：週期的編號全域唯一，項目的週期編號落在今天有效的週期裡就算；
+    // 今天不在任何週期的專案，子查詢沒有它的週期，自然一筆都不符合。呼叫端沒給週期的來源時（不該發生）一律不符合，不要放寬成沒有條件。
+    internal static IQueryable<ItemEntity> FilterByPlanning(
+        IQueryable<ItemEntity> filtered, WorkItemQuery query, IQueryable<CycleEntity>? currentCycles)
     {
-        filtered = query.OnlyWithoutCycle ? filtered.Where(i => i.CycleId == null)
+        filtered = query.OnlyCurrentCycle ? InCurrentCycle(filtered, currentCycles)
+            : query.OnlyWithoutCycle ? filtered.Where(i => i.CycleId == null)
             : query.CycleId is { } cycle ? filtered.Where(i => i.CycleId == cycle)
             : filtered;
         return query.OnlyWithoutMilestone ? filtered.Where(i => i.MilestoneId == null)
             : query.MilestoneId is { } milestone ? filtered.Where(i => i.MilestoneId == milestone)
             : filtered;
+    }
+
+    private static IQueryable<ItemEntity> InCurrentCycle(IQueryable<ItemEntity> filtered, IQueryable<CycleEntity>? currentCycles) =>
+        currentCycles is null
+            ? filtered.Where(_ => false)
+            : filtered.Where(i => i.CycleId != null && currentCycles.Any(c => c.Id == i.CycleId));
+
+    /// <summary>
+    /// 今天（組織的時區）落在裡面的週期：開始日與結束日當天都算。只有查詢要「目前的週期」時才去問時區，其他查詢是 null。
+    /// </summary>
+    internal static async Task<IQueryable<CycleEntity>?> CurrentCyclesAsync(
+        WorkDbContext db, IOrganizationClock clock, TimeProvider time, Guid organizationId, WorkItemQuery query, CancellationToken cancellationToken)
+    {
+        if (!query.OnlyCurrentCycle)
+        {
+            return null;
+        }
+
+        var zone = await clock.TimeZoneAsync(organizationId, cancellationToken);
+        var today = OrganizationTime.Today(zone, WorkClock.Now(time));
+        return db.Cycles.AsNoTracking().Where(c => c.OrganizationId == organizationId && c.StartDate <= today && c.EndDate >= today);
     }
 
     // 依網站篩選：呼叫端先換成項目編號。空的清單是什麼都不符合（網站沒連任何項目），不是不限。

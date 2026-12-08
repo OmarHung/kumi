@@ -103,7 +103,22 @@ public sealed class ItemPlanningEndpointTests
         }
     }
 
-    [TestCase("cycle=current", "cycle")]
+    [Test]
+    public async Task List_CycleCurrent_BecomesOnlyCurrentCycle()
+    {
+        // Act
+        var current = await QueryForAsync("?cycle=current");
+        var other = await QueryForAsync("?cycle=none");
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That((current.OnlyCurrentCycle, current.CycleId, current.OnlyWithoutCycle), Is.EqualTo((true, (Guid?)null, false)));
+            Assert.That(other.OnlyCurrentCycle, Is.False);
+        }
+    }
+
+    [TestCase("cycle=Current", "cycle")]
     [TestCase("cycle=abc", "cycle")]
     [TestCase("cycle=none&cycle=none", "cycle")]
     [TestCase("milestone=current", "milestone")]

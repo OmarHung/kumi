@@ -3,6 +3,7 @@ import type { CalendarDate, Item, ItemQuery, ItemSort, Priority } from '../api/t
 import type { WeekStart } from '../lib/weekStart';
 import { dueQuery, matchesDue, OPEN_CATEGORIES, parseDueFilter, parsePriority, type DueFilter } from './dueFilter';
 import { matchesSearch, type ProjectView } from './projectView';
+import { CURRENT_CYCLE, matchesMilestone, milestoneQuery, NO_PLANNING, parseCycleFilter, parseMilestoneFilter } from './planningFilter';
 import { parseSiteFilter } from './siteFilter';
 
 /**
@@ -46,6 +47,10 @@ export interface MyWorkFilters {
   readonly priority: Priority | null;
   /** 專案代號（大寫）；null 是所有看得到的專案。 */
   readonly project: string | null;
+  /** 週期：'current'（各專案目前的，伺服器依組織時區算）、'none' 或週期的編號（選了專案才有）；null 是不限。 */
+  readonly cycle: string | null;
+  /** 里程碑：'none' 或里程碑的編號（選了專案才有）；null 是不限。 */
+  readonly milestone: string | null;
   /** 網站的流水號；null 是不限。 */
   readonly site: number | null;
   /** 範圍：我負責的或我建立的。不算條件（「清除條件」留著它）：切換的是這一頁在看哪一份。 */
@@ -59,6 +64,8 @@ export const DEFAULT_MY_WORK_FILTERS: MyWorkFilters = {
   due: null,
   priority: null,
   project: null,
+  cycle: null,
+  milestone: null,
   site: null,
   mine: 'assigned',
 };
@@ -100,6 +107,12 @@ export function myWorkMineOf(params: URLSearchParams): MyWorkMine {
   return params.get(MINE_PARAM) === MINE_CREATED ? 'created' : 'assigned';
 }
 
+// 週期的編號與里程碑是各專案自己的：沒有選專案時略過（手打的網址也一樣）；current、none 跨專案有意思，留著。
+function cycleOf(params: URLSearchParams, project: string | null): string | null {
+  const cycle = parseCycleFilter(params.get('cycle'));
+  return project === null && cycle !== CURRENT_CYCLE && cycle !== NO_PLANNING ? null : cycle;
+}
+
 export function myWorkFiltersFromParams(params: URLSearchParams): MyWorkFilters {
   const project = nonEmpty(params.get('project'))?.toUpperCase() ?? null;
   return {
@@ -109,6 +122,8 @@ export function myWorkFiltersFromParams(params: URLSearchParams): MyWorkFilters 
     due: parseDueFilter(params.get('due')),
     priority: parsePriority(params.get('priority')),
     project,
+    cycle: cycleOf(params, project),
+    milestone: project === null ? null : parseMilestoneFilter(params.get('milestone')),
     site: parseSiteFilter(params.get('site')),
     mine: myWorkMineOf(params),
   };
@@ -136,6 +151,8 @@ export function myWorkFilterEntries(filters: MyWorkFilters): [string, string][] 
   if (filters.due !== null) entries.push(['due', filters.due]);
   if (filters.priority !== null) entries.push(['priority', filters.priority]);
   if (filters.project !== null) entries.push(['project', filters.project]);
+  if (filters.cycle !== null) entries.push(['cycle', filters.cycle]);
+  if (filters.milestone !== null) entries.push(['milestone', filters.milestone]);
   if (filters.site !== null) entries.push(['site', String(filters.site)]);
   return entries;
 }
@@ -190,6 +207,18 @@ function intersect(a: readonly StateCategory[] | null, b: readonly StateCategory
   return a === null ? b : a.filter((category) => b.includes(category));
 }
 
+function cycleConditions(cycle: string | null): Pick<ItemQuery, 'currentCycle' | 'noCycle' | 'cycleId'> {
+  if (cycle === null) return {};
+  if (cycle === CURRENT_CYCLE) return { currentCycle: true };
+  return cycle === NO_PLANNING ? { noCycle: true } : { cycleId: cycle };
+}
+
+// 瀏覽器不知道別的專案的週期：「目前的」以伺服器為準，這裡不擋；編號與 none 看項目自己的週期。
+function matchesCycle(item: Item, cycle: string | null): boolean {
+  if (cycle === null || cycle === CURRENT_CYCLE) return true;
+  return cycle === NO_PLANNING ? item.cycleId === null : item.cycleId === cycle;
+}
+
 /**
  * 給跨專案清單（GET /v1/items）的條件，不含排序、分頁與日期範圍（各版面自己加）。todayDate 是使用者所在地的今天。
  * 結果一定是空的時候回 null（例如「完成」加「已過期」：已過期只算還沒結束的），呼叫端不必送請求。
@@ -207,6 +236,8 @@ export function myWorkConditions(filters: MyWorkFilters, todayDate: CalendarDate
     ...dueRange,
     ...(filters.q !== '' && { q: filters.q }),
     ...(filters.project !== null && { project: [filters.project] }),
+    ...cycleConditions(filters.cycle),
+    ...milestoneQuery(filters.milestone),
     ...(filters.site !== null && { site: filters.site }),
   };
 }
@@ -218,7 +249,7 @@ function matchesStatus(item: Item, status: MyWorkStatus): boolean {
 }
 
 /**
- * 項目符不符合條件，和 myWorkConditions 送給後端的是同一個意思（網站除外：項目連到哪個網站前端不知道，不擋）。只用在伺服器的結果還沒反映的項目
+ * 項目符不符合條件，和 myWorkConditions 送給後端的是同一個意思（網站與「目前的週期」除外：前端不知道，不擋）。只用在伺服器的結果還沒反映的項目
  * （看板上剛拖過去、送出中的卡片）；清單一律以伺服器的結果為準。me 是目前使用者的人員編號。
  */
 export function matchesMyWorkFilters(item: Item, filters: MyWorkFilters, me: string, todayDate: CalendarDate, weekStart: WeekStart): boolean {
@@ -229,6 +260,8 @@ export function matchesMyWorkFilters(item: Item, filters: MyWorkFilters, me: str
     (filters.priority === null || item.priority === filters.priority) &&
     matchesDue(filters.due, item.dueDate, item.stateCategory, todayDate, weekStart) &&
     (filters.project === null || item.projectKey === filters.project) &&
+    matchesCycle(item, filters.cycle) &&
+    matchesMilestone(item, filters.milestone) &&
     matchesSearch(item, filters.q)
   );
 }

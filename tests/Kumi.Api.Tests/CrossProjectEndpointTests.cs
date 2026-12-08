@@ -62,6 +62,27 @@ public sealed class CrossProjectEndpointTests
     }
 
     [Test]
+    public async Task List_CycleCurrent_BecomesOnlyCurrentCycleAndMilestoneCurrentIsRejected()
+    {
+        // Arrange
+        using var factory = new ApiFactory(FakeBlueprintValidator.Passing());
+        using var client = await SignedInClientAsync(factory, TestUsers.Owner);
+
+        // Act
+        using var response = await client.GetAsync(ItemsRoute + "?cycle=current");
+        await ApiRequests.AssertSuccessEnvelopeAsync(response, HttpStatusCode.OK);
+        using var bad = await client.GetAsync(ItemsRoute + "?milestone=current");
+        var details = await ApiRequests.AssertFailureEnvelopeAsync(bad, HttpStatusCode.UnprocessableEntity, WorkErrorCodes.QueryInvalid);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(factory.Modules.Items.ListAcrossCalls.Single().Query.OnlyCurrentCycle, Is.True);
+            Assert.That(details[0]?["path"]?.GetValue<string>(), Is.EqualTo("milestone"));
+        }
+    }
+
+    [Test]
     public async Task List_RepeatedProjectParameter_BecomesTheScopeAndEmptyValuesAreIgnored()
     {
         // Arrange

@@ -29,9 +29,9 @@ function isLoadingFirstTime(query: ListState): boolean {
  * 帶著週期（里程碑）條件的表格與看板說讀取失敗（PlanningLoadError），名稱用中性的說法；沒有條件就當成沒有這兩樣東西。
  * 重抓失敗但手上還有資料時不算讀不到。
  */
-export function usePlanning(projectKey: string) {
-  const cycles = useCycles(projectKey);
-  const milestones = useMilestones(projectKey);
+export function usePlanning(projectKey: string, isEnabled = true) {
+  const cycles = useCycles(projectKey, isEnabled);
+  const milestones = useMilestones(projectKey, isEnabled);
   const isCyclesPending = isLoadingFirstTime(cycles);
   const isMilestonesPending = isLoadingFirstTime(milestones);
   const isCyclesFailed = isFailed(cycles);

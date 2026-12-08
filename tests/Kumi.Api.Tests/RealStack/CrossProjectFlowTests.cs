@@ -100,7 +100,7 @@ public sealed class CrossProjectFlowTests : RealStackTestBase
         var view = await ApiRequests.AssertSuccessEnvelopeAsync(created, HttpStatusCode.Created);
         var viewId = view!["id"]!.GetValue<Guid>();
         using var duplicate = await owner.Client.PostAsync(ViewsRoute, ApiRequests.Json(Body("完成".ToUpperInvariant() + " ", "table", new { })));
-        using var invalid = await owner.Client.PostAsync(ViewsRoute, ApiRequests.Json(Body("x", "table", new { category = "open", cycle = "current", assignee = "all" })));
+        using var invalid = await owner.Client.PostAsync(ViewsRoute, ApiRequests.Json(Body("x", "table", new { category = "open", cycle = "now", assignee = "all" })));
         using var projectView = await owner.Client.PostAsync(
             "/v1/projects/XPV/saved-views", ApiRequests.Json(Body("專案的檢視", "table", new { category = "done" })));
         using var sameNameForMember = await member.Client.PostAsync(ViewsRoute, ApiRequests.Json(Body("完成", "table", new { })));

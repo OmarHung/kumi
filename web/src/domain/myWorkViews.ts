@@ -1,3 +1,4 @@
+import type { Cycle, Milestone } from '../api/planning';
 import type { SiteRef } from '../api/siteTypes';
 import type { ItemTypeSummary, SavedViewLayout, SavedViewQuery } from '../api/types';
 import type { MyWorkGrouping } from '../features/my-work/myWorkGroups';
@@ -11,6 +12,7 @@ import {
   type MyWorkLayout,
   type MyWorkStatus,
 } from './myWorkView';
+import { CURRENT_CYCLE, displayCycleName, displayMilestoneName, NO_PLANNING } from './planningFilter';
 import { siteLabel } from './siteFilter';
 import { LAYOUT_NAMES, SAVED_VIEW_NAME_MAX_LENGTH } from './savedViews';
 
@@ -57,7 +59,7 @@ function stateOf(filters: MyWorkFilters): string | null {
 }
 
 /**
- * 目前的條件存成檢視的條件。週期、里程碑、自訂欄位「我的工作」沒有，一律 null；分組與排序只有表格存
+ * 目前的條件存成檢視的條件。自訂欄位「我的工作」沒有，一律 null；分組與排序只有表格存
  * （排序是「欄位:方向」，和專案的檢視同一種寫法，多一個只有我的工作有的 project）。
  */
 export function myWorkQueryOf({ layout, filters, grouping, sort }: MyWorkViewState): SavedViewQuery {
@@ -73,8 +75,8 @@ export function myWorkQueryOf({ layout, filters, grouping, sort }: MyWorkViewSta
     sort: isTable ? sortValueOf(effectiveMyWorkSort(sort, grouping, filters.mine)) : null,
     due: filters.due,
     priority: filters.priority,
-    cycle: null,
-    milestone: null,
+    cycle: filters.cycle,
+    milestone: filters.milestone,
     site: filters.site,
     fields: null,
     category: hasState ? null : categoryOf(filters.status),
@@ -101,6 +103,8 @@ function paramsOfQuery(query: SavedViewQuery): URLSearchParams {
   add('due', query.due);
   add('priority', query.priority);
   add('project', query.project);
+  add('cycle', query.cycle);
+  add('milestone', query.milestone);
   add('site', query.site == null ? null : String(query.site));
   return new URLSearchParams(entries);
 }
@@ -138,6 +142,19 @@ export interface MyWorkNameContext {
   readonly projectStates: readonly { readonly key: string; readonly name: string }[] | null;
   /** 看得到的網站；沒給或 null：讀不到，名稱用編號。 */
   readonly sites?: readonly Pick<SiteRef, 'number' | 'name' | 'archivedAt'>[] | null;
+  /** 選了專案時那個專案的週期與里程碑；沒給或 null：沒選專案、還沒讀到或讀不到，名稱用中性的說法。 */
+  readonly cycles?: readonly Cycle[] | null;
+  readonly milestones?: readonly Milestone[] | null;
+}
+
+// 名稱裡不放編號：讀到清單時寫名稱（和專案頁的檢視一樣），讀不到時寫「某個…」，不說成已刪除。
+function cycleName(cycle: string, { cycles }: MyWorkNameContext): string {
+  if (cycle === CURRENT_CYCLE) return '目前的週期';
+  return cycle === NO_PLANNING ? '沒有週期' : displayCycleName(cycle, cycles ?? null);
+}
+
+function milestoneName(milestone: string, { milestones }: MyWorkNameContext): string {
+  return milestone === NO_PLANNING ? '沒有里程碑' : displayMilestoneName(milestone, milestones ?? null);
 }
 
 function typeName(key: string, { types }: MyWorkNameContext): string {
@@ -168,6 +185,8 @@ export function defaultMyWorkViewName(current: MyWorkViewState, context: MyWorkN
     filters.mine === 'created' ? '我建立的' : null,
     filters.type === null ? null : typeName(filters.type, context),
     filters.project,
+    filters.cycle === null ? null : cycleName(filters.cycle, context),
+    filters.milestone === null ? null : milestoneName(filters.milestone, context),
     filters.site === null ? null : siteLabel(filters.site, context.sites ?? null),
     statusName(filters, context),
     filters.due === null ? null : DUE_FILTER_LABELS[filters.due],

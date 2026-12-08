@@ -40,12 +40,38 @@ describe('網站清單的條件（site）', () => {
     expect(dependsOnServer(conditionsOf(myWorkKey, 2))).toBe(true);
   });
 
-  it('沒有網站條件的清單不受影響', () => {
+  it('沒有網站條件的清單不受影響（也沒有「目前的週期」）', () => {
     // Arrange / Act
     const conditions = conditionsOf(['project', 'SMK', 'items', {}]);
 
     // Assert
     expect(conditions.site).toBeUndefined();
+    expect(conditions.currentCycle).toBeUndefined();
     expect(dependsOnServer(conditions)).toBe(false);
+  });
+});
+
+describe('「目前的週期」的條件（currentCycle，「我的工作」送 cycle=current）', () => {
+  it('從查詢鍵讀得到，算「由伺服器判斷」：別的專案的週期瀏覽器不知道', () => {
+    // Arrange
+    const myWorkKey = ['my-work', 'items', { currentCycle: true }];
+
+    // Act
+    const conditions = conditionsOf(myWorkKey, 2);
+
+    // Assert
+    expect(conditions.currentCycle).toBe(true);
+    expect(dependsOnServer(conditions)).toBe(true);
+  });
+
+  it('項目換了週期就算動到條件：行事曆、時間軸要重抓，不留在不該在的清單上', () => {
+    // Arrange
+    const conditions = conditionsOf(['my-work', 'items', { currentCycle: true }], 2);
+    const before = smkItem({ number: 1, cycleId: '0190a000-0000-7000-8000-0000000000c1' });
+    const after = { ...before, cycleId: null };
+
+    // Act / Assert
+    expect(touchesConditions(conditions, before, after)).toBe(true);
+    expect(touchesConditions(conditions, before, before)).toBe(false);
   });
 });

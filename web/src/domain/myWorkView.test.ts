@@ -70,6 +70,8 @@ describe('myWorkFiltersFromParams', () => {
       due: 'week',
       priority: 'high',
       project: 'AGY',
+      cycle: null,
+      milestone: null,
       site: null,
       mine: 'assigned',
     });
@@ -161,6 +163,8 @@ describe('myWorkSearchParams', () => {
       due: 'overdue',
       priority: 'urgent',
       project: 'CM',
+      cycle: null,
+      milestone: null,
       site: null,
       mine: 'assigned',
     };
@@ -232,7 +236,7 @@ describe('myWorkConditions', () => {
   it('帶上類型、狀態、優先度、搜尋與專案', () => {
     // Act
     const query = myWorkConditions(
-      { q: 'API', type: 'bug', status: { kind: 'state', state: 'waiting_client' }, due: null, priority: 'high', project: 'CM', site: null, mine: 'assigned' },
+      { q: 'API', type: 'bug', status: { kind: 'state', state: 'waiting_client' }, due: null, priority: 'high', project: 'CM', cycle: null, milestone: null, site: null, mine: 'assigned' },
       TODAY,
       'monday',
     );
@@ -280,6 +284,8 @@ describe('matchesMyWorkFilters', () => {
       due: 'week',
       priority: 'high',
       project: 'AGY',
+      cycle: null,
+      milestone: null,
       site: null,
       mine: 'assigned',
     };
@@ -303,5 +309,65 @@ describe('我的工作的網站條件', () => {
     expect(myWorkConditions(filters, TODAY, 'monday')?.site).toBe(12);
     expect(myWorkFiltersFromParams(new URLSearchParams('site=abc')).site).toBeNull();
     expect(hasActiveMyWorkFilters(filters)).toBe(true);
+  });
+});
+
+const CYCLE_ID = '0190a000-0000-7000-8000-0000000000c1';
+const MILESTONE_ID = '0190a000-0000-7000-8000-0000000000d1';
+
+describe('我的工作的週期與里程碑條件', () => {
+  it('網址的 cycle、milestone 讀成條件、寫回網址；手打的略過', () => {
+    // Arrange
+    const filters = myWorkFiltersFromParams(new URLSearchParams(`project=agy&cycle=${CYCLE_ID}&milestone=${MILESTONE_ID}`));
+
+    // Act / Assert
+    expect(filters).toMatchObject({ cycle: CYCLE_ID, milestone: MILESTONE_ID });
+    expect(myWorkFilterEntries(filters)).toEqual(
+      expect.arrayContaining([['cycle', CYCLE_ID], ['milestone', MILESTONE_ID]]),
+    );
+    expect(myWorkFiltersFromParams(new URLSearchParams('project=AGY&cycle=abc&milestone=xyz'))).toMatchObject({ cycle: null, milestone: null });
+    expect(hasActiveMyWorkFilters(filters)).toBe(true);
+  });
+
+  it('沒有專案時：週期的編號與里程碑略過，current、none 的週期留著', () => {
+    // Act / Assert
+    expect(myWorkFiltersFromParams(new URLSearchParams(`cycle=${CYCLE_ID}&milestone=${MILESTONE_ID}`))).toMatchObject({ cycle: null, milestone: null });
+    expect(myWorkFiltersFromParams(new URLSearchParams('cycle=current')).cycle).toBe('current');
+    expect(myWorkFiltersFromParams(new URLSearchParams('cycle=none')).cycle).toBe('none');
+    expect(myWorkFiltersFromParams(new URLSearchParams('milestone=none')).milestone).toBeNull();
+  });
+
+  it('換成查詢：current、none、編號；里程碑 none、編號', () => {
+    // Act / Assert
+    const query = (cycle: string | null, milestone: string | null) => myWorkConditions({ ...DEFAULT_MY_WORK_FILTERS, project: 'AGY', cycle, milestone }, TODAY, 'monday');
+    expect(query('current', null)).toMatchObject({ currentCycle: true });
+    expect(query('none', 'none')).toMatchObject({ noCycle: true, noMilestone: true });
+    expect(query(CYCLE_ID, MILESTONE_ID)).toMatchObject({ cycleId: CYCLE_ID, milestoneId: MILESTONE_ID });
+    expect(query(null, null)).toEqual({ assignee: 'me', project: ['AGY'], stateCategory: ['backlog', 'not_started', 'in_progress'] });
+  });
+
+  it('比對：編號與 none 照項目的週期、里程碑，current 不擋', () => {
+    // Arrange
+    const base = { ...DEFAULT_MY_WORK_FILTERS, status: { kind: 'all' } } as const;
+    const matches = (filters: Partial<MyWorkFilters>, overrides: Partial<Item>) =>
+      matchesMyWorkFilters(item(overrides), { ...base, ...filters }, ME, TODAY, 'monday');
+
+    // Act / Assert
+    expect(matches({ cycle: CYCLE_ID }, { cycleId: CYCLE_ID })).toBe(true);
+    expect(matches({ cycle: CYCLE_ID }, { cycleId: null })).toBe(false);
+    expect(matches({ cycle: 'none' }, { cycleId: null })).toBe(true);
+    expect(matches({ cycle: 'none' }, { cycleId: CYCLE_ID })).toBe(false);
+    expect(matches({ cycle: 'current' }, { cycleId: null })).toBe(true);
+    expect(matches({ milestone: MILESTONE_ID }, { milestoneId: null })).toBe(false);
+    expect(matches({ milestone: 'none' }, { milestoneId: MILESTONE_ID })).toBe(false);
+  });
+
+  it('換版面時條件跟著帶', () => {
+    // Act
+    const next = switchMyWorkLayoutParams(new URLSearchParams('cycle=current'), 'board');
+
+    // Assert
+    expect(next.get('cycle')).toBe('current');
+    expect(myWorkConditionCount(myWorkFiltersFromParams(next))).toBe(1);
   });
 });

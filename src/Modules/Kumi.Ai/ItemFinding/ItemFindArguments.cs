@@ -73,6 +73,7 @@ internal static class ItemFindArguments
             StateCategories = categories.Count == 0 ? OpenCategories : categories,
             DueFrom = query.DueFrom,
             DueTo = dueTo,
+            OnlyCurrentCycle = query.CurrentCycle,
             Search = string.IsNullOrEmpty(text) ? null : text,
             SortBy = WorkItemSortField.DueDate,
             Limit = query.Limit + 1,

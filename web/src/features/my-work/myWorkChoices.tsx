@@ -1,6 +1,8 @@
+import type { Cycle, Milestone } from '../../api/planning';
 import type { ItemTypeSummary, Project, ProjectDetail } from '../../api/types';
 import type { SelectOption } from '../../components/Select/Select';
 import { STATE_CATEGORIES, type MyWorkFilters, type MyWorkStatus } from '../../domain/myWorkView';
+import { CURRENT_CYCLE, NO_PLANNING } from '../../domain/planningFilter';
 import { filterableStates } from '../../domain/workflow';
 import { AnyStateMark, CATEGORY_OPTIONS } from '../work-items/selectOptionMarks';
 import { stateFilterChoices, stateKeyOfValue } from '../work-items/stateChoices';
@@ -101,4 +103,32 @@ export function pruneToProject(filters: MyWorkFilters, detail: ProjectDetail | u
   const isStateKnown = status.kind !== 'state' || filterableStates(blueprint, type).some((state) => state.key === status.state);
   if (type === filters.type && isStateKnown) return filters;
   return { ...filters, type, status: isStateKnown ? status : { kind: 'open' } };
+}
+
+/** 週期條件是某一個週期的編號（不是 current、none）。 */
+export const isCycleId = (cycle: string | null): cycle is string => cycle !== null && cycle !== CURRENT_CYCLE && cycle !== NO_PLANNING;
+
+/** 里程碑條件是某一個里程碑的編號（不是 none）。 */
+export const isMilestoneId = (milestone: string | null): milestone is string => milestone !== null && milestone !== NO_PLANNING;
+
+/** 不選專案了：週期的編號與里程碑是那個專案的，拿掉；current、none 跨專案有意思，留著。 */
+export function withoutProjectPlanning(filters: MyWorkFilters): MyWorkFilters {
+  return { ...filters, cycle: isCycleId(filters.cycle) ? null : filters.cycle, milestone: null };
+}
+
+/**
+ * 選了專案、而且讀到它的週期與里程碑之後，不屬於它的編號拿掉（換專案時）。清單還沒讀到（或讀不到）時照原樣：
+ * 不知道不能當成沒有。沒有變動時回傳同一個物件。
+ */
+export function pruneToPlanning(
+  filters: MyWorkFilters,
+  lists: { readonly cycles: readonly Cycle[] | undefined; readonly milestones: readonly Milestone[] | undefined },
+): MyWorkFilters {
+  if (filters.project === null) return filters;
+  const { cycle, milestone } = filters;
+  const isCycleKnown = !isCycleId(cycle) || lists.cycles === undefined || lists.cycles.some((candidate) => candidate.id === cycle);
+  const isMilestoneKnown =
+    !isMilestoneId(milestone) || lists.milestones === undefined || lists.milestones.some((candidate) => candidate.id === milestone);
+  if (isCycleKnown && isMilestoneKnown) return filters;
+  return { ...filters, cycle: isCycleKnown ? cycle : null, milestone: isMilestoneKnown ? milestone : null };
 }

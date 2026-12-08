@@ -1,6 +1,8 @@
 import { http } from 'msw';
 import type { StateCategory } from '../api/blueprint';
+import type { Cycle } from '../api/planning';
 import type { Item, ItemPage, ItemTypeSummary, Priority, ProjectDetail } from '../api/types';
+import { today } from '../domain/dates';
 import { ok } from './api';
 import { matchesCreatedBy } from './createdBy';
 import { server } from './server';
@@ -43,7 +45,27 @@ function matchesSearch(item: Item, q: string | null): boolean {
   return text === '' || item.title.toLowerCase().includes(text) || item.key.toLowerCase() === text;
 }
 
-function matches(item: Item, params: URLSearchParams, me: string): boolean {
+/** 假資料裡的週期（依專案代號）與「今天」：cycle=current 用它們判斷（後端依組織時區算，這裡直接比日期）。 */
+export interface CycleContext {
+  readonly cyclesByProject?: Readonly<Record<string, readonly Cycle[]>>;
+  readonly today?: string;
+}
+
+function matchesCycle(item: Item, cycle: string | null, context: CycleContext): boolean {
+  if (cycle === null) return true;
+  if (cycle === 'none') return item.cycleId === null;
+  if (cycle !== 'current') return item.cycleId === cycle;
+  const now = context.today ?? today();
+  const current = (context.cyclesByProject?.[item.projectKey] ?? []).find((candidate) => candidate.startDate <= now && now <= candidate.endDate);
+  return current !== undefined && item.cycleId === current.id;
+}
+
+function matchesMilestone(item: Item, milestone: string | null): boolean {
+  if (milestone === null) return true;
+  return milestone === 'none' ? item.milestoneId === null : item.milestoneId === milestone;
+}
+
+function matches(item: Item, params: URLSearchParams, me: string, context: CycleContext): boolean {
   return (
     inList(params.getAll('type'), item.type) &&
     inList(params.getAll('state'), item.state) &&
@@ -52,6 +74,8 @@ function matches(item: Item, params: URLSearchParams, me: string): boolean {
     inList(params.getAll('project').map((key) => key.toUpperCase()), item.projectKey) &&
     matchesAssignee(item, params.get('assignee'), me) &&
     matchesCreatedBy(item, params.get('createdBy'), me) &&
+    matchesCycle(item, params.get('cycle'), context) &&
+    matchesMilestone(item, params.get('milestone')) &&
     matchesDates(item, params) &&
     matchesSearch(item, params.get('q'))
   );
@@ -105,12 +129,12 @@ function sortItems(items: readonly Item[], sort: string | null): readonly Item[]
 }
 
 /** 一頁的結果：篩選、排序、照 limit 切，cursor 是 `offset-N`。 */
-export function filterAcrossProjects(items: readonly Item[], url: URL, me: string): ItemPage {
+export function filterAcrossProjects(items: readonly Item[], url: URL, me: string, context: CycleContext = {}): ItemPage {
   const params = url.searchParams;
   const limit = Number(params.get('limit') ?? DEFAULT_LIMIT);
   const offset = Number((params.get('cursor') ?? 'offset-0').replace('offset-', ''));
   const sorted = sortItems(
-    items.filter((item) => matches(item, params, me)),
+    items.filter((item) => matches(item, params, me, context)),
     params.get('sort'),
   );
   const page = sorted.slice(offset, offset + limit);
@@ -119,13 +143,13 @@ export function filterAcrossProjects(items: readonly Item[], url: URL, me: strin
 }
 
 /** 假的 GET /v1/items：回傳收到的每一個請求的網址，測試可以檢查查詢參數。me 是登入的人（assignee=me）。 */
-export function serveCrossProjectItems(items: readonly Item[], me: string): URL[] {
+export function serveCrossProjectItems(items: readonly Item[], me: string, context: CycleContext = {}): URL[] {
   const requests: URL[] = [];
   server.use(
     http.get('/v1/items', ({ request }) => {
       const url = new URL(request.url);
       requests.push(url);
-      return ok(filterAcrossProjects(items, url, me));
+      return ok(filterAcrossProjects(items, url, me, context));
     }),
   );
   return requests;

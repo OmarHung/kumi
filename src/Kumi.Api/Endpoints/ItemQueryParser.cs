@@ -17,6 +17,7 @@ internal static class ItemQueryParser
     private const string AssigneeMe = "me";
     private const string AssigneeUnassigned = "unassigned";
     private const string None = "none";
+    private const string Current = "current";
     private const string Ascending = "asc";
     private const string Descending = "desc";
 
@@ -49,8 +50,8 @@ internal static class ItemQueryParser
             DateRange(query, "dueFrom", "dueTo"),
             DateRange(query, "datesFrom", "datesTo"),
             QueryParameters.Single(query, "noDue").Then(ParseNoDue),
-            QueryParameters.Single(query, "cycle").Then(value => ParseReference(value, "cycle", "週期")),
-            QueryParameters.Single(query, "milestone").Then(value => ParseReference(value, "milestone", "里程碑")),
+            QueryParameters.Single(query, "cycle").Then(value => ParseReference(value, "cycle", "週期", allowCurrent: true)),
+            QueryParameters.Single(query, "milestone").Then(value => ParseReference(value, "milestone", "里程碑", allowCurrent: false)),
             ParseSite(query));
     }
 
@@ -96,6 +97,7 @@ internal static class ItemQueryParser
             OnlyWithoutDueDate = p.NoDue.Value,
             CycleId = p.Cycle.Value.Id,
             OnlyWithoutCycle = p.Cycle.Value.OnlyNone,
+            OnlyCurrentCycle = p.Cycle.Value.OnlyCurrent,
             MilestoneId = p.Milestone.Value.Id,
             OnlyWithoutMilestone = p.Milestone.Value.OnlyNone,
             Search = p.Search.Value,
@@ -169,13 +171,15 @@ internal static class ItemQueryParser
         _ => Parsed<bool>.Invalid(false, "noDue", "noDue 要是 true 或 false。"),
     };
 
-    // 「目前的週期」伺服器不知道使用者的今天，所以只收 none 或編號；網頁自己換成編號再送。
-    private static Parsed<ReferenceFilter> ParseReference(string? value, string parameter, string label) => value switch
+    // current 只有週期收：「今天」依組織的時區，由工作引擎換成每個專案目前的那一個週期（里程碑沒有「目前」）。
+    private static Parsed<ReferenceFilter> ParseReference(string? value, string parameter, string label, bool allowCurrent) => value switch
     {
         null => new Parsed<ReferenceFilter>(new ReferenceFilter(null, false)),
         None => new Parsed<ReferenceFilter>(new ReferenceFilter(null, true)),
+        Current when allowCurrent => new Parsed<ReferenceFilter>(new ReferenceFilter(null, false, OnlyCurrent: true)),
         _ when Guid.TryParseExact(value, "D", out var id) => new Parsed<ReferenceFilter>(new ReferenceFilter(id, false)),
-        _ => Parsed<ReferenceFilter>.Invalid(new ReferenceFilter(null, false), parameter, $"{label}要是 {None} 或{label}編號。"),
+        _ => Parsed<ReferenceFilter>.Invalid(
+            new ReferenceFilter(null, false), parameter, allowCurrent ? $"{label}要是 {Current}、{None} 或{label}編號。" : $"{label}要是 {None} 或{label}編號。"),
     };
 
     private static Parsed<AssigneeFilter> ParseAssignee(string? value, Guid me) => value switch
@@ -253,7 +257,7 @@ internal static class ItemQueryParser
     private static StateCategory Category(string name) =>
         SnakeCaseEnums.TryParse<StateCategory>(name, out var category) ? category : default;
 
-    private sealed record ReferenceFilter(Guid? Id, bool OnlyNone);
+    private sealed record ReferenceFilter(Guid? Id, bool OnlyNone, bool OnlyCurrent = false);
 
     private sealed record AssigneeFilter(Guid? PersonId, bool OnlyUnassigned);
 

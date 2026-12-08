@@ -59,6 +59,9 @@ public sealed record ItemFindQuery(int Limit)
     /// <summary>到期日在今天（組織時區）以前、還沒結束的；和 <see cref="DueTo"/> 取較早的，和 done／canceled 不能一起用。</summary>
     public bool Overdue { get; init; }
 
+    /// <summary>只要排進各專案目前週期的（今天依組織時區，規則在工作引擎的 <c>WorkItemQuery.OnlyCurrentCycle</c>）。</summary>
+    public bool CurrentCycle { get; init; }
+
     /// <summary>標題或編號包含這段文字（和 search_items 一樣）；null 是不限。最長 <see cref="AiRules.MaxFindItemsTextLength"/>，擋控制字元。</summary>
     public string? Text { get; init; }
 }

@@ -17,7 +17,7 @@ public interface ISavedViewService
     Task<Result<Unit>> DeleteAsync(Actor actor, string projectKey, Guid viewId, CancellationToken cancellationToken);
 
     // 「我的工作」的檢視：不屬於任何專案，名稱只在自己的「我的工作」裡不能重複。條件的意思和專案的不同（見 SavedViewQuery），
-    // 驗證也分開：專案的檢視不收 Category、Project，「我的工作」的不收 Cycle、Milestone。
+    // 驗證也分開：專案的檢視不收 Category、Project，「我的工作」的不收 Fields、Open、Stale。
 
     /// <summary>自己的「我的工作」檢視，依名稱排序。</summary>
     Task<IReadOnlyList<SavedView>> ListMyWorkAsync(Actor actor, CancellationToken cancellationToken);

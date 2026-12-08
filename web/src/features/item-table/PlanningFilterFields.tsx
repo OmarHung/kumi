@@ -1,15 +1,7 @@
 import { SelectField } from '../../components/Field/Field';
-import type { SelectOption } from '../../components/Select/Select';
-import {
-  CURRENT_CYCLE,
-  currentCycle,
-  DELETED_CYCLE_TEXT,
-  DELETED_MILESTONE_TEXT,
-  NO_PLANNING,
-  UNKNOWN_CYCLE_TEXT,
-  UNKNOWN_MILESTONE_TEXT,
-} from '../../domain/planningFilter';
+import { CURRENT_CYCLE, currentCycle } from '../../domain/planningFilter';
 import { useToday } from '../../lib/useToday';
+import { cycleOptions, milestoneOptions, planningVisibility } from './planningOptions';
 import { useProjectTable } from './ProjectTableContext';
 import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
 import { usePlanning } from './usePlanning';
@@ -23,16 +15,11 @@ interface PlanningFieldProps extends ToolbarFieldProps {
   readonly onChange: (value: string | null) => void;
 }
 
-function withMissing(options: readonly SelectOption[], value: string | null, missingLabel: string): readonly SelectOption[] {
-  // 網址或檢視指到已經刪除的：選單上要看得到、也選得回「所有…」。
-  return value === null || options.some((option) => option.value === value) ? options : [...options, { value, label: missingLabel }];
-}
-
 /** 專案裡有沒有週期、里程碑：沒有的那一個不畫（欄位不佔位子）；網址指著它時照畫，才拿得掉。清單讀不到時當成沒有（網址沒指著它就不畫）。 */
 export function usePlanningVisibility(cycle: string | null, milestone: string | null) {
   const { detail } = useProjectTable();
   const { cycles, milestones } = usePlanning(detail.project.key);
-  return { hasCycles: cycles.length > 0 || cycle !== null, hasMilestones: milestones.length > 0 || milestone !== null };
+  return planningVisibility({ cycles: cycles.length, milestones: milestones.length }, { cycle, milestone });
 }
 
 /** 週期：所有週期、目前的週期、沒有週期，再來是每一個（依開始日）。選了就換。 */
@@ -40,16 +27,7 @@ export function CycleField({ value, onChange, isToolbar }: PlanningFieldProps) {
   const { detail } = useProjectTable();
   const { cycles, isCyclesPending, isCyclesFailed } = usePlanning(detail.project.key);
   const today = useToday();
-  const options = withMissing(
-    [
-      { value: '', label: '所有週期' },
-      { value: CURRENT_CYCLE, label: '目前的週期' },
-      { value: NO_PLANNING, label: '沒有週期' },
-      ...cycles.map((cycle) => ({ value: cycle.id, label: cycle.name })),
-    ],
-    isCyclesPending ? null : value,
-    isCyclesFailed ? UNKNOWN_CYCLE_TEXT : DELETED_CYCLE_TEXT,
-  );
+  const options = cycleOptions(cycles, value, { isPending: isCyclesPending, isFailed: isCyclesFailed });
   const hasNoCurrent = value === CURRENT_CYCLE && !isCyclesPending && !isCyclesFailed && currentCycle(cycles, today) === undefined;
   return (
     <SelectField
@@ -70,15 +48,7 @@ export function CycleField({ value, onChange, isToolbar }: PlanningFieldProps) {
 export function MilestoneField({ value, onChange, isToolbar }: PlanningFieldProps) {
   const { detail } = useProjectTable();
   const { milestones, isMilestonesPending, isMilestonesFailed } = usePlanning(detail.project.key);
-  const options = withMissing(
-    [
-      { value: '', label: '所有里程碑' },
-      { value: NO_PLANNING, label: '沒有里程碑' },
-      ...milestones.map((milestone) => ({ value: milestone.id, label: milestone.name })),
-    ],
-    isMilestonesPending ? null : value,
-    isMilestonesFailed ? UNKNOWN_MILESTONE_TEXT : DELETED_MILESTONE_TEXT,
-  );
+  const options = milestoneOptions(milestones, value, { isPending: isMilestonesPending, isFailed: isMilestonesFailed });
   return (
     <SelectField
       {...toolbarFieldProps(isToolbar)}

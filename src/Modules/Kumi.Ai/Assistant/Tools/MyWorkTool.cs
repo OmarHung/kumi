@@ -14,9 +14,10 @@ internal sealed class MyWorkTool(AssistantToolContext context) : AssistantTool(
     "使用者自己的工作，跨他看得到的所有專案，依到期日排序（沒有到期日的在後面）：scope 是 assigned（他負責的，預設）或 created（他建立的）。"
     + "沒給 stateCategory 時只列還沒結束的（backlog、not_started、in_progress）；要看完成的給 done。"
     + "dueFrom、dueTo 是到期日的範圍（yyyy-MM-dd，含那一天）；overdue 為 true 是到期日在今天之前、還沒結束的。「今天」「明天」「這週」請照 Kumi 附註的現在換算成日期。"
+    + "currentCycle 為 true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）。"
     + $"結果最多 {MaxLimit} 筆，hasMore 為 true 表示還有。" + MyWorkNotices.UserContent,
     $$$"""
-    {"type":"object","properties":{"scope":{"type":"string","enum":["assigned","created"],"description":"assigned 是我負責的（預設），created 是我建立的"},"stateCategory":{"type":"string","enum":["backlog","not_started","in_progress","done"],"description":"只要這個狀態類別的；沒給是還沒結束的三類"},"dueFrom":{"type":"string","description":"到期日從這一天起（yyyy-MM-dd）"},"dueTo":{"type":"string","description":"到期日到這一天為止（yyyy-MM-dd）"},"overdue":{"type":"boolean","description":"true 是到期日在今天之前、還沒結束的"},"limit":{"type":"integer","description":"最多回幾筆，1 到 {{{MaxLimit}}}，預設 {{{DefaultLimit}}}"}},"additionalProperties":false}
+    {"type":"object","properties":{"scope":{"type":"string","enum":["assigned","created"],"description":"assigned 是我負責的（預設），created 是我建立的"},"stateCategory":{"type":"string","enum":["backlog","not_started","in_progress","done"],"description":"只要這個狀態類別的；沒給是還沒結束的三類"},"dueFrom":{"type":"string","description":"到期日從這一天起（yyyy-MM-dd）"},"dueTo":{"type":"string","description":"到期日到這一天為止（yyyy-MM-dd）"},"overdue":{"type":"boolean","description":"true 是到期日在今天之前、還沒結束的"},"currentCycle":{"type":"boolean","description":"true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）"},"limit":{"type":"integer","description":"最多回幾筆，1 到 {{{MaxLimit}}}，預設 {{{DefaultLimit}}}"}},"additionalProperties":false}
     """,
     context)
 {
@@ -68,6 +69,7 @@ internal sealed class MyWorkTool(AssistantToolContext context) : AssistantTool(
         DueFrom = input.DueFrom,
         DueTo = input.DueTo,
         Overdue = input.Overdue,
+        CurrentCycle = input.CurrentCycle,
     };
 
     private static string CategoryKey(StateCategory category) => category switch
@@ -87,7 +89,7 @@ internal static class MyWorkNotices
 }
 
 internal sealed record MyWorkInput(
-    bool Created, StateCategory? StateCategory, DateOnly? DueFrom, DateOnly? DueTo, bool Overdue, int Limit);
+    bool Created, StateCategory? StateCategory, DateOnly? DueFrom, DateOnly? DueTo, bool Overdue, int Limit, bool CurrentCycle = false);
 
 /// <summary>讀 my_work 的參數。模型給的值一律不信任：不認得的值、日期格式、控制字元都回錯誤，不默默改成預設。</summary>
 internal static class MyWorkArguments
@@ -132,7 +134,8 @@ internal static class MyWorkArguments
         }
 
         var limit = Math.Clamp(ToolArguments.Int(arguments, "limit") ?? MyWorkTool.DefaultLimit, 1, AiRules.MaxFindItemsLimit);
-        return (new MyWorkInput(scope == "created", parsedCategory, dueFrom, dueTo, overdue, limit), null);
+        var currentCycle = ToolArguments.Bool(arguments, "currentCycle") ?? false;
+        return (new MyWorkInput(scope == "created", parsedCategory, dueFrom, dueTo, overdue, limit, currentCycle), null);
     }
 
     private static bool TryDate(AIFunctionArguments arguments, string name, out DateOnly? value)

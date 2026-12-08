@@ -21,7 +21,7 @@ internal static class FindItemsTools
             "跨你看得到的所有專案查項目，每個專案照你的權限（看得到全部的看全部、只看自己的只看自己負責或建立的；看不到的就是沒有，不要猜）。" +
             "問別人的工作、某個條件的項目（誰下週有哪些工作、哪些過期沒人負責、某個專案還沒結束的）用它。assignee 是 anyone（不限，預設）、me、none（沒人負責）或人員編號" +
             "（用 list_people 或使用者 @ 的編號找）；沒給 stateCategory 是還沒結束的（backlog、not_started、in_progress）；overdue 為 true 是到期日在今天以前、還沒結束的，不能和 done、canceled 一起用。" +
-            "「今天」「下週」請先照附註的現在換成日期。結果依到期日排序，hasMore 為 true 表示還有符合的沒列出來，請縮小條件。",
+            "「今天」「下週」請先照附註的現在換成日期。currentCycle 為 true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）。結果依到期日排序，hasMore 為 true 表示還有符合的沒列出來，請縮小條件。",
             McpSchemas.Object(
                 required: [],
                 ("assignee", McpSchemas.Text("anyone（預設）、me、none，或人員編號。")),
@@ -33,6 +33,7 @@ internal static class FindItemsTools
                 ("dueFrom", McpSchemas.Text("到期日在這天或之後，YYYY-MM-DD。")),
                 ("dueTo", McpSchemas.Text("到期日在這天或之前，YYYY-MM-DD。")),
                 ("overdue", McpSchemas.Boolean("true 是到期日在今天（組織的時區）以前、還沒結束的。")),
+                ("currentCycle", McpSchemas.Boolean("true 是只看排進各專案目前週期的項目（今天依組織的時區；專案今天不在任何週期裡就沒有）。")),
                 ("text", McpSchemas.Text($"標題或編號包含這段文字，最長 {AiRules.MaxFindItemsTextLength} 字。")),
                 ("limit", McpSchemas.Integer($"最多回幾筆，1 到 {AiRules.MaxFindItemsLimit}，預設 {DefaultLimit}。"))),
             AccessTokenScope.ItemsRead, ReadOnly: true, FindItemsAsync),
@@ -54,6 +55,7 @@ internal static class FindItemsTools
             DueFrom = arguments.OptionalDate("dueFrom"),
             DueTo = arguments.OptionalDate("dueTo"),
             Overdue = arguments.OptionalBool("overdue") ?? false,
+            CurrentCycle = arguments.OptionalBool("currentCycle") ?? false,
             Text = arguments.OptionalPlain("text") is { Length: > 0 } text ? text : null,
         };
 

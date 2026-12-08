@@ -1,6 +1,7 @@
 import { useItemTypes, useMyWorkViews, useProjectDetails } from '../../api/queries';
 import { defaultMyWorkViewName, hasMyWorkViewConditions, myWorkQueryOf, myWorkViewMatches, myWorkViewParams, type MyWorkViewState } from '../../domain/myWorkViews';
 import { filterableStates } from '../../domain/workflow';
+import { usePlanning } from '../item-table/usePlanning';
 import { useSiteChoices } from '../item-table/useSiteChoices';
 import { MY_WORK_VIEW_API } from './useSavedViewMutations';
 import { useViewActionsFor } from './useViewActions';
@@ -24,6 +25,10 @@ export function MyWorkViewMenu({ current }: MyWorkViewMenuProps) {
   const details = useProjectDetails(projectKey === null ? [] : [projectKey]);
   const detail = projectKey === null ? undefined : details.get(projectKey);
   const projectStates = detail === undefined ? null : filterableStates(detail.blueprint, type);
+  // 週期、里程碑的名稱也要那個專案的清單；還沒讀到或讀不到時給 null（名稱用中性的說法，不說成已刪除）。
+  const planning = usePlanning(projectKey ?? '', projectKey !== null);
+  const cycles = projectKey === null || planning.isCyclesPending || planning.isCyclesFailed ? null : planning.cycles;
+  const milestones = projectKey === null || planning.isMilestonesPending || planning.isMilestonesFailed ? null : planning.milestones;
   const stored = { layout: current.layout, query: myWorkQueryOf(current) };
   const actions = useViewActionsFor({ api: MY_WORK_VIEW_API, current: stored, paramsOf: myWorkViewParams });
   return (
@@ -32,7 +37,7 @@ export function MyWorkViewMenu({ current }: MyWorkViewMenuProps) {
       currentLayout={current.layout}
       matches={(view) => myWorkViewMatches(view, current)}
       hasConditions={hasMyWorkViewConditions(current)}
-      suggestedName={defaultMyWorkViewName(current, { types, projectStates, sites })}
+      suggestedName={defaultMyWorkViewName(current, { types, projectStates, sites, cycles, milestones })}
       actions={actions}
     />
   );

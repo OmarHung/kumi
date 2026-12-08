@@ -29,8 +29,9 @@ internal static class SavedViewPayload
 
     private static readonly string[] MyWorkOnly = ["category", "project", "mine"];
 
+    // 週期與里程碑兩種檢視都收：「我的工作」的 cycle 可以是 current（各專案目前的週期），格式由工作引擎檢查。
     // 「我的工作」的檢視沒有負責人的條件（範圍存在 mine）：工作引擎套用時才會擋，建立時先擋下並告訴模型怎麼寫。
-    private static readonly string[] ProjectOnly = ["cycle", "milestone", "createdBy", "open", "stale", "assignee"];
+    private static readonly string[] ProjectOnly = ["createdBy", "open", "stale", "assignee"];
 
     // 網站編號是整數，不走字串；專案與「我的工作」的檢視都能用。
     private static readonly HashSet<string> Known =

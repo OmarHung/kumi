@@ -371,6 +371,24 @@ public sealed class McpReadToolTests
         }
     }
 
+    [TestCase(true, true)]
+    [TestCase(null, false)]
+    public async Task MyWork_CurrentCycle_BecomesOnlyCurrentCycleInTheQuery(bool? given, bool expected)
+    {
+        // Arrange
+        await using var mcp = await McpHarness.StartAsync();
+
+        // Act
+        var (isError, _) = await mcp.CallAsync("my_work", given is { } value ? (object)new { currentCycle = value } : new { });
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(isError, Is.False);
+            Assert.That(mcp.Modules.Items.ListAcrossCalls.Single().Query.OnlyCurrentCycle, Is.EqualTo(expected));
+        }
+    }
+
     [Test]
     public async Task MyWork_ScopeCreated_FiltersByCreatorInsteadOfAssignee()
     {

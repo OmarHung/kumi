@@ -24,10 +24,11 @@ import { UndoableArrival } from '../bulk-edit/UndoableArrival';
 import { ItemPanelHost } from '../item-page/ItemPanelHost';
 import { StateAnnouncementContext, type StateAnnouncement } from '../item-table/cells/stateAnnouncement';
 import { flattenItemPages } from '../item-table/itemCache';
+import { usePlanning } from '../item-table/usePlanning';
 import { useSiteChoices } from '../item-table/useSiteChoices';
 import { createColumnOrderStore, MY_WORK_ORDER_KEY } from './myWorkColumnOrder';
 import { MY_WORK_WIDTHS_KEY } from './myWorkColumns';
-import { pruneToProject } from './myWorkChoices';
+import { isCycleId, isMilestoneId, pruneToPlanning, pruneToProject } from './myWorkChoices';
 import { MyWorkResults } from './MyWorkResults';
 import { myWorkStatus } from './myWorkStatus';
 import { MyWorkToolbar } from './MyWorkToolbar';
@@ -89,14 +90,21 @@ function useMyWorkData(urlFilters: MyWorkFilters, setFilters: (next: MyWorkFilte
   // 側欄的數量永遠是「我負責、還沒結束的」，不跟著條件變：讀的是這一份（MyWorkCount 只讀已經載入的）。
   useMyWork();
   const scope = useMyWorkScope(urlFilters.project);
-  const filters = pruneToProject(urlFilters, scope.detail);
+  // 換專案之後，網址上的週期、里程碑不屬於它的拿掉（和類型、狀態同一個時機：讀到那個專案的內容之後）。
+  const planning = usePlanning(urlFilters.project ?? '', urlFilters.project !== null);
+  const filters = pruneToPlanning(pruneToProject(urlFilters, scope.detail), {
+    cycles: planning.isCyclesPending || planning.isCyclesFailed ? undefined : planning.cycles,
+    milestones: planning.isMilestonesPending || planning.isMilestonesFailed ? undefined : planning.milestones,
+  });
   useEffect(() => {
     if (filters !== urlFilters) setFilters(filters);
   }, [filters, urlFilters, setFilters]);
   const { conditions, todayDate, isLeaving } = useMyWorkConditions(filters);
   // 網址上的網站可能看不到（useMyWorkUrlState 等清單回來才拿掉）：先送會被後端 422 擋下，閃一下錯誤。四種版面都等。
   const sites = useSiteChoices();
-  const isReady = scope.isReady && !(urlFilters.site !== null && sites.isPending);
+  // 網址上的週期編號、里程碑也是那個專案的：清單讀到之前先不送。
+  const isPlanningPending = urlFilters.project !== null && planning.isPending && (isCycleId(urlFilters.cycle) || isMilestoneId(urlFilters.milestone));
+  const isReady = scope.isReady && !isPlanningPending && !(urlFilters.site !== null && sites.isPending);
   // 表格的清單只有表格要：看板、行事曆、時間軸各自讀，不必多打一份。
   const result = useMyWorkItems(conditions, isReady && isTable);
   const listed = useMemo(() => (conditions === null ? NO_ITEMS : flattenItemPages(result.data)), [conditions, result.data]);

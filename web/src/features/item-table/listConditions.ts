@@ -21,6 +21,8 @@ export interface ListConditions {
   readonly datesTo: string | undefined;
   readonly cycleId: string | undefined;
   readonly noCycle: boolean | undefined;
+  /** 各專案「目前的週期」（`cycle=current`，「我的工作」用）。別的專案的週期前端不知道。 */
+  readonly currentCycle: boolean | undefined;
   readonly milestoneId: string | undefined;
   readonly noMilestone: boolean | undefined;
   /** 網站的流水號。項目連到哪個網站不在項目身上，前端判斷不了。 */
@@ -103,6 +105,7 @@ export function conditionsOf(queryKey: QueryKey, queryIndex = 3): ListConditions
     datesTo: textOf(read(query, 'datesTo')),
     cycleId: textOf(read(query, 'cycleId')),
     noCycle: read(query, 'noCycle') === true ? true : undefined,
+    currentCycle: read(query, 'currentCycle') === true ? true : undefined,
     milestoneId: textOf(read(query, 'milestoneId')),
     noMilestone: read(query, 'noMilestone') === true ? true : undefined,
     site: positiveIntOf(read(query, 'site')),
@@ -137,6 +140,7 @@ export function touchesConditions(conditions: ListConditions, before: Item, afte
     [conditions.datesTo, (item) => item.dueDate],
     [conditions.cycleId, (item) => item.cycleId],
     [conditions.noCycle, (item) => item.cycleId],
+    [conditions.currentCycle, (item) => item.cycleId],
     [conditions.milestoneId, (item) => item.milestoneId],
     [conditions.noMilestone, (item) => item.milestoneId],
     [conditions.q, (item) => item.title],
@@ -180,6 +184,8 @@ export function dependsOnServer(conditions: ListConditions): boolean {
     conditions.datesTo !== undefined ||
     conditions.cycleId !== undefined ||
     conditions.noCycle !== undefined ||
+    // 「目前的週期」每個專案各自的，今天依組織時區由伺服器算：前端不猜。
+    conditions.currentCycle !== undefined ||
     conditions.milestoneId !== undefined ||
     conditions.noMilestone !== undefined ||
     // 連到哪個網站是網站的資料，不在項目上：前端不猜，交給重抓。

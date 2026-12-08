@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SavedView, SavedViewQuery } from '../api/types';
+import { cycleOf, milestoneOf } from '../test/planning';
 import { savedViewOf } from '../test/savedViews';
 import { DEFAULT_MY_WORK_FILTERS, type MyWorkFilters } from './myWorkView';
 import {
@@ -252,5 +253,69 @@ describe('網站存進「我的工作」的檢視', () => {
     expect(myWorkViewMatches(view, state({ site: 12 }))).toBe(true);
     expect(myWorkViewMatches(view, state({ site: 13 }))).toBe(false);
     expect(hasMyWorkViewConditions(state({ site: 12 }))).toBe(true);
+  });
+});
+
+describe('週期與里程碑存進「我的工作」的檢視', () => {
+  const CYCLE_ID = '0190a000-0000-7000-8000-0000000000c1';
+
+  it('目前的週期：存 cycle，套用的網址帶回，名稱寫「目前的週期」', () => {
+    // Arrange
+    const current = state({ cycle: 'current' });
+
+    // Act
+    const query = myWorkQueryOf(current);
+
+    // Assert
+    expect(query.cycle).toBe('current');
+    expect(myWorkViewParams({ layout: 'table', query }).get('cycle')).toBe('current');
+    expect(defaultMyWorkViewName(current, context)).toBe('目前的週期');
+  });
+
+  it('選了專案時存編號與里程碑，名稱不出現編號；沒有專案的編號套用時略過', () => {
+    // Arrange
+    const current = state({ project: 'CM', cycle: CYCLE_ID, milestone: 'none' });
+    const query = myWorkQueryOf(current);
+
+    // Assert
+    expect(query).toMatchObject({ cycle: CYCLE_ID, milestone: 'none' });
+    expect(myWorkViewParams({ layout: 'table', query }).get('cycle')).toBe(CYCLE_ID);
+    expect(defaultMyWorkViewName(current, context)).toBe('CM・某個週期・沒有里程碑');
+    expect(myWorkViewParams({ layout: 'table', query: { ...query, project: null } }).has('cycle')).toBe(false);
+  });
+
+  it('讀到那個專案的週期與里程碑時，名稱寫它們的名稱（和專案頁的檢視一樣）', () => {
+    // Arrange
+    const sprint = cycleOf('衝刺 3', '2026-12-02', '2026-12-15');
+    const release = milestoneOf('v1.0 上線', '2026-12-31');
+    const current = state({ project: 'CM', cycle: sprint.id, milestone: release.id });
+    const named = { ...context, cycles: [sprint], milestones: [release] };
+
+    // Act
+    const name = defaultMyWorkViewName(current, named);
+
+    // Assert
+    expect(name).toBe('CM・衝刺 3・v1.0 上線');
+  });
+
+  it('週期與里程碑的清單讀不到（null）時用中性的說法，不說成已刪除', () => {
+    // Arrange
+    const current = state({ project: 'CM', cycle: CYCLE_ID, milestone: 'gone' });
+
+    // Act
+    const name = defaultMyWorkViewName(current, { ...context, cycles: null, milestones: null });
+
+    // Assert
+    expect(name).toBe('CM・某個週期・某個里程碑');
+  });
+
+  it('週期不同就不是同一個檢視', () => {
+    // Arrange
+    const view = viewOf({ cycle: 'current' });
+
+    // Act / Assert
+    expect(myWorkViewMatches(view, state({ cycle: 'current' }))).toBe(true);
+    expect(myWorkViewMatches(view, state({ cycle: 'none' }))).toBe(false);
+    expect(hasMyWorkViewConditions(state({ cycle: 'none' }))).toBe(true);
   });
 });

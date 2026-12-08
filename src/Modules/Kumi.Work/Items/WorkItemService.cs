@@ -12,7 +12,7 @@ using static Kumi.Work.Common.TextRules;
 namespace Kumi.Work.Items;
 
 internal sealed partial class WorkItemService(
-    IDbContextFactory<WorkDbContext> contexts, BlueprintCache cache, TimeProvider time) : IWorkItemService
+    IDbContextFactory<WorkDbContext> contexts, BlueprintCache cache, IOrganizationClock clock, TimeProvider time) : IWorkItemService
 {
     public async Task<Result<WorkItem>> CreateAsync(Actor actor, string projectKey, NewWorkItem item, CancellationToken cancellationToken)
     {
@@ -265,7 +265,8 @@ internal sealed partial class WorkItemService(
         }
 
         // 多拿一筆，看得出還有沒有下一頁，不必另外算總數。
-        var rows = await plan.Value.Apply(db.Items.AsNoTracking(), access, actor.PersonId).Select(ItemReader.WithoutDescription).ToListAsync(cancellationToken);
+        var currentCycles = await ItemQueryPlan.CurrentCyclesAsync(db, clock, time, actor.OrganizationId, query, cancellationToken);
+        var rows = await plan.Value.Apply(db.Items.AsNoTracking(), access, actor.PersonId, currentCycles).Select(ItemReader.WithoutDescription).ToListAsync(cancellationToken);
         var page = rows.Take(query.Limit).ToArray();
         var next = rows.Count > query.Limit ? ItemCursor.Encode(plan.Value.Offset + query.Limit) : null;
         return new WorkItemPage(await ItemReader.ToWorkItemsAsync(db, actor.OrganizationId, page, cancellationToken), next);

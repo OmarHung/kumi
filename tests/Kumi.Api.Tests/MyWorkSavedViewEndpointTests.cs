@@ -74,6 +74,28 @@ public sealed class MyWorkSavedViewEndpointTests
     }
 
     [Test]
+    public async Task Create_CycleAndMilestone_ArePassedAndWrittenBack()
+    {
+        // Arrange
+        using var factory = new ApiFactory(FakeBlueprintValidator.Passing());
+        using var client = await SignedInClientAsync(factory, TestUsers.Owner);
+        var body = new { name = "規劃", layout = "table", query = new { cycle = "current", milestone = "none" } };
+
+        // Act
+        using var response = await client.PostAsync(Route, ApiRequests.Json(body));
+        var data = await ApiRequests.AssertSuccessEnvelopeAsync(response, HttpStatusCode.Created);
+
+        // Assert
+        var passed = factory.Modules.SavedViews.CreateMyWorkCalls.Single().Draft.Query;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That((passed.Cycle, passed.Milestone), Is.EqualTo(("current", "none")));
+            Assert.That(data?["query"]?["cycle"]?.GetValue<string>(), Is.EqualTo("current"));
+            Assert.That(data?["query"]?["milestone"]?.GetValue<string>(), Is.EqualTo("none"));
+        }
+    }
+
+    [Test]
     public async Task Create_QueryWithoutConditions_PassesNulls()
     {
         // Arrange

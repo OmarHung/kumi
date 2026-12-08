@@ -40,12 +40,13 @@ internal sealed partial class WorkItemService
             return new WorkItemPage([], null);
         }
 
+        var currentCycles = await ItemQueryPlan.CurrentCyclesAsync(db, clock, time, actor.OrganizationId, query, cancellationToken);
         var projectIds = projects.Select(p => p.Id).ToArray();
         var inProjects = ItemStore.Live(db).AsNoTracking().Where(i => i.OrganizationId == actor.OrganizationId && projectIds.Contains(i.ProjectId));
 
         // 上層的篩選要在完整的項目裡找（看不到的上層底下，看得到的下層照樣列出來）；看得到哪些放在最後。
         var filtered = ItemScope.Across(
-            CrossProjectQuery.Filter(inProjects, plan.Value, projects),
+            CrossProjectQuery.Filter(inProjects, plan.Value, projects, currentCycles),
             [.. projects.Where(p => !p.OwnOnly).Select(p => p.Id)],
             [.. projects.Where(p => p.OwnOnly).Select(p => p.Id)],
             actor.PersonId);

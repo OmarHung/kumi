@@ -247,6 +247,9 @@ function Faq() {
       <FaqItem question="怎麼只看和某個網站有關的項目？">
         專案的表格與<Link to="/my-work">我的工作</Link>的 <UiButton>更多條件</UiButton> 裡有「網站」，選了之後只剩連到那個網站的項目，<UiButton>更多條件</UiButton> 上的數字會算進它，選回「所有網站」就拿掉（組織還沒有網站時不會出現）。專案的表格另外可以從 <UiButton>顯示的欄位</UiButton> 打開「網站」欄，一眼看到每個項目連到哪些網站；這一欄預設不顯示。
       </FaqItem>
+      <FaqItem question="怎麼只看某個週期或里程碑的項目？">
+        <Link to="/my-work">我的工作</Link>的 <UiButton>更多條件</UiButton> 裡有「週期」與「里程碑」。「週期」可以選「目前的週期」，也就是每個專案各自目前進行中的那一個；選了專案之後，還可以選那個專案的某一個週期。「里程碑」要先選了專案才會出現。
+      </FaqItem>
       <FaqItem question="看板上拖不動卡片，或選不到某個狀態。">流程限制了這一步：可能要先經過別的狀態、先填某個欄位，或只有特定的角色能做。</FaqItem>
       <FaqItem question="沒收到 Email。">
         確認 <Link to="/account/notifications">設定 → 通知</Link>的 Email 開著；5 分鐘內在網頁上讀過的不寄，組織還沒設定寄信時也不寄。

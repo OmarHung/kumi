@@ -168,6 +168,18 @@ public sealed class FindItemsToolTests
         }
     }
 
+    [TestCase(true, true)]
+    [TestCase(false, false)]
+    [TestCase(null, false)]
+    public async Task FindItems_CurrentCycle_IsPassedToTheFinder(bool? given, bool expected)
+    {
+        // Act
+        await RunAsync(given is { } value ? (object)new { currentCycle = value } : new { });
+
+        // Assert
+        Assert.That(_h.ItemFinder.Calls.Single().Query.CurrentCycle, Is.EqualTo(expected));
+    }
+
     [Test]
     public async Task FindItems_AStateCategoryGivenAsOneString_IsAccepted()
     {
