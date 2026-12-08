@@ -181,6 +181,10 @@ describe('預覽之後回去修改', () => {
     serveDecision('SMK', 7, 'reject', () => ok(decided(7, 'rejected')));
     await user.click(await screen.findByRole('button', { name: '回去修改' }));
     await expectDraftBack(router, 'fields');
+    // 回來之後再改一點才離開。離開的攔截是 React Router 在畫面出來之後的 effect 才登記的（useBlocker 要兩輪），
+    // 草稿出現在畫面上時它可能還沒登記，CI 忙的時候點得比它快、直接換了頁；
+    // 使用者的輸入是新的更新，React 會先跑完前一次畫面的 effect，所以打一個字之後攔截一定已經生效。
+    await user.type(screen.getByLabelText('摘要'), '。');
 
     // Act
     await user.click(within(screen.getByRole('navigation', { name: '主要導覽' })).getByRole('link', { name: '我的工作' }));

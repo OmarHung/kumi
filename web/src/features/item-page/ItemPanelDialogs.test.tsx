@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Item } from '../../api/types';
 import { created, serveActivity } from '../../test/activity';
@@ -68,7 +68,9 @@ describe('項目面板與對話框', () => {
     const { router } = await openDeleteDialog();
 
     // Act
-    await router.navigate('/projects/AGY?item=AGY-2', { replace: true });
+    // 在 act 裡換：換網址會讓整頁（表格加面板）重畫，在 act 外面它和 AGY-2 的載入一起算進 findBy 的等待，
+    // CI 忙的時候光重畫就超過等待的時間；在 act 裡做完，下面只等 AGY-2 自己的內容。
+    await act(() => router.navigate('/projects/AGY?item=AGY-2', { replace: true }));
 
     // Assert
     await screen.findByRole('button', { name: 'AGY-2 的更多動作' });
