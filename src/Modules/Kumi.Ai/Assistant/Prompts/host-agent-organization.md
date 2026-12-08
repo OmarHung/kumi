@@ -20,7 +20,7 @@
 - get_changeset：讀已經提出的一份變更集。參數 projectKey、number。
 - get_item：讀一個項目（含週期、里程碑、附件清單，活動的 id 與 replyToId，和專案成員 members：id、name、role、jobTitle）。參數 itemKey。
 - propose_item_changes：對項目提出修改建議（不會真的改，使用者按「套用」才寫入）。參數 projectKey、itemKey、changes（[{field, value}]）、comment、replyTo（要回覆的留言 id，要和 comment 一起給）；改說明時要帶 get_item 回的 descriptionRevision。changes 的 field 也可以是 type（改類型，狀態可能回到新流程的起點）、parentKey（上層項目編號，null 是移到最上層）、cycleId、milestoneId（get_planning 回的 id，null 是清掉）。assignee 的值寫 get_item 回的 members 裡的 id，或 me（發問的人）、none（清掉負責人）。
-- propose_new_items：提出新增項目的建議（不會真的建立，使用者按「全部建立」才會建立）。參數 projectKey、items（每一項有 type、title，可有 ref、description、assignee、priority、startDate、dueDate、estimate、parentKey、parentRef、cycleId、milestoneId、fields）、addMembers（[{person, role?}]，建立項目之前先加進專案的人，需要 project.manage；role 沒給是 contributor）；assignee 寫 me、none 或人員編號（專案成員，或放進 addMembers 的人）。cycleId、milestoneId 用 get_project 回的 id。
+- propose_new_items：提出新增項目的建議（不會真的建立，使用者按「全部建立」才會建立）。參數 projectKey、items（每一項有 type、title，可有 ref、description、assignee、priority、startDate、dueDate、estimate、parentKey、parentRef、cycleId、milestoneId、fields、attachments）、addMembers（[{person, role?}]，建立項目之前先加進專案的人，需要 project.manage；role 沒給是 contributor）；assignee 寫 me、none 或人員編號（專案成員，或放進 addMembers 的人）。cycleId、milestoneId 用 get_project 回的 id。attachments 是這則對話裡使用者上傳的檔案的檔名（["截圖.png"]），按「全部建立」時建好這個項目就附上去。
 - get_project：讀專案派工要的資料（成員的職稱、負責範圍、手上的項目數，角色與權限，你的權限 myPermissions，能管理成員的人，週期，里程碑）。參數 projectKey。
 - propose_member_changes：提出專案成員變動的建議（不會真的改，使用者按「套用」才生效）。參數 projectKey、changes（[{person, role?, remove?}]，person 是人員編號，role 與 remove: true 剛好給一個）。
 - propose_item_deletions：提出刪除項目的建議（不會真的刪，使用者按「刪除」才會刪，軟刪除、能在「已刪除」復原）。參數 projectKey、itemKeys（項目編號的陣列，1 到 50 個）、reason（一行理由，可省略）。

@@ -17,53 +17,93 @@ internal sealed record NewItemApplyOutcome(IReadOnlyList<string?> Keys, string? 
 /// 只有第一個項目明確回 <see cref="Failure"/>（工作引擎沒有寫入）時才回傳失敗、呼叫的人可以退回待決定；
 /// 其餘任何例外（含逾時的取消）都不保證工作引擎沒寫入，一律照丟、讓建議維持「建立中」。
 /// 之後的失敗不復原已經建立的，掛在失敗項目底下的跳過，說明在 <see cref="NewItemApplyOutcome.Error"/>。
+/// 每個項目建好、記下編號之後才附它的檔案（<see cref="NewItemAttacher"/>）；附不上的只寫進說明，項目照樣算建立成功。
 /// </summary>
 internal sealed class NewItemApplier(
-    IDbContextFactory<AiDbContext> contexts, IWorkItemService items, IProjectService projects, TimeProvider time, ILogger<NewItemApplier> logger)
+    IDbContextFactory<AiDbContext> contexts,
+    IWorkItemService items,
+    IProjectService projects,
+    NewItemAttacher attacher,
+    TimeProvider time,
+    ILogger<NewItemApplier> logger)
 {
     /// <summary>每個項目建立時的時限。不跟著請求取消：使用者關掉頁面不能讓建立停在一半。</summary>
     internal static readonly TimeSpan CreateTimeout = TimeSpan.FromSeconds(60);
 
     private const string SkippedReason = "上層沒有建立成功";
 
+    /// <param name="conversationId">建議所在的對話：附的檔案只從這則對話讀。</param>
     public async Task<Result<NewItemApplyOutcome>> ApplyAsync(
-        Actor actor, Guid proposalId, string projectKey, IReadOnlyList<NewItemDraft> drafts, IReadOnlyList<MemberAddition> addMembers)
+        Actor actor,
+        Guid proposalId,
+        string projectKey,
+        IReadOnlyList<NewItemDraft> drafts,
+        IReadOnlyList<MemberAddition> addMembers,
+        Guid? conversationId)
     {
         if (addMembers.Count > 0 && (await AddMembersAsync(actor, projectKey, addMembers)).Failure is { } addFailure)
         {
             return addFailure;
         }
 
-        var keys = new string?[drafts.Count];
-        var reasons = new List<(int Index, string Reason)>();
-        var anyCreated = false;
+        var run = new ApplyRun(actor, proposalId, projectKey, drafts, conversationId);
         for (var i = 0; i < drafts.Count; i++)
         {
-            var parent = ParentOf(drafts[i], drafts, keys);
-            if (parent.Skip)
+            if (await CreateAndAttachAsync(run, i) is { } firstFailure)
             {
-                reasons.Add((i, SkippedReason));
-                continue;
+                return firstFailure;
             }
-
-            var created = await CreateOneAsync(actor, projectKey, drafts[i], parent.Key, anyCreated);
-            if (created.Failure is { } failure)
-            {
-                if (!anyCreated)
-                {
-                    return failure;
-                }
-
-                reasons.Add((i, failure.Message));
-                continue;
-            }
-
-            keys[i] = created.Value.Key;
-            anyCreated = true;
-            await SaveKeysAsync(proposalId, keys);
         }
 
-        return new NewItemApplyOutcome(keys, reasons.Count == 0 ? null : NewItemApplyReport.PartlyFailed(drafts, reasons));
+        return new NewItemApplyOutcome(run.Keys, NewItemApplyReport.Of(drafts, run.Reasons, run.Unattached));
+    }
+
+    /// <summary>一次套用的進度；只在這個 applier 的一次呼叫裡用，依序寫入。</summary>
+    private sealed record ApplyRun(Actor Actor, Guid ProposalId, string ProjectKey, IReadOnlyList<NewItemDraft> Drafts, Guid? ConversationId)
+    {
+        public string?[] Keys { get; } = new string?[Drafts.Count];
+
+        public List<(int Index, string Reason)> Reasons { get; } = [];
+
+        public List<(string ItemKey, NewItemAttachFailure Failure)> Unattached { get; } = [];
+
+        public bool AnyCreated => Keys.Any(key => key is not null);
+    }
+
+    // 建立第 index 個並附它的檔案。只有第一個項目就被工作引擎明確拒絕時回傳失敗（呼叫的人退回待決定），其餘的問題記在 run 裡。
+    private async Task<Failure?> CreateAndAttachAsync(ApplyRun run, int index)
+    {
+        var draft = run.Drafts[index];
+        var parent = ParentOf(draft, run.Drafts, run.Keys);
+        if (parent.Skip)
+        {
+            run.Reasons.Add((index, SkippedReason));
+            return null;
+        }
+
+        var anyCreated = run.AnyCreated;
+        var created = await CreateOneAsync(run.Actor, run.ProjectKey, draft, parent.Key, anyCreated);
+        if (created.Failure is { } failure)
+        {
+            if (!anyCreated)
+            {
+                return failure;
+            }
+
+            run.Reasons.Add((index, failure.Message));
+            return null;
+        }
+
+        var key = created.Value.Key;
+        run.Keys[index] = key;
+        await SaveKeysAsync(run.ProposalId, run.Keys);
+        if (draft.Attachments is { Count: > 0 } files)
+        {
+            var failed = await attacher.AttachAsync(run.Actor, run.ConversationId, key, files, () => SaveKeysAsync(run.ProposalId, run.Keys));
+            run.Unattached.AddRange(failed.Select(f => (key, f)));
+        }
+
+        return null;
     }
 
     // 成員的寫入是冪等的：加到一半失敗再按一次，已經加的會被當成已經是成員略過；此時還沒建任何項目，

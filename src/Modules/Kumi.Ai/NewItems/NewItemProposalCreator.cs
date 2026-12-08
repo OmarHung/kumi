@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Kumi.Abstractions;
 using Kumi.Ai.Access;
+using Kumi.Ai.Attachments;
 using Kumi.Ai.Items;
 using Kumi.Ai.Persistence;
 using Kumi.Identity;
@@ -16,6 +17,7 @@ internal sealed class NewItemProposalCreator(
     IProjectStaffingQueries staffing,
     IPlanningService planning,
     IPeopleDirectory people,
+    ConversationAttachmentReader conversationFiles,
     TimeProvider time) : INewItemProposalCreator
 {
     private static readonly ProjectRoleInfo[] NoRoles = [];
@@ -65,11 +67,20 @@ internal sealed class NewItemProposalCreator(
             ? await UnknownAssigneeTextAsync(actor, project.Value, active, roles.Value, canManage, cancellationToken)
             : null;
         var planningIds = await FindPlanningAsync(actor, project.Value.Project.Key, drafts, cancellationToken);
+        var files = NewItemAttachmentChecker.Resolve(drafts, await UploadedAsync(actor, draft, cancellationToken), addIssues);
         var checkedItems = NewItemChecker.Check(drafts, project.Value, parents, assignable, membersText, planningIds, addIssues);
         if (checkedItems.Failure is { } invalid)
         {
             return invalid;
         }
+
+        // 附件照位置對回項目：檢查過的項目要和 drafts 一一對應（空的項目在 Check 裡就是錯誤），不然寧可失敗也不要附錯項目。
+        if (checkedItems.Value.Count != files.Count)
+        {
+            throw new InvalidOperationException("新增項目的檢查結果和草稿對不上，附件無法對回項目。");
+        }
+
+        IReadOnlyList<NewItemDraft> items = [.. checkedItems.Value.Select((item, i) => item with { Attachments = files[i] })];
 
         var row = new NewItemProposalRow
         {
@@ -78,8 +89,8 @@ internal sealed class NewItemProposalCreator(
             PersonId = actor.PersonId,
             ConversationId = draft.ConversationId,
             ProjectKey = project.Value.Project.Key,
-            Items = NewItemMapper.WriteItems(checkedItems.Value),
-            CreatedKeys = NewItemMapper.WriteKeys([.. checkedItems.Value.Select(_ => (string?)null)]),
+            Items = NewItemMapper.WriteItems(items),
+            CreatedKeys = NewItemMapper.WriteKeys([.. items.Select(_ => (string?)null)]),
             AddMembers = NewItemMapper.WriteAddMembers(checkedAdditions),
             Status = NewItemProposalRow.PendingStatus,
             CreatedAt = time.GetUtcNow(),
@@ -88,6 +99,18 @@ internal sealed class NewItemProposalCreator(
         db.NewItemProposals.Add(row);
         await db.SaveChangesAsync(cancellationToken);
         return NewItemMapper.ToProposal(row, time.GetUtcNow());
+    }
+
+    // 只有要附檔時才查對話的附件；沒有對話（MCP 的一般權杖）是 null，檢查時說明只能附對話裡的檔案。
+    private async Task<IReadOnlyList<AssistantAttachment>?> UploadedAsync(
+        Actor actor, NewItemProposalDraft draft, CancellationToken cancellationToken)
+    {
+        if (!(draft.Items ?? []).Any(d => d?.Attachments is { Count: > 0 }))
+        {
+            return [];
+        }
+
+        return draft.ConversationId is null ? null : await conversationFiles.ListAsync(actor, draft.ConversationId, cancellationToken);
     }
 
     // 負責人不是（有效的）成員、也沒有 addMembers 可以帶他時，訊息要說明誰能加人：沒有 project.manage 才需要查名單。

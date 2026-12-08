@@ -18,8 +18,8 @@ public sealed class NewItemProposalEndpointTests
     private const string PendingJson = """
         {"id":"55555555-5555-5555-5555-555555555555","projectKey":"WEB",
          "items":[
-           {"ref":"epic","type":"epic","title":"搬遷","description":null,"assigneeId":null,"priority":"high","startDate":null,"dueDate":null,"estimate":3.5,"parentKey":null,"parentRef":null,"cycleId":null,"milestoneId":null,"fields":{}},
-           {"ref":null,"type":"task","title":"盤點資源","description":null,"assigneeId":"66666666-6666-6666-6666-666666666666","priority":null,"startDate":null,"dueDate":null,"estimate":null,"parentKey":null,"parentRef":"epic","cycleId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","milestoneId":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","fields":{"area":"infra"}}],
+           {"ref":"epic","type":"epic","title":"搬遷","description":null,"assigneeId":null,"priority":"high","startDate":null,"dueDate":null,"estimate":3.5,"parentKey":null,"parentRef":null,"cycleId":null,"milestoneId":null,"fields":{},"attachments":[{"attachmentId":"77777777-7777-7777-7777-777777777777","fileName":"截圖.png","sizeBytes":2048}]},
+           {"ref":null,"type":"task","title":"盤點資源","description":null,"assigneeId":"66666666-6666-6666-6666-666666666666","priority":null,"startDate":null,"dueDate":null,"estimate":null,"parentKey":null,"parentRef":"epic","cycleId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","milestoneId":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","fields":{"area":"infra"},"attachments":[]}],
          "createdKeys":[null,null],"status":"pending","createdAt":"2026-11-26T03:00:00Z","decidedAt":null,"error":null,
          "addMembers":[{"personId":"66666666-6666-6666-6666-666666666666","role":"contributor","displayName":"新人","roleName":"執行者"}]}
         """;

@@ -157,6 +157,12 @@ public static class AiRules
     /// <summary>一份新增項目的建議最多幾個項目（把一份需求拆成幾個任務夠用；再多請分幾次）。</summary>
     public const int MaxNewItemsPerProposal = 20;
 
+    /// <summary>
+    /// 一份新增項目的建議合計最多附幾個檔案（同一個檔案附到兩個項目算兩個）。每個都要在使用者按下去的那一次複製一份，
+    /// 上限讓「全部建立」不會拖到「建立中」的過期時限。
+    /// </summary>
+    public const int MaxAttachmentsPerNewItemProposal = 20;
+
     /// <summary>一份成員建議最多幾筆（新增項目建議的 addMembers 也是這個上限）。</summary>
     public const int MaxMemberChangesPerProposal = 10;
 

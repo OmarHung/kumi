@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Kumi.Ai.Tests.Assistant.Fakes;
+using Kumi.Ai.Tests.Attachments;
 
 namespace Kumi.Ai.Tests.NewItems;
 
@@ -133,6 +134,8 @@ public sealed class NewItemToolTests : NewItemProposalTestBase
     [TestCase("""{"items":[{"type":"bug","title":"x","fields":[1]}]}""", "fields 要是")]
     [TestCase("""{"items":[{"type":"bug","title":"x","priority":3}]}""", "priority 要是字串")]
     [TestCase("""{"other":1}""", "items 要是")]
+    [TestCase("""{"items":[{"type":"bug","title":"x","attachments":"截圖.png"}]}""", "attachments 要是")]
+    [TestCase("""{"items":[{"type":"bug","title":"x","attachments":[1]}]}""", "attachments 要是")]
     public async Task Tool_MalformedArguments_AreExplainedToTheModel(string json, string expected)
     {
         // Act
@@ -196,6 +199,40 @@ public sealed class NewItemToolTests : NewItemProposalTestBase
 
         // Assert
         Assert.That(result.GetProperty("ok").GetBoolean(), Is.True);
+    }
+
+    [Test]
+    public async Task Tool_FilesUploadedWithTheMessage_AreAttachedOnTheProposalAndListedInTheResult()
+    {
+        // Arrange：使用者在同一則訊息上傳截圖、請助理開任務。
+        var conversation = await H.NewConversationAsync();
+        var uploaded = await H.UploadAsync("截圖.png", AttachmentKit.Image(64));
+        H.Script
+            .Enqueue(Turn.Create().Call("call-1", "propose_new_items", new
+            {
+                items = new[] { new { type = "bug", title = "頁面跳動", attachments = new[] { "截圖.png" } } },
+            }))
+            .Reply("請按全部建立");
+
+        // Act
+        var reply = await H.SendWithAsync(conversation.Id, "幫我開任務", uploaded);
+
+        // Assert
+        var tool = reply.Final.Parts.OfType<AssistantToolPart>().Single();
+        var proposal = await Proposals.GetAsync(Me, tool.NewItemProposalId!.Value, CancellationToken.None);
+        var result = ToolResultOfLastCall();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(proposal.Value.Items[0].Attachments.Select(a => a.AttachmentId), Is.EqualTo(new Guid?[] { uploaded.Id }));
+            Assert.That(result.GetProperty("items")[0].GetProperty("attachments")[0].GetString(), Is.EqualTo("截圖.png"));
+        }
+    }
+
+    private JsonElement ToolResultOfLastCall()
+    {
+        var result = H.Script.Calls.Last().Messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Last();
+        using var document = JsonDocument.Parse((string)result.Result!);
+        return document.RootElement.Clone();
     }
 
     private async Task<JsonElement> RunToolAsync(object arguments)

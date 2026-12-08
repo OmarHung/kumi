@@ -16,6 +16,8 @@ internal sealed class FakeNewItemProposals : INewItemProposalService, INewItemPr
 
     public static readonly Guid MilestoneId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
 
+    public static readonly Guid AttachmentId = Guid.Parse("77777777-7777-7777-7777-777777777777");
+
     private readonly ConcurrentQueue<(string Action, Actor Actor, Guid Id)> _calls = new();
     private readonly ConcurrentQueue<(Actor Actor, NewItemProposalDraft Draft)> _creates = new();
 
@@ -35,7 +37,13 @@ internal sealed class FakeNewItemProposals : INewItemProposalService, INewItemPr
         ProposalId,
         "WEB",
         [
-            new NewItemDraft("epic", "搬遷") { Ref = "epic", Priority = "high", Estimate = 3.5m },
+            new NewItemDraft("epic", "搬遷")
+            {
+                Ref = "epic",
+                Priority = "high",
+                Estimate = 3.5m,
+                Attachments = [new NewItemAttachment("截圖.png") { AttachmentId = AttachmentId, FileName = "截圖.png", SizeBytes = 2048 }],
+            },
             new NewItemDraft("task", "盤點資源")
             {
                 ParentRef = "epic",

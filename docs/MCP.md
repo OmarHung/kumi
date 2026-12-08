@@ -70,7 +70,7 @@ claude mcp add --transport http kumi https://pm.example.com/mcp --header "Author
 
 ### `propose_project`（只給不選專案的組織對話）
 
-`propose_new_items`（參數 `projectKey`、`items`）只建立「新增項目的建議」，不建立項目：一份 1 到 20 個項目，每項有 `type`（藍圖裡的類型 key）、`title`，可選 `ref`、`description`、`assignee`（me、none、人員編號或 Email）、`priority`、`startDate`、`dueDate`、`estimate`、`parentKey`（掛在既有項目底下）、`parentRef`（掛在同一份建議裡排在前面的項目底下，兩個只能給一個）、`cycleId`、`milestoneId`、`fields`；狀態一律從流程的第一個開始。卡片出現在網頁的對話裡，使用者按「全部建立」才會以他自己的身分依序建立。範圍是 `agent:run`（一般的 MCP 用戶端新增項目用 `create_item`，列不出也叫不到它）；只在專案的對話裡叫得到。每件工作的工具呼叫與提出名額照舊計（提出成功算一份、失敗退還）；主機代理同樣的參數在一件工作裡只建立一次。結果帶 `proposalId`、`projectKey`、`items`、`note`（請使用者按「全部建立」，不要說已經建好了）與 `notice`。
+`propose_new_items`（參數 `projectKey`、`items`）只建立「新增項目的建議」，不建立項目：一份 1 到 20 個項目，每項有 `type`（藍圖裡的類型 key）、`title`，可選 `ref`、`description`、`assignee`（me、none、人員編號或 Email）、`priority`、`startDate`、`dueDate`、`estimate`、`parentKey`（掛在既有項目底下）、`parentRef`（掛在同一份建議裡排在前面的項目底下，兩個只能給一個）、`cycleId`、`milestoneId`、`fields`、`attachments`（這則對話裡使用者上傳的檔案的檔名或編號，按「全部建立」時建好那個項目就附上去；附不上的不影響項目，寫在建議的錯誤說明裡）；狀態一律從流程的第一個開始。卡片出現在網頁的對話裡，使用者按「全部建立」才會以他自己的身分依序建立。範圍是 `agent:run`（一般的 MCP 用戶端新增項目用 `create_item`，列不出也叫不到它）；只在專案的對話裡叫得到。每件工作的工具呼叫與提出名額照舊計（提出成功算一份、失敗退還）；主機代理同樣的參數在一件工作裡只建立一次。結果帶 `proposalId`、`projectKey`、`items`、`note`（請使用者按「全部建立」，不要說已經建好了）與 `notice`。
 
 `propose_project`（參數 `key`、`name`、`template`、`includeExamples`（預設 false）、`description`（Markdown，可省略））只建立「新專案建議」，不建立專案：卡片出現在網頁的對話裡，使用者按「建立專案」才會以他自己的身分與權限建立（只有組織管理員建得成；不是管理員的人提出時，工具回「只有組織管理員可以開新專案」）。它的範圍是 `agent:run`（和 `propose_item_changes` 一樣只給引擎用，一般的權杖列不出也叫不到），而且只能在只限組織的對話裡叫；對話編號由伺服器從工作找到，模型不能指定。每件工作的工具呼叫與提出名額照舊計（提出成功算一份、和其他提出類合計，失敗退還）；主機代理同樣的參數在一件工作裡只建立一次。結果帶 `proposalId`、`note`（請使用者按「建立專案」，不要說已經建好了）與 `notice`。
 

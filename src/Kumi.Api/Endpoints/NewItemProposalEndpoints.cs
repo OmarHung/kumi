@@ -53,7 +53,7 @@ internal static class NewItemProposalEndpoints
         result.Failure is { } failure ? EndpointResults.Fail(failure) : EndpointResults.Ok(NewItemProposalData.From(result.Value));
 }
 
-/// <summary>建議的形狀。<c>status</c> 是 pending、applying、applied、dismissed；沒有的值寫出 null，<c>fields</c> 沒有是 <c>{}</c>，<c>addMembers</c> 沒有是 <c>[]</c>。</summary>
+/// <summary>建議的形狀。<c>status</c> 是 pending、applying、applied、dismissed；沒有的值寫出 null，<c>fields</c> 沒有是 <c>{}</c>，<c>addMembers</c> 與每個項目的 <c>attachments</c> 沒有是 <c>[]</c>。</summary>
 internal sealed record NewItemProposalData(
     Guid Id,
     string ProjectKey,
@@ -97,9 +97,18 @@ internal sealed record NewItemDraftData(
     string? ParentRef,
     Guid? CycleId,
     Guid? MilestoneId,
-    IReadOnlyDictionary<string, JsonElement> Fields)
+    IReadOnlyDictionary<string, JsonElement> Fields,
+    IReadOnlyList<NewItemAttachmentData> Attachments)
 {
     public static NewItemDraftData From(NewItemDraft item) => new(
         item.Ref, item.Type, item.Title, item.Description, item.AssigneeId, item.Priority, item.StartDate, item.DueDate,
-        item.Estimate, item.ParentKey, item.ParentRef, item.CycleId, item.MilestoneId, item.Fields);
+        item.Estimate, item.ParentKey, item.ParentRef, item.CycleId, item.MilestoneId, item.Fields,
+        [.. item.Attachments.Select(NewItemAttachmentData.From)]);
+}
+
+/// <summary>建好項目後要附上的檔案（這則對話裡使用者上傳的）；名稱與大小是建立建議時的。</summary>
+internal sealed record NewItemAttachmentData(Guid? AttachmentId, string? FileName, long? SizeBytes)
+{
+    public static NewItemAttachmentData From(NewItemAttachment attachment) =>
+        new(attachment.AttachmentId, attachment.FileName, attachment.SizeBytes);
 }

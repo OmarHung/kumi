@@ -15,6 +15,7 @@ internal static class NewItemArguments
     private static readonly HashSet<string> KnownProperties = new(StringComparer.Ordinal)
     {
         "ref", "type", "title", "description", "assignee", "priority", "startDate", "dueDate", "estimate", "parentKey", "parentRef", "cycleId", "milestoneId", "fields",
+        "attachments",
     };
 
     private static readonly HashSet<string> AddMemberProperties = new(StringComparer.Ordinal) { "person", "role" };
@@ -120,6 +121,7 @@ internal static class NewItemArguments
                 CycleId = ReadId(item, "cycleId"),
                 MilestoneId = ReadId(item, "milestoneId"),
                 Fields = item.OptionalObject("fields"),
+                Attachments = ReadAttachments(values),
             };
         }
         catch (McpArgumentException exception)
@@ -156,6 +158,22 @@ internal static class NewItemArguments
         item.OptionalPlain(name) is { } text
             ? Guid.TryParse(text, out var id) ? id : throw new McpArgumentException($"參數 {name} 要是 get_project 回的 id。")
             : null;
+
+    // 檔名或附件編號的陣列；是不是這則對話裡的檔案交給建立端判斷（它列得出上傳了哪些）。
+    private static List<NewItemAttachment> ReadAttachments(Dictionary<string, JsonElement> values)
+    {
+        if (!values.TryGetValue("attachments", out var value) || value.ValueKind == JsonValueKind.Null)
+        {
+            return [];
+        }
+
+        if (value.ValueKind != JsonValueKind.Array || value.EnumerateArray().Any(entry => entry.ValueKind != JsonValueKind.String))
+        {
+            throw new McpArgumentException("參數 attachments 要是檔名的陣列（字串），例如 [\"截圖.png\"]。");
+        }
+
+        return [.. value.EnumerateArray().Select(entry => new NewItemAttachment(entry.GetString() ?? string.Empty))];
+    }
 
     private static decimal? ReadEstimate(Dictionary<string, JsonElement> values)
     {

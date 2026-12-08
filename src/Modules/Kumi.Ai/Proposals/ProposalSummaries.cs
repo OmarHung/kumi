@@ -31,14 +31,13 @@ internal static class ProposalSummaries
     public static ProposalStatusEntry Of(NewItemProposal proposal)
     {
         var created = proposal.CreatedKeys.OfType<string>().ToList();
-        var what = $"新增 {proposal.Items.Count} 個項目";
+        var files = proposal.Items.Sum(item => item.Attachments.Count);
+        var what = $"新增 {proposal.Items.Count} 個項目" + (files > 0 ? $"（附 {files} 個檔案）" : string.Empty);
         if (created.Count > 0)
         {
             what += $"，已建立 {KeyLists.Describe(created)}";
-            if (created.Count < proposal.Items.Count)
-            {
-                what += $"（只建立了 {created.Count} 個）";
-            }
+            // 項目都建了還有錯誤，是檔案沒附上或建立的過程中斷：模型看不到網頁，不說的話會告訴使用者都好了。
+            what = created.Count < proposal.Items.Count ? $"{what}（只建立了 {created.Count} 個）" : Partial(what, proposal.Error);
         }
 
         return Entry(

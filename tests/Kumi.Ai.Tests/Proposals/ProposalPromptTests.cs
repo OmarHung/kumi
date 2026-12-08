@@ -217,6 +217,24 @@ public sealed class ProposalPromptTests
         Assert.That(entry.Summary, Does.Contain("自訂欄位").And.Contain("dueDate").And.Not.Contain("secret_name"));
     }
 
+    [Test]
+    public void NewItemSummary_SaysHowManyFilesAndThatSomethingFailed_WithoutFileNames()
+    {
+        // Arrange：模型看不到使用者按了什麼，附不上的檔案要讓它知道，不然會說「都附好了」。檔名是使用者的內容，不放。
+        var file = new NewItemAttachment("客戶截圖.png") { AttachmentId = Guid.NewGuid(), FileName = "客戶截圖.png", SizeBytes = 10 };
+        var proposal = new NewItemProposal(
+            Guid.NewGuid(), "WEB", [new NewItemDraft("bug", "頁面跳動") { Attachments = [file] }], ["WEB-38"], NewItemProposalStatus.Applied, DateTimeOffset.UnixEpoch)
+        {
+            Error = "有幾個檔案沒有附上：WEB-38 的「客戶截圖.png」（附件已經太多了）。",
+        };
+
+        // Act
+        var entry = ProposalSummaries.Of(proposal);
+
+        // Assert
+        Assert.That(entry.Summary, Is.EqualTo("新增 1 個項目（附 1 個檔案），已建立 WEB-38（有一部分沒有套用成功）"));
+    }
+
     [TestCase(true, "kumi update")]
     [TestCase(false, "請組織擁有者更新主機的 kumi")]
     public void EnginePrompt_ForAKumiTooOldForRevision_DropsTheThreeToolsAndSaysToUpdate(bool local, string advice)

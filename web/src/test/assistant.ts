@@ -346,6 +346,7 @@ export function makeNewItemDraft(overrides: Partial<NewItemDraft> = {}): NewItem
     cycleId: null,
     milestoneId: null,
     fields: {},
+    attachments: [],
     ...overrides,
   };
 }

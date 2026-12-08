@@ -126,6 +126,28 @@ public sealed record NewItemDraft(string Type, string Title)
     /// 選項、必填這些細節套用時由工作引擎判斷。
     /// </summary>
     public IReadOnlyDictionary<string, JsonElement> Fields { get; init; } = new Dictionary<string, JsonElement>();
+
+    /// <summary>
+    /// 建立好這個項目之後附上的檔案：這則對話（<see cref="NewItemProposalDraft.ConversationId"/>）裡使用者自己上傳的，沒有對話時不能給。
+    /// 同一個項目裡不能重複；一份建議合計最多 <see cref="AiRules.MaxAttachmentsPerNewItemProposal"/> 個。
+    /// 檢查不過時細項的路徑是 <c>items[0].attachments[1]</c>，找不到時訊息列出這則對話裡上傳的檔案。
+    /// 套用時這個項目建立好才附；附不上的不影響項目（已經建立了），寫在 <see cref="NewItemProposal.Error"/>。
+    /// </summary>
+    public IReadOnlyList<NewItemAttachment> Attachments { get; init; } = [];
+}
+
+/// <summary>新增項目的建議裡，建立好項目之後要附上的一個檔案。</summary>
+/// <param name="Reference">工具給的檔名或附件編號：模型在訊息裡只看得到檔名，所以兩種都收（同名不只一個時要用編號）。</param>
+public sealed record NewItemAttachment(string Reference)
+{
+    /// <summary>對話附件的編號；檢查之後填，草稿裡不用填。</summary>
+    public Guid? AttachmentId { get; init; }
+
+    /// <summary>檔名（給卡片顯示）；檢查之後填。</summary>
+    public string? FileName { get; init; }
+
+    /// <summary>大小（位元組）；檢查之後填。</summary>
+    public long? SizeBytes { get; init; }
 }
 
 public enum NewItemProposalStatus

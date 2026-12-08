@@ -17,6 +17,14 @@ internal sealed class RecordingItemAttachments : IAttachmentService
 
     public Failure? RejectNext { get; set; }
 
+    /// <summary>下一次附加丟這個例外（還沒讀內容）。</summary>
+    public Exception? ThrowNext { get; set; }
+
+    /// <summary>每次附加之前呼叫，參數是第幾次（從 0 起）。</summary>
+    public Action<int>? OnAdd { get; set; }
+
+    private int _addCalls;
+
     public Attachment Seed(string itemKey, string fileName)
     {
         var attachment = new Attachment(Guid.CreateVersion7(), itemKey, fileName, "application/pdf", 10, "abc", Guid.NewGuid(), DateTimeOffset.UnixEpoch);
@@ -34,6 +42,13 @@ internal sealed class RecordingItemAttachments : IAttachmentService
 
     public async Task<Result<Attachment>> AddAsync(Actor actor, string itemKey, NewAttachment upload, CancellationToken cancellationToken)
     {
+        OnAdd?.Invoke(_addCalls++);
+        if (ThrowNext is { } exception)
+        {
+            ThrowNext = null;
+            throw exception;
+        }
+
         if (Take() is { } failure)
         {
             return failure;

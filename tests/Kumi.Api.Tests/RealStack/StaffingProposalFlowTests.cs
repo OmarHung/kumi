@@ -11,12 +11,16 @@ namespace Kumi.Api.Tests.RealStack;
 
 /// <summary>
 /// 派工的成員建議從 MCP 一路到資料庫：本機代理（測試扮演，不跑真的引擎）經 MCP 提出成員建議與帶 addMembers 的新增項目建議，
-/// 使用者在網頁套用後，人真的成為專案成員、項目真的指派給他。用真的 AI 模組、工作引擎與身分模組。
+/// 使用者在網頁套用後，人真的成為專案成員、項目真的指派給他；訊息裡上傳的截圖真的附到建立的項目上。
+/// 用真的 AI 模組、工作引擎、身分模組與儲存空間。
 /// </summary>
 [TestFixture]
 public sealed class StaffingProposalFlowTests : RealStackTestBase
 {
     private const string Project = "STFP";
+
+    // 1x1 的 PNG 檔頭：夠過內容判斷（寬高讀得出來、沒超過上限）。
+    private static readonly byte[] PngBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1F, 0x15, 0xC4, 0x89];
 
     private SignedInClient _owner = null!;
     private string _agentSecret = string.Empty;
@@ -113,6 +117,42 @@ public sealed class StaffingProposalFlowTests : RealStackTestBase
         }
     }
 
+    [Test]
+    public async Task NewItemProposalWithTheMessagesScreenshot_Applied_AttachesTheFileToTheCreatedItem()
+    {
+        // Arrange：使用者在訊息上傳截圖、請助理開任務。
+        using var upload = await _owner.Client.PostAsync(
+            $"/v1/projects/{Project}/assistant/attachments", AttachmentEndpointTests.Multipart("客戶截圖.png", PngBytes, "image/png"));
+        var uploaded = await ApiRequests.AssertSuccessEnvelopeAsync(upload, HttpStatusCode.Created);
+        await using var job = await StartJobAsync("這是客戶提出的問題，幫我開任務", [uploaded!["id"]!.GetValue<Guid>()]);
+        await using var mcp = await ConnectMcpAsync(job.JobId);
+
+        // Act
+        var proposed = await CallAsync(mcp, "propose_new_items", new
+        {
+            projectKey = Project,
+            items = new[] { new { type = "task", title = "排查頁面跳動", attachments = new[] { "客戶截圖.png" } } },
+        });
+        var proposalId = JsonNode.Parse(proposed.Text)!["proposalId"]!.GetValue<Guid>();
+        using var apply = await _owner.Client.PostAsync($"/v1/ai/new-item-proposals/{proposalId}/apply", null);
+        var applied = await ApiRequests.AssertSuccessEnvelopeAsync(apply, HttpStatusCode.OK);
+        var key = applied!["createdKeys"]![0]!.GetValue<string>();
+        var files = await RealStackSteps.GetAsync(_owner.Client, $"/v1/items/{key}/attachments");
+        var file = files.AsArray().Single()!;
+        using var download = await _owner.Client.GetAsync($"/v1/attachments/{file["id"]!.GetValue<Guid>()}/content");
+        var bytes = await download.Content.ReadAsByteArrayAsync();
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(proposed.IsError, Is.False, proposed.Text);
+            Assert.That(applied["error"], Is.Null);
+            Assert.That(applied["items"]![0]!["attachments"]![0]!["fileName"]!.GetValue<string>(), Is.EqualTo("客戶截圖.png"));
+            Assert.That(file["fileName"]!.GetValue<string>(), Is.EqualTo("客戶截圖.png"));
+            Assert.That(bytes, Is.EqualTo(PngBytes));
+        }
+    }
+
     private async Task<Dictionary<Guid, string>> MemberRolesAsync()
     {
         var project = await RealStackSteps.GetAsync(_owner.Client, $"/v1/projects/{Project}");
@@ -138,14 +178,15 @@ public sealed class StaffingProposalFlowTests : RealStackTestBase
         return await ApiRequests.AssertSuccessEnvelopeAsync(response, HttpStatusCode.OK);
     }
 
-    private async Task<RunningJob> StartJobAsync()
+    private async Task<RunningJob> StartJobAsync(string text = "請把他加進專案", Guid[]? attachmentIds = null)
     {
         using var created = await _owner.Client.PostAsync($"/v1/projects/{Project}/assistant/conversations", null);
         var conversation = await ApiRequests.AssertSuccessEnvelopeAsync(created, HttpStatusCode.Created);
         var route = $"/v1/projects/{Project}/assistant/conversations/{conversation!["id"]!.GetValue<Guid>()}/messages";
 
         // 回覆是 SSE，要等這件工作結束才讀得完：先放著，領到工作、測完、結束它之後才收。
-        var send = _owner.Client.PostAsync(route, ApiRequests.Json(new { text = "請把他加進專案", selection = new { connectionId = _engineId, model = "default" } }));
+        var send = _owner.Client.PostAsync(
+            route, ApiRequests.Json(new { text, selection = new { connectionId = _engineId, model = "default" }, attachmentIds = attachmentIds ?? [] }));
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         while (!timeout.IsCancellationRequested)
         {

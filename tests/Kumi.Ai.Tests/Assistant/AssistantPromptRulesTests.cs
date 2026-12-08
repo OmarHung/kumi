@@ -185,6 +185,18 @@ public sealed class AssistantPromptRulesTests
         }
     }
 
+    [TestCaseSource(nameof(Prompts))]
+    public void SystemPrompt_SaysAskWhetherToAttachUploadedFilesBeforeProposingNewItems(string prompt)
+    {
+        // Assert：2026-12-08 使用者上傳截圖請助理開任務，建立的任務沒有附上截圖；附不附要由使用者決定，助理要先問。
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(prompt, Does.Contain("附不附由使用者決定"));
+            Assert.That(prompt, Does.Contain("把檔名放進那些項目的 attachments"));
+            Assert.That(prompt, Does.Contain("用 withdraw_proposal 撤回、再提一份帶 attachments 的"));
+        }
+    }
+
     [Test]
     public void ProjectSystemPrompt_SaysTheSelectedItemCanBeTheAnswerToYourQuestion()
     {

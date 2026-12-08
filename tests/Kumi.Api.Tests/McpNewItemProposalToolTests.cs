@@ -150,6 +150,30 @@ public sealed class McpNewItemProposalToolTests
     }
 
     [Test]
+    public async Task Call_Attachments_ArePassedAsReferencesAndTheResultListsTheFileNames()
+    {
+        // Arrange
+        await using var mcp = await McpHarness.StartForAgentAsync("WEB", AgentScopes);
+        var id = Guid.NewGuid().ToString();
+
+        // Act
+        var (isError, body) = await mcp.CallAsync("propose_new_items", new
+        {
+            projectKey = "WEB",
+            items = new[] { new { type = "task", title = "T", attachments = new[] { "截圖.png", id } } },
+        });
+
+        // Assert
+        var draft = mcp.Modules.NewItemProposals.Creates.Single().Draft;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(isError, Is.False, body.ToJsonString());
+            Assert.That(draft.Items.Single().Attachments.Select(a => a.Reference), Is.EqualTo(new[] { "截圖.png", id }));
+            Assert.That(body["items"]?[0]?["attachments"]?[0]?.GetValue<string>(), Is.EqualTo("截圖.png"), "結果回的是模組建立出來的建議");
+        }
+    }
+
+    [Test]
     public async Task Call_AddMembersCycleAndMilestone_ArePassedToTheCreator()
     {
         // Arrange：Guest 在組織裡、不是這個專案的成員：整個組織裡找得到，是不是成員交給建立端判斷。
@@ -187,6 +211,8 @@ public sealed class McpNewItemProposalToolTests
     [TestCase("""{"projectKey":"WEB","addMembers":[{"person":"me","extra":1}],"items":[{"type":"task","title":"x"}]}""")]
     [TestCase("""{"projectKey":"WEB","addMembers":["me"],"items":[{"type":"task","title":"x"}]}""")]
     [TestCase("""{"projectKey":"WEB","addMembers":[{"person":"nobody@example.com"}],"items":[{"type":"task","title":"x"}]}""")]
+    [TestCase("""{"projectKey":"WEB","items":[{"type":"task","title":"x","attachments":"截圖.png"}]}""")]
+    [TestCase("""{"projectKey":"WEB","items":[{"type":"task","title":"x","attachments":[1]}]}""")]
     [TestCase("""{"projectKey":"WEB","items":[{"type":"task","title":"x","cycleId":"not-a-guid"}]}""")]
     [TestCase("""{"projectKey":"WEB","items":[{"type":"task","title":"x","milestoneId":5}]}""")]
     public async Task Call_BadAddMembersCycleOrMilestone_AreToolErrorsAndNothingIsCreated(string json)

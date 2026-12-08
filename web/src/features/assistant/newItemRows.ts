@@ -117,6 +117,12 @@ function planningDetails(draft: NewItemDraft, names: PlanningNames): readonly st
   return details;
 }
 
+/** 建好項目後要附上的檔案（這則對話裡上傳的）；沒有就不寫。 */
+function attachmentDetails(draft: NewItemDraft): readonly string[] {
+  const names = draft.attachments.map((attachment) => attachment.fileName ?? '（檔案）');
+  return names.length === 0 ? [] : [`附件：${names.join('、')}`];
+}
+
 /** 建議裡的項目轉成卡片上的列；藍圖還沒讀到時類型與欄位先寫原本的 key。 */
 export function newItemRows(
   drafts: readonly NewItemDraft[],
@@ -133,7 +139,12 @@ export function newItemRows(
       typeName: detail?.blueprint.itemTypes.find((type) => type.key === draft.type)?.name ?? draft.type,
       title: draft.title,
       depth: depthOf(drafts, index),
-      details: [...coreDetails(draft, state, members, additions), ...planningDetails(draft, planning), ...customDetails(draft, detail, members)],
+      details: [
+        ...coreDetails(draft, state, members, additions),
+        ...planningDetails(draft, planning),
+        ...customDetails(draft, detail, members),
+        ...attachmentDetails(draft),
+      ],
       parentKey: parentIndex >= 0 ? null : draft.parentKey,
       parentTitle: parentIndex >= 0 ? (drafts[parentIndex]?.title ?? null) : null,
       description,

@@ -14,10 +14,11 @@ internal sealed class ProposeNewItemsTool(AssistantToolContext context) : Assist
     + "每一項有 type（藍圖裡的項目類型 key）、title，可以有 description（Markdown）、assignee（me 是發問的人、none 是不指派、或人員 id：專案成員，或放進 addMembers 的人）、"
     + "priority（none、low、medium、high、urgent）、startDate、dueDate（yyyy-MM-dd）、estimate（數字）、fields（自訂欄位 {key: 值}）、cycleId、milestoneId（get_project 回的週期、里程碑的 id）。"
     + "負責人還不是專案成員、而使用者有 project.manage 時，用 addMembers（[{person: 人員 id, role?: 角色 key，沒給是 contributor}]）在建立項目之前先把他加進專案；已經是成員的會略過、不改他的角色。"
+    + "attachments 是這則對話裡使用者上傳的檔案的檔名（[\"截圖.png\"]，同名不只一個時用錯誤訊息列的編號），按「全部建立」時建好這個項目就附上去；使用者沒說要不要附、附到哪一個項目，先問再提出。"
     + "要掛在既有項目底下用 parentKey（例如 WEB-12）；要掛在同一份建議裡前面的項目底下，前面那一項給 ref（小寫英文、數字、-、_），這一項用 parentRef 指它，兩個只能給一個。"
     + "狀態一律從流程的第一個狀態開始，不能指定。建議之前先用 get_blueprint 看類型與哪些類型能掛在哪些底下。提出之後告訴使用者「請按全部建立」，不要說已經建好了。",
     $$$$"""
-    {"type":"object","properties":{"items":{"type":"array","description":"要建立的項目，最多 {{{{AiRules.MaxNewItemsPerProposal}}}} 個，依建立的順序","items":{"type":"object","properties":{"ref":{"type":"string","description":"這一項的代稱，讓後面的項目用 parentRef 掛在它底下"},"type":{"type":"string","description":"項目類型的 key"},"title":{"type":"string"},"description":{"type":"string","description":"說明（Markdown）"},"assignee":{"type":"string","description":"me、none，或人員 id（專案成員，或放進 addMembers 的人）"},"priority":{"type":"string","enum":["none","low","medium","high","urgent"]},"startDate":{"type":"string","description":"yyyy-MM-dd"},"dueDate":{"type":"string","description":"yyyy-MM-dd"},"estimate":{"type":"number"},"parentKey":{"type":"string","description":"既有項目的編號，例如 WEB-12"},"parentRef":{"type":"string","description":"同一份建議裡前面某一項的 ref"},"cycleId":{"type":"string","description":"週期的 id（get_project 的 cycles）"},"milestoneId":{"type":"string","description":"里程碑的 id（get_project 的 milestones）"},"fields":{"description":"自訂欄位 {key: 值}"}},"required":["type","title"],"additionalProperties":false}},"addMembers":{"type":"array","description":"建立項目之前先加進專案的人，最多 {{{{AiRules.MaxMemberChangesPerProposal}}}} 個","items":{"type":"object","properties":{"person":{"type":"string","description":"人員 id"},"role":{"type":"string","description":"角色 key，沒給是 contributor"}},"required":["person"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}
+    {"type":"object","properties":{"items":{"type":"array","description":"要建立的項目，最多 {{{{AiRules.MaxNewItemsPerProposal}}}} 個，依建立的順序","items":{"type":"object","properties":{"ref":{"type":"string","description":"這一項的代稱，讓後面的項目用 parentRef 掛在它底下"},"type":{"type":"string","description":"項目類型的 key"},"title":{"type":"string"},"description":{"type":"string","description":"說明（Markdown）"},"assignee":{"type":"string","description":"me、none，或人員 id（專案成員，或放進 addMembers 的人）"},"priority":{"type":"string","enum":["none","low","medium","high","urgent"]},"startDate":{"type":"string","description":"yyyy-MM-dd"},"dueDate":{"type":"string","description":"yyyy-MM-dd"},"estimate":{"type":"number"},"parentKey":{"type":"string","description":"既有項目的編號，例如 WEB-12"},"parentRef":{"type":"string","description":"同一份建議裡前面某一項的 ref"},"cycleId":{"type":"string","description":"週期的 id（get_project 的 cycles）"},"milestoneId":{"type":"string","description":"里程碑的 id（get_project 的 milestones）"},"fields":{"description":"自訂欄位 {key: 值}"},"attachments":{"type":"array","description":"建好這個項目後附上的檔案：這則對話裡使用者上傳的檔案的檔名","items":{"type":"string"}}},"required":["type","title"],"additionalProperties":false}},"addMembers":{"type":"array","description":"建立項目之前先加進專案的人，最多 {{{{AiRules.MaxMemberChangesPerProposal}}}} 個","items":{"type":"object","properties":{"person":{"type":"string","description":"人員 id"},"role":{"type":"string","description":"角色 key，沒給是 contributor"}},"required":["person"],"additionalProperties":false}}},"required":["items"],"additionalProperties":false}
     """,
     context)
 {
@@ -64,7 +65,15 @@ internal sealed class ProposeNewItemsTool(AssistantToolContext context) : Assist
         {
             proposalId = proposal.Id,
             projectKey = proposal.ProjectKey,
-            items = proposal.Items.Select(item => new { @ref = item.Ref, type = item.Type, title = item.Title, parentKey = item.ParentKey, parentRef = item.ParentRef }),
+            items = proposal.Items.Select(item => new
+            {
+                @ref = item.Ref,
+                type = item.Type,
+                title = item.Title,
+                parentKey = item.ParentKey,
+                parentRef = item.ParentRef,
+                attachments = item.Attachments.Select(a => a.FileName),
+            }),
             note = CreatedNote,
         });
     }
@@ -130,6 +139,7 @@ internal sealed class ProposeNewItemsTool(AssistantToolContext context) : Assist
             CycleId = MemberArguments.OptionalGuid(element, "cycleId"),
             MilestoneId = MemberArguments.OptionalGuid(element, "milestoneId"),
             Fields = FieldsOf(element),
+            Attachments = AttachmentsOf(element),
         };
         return (item, null);
     }
@@ -137,6 +147,7 @@ internal sealed class ProposeNewItemsTool(AssistantToolContext context) : Assist
     private static readonly HashSet<string> KnownProperties = new(StringComparer.Ordinal)
     {
         "ref", "type", "title", "description", "assignee", "priority", "startDate", "dueDate", "estimate", "parentKey", "parentRef", "cycleId", "milestoneId", "fields",
+        "attachments",
     };
 
     // 型別不對的選填欄位照實告訴模型，不默默丟掉（默默丟掉會建出少了欄位的項目）。
@@ -163,8 +174,15 @@ internal sealed class ProposeNewItemsTool(AssistantToolContext context) : Assist
             return $"{path}.estimate 要是數字。";
         }
 
-        return element.TryGetProperty("fields", out var fields) && fields.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null)
-            ? $"{path}.fields 要是 {{key: 值}} 的物件。"
+        if (element.TryGetProperty("fields", out var fields) && fields.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null))
+        {
+            return $"{path}.fields 要是 {{key: 值}} 的物件。";
+        }
+
+        return element.TryGetProperty("attachments", out var attachments)
+            && attachments.ValueKind != JsonValueKind.Null
+            && (attachments.ValueKind != JsonValueKind.Array || attachments.EnumerateArray().Any(a => a.ValueKind != JsonValueKind.String))
+            ? $"{path}.attachments 要是檔名的陣列（字串），例如 [\"截圖.png\"]。"
             : null;
     }
 
@@ -201,6 +219,11 @@ internal sealed class ProposeNewItemsTool(AssistantToolContext context) : Assist
 
     private static string? Text(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static List<NewItemAttachment> AttachmentsOf(JsonElement element) =>
+        element.TryGetProperty("attachments", out var attachments) && attachments.ValueKind == JsonValueKind.Array
+            ? [.. attachments.EnumerateArray().Select(a => new NewItemAttachment(a.GetString() ?? string.Empty))]
+            : [];
 
     private static Dictionary<string, JsonElement> FieldsOf(JsonElement element) =>
         element.TryGetProperty("fields", out var fields) && fields.ValueKind == JsonValueKind.Object

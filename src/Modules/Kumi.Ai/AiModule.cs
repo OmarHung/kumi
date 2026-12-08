@@ -121,6 +121,8 @@ public static class AiModule
         // 新增項目的建議：同樣只建立建議，使用者按「全部建立」才以自己的身分依序建立。
         services.TryAddScoped<INewItemProposalCreator, NewItems.NewItemProposalCreator>();
         services.TryAddScoped<NewItems.NewItemApplier>();
+        services.TryAddScoped<NewItems.NewItemAttacher>();
+        services.TryAddScoped<Attachments.ConversationAttachmentReader>();
         services.TryAddScoped<INewItemProposalService, NewItems.NewItemProposalService>();
 
         // 成員建議：同樣只建立建議，使用者按「套用」才以自己的身分改專案的成員。

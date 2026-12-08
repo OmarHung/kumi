@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Kumi.Abstractions;
 using Kumi.Ai.Tests.Assistant.Fakes;
 using Kumi.Blueprint.Model;
@@ -25,7 +27,7 @@ public abstract class NewItemProposalTestBase
     [SetUp]
     public async Task StartAsync()
     {
-        _h = await AssistantHarness.StartAsync();
+        _h = await AssistantHarness.StartAsync(configure: ConfigureServices);
         _h.Projects.OnGet = (_, _) => Detail();
         _h.WorkItems.Items["WEB-12"] = ItemSamples.Item() with { Type = "epic" };
         _h.WorkItems.Items["WEB-20"] = ItemSamples.Item("WEB-20", "一個任務") with { Type = "task" };
@@ -33,6 +35,11 @@ public abstract class NewItemProposalTestBase
 
     [TearDown]
     public async Task StopAsync() => await _h.DisposeAsync();
+
+    /// <summary>子類別換掉假物件用（例如記錄附加的項目附件）。</summary>
+    protected virtual void ConfigureServices(IServiceCollection services)
+    {
+    }
 
     protected static ProjectDetail Detail(IReadOnlyList<string>? permissions = null) =>
         ItemSamples.DetailWithMember([.. permissions ?? ItemSamples.EditorPermissions, WorkPermissions.ItemCreate]) with { Blueprint = Blueprint() };
@@ -75,6 +82,18 @@ public abstract class NewItemProposalTestBase
             Assert.That(result.Failure?.Kind, Is.EqualTo(kind));
             Assert.That(result.Failure?.Code, Is.EqualTo(code));
         }
+    }
+
+    /// <summary>模擬套用到一半程序結束：停在「建立中」，已經記下 <paramref name="createdKeys"/>（JSON）。</summary>
+    protected async Task StickInApplyingAsync(Guid proposalId, string createdKeys)
+    {
+        var now = H.Clock.GetUtcNow();
+        await using var db = await H.Host.CreateDbContextAsync();
+        await db.NewItemProposals.Where(p => p.Id == proposalId).ExecuteUpdateAsync(
+            set => set
+                .SetProperty(p => p.Status, Kumi.Ai.Persistence.NewItemProposalRow.ApplyingStatus)
+                .SetProperty(p => p.DecidedAt, now)
+                .SetProperty(p => p.CreatedKeys, createdKeys));
     }
 
     /// <summary>檢查不過時，細項裡這個路徑的訊息。</summary>

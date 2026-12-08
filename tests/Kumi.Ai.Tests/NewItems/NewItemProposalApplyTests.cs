@@ -386,14 +386,4 @@ public sealed class NewItemProposalApplyTests : NewItemProposalTestBase
     }
 
     // 模擬程序在建立的中途結束：資料列停在「建立中」，只記下前面建好的編號。
-    private async Task StickInApplyingAsync(Guid proposalId, string createdKeys)
-    {
-        var now = H.Clock.GetUtcNow();
-        await using var db = await H.Host.CreateDbContextAsync();
-        await db.NewItemProposals.Where(p => p.Id == proposalId).ExecuteUpdateAsync(
-            set => set
-                .SetProperty(p => p.Status, Kumi.Ai.Persistence.NewItemProposalRow.ApplyingStatus)
-                .SetProperty(p => p.DecidedAt, now)
-                .SetProperty(p => p.CreatedKeys, createdKeys));
-    }
 }

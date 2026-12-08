@@ -29,3 +29,29 @@ describe('newItemRows 的負責人', () => {
     expect(row?.details).toContain('負責人：Ivan（先加入專案）');
   });
 });
+
+describe('newItemRows 的附件', () => {
+  it('要附上的檔案列出檔名，讓使用者按「全部建立」之前知道會附哪些', () => {
+    // Arrange
+    const draft = makeNewItemDraft({
+      attachments: [
+        { attachmentId: '019b2c3d-0000-7000-8000-0000000000a1', fileName: '截圖.png', sizeBytes: 2048 },
+        { attachmentId: '019b2c3d-0000-7000-8000-0000000000a2', fileName: '規格.pdf', sizeBytes: 4096 },
+      ],
+    });
+
+    // Act
+    const [row] = newItemRows([draft], undefined, 'ready');
+
+    // Assert
+    expect(row?.details).toContain('附件：截圖.png、規格.pdf');
+  });
+
+  it('沒有要附的檔案時不寫附件', () => {
+    // Act
+    const [row] = newItemRows([makeNewItemDraft()], undefined, 'ready');
+
+    // Assert
+    expect(row?.details.some((detail) => detail.startsWith('附件'))).toBe(false);
+  });
+});

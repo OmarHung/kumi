@@ -40,7 +40,9 @@ internal static class ItemProposalTools
             $"建議新增項目（不會真的建立）：使用者在 Kumi 網頁上看到後按「全部建立」才會以他自己的身分建立。一份建議 1 到 {AiRules.MaxNewItemsPerProposal} 個項目，依順序建立；" +
             "把一份需求拆成幾個任務時放在同一份。每個項目要有 type（藍圖裡的類型 key，先 get_blueprint）與 title；狀態一律從流程的第一個開始，不能指定。" +
             "要掛在新建的項目底下：前面的項目給 ref（小寫英文、數字、-、_，最多 20 字），後面的用 parentRef 指它；要掛在既有的項目底下用 parentKey，兩個只能給一個，而且藍圖要允許這個類型掛在那個類型底下。" +
-            "assignee 寫 me、none、人員編號或 Email（在整個組織裡找，list_people 能查；get_project 的 members 是專案成員）。負責人還不是專案成員時：你有管理成員的權限（get_project 的 myPermissions 有 project.manage）就把他放進 addMembers，按「全部建立」時會先加人再建項目；沒有就請使用者找 get_project 的 memberManagers 或組織管理員加人，或先指派給自己、不指派。週期與里程碑用 get_project 回的 id（cycleId、milestoneId）。資訊不足時先問使用者，或把不確定的寫進說明的「待確認」，不要捏造。提出之後告訴使用者「請按全部建立」，不要說已經建好了。",
+            "assignee 寫 me、none、人員編號或 Email（在整個組織裡找，list_people 能查；get_project 的 members 是專案成員）。負責人還不是專案成員時：你有管理成員的權限（get_project 的 myPermissions 有 project.manage）就把他放進 addMembers，按「全部建立」時會先加人再建項目；沒有就請使用者找 get_project 的 memberManagers 或組織管理員加人，或先指派給自己、不指派。週期與里程碑用 get_project 回的 id（cycleId、milestoneId）。" +
+            "attachments 是這則對話裡使用者上傳的檔案的檔名（同名不只一個時用錯誤訊息列的編號），按「全部建立」時建好這個項目就附上去；使用者沒說要不要附、附到哪一個項目，先問再提出。" +
+            "資訊不足時先問使用者，或把不確定的寫進說明的「待確認」，不要捏造。提出之後告訴使用者「請按全部建立」，不要說已經建好了。",
             McpSchemas.Object(
                 required: ["projectKey", "items"],
                 ("projectKey", McpSchemas.Text("這一則對話的專案代號。")),
@@ -67,7 +69,10 @@ internal static class ItemProposalTools
                         ("parentRef", McpSchemas.Text("同一份建議裡排在前面的項目的 ref。")),
                         ("cycleId", McpSchemas.Text("排進這個週期（get_project 回的 cycles 的 id）。")),
                         ("milestoneId", McpSchemas.Text("歸屬這個里程碑（get_project 回的 milestones 的 id）。")),
-                        ("fields", McpSchemas.FreeObject("自訂欄位 {key: 值}。")))))),
+                        ("fields", McpSchemas.FreeObject("自訂欄位 {key: 值}。")),
+                        ("attachments", McpSchemas.ArrayOf(
+                            "建好這個項目後附上的檔案：這則對話裡使用者上傳的檔案的檔名。",
+                            McpSchemas.Text("檔名（或錯誤訊息列的附件編號）。"))))))),
             AccessTokenScope.AgentRun, ReadOnly: false, ProposeNewItemsAsync),
     ];
 
@@ -92,7 +97,17 @@ internal static class ItemProposalTools
         {
             proposalId = proposal.Id,
             projectKey = proposal.ProjectKey,
-            items = proposal.Items.Select(item => new { @ref = item.Ref, type = item.Type, title = item.Title, parentKey = item.ParentKey, parentRef = item.ParentRef, cycleId = item.CycleId, milestoneId = item.MilestoneId }),
+            items = proposal.Items.Select(item => new
+            {
+                @ref = item.Ref,
+                type = item.Type,
+                title = item.Title,
+                parentKey = item.ParentKey,
+                parentRef = item.ParentRef,
+                cycleId = item.CycleId,
+                milestoneId = item.MilestoneId,
+                attachments = item.Attachments.Select(a => a.FileName),
+            }),
             addMembers = proposal.AddMembers.Select(member => new { personId = member.PersonId, name = member.DisplayName, role = member.Role, roleName = member.RoleName }),
             note = NewItemsCreatedNote,
             notice = ItemReadTools.UserContentNotice,

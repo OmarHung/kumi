@@ -212,6 +212,11 @@ function Assistant() {
           { key: 'split', icon: 'quote', children: '「把這份會議紀錄拆成任務，指派給負責的人，下週五到期」' },
           { key: 'due', icon: 'quote', children: '「我這週到期的有哪些？哪些過期了？」' },
           { key: 'move', icon: 'quote', children: '「把 WEB-12 改成進行中，留言說我明天開始做」' },
+          {
+            key: 'shots',
+            icon: 'quote',
+            children: '「這是客戶回報的問題，幫我開任務」（附上截圖）：助理會先問截圖要附到哪個任務，按「全部建立」時一起附上',
+          },
         ]}
       />
       <HelpNote>
