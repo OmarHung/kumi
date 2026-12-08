@@ -114,6 +114,7 @@ export function AppShell() {
               isCollapsed={isSidebarHidden}
               onClose={drawer.closeAndRefocus}
               navLabel={mode === 'tablet' ? '更多導覽' : undefined}
+              canCollapseProjects={mode === 'wide'}
             />
             {drawer.isOpen && <div className={styles.backdrop} aria-hidden="true" onClick={drawer.close} />}
             {mode === 'tablet' && (

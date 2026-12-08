@@ -7,7 +7,7 @@ import { MY_WORK_ORDER_KEY } from '../features/my-work/myWorkColumnOrder';
 import { MY_WORK_WIDTHS_KEY } from '../features/my-work/myWorkColumns';
 import { SEND_KEY_STORAGE_KEY } from '../features/assistant/sendKey';
 import { TOAST_MODE_STORAGE_KEY } from '../features/notification-toasts/toastMode';
-import { SIDEBAR_STORAGE_KEY } from '../features/shell/sidebarPreference';
+import { SIDEBAR_PROJECTS_STORAGE_KEY, SIDEBAR_STORAGE_KEY } from '../features/shell/sidebarPreference';
 import { FLOATING_PANEL_WIDTH_STORAGE_KEY } from '../components/SidePanel/floatingPanelWidth';
 import { SIDE_PANEL_WIDTH_STORAGE_KEY } from '../components/SidePanel/sidePanelWidth';
 import { CALENDAR_DATE_MODE_STORAGE_KEY } from './calendarDateMode';
@@ -27,6 +27,7 @@ export const LAST_SIGNED_IN_KEY = 'session.lastPersonId';
 export const PRESERVED_LOCAL_KEYS: ReadonlySet<string> = new Set([
   THEME_STORAGE_KEY,
   SIDEBAR_STORAGE_KEY,
+  SIDEBAR_PROJECTS_STORAGE_KEY,
   ITEM_PANEL_MODE_STORAGE_KEY,
   FLOATING_PANEL_WIDTH_STORAGE_KEY,
   SIDE_PANEL_WIDTH_STORAGE_KEY,

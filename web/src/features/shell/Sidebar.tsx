@@ -3,8 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { useProjects } from '../../api/queries';
 import { isOrganizationAdmin, useCurrentUser } from '../../auth/CurrentUser';
 import { Icon, type IconName } from '../../components/Icon/Icon';
+import { IconButton } from '../../components/IconButton/IconButton';
 import { BRAND_MARK_SRC, PRODUCT_NAME } from '../../config/product';
-import { cx } from '../../lib/cx';
 import { projectInfoPath } from '../work-items/itemLinks';
 import { InboxCount } from '../inbox/InboxCount';
 import { JumpButton } from '../jump/JumpButton';
@@ -12,6 +12,7 @@ import { MyWorkCount } from '../my-work/MyWorkCount';
 import { useProjectPageLink } from '../projects/projectViewPreference';
 import { isSettingsHubPath } from '../settings-hub/settingsHubPages';
 import { AccountMenu } from './AccountMenu';
+import { useSidebarProjectsCollapsed } from './sidebarPreference';
 import styles from './Sidebar.module.css';
 
 interface MainLinkProps {
@@ -22,13 +23,12 @@ interface MainLinkProps {
   /** 名稱後面的東西（我的工作的數量）：畫面上的部分 aria-hidden，說法用 describedBy 連過來，名稱維持只有 label。 */
   readonly children?: ReactNode;
   readonly describedBy?: string;
-  readonly className?: string;
 }
 
 /** 主要導覽的一項：圖示是裝飾，名稱只有文字。目前所在的那一項由 NavLink 標 aria-current，樣式照它選。 */
-function MainLink({ to, icon, label, end = false, children, describedBy, className }: MainLinkProps) {
+function MainLink({ to, icon, label, end = false, children, describedBy }: MainLinkProps) {
   return (
-    <NavLink to={to} end={end} className={cx(styles.link, className)} aria-describedby={describedBy}>
+    <NavLink to={to} end={end} className={styles.link} aria-describedby={describedBy}>
       <Icon name={icon} className={styles.linkIcon} />
       <span className={styles.linkText}>{label}</span>
       {children}
@@ -110,6 +110,38 @@ function ProjectLinks() {
   );
 }
 
+/**
+ * 「專案」與專案清單（docs/DESIGN.md 6.1）。寬螢幕的「專案」右邊有收展按鈕：名稱固定「專案清單」、開著沒有看 aria-expanded，
+ * 收起來時清單用 hidden 藏著（Tab 不到、不在無障礙樹），aria-controls 照樣指得到；記在這個瀏覽器。
+ * 抽屜（圖示列、窄螢幕）一律展開、沒有按鈕：圖示列的「專案」就是為了打開這份清單，記著收合也不能把它藏起來。
+ */
+function ProjectsSection({ isCollapsible }: { readonly isCollapsible: boolean }) {
+  const listId = useId();
+  const [isCollapsed, toggle] = useSidebarProjectsCollapsed();
+  return (
+    <>
+      <div className={styles.sectionRow}>
+        <MainLink to="/projects" icon="projects" label="專案" end />
+        {isCollapsible && (
+          <IconButton
+            size="sm"
+            icon={isCollapsed ? 'chevronRight' : 'chevronDown'}
+            label="專案清單"
+            description={isCollapsed ? '展開專案清單' : '收合專案清單'}
+            aria-expanded={!isCollapsed}
+            aria-controls={listId}
+            className={styles.sectionToggle}
+            onClick={toggle}
+          />
+        )}
+      </div>
+      <div id={listId} className={styles.projects} hidden={isCollapsible && isCollapsed}>
+        <ProjectLinks />
+      </div>
+    </>
+  );
+}
+
 interface SidebarProps {
   readonly ref?: Ref<HTMLElement>;
   readonly id: string;
@@ -120,13 +152,15 @@ interface SidebarProps {
   readonly onClose: () => void;
   /** 導覽的名稱：圖示列才是「主要導覽」，抽屜裡的叫別的，兩個地標才不同名。 */
   readonly navLabel?: string;
+  /** 專案清單能不能收起來：只有寬螢幕的側欄可以，抽屜一律展開。 */
+  readonly canCollapseProjects?: boolean;
 }
 
 /**
  * 側欄是桌面（docs/DESIGN.md 6.1）：產品名稱、主要導覽、最下面的帳號選單。
  * 專案多了只有專案清單自己捲，「人員」與帳號選單一直看得到。收起來時用 hidden：裡面的連結不會被 Tab 走到，也不在無障礙樹裡。
  */
-export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = '主要導覽' }: SidebarProps) {
+export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = '主要導覽', canCollapseProjects = false }: SidebarProps) {
   const user = useCurrentUser();
   const myWorkCountId = useId();
   const inboxCountId = useId();
@@ -155,10 +189,7 @@ export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = '主
         </MainLink>
         <MainLink to="/knowledge" icon="knowledge" label="知識庫" />
         {user.role !== 'guest' && <MainLink to="/sites" icon="sites" label="網站" />}
-        <MainLink to="/projects" icon="projects" label="專案" end className={styles.sectionLink} />
-        <div className={styles.projects}>
-          <ProjectLinks />
-        </div>
+        <ProjectsSection isCollapsible={canCollapseProjects} />
         {isOrganizationAdmin(user) && <MainLink to="/people" icon="people" label="人員" />}
         <SettingsLink />
         <MainLink to="/learn" icon="learn" label="學習中心" />

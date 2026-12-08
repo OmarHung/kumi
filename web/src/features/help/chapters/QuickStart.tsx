@@ -246,7 +246,7 @@ function NextSteps() {
 function Faq() {
   return (
     <HelpSection id="faq" title="常見問題">
-      <FaqItem question="側欄沒有我要的專案。">你還不是那個專案的成員，請專案的管理員把你加進去。</FaqItem>
+      <FaqItem question="側欄沒有我要的專案。">先看「專案」右邊的箭頭：專案清單收起來時整份都藏著，按一下就展開。展開了還是沒有，表示你還不是那個專案的成員，請專案的管理員把你加進去。</FaqItem>
       <FaqItem question="負責人的選單裡找不到某個人。">帳號被停用的人不能再被指派，也不能被 @ 提及；他原本負責的項目照舊顯示，名稱後面寫著「（已停用）」，篩選時還找得到。要換人，把項目改派給別人就好。</FaqItem>
       <FaqItem question="我看得到專案，卻只看得到幾個項目。">你的角色只能看自己負責或建立的項目（「執行者」）；要看全部請管理員調整角色。</FaqItem>
       <FaqItem question="怎麼只看和某個網站有關的項目？">

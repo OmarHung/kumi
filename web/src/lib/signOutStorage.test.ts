@@ -15,6 +15,7 @@ describe('登出時清掉的瀏覽器儲存', () => {
     // Arrange
     localStorage.setItem('shell.theme', 'dark');
     localStorage.setItem('shell.sidebar', 'collapsed');
+    localStorage.setItem('shell.sidebarProjects', 'collapsed');
     localStorage.setItem('my-work.widths', '{}');
     localStorage.setItem('project.view.SMK', 'board');
     localStorage.setItem('item-table.columns.SMK', '{}');
@@ -29,7 +30,7 @@ describe('登出時清掉的瀏覽器儲存', () => {
     clearSignedInStorage();
 
     // Assert
-    expect(storedKeys()).toEqual(['my-work.widths', 'shell.sidebar', 'shell.theme']);
+    expect(storedKeys()).toEqual(['my-work.widths', 'shell.sidebar', 'shell.sidebarProjects', 'shell.theme']);
   });
 
   it('sessionStorage 整個清空', () => {

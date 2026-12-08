@@ -118,7 +118,7 @@ describe('使用說明：章節', () => {
 
     // Assert
     expect(details).toHaveAttribute('open');
-    expect(within(faq).getByText('你還不是那個專案的成員，請專案的管理員把你加進去。')).toBeVisible();
+    expect(within(faq).getByText(/專案清單收起來時整份都藏著.*你還不是那個專案的成員/)).toBeVisible();
   });
 
   it('「接下來」的格子整格是連到那一頁的連結', async () => {
