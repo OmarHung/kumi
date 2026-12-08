@@ -8,8 +8,10 @@ import { useProjectTable } from './ProjectTableContext';
 /**
  * 寬螢幕的工具列上，每個欄位（搜尋、類型、狀態、負責人、到期、優先度）最窄是這麼寬，欄位之間隔這麼遠：
  * Select 在工具列上的下限是 8rem（Select.module.css 的 --select-content-min），搜尋框從 8rem 開始排（ItemToolbar.module.css）。
+ * 下拉照值的寬度最寬到 16rem，但篩選列上換不換行也用這個數字判斷（ItemToolbar.module.css 的 --toolbar-field-start），
+ * 估算和實際的排版才是同一個數字。
  */
-const FIELD_MIN_REM = 8;
+export const FIELD_MIN_REM = 8;
 const FIELD_GAP_REM = 0.5;
 
 /**

@@ -16,6 +16,11 @@
    */
   --toolbar-search-start: 6rem;
   --toolbar-search-max: 16rem;
+  /*
+   * 篩選列上的下拉從這個寬度開始排：和 inlineConditions.ts 估算用的 FIELD_MIN_REM、Select 的 --select-content-min
+   * 同一個數字（比 Select 的下限窄的話，按鈕會凸出欄位）。
+   */
+  --toolbar-field-start: 8rem;
   /* 窄螢幕的篩選浮層最寬到這裡（再窄就是畫面減掉兩邊的留白）。 */
   --compact-filters-width: 20rem;
   /* 「篩選」上的數字：一位數時是圓的，兩位數時變長。 */
@@ -34,6 +39,19 @@
 .filterBar .search {
   flex: 1 1 var(--toolbar-search-start);
   max-width: var(--toolbar-search-max);
+}
+
+/*
+ * 篩選列上的下拉（Select 的 width="content"，外面那一層 Field 是這一列的成員）：換不換行用 8rem 判斷，
+ * 和「更多條件」的估算（inlineConditionKeys）同一個數字；排進同一列之後有空間才長到值的寬度（最寬照舊 16rem），
+ * 不夠時用省略號。min-width 要明寫：自動的下限是內容的寬度，長的值會把換行的判斷撐回 16rem。
+ * 理由：照值的寬度排的話，選了好幾個狀態時那一格長到 16rem，估算放得下的一列實際放不下，「清除條件」掉到
+ * 第二列、下面的內容被往下推（2026-12-08 使用者回報；1375 寬、側欄展開、狀態選五個）。
+ */
+.filterBar > :has([data-width='content']) {
+  flex: 1 1 var(--toolbar-field-start);
+  min-width: var(--toolbar-field-start);
+  max-width: max-content;
 }
 
 /* 「隱藏了 N 欄」在按鈕前面：靠右時多出文字才不會推動按鈕。 */
