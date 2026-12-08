@@ -46,14 +46,22 @@ interface FieldFrameProps extends Omit<FieldOwnProps, 'size'> {
   readonly className: string | undefined;
   /** 控制項自己帶看得到的標籤（一組勾選的 legend、勾選框旁邊的字）：不再畫 label。 */
   readonly hasOwnLabel?: boolean;
+  /** 標籤是控制項上方的一行小字（SelectField 的 isLabelCaption）。 */
+  readonly isLabelCaption?: boolean;
   readonly children: ReactNode;
 }
 
-function FieldFrame({ label, hint, error, isLabelHidden = false, hasOwnLabel = false, ids, className, children }: FieldFrameProps) {
+function labelClassName(isLabelHidden: boolean, isLabelCaption: boolean): string | undefined {
+  if (isLabelHidden) return 'visually-hidden';
+  return isLabelCaption ? styles.caption : styles.label;
+}
+
+function FieldFrame({ label, hint, error, isLabelHidden = false, isLabelCaption = false, hasOwnLabel = false, ids, className, children }: FieldFrameProps) {
+  const hasCaption = isLabelCaption && !isLabelHidden && !hasOwnLabel;
   return (
-    <div className={cx(styles.field, className)}>
+    <div className={cx(styles.field, hasCaption && styles.captioned, className)} data-label-caption={hasCaption ? '' : undefined}>
       {!hasOwnLabel && (
-        <label id={ids.labelId} htmlFor={ids.controlId} className={isLabelHidden ? 'visually-hidden' : styles.label}>
+        <label id={ids.labelId} htmlFor={ids.controlId} className={labelClassName(isLabelHidden, hasCaption)}>
           {label}
         </label>
       )}
@@ -178,13 +186,19 @@ export function TextField({
 /**
  * 下拉欄位：選項用 options 給，控制項是 components/Select（docs/DESIGN.md 7.3）。標籤指到按鈕（點標籤會打開清單），
  * 按鈕與清單的名稱都是標籤（aria-labelledby）；說明與錯誤用 aria-describedby 連過去。
- * className 和 TextField 一樣是加在欄位的外框上（不是按鈕）。表單裡撐滿欄位；工具列那一列（size="sm" 加 isLabelHidden）
- * 照目前的值的寬度，最窄 8rem、最寬 16rem（Select 的 width="content"）。
+ * className 和 TextField 一樣是加在欄位的外框上（不是按鈕）。表單裡撐滿欄位；工具列那一列（size="sm" 加 isLabelHidden
+ * 或 isLabelCaption）照目前的值的寬度，最窄 8rem、最寬 16rem（Select 的 width="content"）。
  */
 export type SelectFieldProps = FieldOwnProps &
   Omit<SelectProps, 'id' | 'aria-label' | 'aria-labelledby' | 'aria-invalid' | 'width'> & {
     /** 傳進來的 aria-describedby 排在欄位自己的說明後面（預設在前面）：說明先唸，補充的內容（模板的預覽）接在後。 */
     readonly isDescribedByAfterHint?: boolean;
+    /**
+     * 標籤是控制項上方的一行小字（篩選列上的條件：選到的值看不出是哪一個條件，負責人與建立者都是「所有人」）。
+     * 小字疊在欄位上方、不佔欄位的高度，列上的控制項照舊置中對齊；上方的空間由外面留（Toolbar 看到
+     * data-label-caption 就留，docs/DESIGN.md 6.1）。只有 size="sm" 才是小字：表單裡上方沒有留空間，照舊是一般的標籤。
+     */
+    readonly isLabelCaption?: boolean;
   };
 
 export function SelectField({
@@ -193,18 +207,20 @@ export function SelectField({
   error,
   size = 'md',
   isLabelHidden = false,
+  isLabelCaption = false,
   isDescribedByAfterHint = false,
   className,
   ...selectProps
 }: SelectFieldProps) {
   const ids = useFieldIds(hint, error, selectProps['aria-describedby'], undefined, isDescribedByAfterHint);
+  const isToolbarWidth = size === 'sm' && (isLabelHidden || isLabelCaption);
   return (
-    <FieldFrame label={label} hint={hint} error={error} isLabelHidden={isLabelHidden} ids={ids} className={className}>
+    <FieldFrame label={label} hint={hint} error={error} isLabelHidden={isLabelHidden} isLabelCaption={isLabelCaption && size === 'sm'} ids={ids} className={className}>
       <Select
         {...selectProps}
         id={ids.controlId}
         size={size}
-        width={isLabelHidden && size === 'sm' ? 'content' : 'fill'}
+        width={isToolbarWidth ? 'content' : 'fill'}
         aria-labelledby={ids.labelId}
         aria-invalid={error ? true : undefined}
         aria-describedby={ids.describedBy}

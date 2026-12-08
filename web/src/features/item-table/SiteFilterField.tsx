@@ -2,7 +2,7 @@ import { SelectField } from '../../components/Field/Field';
 import type { SelectOption } from '../../components/Select/Select';
 import { siteLabel } from '../../domain/siteFilter';
 import { useSiteChoices } from './useSiteChoices';
-import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
+import { toolbarFilterProps, type ToolbarFieldProps } from './toolbarField';
 
 interface SiteFieldProps extends ToolbarFieldProps {
   /** 網站的流水號；null 是所有網站。 */
@@ -31,7 +31,7 @@ export function SiteField({ value, onChange, isToolbar }: SiteFieldProps) {
   ];
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="網站"
       value={value === null ? '' : String(value)}
       options={options}

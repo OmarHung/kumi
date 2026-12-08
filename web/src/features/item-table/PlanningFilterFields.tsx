@@ -3,7 +3,7 @@ import { CURRENT_CYCLE, currentCycle } from '../../domain/planningFilter';
 import { useToday } from '../../lib/useToday';
 import { cycleOptions, milestoneOptions, planningVisibility } from './planningOptions';
 import { useProjectTable } from './ProjectTableContext';
-import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
+import { toolbarFilterProps, type ToolbarFieldProps } from './toolbarField';
 import { usePlanning } from './usePlanning';
 
 /** 現在沒有進行中的週期時，篩「目前的週期」說的話。篩選的旁邊（浮層）與空白狀態都用它。 */
@@ -31,7 +31,7 @@ export function CycleField({ value, onChange, isToolbar }: PlanningFieldProps) {
   const hasNoCurrent = value === CURRENT_CYCLE && !isCyclesPending && !isCyclesFailed && currentCycle(cycles, today) === undefined;
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="週期"
       value={value ?? ''}
       options={options}
@@ -51,7 +51,7 @@ export function MilestoneField({ value, onChange, isToolbar }: PlanningFieldProp
   const options = milestoneOptions(milestones, value, { isPending: isMilestonesPending, isFailed: isMilestonesFailed });
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="里程碑"
       value={value ?? ''}
       options={options}

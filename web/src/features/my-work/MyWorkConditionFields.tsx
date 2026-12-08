@@ -4,7 +4,7 @@ import type { SelectOption } from '../../components/Select/Select';
 import type { MyWorkFilters } from '../../domain/myWorkView';
 import { DueField, PriorityField } from '../item-table/DueAndPriorityFields';
 import type { CollapsibleCondition } from '../item-table/inlineConditions';
-import { toolbarFieldProps, type ToolbarFieldProps } from '../item-table/toolbarField';
+import { toolbarFilterProps, type ToolbarFieldProps } from '../item-table/toolbarField';
 import {
   hasTypeChoice,
   projectOptions,
@@ -73,7 +73,7 @@ export function useTypeChoices(filters: MyWorkFilters): { readonly options: read
 interface FieldProps {
   readonly filters: MyWorkFilters;
   readonly onChange: (next: MyWorkFilters) => void;
-  readonly fieldProps: ReturnType<typeof toolbarFieldProps>;
+  readonly fieldProps: ReturnType<typeof toolbarFilterProps>;
 }
 
 function TypeField({ filters, onChange, fieldProps }: FieldProps) {
@@ -136,7 +136,7 @@ interface MyWorkConditionFieldsProps extends ToolbarFieldProps {
 
 /** 條件那一組下拉，寬螢幕的列上、「更多條件」與窄螢幕的「篩選」浮層共用：由 keys 決定畫哪幾個。 */
 export function MyWorkConditionFields({ filters, onChange, keys, isToolbar }: MyWorkConditionFieldsProps) {
-  const field = { filters, onChange, fieldProps: toolbarFieldProps(isToolbar) };
+  const field = { filters, onChange, fieldProps: toolbarFilterProps(isToolbar) };
   const hasSites = useSiteFilterVisible(filters.site, keys.has('site'));
   const hasMilestones = useMilestoneFilterVisible(filters, keys.has('milestone'));
   return (

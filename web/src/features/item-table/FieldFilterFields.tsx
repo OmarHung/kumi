@@ -7,7 +7,7 @@ import { FIELD_NONE, filterableFields, type FieldFilters } from '../../domain/fi
 import { EveryoneMark, NobodyMark, PersonMark, personOption } from '../work-items/selectOptionMarks';
 import { useProjectTable } from './ProjectTableContext';
 import { memberDisplayName } from '../../domain/members';
-import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
+import { toolbarFilterProps, type ToolbarFieldProps } from './toolbarField';
 
 interface FieldFilterContext {
   readonly members: readonly Member[];
@@ -71,7 +71,7 @@ export function FieldFilterFields({ fields, onChange, isToolbar }: FieldFilterFi
         return (
           <SelectField
             key={definition.key}
-            {...toolbarFieldProps(isToolbar)}
+            {...toolbarFilterProps(isToolbar)}
             label={definition.name}
             value={value}
             options={options}

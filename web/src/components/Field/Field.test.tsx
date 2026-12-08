@@ -199,6 +199,42 @@ describe('工具列上的欄位', () => {
     expect(select).not.toHaveAttribute('size');
   });
 
+  it('isLabelCaption：名稱是看得到的一行小字（篩選列的條件），名稱不變、照目前的值的寬度', () => {
+    // Arrange
+    render(<SelectField label="負責人" size="sm" isLabelCaption value="" options={[{ value: '', label: '所有人' }]} onChange={vi.fn()} />);
+
+    // Act
+    const select = screen.getByRole('combobox', { name: '負責人' });
+    const label = screen.getByText('負責人', { selector: 'label' });
+
+    // Assert
+    expect(label).not.toHaveClass('visually-hidden');
+    expect(label.closest('[data-label-caption]')).not.toBeNull();
+    expect(select).toHaveAttribute('data-size', 'sm');
+    expect(select).toHaveAttribute('data-width', 'content');
+  });
+
+  it('isLabelHidden 與 isLabelCaption 一起給時隱藏優先；不是 sm 的表單欄位照舊是一般的標籤、撐滿欄位', () => {
+    // Arrange
+    render(
+      <>
+        <SelectField label="狀態" size="sm" isLabelHidden isLabelCaption value="" options={[{ value: '', label: '所有狀態' }]} onChange={vi.fn()} />
+        <SelectField label="類型" isLabelCaption value="" options={[{ value: '', label: '所有類型' }]} onChange={vi.fn()} />
+      </>,
+    );
+
+    // Act
+    const hidden = screen.getByText('狀態', { selector: 'label' });
+    const formLabel = screen.getByText('類型', { selector: 'label' });
+
+    // Assert
+    expect(hidden).toHaveClass('visually-hidden');
+    expect(hidden.closest('[data-label-caption]')).toBeNull();
+    expect(formLabel).not.toHaveClass('visually-hidden');
+    expect(formLabel.closest('[data-label-caption]')).toBeNull();
+    expect(screen.getByRole('combobox', { name: '類型' })).not.toHaveAttribute('data-width', 'content');
+  });
+
   it('isLabelHidden：標籤只給報讀軟體（global.css 的 visually-hidden），名稱不變', () => {
     // Arrange
     render(<TextField label="標題" isLabelHidden placeholder="輸入標題後按 Enter" />);

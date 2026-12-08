@@ -1,7 +1,7 @@
 /*
- * 表格與看板的工具列（docs/DESIGN.md 6.1、14：寬螢幕一列 44px）：檢視分頁後面接搜尋與篩選，
- * 表格靠右是「顯示的欄位」。工具列上的欄位矮一號（Field 的 size="sm"）、標籤視覺上隱藏（isLabelHidden），
- * 搜尋框前面的放大鏡、選項的文字（「所有類型」）帶出意思。
+ * 表格與看板的工具列（docs/DESIGN.md 6.1、14）：檢視分頁後面接搜尋與篩選，表格靠右是「顯示的欄位」。
+ * 工具列上的欄位矮一號（Field 的 size="sm"）；條件的名稱是下拉上方的一行小字（isLabelCaption），
+ * 搜尋框的標籤視覺上隱藏（isLabelHidden），前面的放大鏡與提示文字帶出意思。
  *
  * 這個檔案的固定尺寸都在這裡（第 2.2 節：區域變數），各個類別都看得到。
  */
@@ -34,6 +34,11 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/* 條件的名稱寫在下拉上方（Field 的 caption）：篩選列自己折成兩列時，第二列的小字不蓋住第一列（和 Toolbar 同一個做法）。 */
+.filterBar:has([data-label-caption]) {
+  row-gap: calc(var(--space-2) + var(--caption-space));
 }
 
 .filterBar .search {

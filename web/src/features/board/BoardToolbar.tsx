@@ -5,7 +5,7 @@ import { useLayoutTier } from '../../lib/useLayoutTier';
 import { ConditionFields, FilterBar, FilterPopover, MoreConditions, SearchField, type ConditionKey } from '../item-table/FilterFields';
 import { useInlineConditions, type CollapsibleCondition } from '../item-table/inlineConditions';
 import { useProjectTable } from '../item-table/ProjectTableContext';
-import { toolbarFieldProps } from '../item-table/toolbarField';
+import { toolbarFilterProps } from '../item-table/toolbarField';
 import { BoardGroupSelect } from './BoardGroupSelect';
 import type { BoardFilterState } from './useBoardFilters';
 
@@ -13,7 +13,7 @@ import type { BoardFilterState } from './useBoardFilters';
 
 interface BoardFieldsProps {
   readonly board: BoardFilterState;
-  /** 寬螢幕的工具列：欄位矮一號、標籤視覺上隱藏；窄螢幕的浮層裡標籤看得到。 */
+  /** 寬螢幕的工具列：欄位矮一號、條件與流程的名稱是下拉上方的小字；窄螢幕的浮層裡是一般的標籤。 */
   readonly isToolbar: boolean;
   /** 畫哪些條件：工具列上只有留在列上的（其餘在「更多條件」）；窄螢幕的浮層是這個版面全部的條件。 */
   readonly keys: ReadonlySet<ConditionKey>;
@@ -27,7 +27,7 @@ function WorkflowField({ board, isToolbar }: { readonly board: BoardFilterState;
   if (workflows.length < 2 || filters.group.kind !== 'state') return null;
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="流程"
       value={workflow?.key ?? ''}
       options={workflows.map((candidate) => ({ value: candidate.key, label: candidate.name }))}

@@ -28,6 +28,12 @@ const STATE_LIST = [
 // 狀態的選項和表格、設定頁同一份（work-items/selectOptionMarks.tsx）：前面是狀態類別的形狀。
 const STATES: readonly SelectOption[] = stateOptions(STATE_LIST);
 
+/** 看板的分組：選項的文字本身說明是什麼（「依…分組」），工具列上名稱只給報讀軟體。 */
+const GROUPINGS: readonly SelectOption[] = [
+  { value: 'state', label: '依狀態分組' },
+  { value: 'assignee', label: '依負責人分組' },
+];
+
 // 負責人的篩選照工具列的做法：「所有人、我、沒有負責人」一組（佔位的小圖和頭像一樣大），成員一組。
 const ASSIGNEES: readonly SelectOption[] = [
   { value: '', label: '所有人', leading: <EveryoneMark /> },
@@ -125,10 +131,12 @@ export function SelectDemos() {
         <DemoMultiSelectField />
       </Demo>
       <Demo name="Select size=sm（工具列）">
+        {/* 篩選條件的名稱是上方的小字（isLabelCaption）：負責人與建立者並排時都是「所有人」，沒有名稱分不出來。 */}
         <div className={styles.selectRow}>
-          <DemoSelectField label="狀態" size="sm" isLabelHidden initial="doing" options={STATES} />
-          <DemoSelectField label="篩選負責人" size="sm" isLabelHidden initial="" options={ASSIGNEES} />
-          <DemoSelectField label="類型（工具列）" size="sm" isLabelHidden initial="" options={[{ value: '', label: '所有類型' }, ...TYPES]} />
+          <DemoSelectField label="狀態" size="sm" isLabelCaption initial="doing" options={STATES} />
+          <DemoSelectField label="負責人（工具列）" size="sm" isLabelCaption initial="" options={ASSIGNEES} />
+          <DemoSelectField label="建立者（工具列）" size="sm" isLabelCaption initial="" options={ASSIGNEES.filter((option) => option.value !== 'unassigned')} />
+          <DemoSelectField label="分組（工具列）" size="sm" isLabelHidden initial="state" options={GROUPINGS} />
         </div>
       </Demo>
       <Demo name="Select 的其他狀態">

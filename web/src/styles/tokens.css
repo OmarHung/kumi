@@ -52,6 +52,8 @@
 
   --control-height: 2rem;
   --control-height-sm: 1.75rem;
+  --caption-height: 0.875rem; /* 篩選列上條件的名稱（下拉上方 12px 的一行小字）的行高 */
+  --caption-space: calc(var(--caption-height) + var(--space-0-5)); /* 那一行小字加上和下拉的間距：工具列在上方與列距留這麼多 */
   --row-height: 2.25rem; /* 表格與清單一列的高度 */
   --target-min: 1.5rem; /* 任何可以點的東西的最小邊長 */
   --scrollbar-size: 0.625rem; /* 捲軸的寬（直向）與高（橫向）：把手兩邊各讓出 2px，看得到的把手是 6px 的膠囊 */

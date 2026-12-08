@@ -25,6 +25,20 @@
 }
 
 /*
+ * 列上有名稱寫在上方的篩選條件（SelectField 的 isLabelCaption：小字疊在下拉上方、不佔欄位的高度）：上方留出小字的高度，
+ * 折成好幾列時列距也加上它，下一列的小字才不會蓋住上一列的控制項。控制項之間照舊置中對齊。
+ * 條件全收進「更多條件」時列上沒有小字，不留（工具列跟著矮回去，是寬度變了，不是編輯推動版面）。
+ */
+.toolbar:has([data-label-caption]) {
+  padding-top: var(--caption-space);
+  row-gap: calc(var(--space-2) + var(--caption-space));
+}
+
+.toolbar:has([data-label-caption]) .start {
+  row-gap: calc(var(--space-2) + var(--caption-space));
+}
+
+/*
  * 64rem 以下（平板與手機）的一行工具列（isScrollable）：不折行、左右滑，捲軸藏起來（手指滑得動就夠，右邊露出一半的控制項就是提示）。
  * 斷點只能寫 min-width: 64rem（docs/DESIGN.md 6.3），所以這裡是預設，64rem 以上再改回折行（下面的 @media）。
  * position: relative 是隱藏文字（絕對定位）的定位基準，不然它們會把捲動範圍撐寬（docs/DESIGN.md 第 5 節）。

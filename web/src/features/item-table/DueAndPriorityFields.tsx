@@ -2,7 +2,7 @@ import { SelectField } from '../../components/Field/Field';
 import type { SelectOption } from '../../components/Select/Select';
 import type { Priority } from '../../api/types';
 import { DUE_FILTER_LABELS, DUE_FILTERS, PRIORITIES, PRIORITY_FILTER_LABELS, parseDueFilter, parsePriority, type DueFilter } from '../../domain/dueFilter';
-import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
+import { toolbarFilterProps, type ToolbarFieldProps } from './toolbarField';
 
 // 「所有…」本身是一個選擇（不篩選），是真的選項，不是 placeholder（規範 7.3）。
 const DUE_OPTIONS: readonly SelectOption[] = [
@@ -24,7 +24,7 @@ interface DueFieldProps extends ToolbarFieldProps {
 export function DueField({ value, onChange, isToolbar }: DueFieldProps) {
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="到期"
       value={value ?? ''}
       options={DUE_OPTIONS}
@@ -44,7 +44,7 @@ interface PriorityFieldProps extends ToolbarFieldProps {
 export function PriorityField({ value, onChange, isToolbar }: PriorityFieldProps) {
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="優先度"
       value={value ?? ''}
       options={PRIORITY_OPTIONS}

@@ -78,6 +78,11 @@
   gap: var(--space-2);
 }
 
+/* 工具列那一列的條件名稱是疊在下拉上方的小字：和 Toolbar 一樣在上方留出它的高度。 */
+.selectRow:has([data-label-caption]) {
+  padding-top: var(--caption-space);
+}
+
 /*
  * 模擬編輯中的格子（規範 8.3「就地編輯」）：一列高、紙底、一圈 2px 的焦點色、--radius-sm。
  * 裡面的下拉是 variant="bare"：只有這一圈框，沒有「格子一圈、按鈕又一圈」。

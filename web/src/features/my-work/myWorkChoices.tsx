@@ -9,7 +9,7 @@ import { stateFilterChoices, stateKeyOfValue } from '../work-items/stateChoices'
 
 /*
  * 「我的工作」工具列上各個下拉的選項（internal/HANDOFF-my-work-views.md 5.1）。選項的文字帶出意思
- * （「所有類型」「未結束的狀態」），工具列上的標籤才能視覺上隱藏。
+ * （「所有類型」「未結束的狀態」），名稱另外寫在下拉上方（toolbarFilterProps）。
  */
 
 const OPEN_VALUE = 'open';

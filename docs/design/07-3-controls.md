@@ -35,7 +35,7 @@
 
 - 和輸入框同一套：高度 `--control-height`（`size="sm"` 是 `--control-height-sm`，工具列、表格列、格子裡用），1px `--color-control-border`、`--radius-md`、`--color-surface` 底，字是 `--text-control`。左右內距 `--space-3`（`sm` 是 `--space-2`）。
 - 值是一行，放不下用省略號；箭頭是 `Icon` 的 `chevronDown`、`--color-text-muted`，貼在右邊，不旋轉。原本用漸層拼出來的 CSS 箭頭已經拿掉〔已有〕。
-- 寬度：表單裡撐滿欄位（`width="fill"`，預設）；工具列、表格上方那一列與設定頁的列上照目前的值，最窄 8rem、最寬 16rem（`width="content"`，標在按鈕的 `data-width`，`Select.module.css` 一份；`SelectField` 的 `size="sm"` 加 `isLabelHidden` 自動是這一種）。理由：原本工具列（`Field.module.css`）與設定頁（`SettingsControls.module.css`）各寫一份上下限。
+- 寬度：表單裡撐滿欄位（`width="fill"`，預設）；工具列、表格上方那一列與設定頁的列上照目前的值，最窄 8rem、最寬 16rem（`width="content"`，標在按鈕的 `data-width`，`Select.module.css` 一份；`SelectField` 的 `size="sm"` 加 `isLabelHidden` 或 `isLabelCaption` 自動是這一種）。理由：原本工具列（`Field.module.css`）與設定頁（`SettingsControls.module.css`）各寫一份上下限。
 - 沒有值時（必選、還沒選）顯示 `placeholder`，灰字，例如「選擇人員」「選擇狀態」。「所有類型」這種本身就是一個選擇的，是真的選項，不是 placeholder。「還沒選」一律是 placeholder，不做成清單裡的「請選擇…」選項（設定頁刪除狀態的搬移原本是選項、類型換流程的搬移是 placeholder，兩種做法統一成 placeholder；選了之後要改就重選，不提供改回沒選）。選項還在讀：停用加 placeholder「載入中…」（模板、加入成員的人員）。
 
 | 狀態 | 長相 |

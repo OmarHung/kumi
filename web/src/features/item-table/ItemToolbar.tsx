@@ -10,7 +10,7 @@ import { useProjectTable } from './ProjectTableContext';
 import type { ItemTableState } from './useItemTableState';
 
 /**
- * 寬螢幕的篩選：搜尋、類型、狀態、負責人排在工具列上（矮一號、標籤視覺上隱藏），有條件時多一顆「清除條件」；
+ * 寬螢幕的篩選：搜尋、類型、狀態、負責人排在工具列上（矮一號、條件的名稱是上方的小字），有條件時多一顆「清除條件」；
  * 按了之後它跟著不見，焦點到搜尋框（useItemTableState 的 clearFilters）。
  */
 function ItemFilterBar({ table }: { readonly table: ItemTableState }) {

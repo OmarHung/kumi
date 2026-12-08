@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Button } from '../../components/Button/Button';
-import { TextField } from '../../components/Field/Field';
+import { SelectField, TextField } from '../../components/Field/Field';
 import { IconButton } from '../../components/IconButton/IconButton';
 import { NavTabs } from '../../components/NavTabs/NavTabs';
 import { Breadcrumb, PageBar } from '../../components/PageBar/PageBar';
@@ -78,7 +78,12 @@ function ItemPageBar() {
   );
 }
 
-/** 工作區：頁列加工具列要在第 14 節的預算內（寬螢幕 48 ＋ 44），內容緊接工具列、自己捲。 */
+const EVERYONE = [{ value: '', label: '所有人' }];
+
+/**
+ * 工作區：頁列加工具列要在第 14 節的預算內（寬螢幕 48 ＋ 工具列），內容緊接工具列、自己捲。
+ * 工具列和專案頁一樣有篩選條件：條件的名稱是下拉上方的小字，工具列為它加高（docs/DESIGN.md 6.1）。
+ */
 function WorkspaceDemo() {
   const toolbar = (
     <Toolbar end={<IconButton icon="columns" label="欄位（展示用）" size="sm" variant="secondary" />}>
@@ -89,6 +94,9 @@ function WorkspaceDemo() {
           { key: 'board', label: '看板', to: '/design?view=board', isCurrent: false },
         ]}
       />
+      <TextField label="搜尋（展示用）" size="sm" isLabelHidden leadingIcon="search" placeholder="標題或編號" className={styles.inlineField} />
+      <SelectField label="負責人" size="sm" isLabelCaption value="" options={EVERYONE} onChange={() => undefined} />
+      <SelectField label="建立者" size="sm" isLabelCaption value="" options={EVERYONE} onChange={() => undefined} />
       <Button size="sm" variant="ghost">
         清除條件
       </Button>

@@ -10,6 +10,27 @@
   color: var(--color-text);
 }
 
+/*
+ * 篩選列上條件的名稱（SelectField 的 isLabelCaption）：控制項上方的一行小字。疊在欄位上方（絕對定位），欄位的高度
+ * 照舊只有控制項，列上的控制項（分頁、按鈕、搜尋框）照舊置中對齊；上方的空間由工具列留（Toolbar.module.css 的
+ * --caption-space，就是這裡的行高加間距）。太長的名稱（自訂欄位）用省略號，寬度不超過下拉。
+ */
+.captioned {
+  position: relative;
+}
+
+.caption {
+  position: absolute;
+  bottom: calc(100% + var(--space-0-5));
+  inset-inline: 0;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: var(--caption-height);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .control {
   width: 100%;
   height: var(--control-height);

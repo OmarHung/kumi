@@ -17,7 +17,7 @@ import { CycleField, MilestoneField, usePlanningVisibility } from './PlanningFil
 import { useProjectTable } from './ProjectTableContext';
 import { SiteField, useSiteFilterVisible } from './SiteFilterField';
 import { memberDisplayName } from '../../domain/members';
-import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
+import { toolbarFieldProps, toolbarFilterProps, type ToolbarFieldProps } from './toolbarField';
 import styles from './ItemToolbar.module.css';
 
 /** 打字停下來這麼久才去搜尋，不必每個字都打一次 API。 */
@@ -31,7 +31,7 @@ interface FilterBarProps {
   readonly children: ReactNode;
 }
 
-/** 寬螢幕工具列上的一組篩選（表格與看板共用）：一列、放不下才換行，欄位矮一號、標籤視覺上隱藏。 */
+/** 寬螢幕工具列上的一組篩選（表格與看板共用）：一列、放不下才換行，欄位矮一號、條件的名稱是下拉上方的小字。 */
 export function FilterBar({ label, barRef, children }: FilterBarProps) {
   return (
     <div ref={barRef} className={styles.filterBar} role="group" aria-label={label}>
@@ -193,7 +193,7 @@ function PersonFilterField({ value, onChange, isToolbar, label, hasNobody = fals
   ];
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label={label}
       value={value ?? ''}
       options={options}
@@ -215,10 +215,10 @@ interface TypeStateFieldsProps extends ToolbarFieldProps {
   readonly onChange: (patch: { readonly type: string | null; readonly state: string | null }) => void;
 }
 
-/** 類型（多於一種才有）與狀態。表格、行事曆與時間軸共用；選項的文字帶出意思（「所有類型」），工具列上的標籤才能視覺上隱藏。 */
+/** 類型（多於一種才有）與狀態。表格、行事曆與時間軸共用；選項的文字帶出意思（「所有類型」），名稱另外寫在下拉上方。 */
 export function TypeStateFields({ filters, onChange, isToolbar, hasType = true, hasState = true }: TypeStateFieldsProps) {
   const { detail } = useProjectTable();
-  const fieldProps = toolbarFieldProps(isToolbar);
+  const fieldProps = toolbarFilterProps(isToolbar);
   const { itemTypes } = detail.blueprint;
   const states = stateFilterChoices(detail.blueprint, filters.type);
 

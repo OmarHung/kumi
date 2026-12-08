@@ -1,7 +1,7 @@
 import { SelectField } from '../../components/Field/Field';
 import type { MyWorkFilters } from '../../domain/myWorkView';
 import { cycleOptions, milestoneOptions, planningVisibility } from '../item-table/planningOptions';
-import { toolbarFieldProps, type ToolbarFieldProps } from '../item-table/toolbarField';
+import { toolbarFilterProps, type ToolbarFieldProps } from '../item-table/toolbarField';
 import { usePlanning } from '../item-table/usePlanning';
 
 interface PlanningFieldProps extends ToolbarFieldProps {
@@ -30,7 +30,7 @@ export function MyWorkCycleField({ filters, onChange, isToolbar }: PlanningField
   const { cycles, isCyclesPending, isCyclesFailed } = useProjectPlanning(filters.project);
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="週期"
       value={filters.cycle ?? ''}
       options={cycleOptions(filters.project === null ? [] : cycles, filters.cycle, { isPending: isCyclesPending, isFailed: isCyclesFailed })}
@@ -46,7 +46,7 @@ export function MyWorkMilestoneField({ filters, onChange, isToolbar }: PlanningF
   const { milestones, isMilestonesPending, isMilestonesFailed } = useProjectPlanning(filters.project);
   return (
     <SelectField
-      {...toolbarFieldProps(isToolbar)}
+      {...toolbarFilterProps(isToolbar)}
       label="里程碑"
       value={filters.milestone ?? ''}
       options={milestoneOptions(milestones, filters.milestone, { isPending: isMilestonesPending, isFailed: isMilestonesFailed })}
