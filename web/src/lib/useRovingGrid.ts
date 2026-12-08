@@ -7,6 +7,7 @@ import {
   demoteRow,
   entryAt,
   GRID_ACTION_ATTRIBUTE,
+  GRID_DISCLOSURE_ATTRIBUTE,
   gridMoveOf,
   isRightToLeft,
   locate,
@@ -69,10 +70,10 @@ function revealBelowHeader(rows: readonly HTMLTableRowElement[], position: GridP
 
 /**
  * 開著自己的清單（aria-expanded="true"：打開的下拉、選單）：按鍵都是那個清單的。下拉開著時沒有處理的左右鍵
- * 照常往外傳（規範 7.3），表格這時接手的話焦點離開按鈕、清單跟著關上。
+ * 照常往外傳（規範 7.3），表格這時接手的話焦點離開按鈕、清單跟著關上。展開表格裡的列的按鈕不算。
  */
 function isPopupOpen(element: HTMLElement): boolean {
-  return element.getAttribute('aria-expanded') === 'true';
+  return element.getAttribute('aria-expanded') === 'true' && !element.hasAttribute(GRID_DISCLOSURE_ATTRIBUTE);
 }
 
 function isRowStart(move: GridMove): boolean {

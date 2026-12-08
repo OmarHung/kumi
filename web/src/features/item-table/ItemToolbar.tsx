@@ -64,6 +64,7 @@ export function ItemToolbarEnd({ table }: { readonly table: ItemTableState }) {
       visibility={table.visibility}
       onChange={table.setVisibility}
       onResetWidths={table.widths.reset}
+      nesting={table.nesting}
     />
   );
 }

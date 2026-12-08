@@ -1,0 +1,50 @@
+/* 標題格的「下層項目」：標題的連結加後面展開的按鈕（docs/design/07-components.md 7.1「下層項目」）。 */
+.nestedTitle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/*
+ * 展開的按鈕：箭頭加下層的數量。平常是次要的字色、沒有底，滑過和 ghost 按鈕一樣淡底；展開時字色加深，
+ * 箭頭朝下（形狀不同，不只靠顏色）。至少 --target-min 見方（觸控時 44px，和列一樣高）。
+ */
+.nestToggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  margin-right: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.nestToggle:hover,
+.nestToggle[aria-expanded='true'] {
+  color: var(--color-text);
+}
+
+.nestToggle:hover {
+  background: var(--color-hover);
+}
+
+.nestToggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.nestCount {
+  font-variant-numeric: tabular-nums;
+}

@@ -8,6 +8,7 @@ import {
   filtersToSearchParams,
   type ItemFilters,
 } from '../../domain/itemFilters';
+import { anyTypeHasParents } from '../../domain/fields';
 import { knownItemFilters } from '../../domain/knownFilters';
 import { updateThenFocus } from '../../lib/updateThenFocus';
 import { useBulkEdit, type BulkEdit } from '../bulk-edit/useBulkEdit';
@@ -19,6 +20,7 @@ import { useColumnVisibility, type ColumnVisibility } from './columnVisibility';
 import { widthStorageKey } from './itemColumnWidths';
 import { usePlanning } from './usePlanning';
 import { useSiteChoices } from './useSiteChoices';
+import { useItemNesting, type ItemNesting } from './useItemNesting';
 import { useStaleAnchor } from './useStaleAnchor';
 import { useQuickAddState, type QuickAddState } from './useQuickAdd';
 
@@ -36,6 +38,8 @@ export interface ItemTableState {
   readonly setVisibility: (visibility: ColumnVisibility) => void;
   /** 使用者拉的欄寬（docs/DESIGN.md 7.1「欄寬」）：表格調、「顯示的欄位」裡重設。 */
   readonly widths: ColumnWidthStore;
+  /** 下層項目收在上層底下（「顯示的欄位」裡切換）與展開了哪些上層；專案的類型都沒有上層時是 null（沒有這個選項）。 */
+  readonly nesting: ItemNesting | null;
   readonly quickAdd: QuickAddState;
   /** 「停滯」的分界用的「現在」：條件換了才重取，清單與快速新增共用（useStaleAnchor）。 */
   readonly staleNow: Date;
@@ -62,6 +66,8 @@ export function useItemTableState(detail: ProjectDetail): ItemTableState {
   );
   const [visibility, setVisibility] = useColumnVisibility(detail.project.key);
   const widths = useMemo(() => createColumnWidthStore(widthStorageKey(detail.project.key)), [detail.project.key]);
+  const nesting = useItemNesting(detail.project.key);
+  const hasParents = anyTypeHasParents(detail.blueprint);
   const { cycles, milestones } = usePlanning(detail.project.key);
   const hasCycles = cycles.length > 0;
   const hasMilestones = milestones.length > 0;
@@ -94,5 +100,6 @@ export function useItemTableState(detail: ProjectDetail): ItemTableState {
     }, [searchRef, filterButtonId]);
   }
 
-  return { filters, setFilters, clearFilters, columns, visibility, setVisibility, widths, quickAdd, staleNow, searchRef, filterButtonId, selection, bulk };
+  const tableNesting = hasParents ? nesting : null;
+  return { filters, setFilters, clearFilters, columns, visibility, setVisibility, widths, nesting: tableNesting, quickAdd, staleNow, searchRef, filterButtonId, selection, bulk };
 }

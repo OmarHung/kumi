@@ -39,6 +39,12 @@ export const CELL_EDITOR_ATTRIBUTE = 'data-cell-editor';
  */
 export const GRID_ACTION_ATTRIBUTE = 'data-grid-action';
 
+/**
+ * 展開、收起表格裡的列的按鈕（標題旁「下層項目」的箭頭）標這個屬性：它的 aria-expanded 說的是底下的列，
+ * 不是浮出來的清單，展開之後方向鍵照樣在格子之間走。
+ */
+export const GRID_DISCLOSURE_ATTRIBUTE = 'data-grid-disclosure';
+
 const INTERACTIVE = 'a[href], button, input:not([type="hidden"]), select, textarea';
 
 const PLAIN_MOVES: Readonly<Record<string, GridMove>> = {

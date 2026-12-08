@@ -1,0 +1,6 @@
+/* 「顯示的欄位」最上面的「下層項目收在上層項目底下」：和下面欄的清單用一條細線分開（和「重設欄寬」上面那條同一個長相）。 */
+.nesting {
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}

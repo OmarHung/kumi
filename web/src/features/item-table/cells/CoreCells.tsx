@@ -7,6 +7,8 @@ import { formatDate } from '../../../domain/dates';
 import { formatNumber } from '../../../domain/fields';
 import { memberDisplayName, selectableMembers } from '../../../domain/members';
 import { PRIORITY_LABELS } from '../../../domain/labels';
+import { Icon } from '../../../components/Icon/Icon';
+import { cx } from '../../../lib/cx';
 import { NO_TITLES, usePersonTitles, type PersonTitles } from '../../people/usePersonTitles';
 import { DueDateText, EmptyValue, PriorityText } from '../../work-items/ItemCells';
 import { useItemPanelLink } from '../../item-page/ItemPanelContext';
@@ -54,16 +56,33 @@ function titleCommand(item: Item, draft: string): CellCommand {
   return title === item.title ? UNCHANGED : patchCommand({ title });
 }
 
+/** 縮排最多畫到第幾層：再深的照這一層畫，標題才不會被擠到看不見（藍圖可以讓任務掛在任務底下，層數沒有上限）。 */
+const MAX_INDENT = 4;
+
+interface TitleLinkCellProps extends ItemCellProps {
+  /** 下層項目收在上層底下時，這一列在第幾層（縮排，下層的前面多一個箭頭）；一個項目一列時不給。 */
+  readonly depth?: number;
+}
+
 /**
  * 表格裡的標題：打開項目的連結（編號是純文字），不就地編輯（理由：標題是打開項目最自然的地方，就地改標題容易誤觸；
  * 要改標題在項目的內容裡，面板與整頁的標題本來就能改）。一行、放不下用省略號，完整的標題放在 title。
  * 寬螢幕一般的點擊在旁邊開項目面板（href 照樣是整頁，⌘／Ctrl 點開新分頁），開著的那一筆標 aria-current。
  */
-export function TitleLinkCell({ item }: ItemCellProps) {
+export function TitleLinkCell({ item, depth }: TitleLinkCellProps) {
   const entry = useItemPageEntry();
   const panelLink = useItemPanelLink(item.key);
+  const isNested = depth !== undefined;
   return (
-    <Link to={itemPagePath(item.projectKey, item.key)} state={entry} className={styles.titleLink} title={item.title} {...panelLink}>
+    <Link
+      to={itemPagePath(item.projectKey, item.key)}
+      state={entry}
+      className={cx(styles.titleLink, isNested && styles.titleLinkNested)}
+      data-indent={isNested ? Math.min(depth, MAX_INDENT) : undefined}
+      title={item.title}
+      {...panelLink}
+    >
+      {isNested && depth > 0 && <Icon name="subItem" className={styles.branch} />}
       <span className={styles.titleLine}>{item.title}</span>
     </Link>
   );

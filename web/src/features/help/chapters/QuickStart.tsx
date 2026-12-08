@@ -123,6 +123,15 @@ function Items() {
               </>
             ),
           },
+          {
+            key: 'nesting',
+            icon: 'subItem',
+            children: (
+              <>
+                下層項目收起來：表格的 <UiButton icon="columns">顯示的欄位</UiButton> 勾「下層項目收在上層項目底下」，按標題右邊的箭頭展開
+              </>
+            ),
+          },
           { key: 'conflict', icon: 'warning', children: '別人同時在改：會提示，不會悄悄蓋掉' },
           { key: 'flow', icon: 'stateInProgress', children: '拖不過去：流程要先經過別的狀態、先填欄位，或要特定角色' },
           {

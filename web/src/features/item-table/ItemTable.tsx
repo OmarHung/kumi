@@ -13,6 +13,8 @@ import { SelectAllCheckbox } from '../bulk-edit/SelectCells';
 import { useSelection } from '../bulk-edit/SelectionContext';
 import { useItemSequence } from '../item-page/ItemPanelContext';
 import type { ColumnVisibility } from './columnVisibility';
+import type { NestedView } from './useNestedRows';
+import { NestingProvider } from './NestingContext';
 import { itemTableFeatures, type ItemColumn, type ItemColumnMeta, type ItemTableFeatures } from './columns';
 import { boundsOf, measuredColumnsOf, pinnedVariables, tableColumnOf } from './itemColumnWidths';
 import { useProjectTable } from './ProjectTableContext';
@@ -172,18 +174,20 @@ function rowId(item: Item): string {
 }
 
 /** 表身：每一列一個 tr。選了的列標 data-selected（只掛樣式：表格不是 role="grid"，aria-selected 在 row 上不合法）；意思靠勾選框，底色只是輔助。 */
-function ItemTableBody({ rows }: { readonly rows: readonly Row<ItemTableFeatures, Item>[] }) {
+function ItemTableBody({ rows, nesting }: { readonly rows: readonly Row<ItemTableFeatures, Item>[]; readonly nesting: NestedView | null }) {
   const selection = useSelection();
   return (
     <tbody>
       {rows.map((row, index) => (
         // 第一列標上 data-content-start：給 scripts/ui-audit.js 量第一筆內容離頂端多遠（docs/DESIGN.md 6.2）。
         // data-row-key：停駐點那一列被重抓拿掉時，照原本的順序找到相鄰的一列（lib/useRovingGrid.ts）。
+        // data-depth：下層項目收在上層底下時這一列在第幾層（0 是最上層）；縮排畫在標題格裡。
         <tr
           key={row.id}
           data-row-key={row.id}
           data-content-start={index === 0 || undefined}
           data-selected={selection?.isSelected(row.id) === true ? 'true' : undefined}
+          data-depth={nesting?.rows.get(row.id)?.depth}
         >
           {row.getVisibleCells().map((cell) => (
             <BodyCell key={cell.id} cell={cell} />
@@ -210,6 +214,8 @@ interface ItemTableProps {
   readonly widthStore: ColumnWidthStore;
   /** 快速新增（沒有建立權限或不到寬螢幕時是 null）：畫在表頭下面、第一筆項目上面，見 QuickAddLayer。 */
   readonly quickAdd?: ReactNode;
+  /** 下層項目收在上層底下（useNestedRows）：items 已經是看得到的列、照畫面的順序，這裡給標題格層級與展開的按鈕。沒有收是 null。 */
+  readonly nesting?: NestedView | null;
 }
 
 /**
@@ -234,7 +240,7 @@ function QuickAddLayer({ children }: { readonly children: ReactNode }) {
  * 取得焦點的格子捲到看得到的地方。
  */
 export function ItemTable(props: ItemTableProps) {
-  const { items, columns, visibility, sort, onSort, isRefreshing, footer, gridRef, widthStore, quickAdd = null } = props;
+  const { items, columns, visibility, sort, onSort, isRefreshing, footer, gridRef, widthStore, quickAdd = null, nesting = null } = props;
   const hintId = useId();
   const { can } = useProjectTable();
   const selection = useSelection();
@@ -269,7 +275,9 @@ export function ItemTable(props: ItemTableProps) {
       >
         <caption className="visually-hidden">項目</caption>
         <ItemTableHead headers={headers} sort={sort} onSort={onSort} widthStore={widthStore} />
-        <ItemTableBody rows={table.getRowModel().rows} />
+        <NestingProvider value={nesting}>
+          <ItemTableBody rows={table.getRowModel().rows} nesting={nesting} />
+        </NestingProvider>
       </table>
       {/* 進到表格時唸一次（表格的說明），不在每一格重複。hidden：只給 aria-describedby 引用，報讀軟體逐字瀏覽時不會再唸一次。 */}
       <p id={hintId} hidden>

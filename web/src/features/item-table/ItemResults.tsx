@@ -22,6 +22,7 @@ import { useProjectTable } from './ProjectTableContext';
 import { isPlanningFilterBlocked, usePlanning } from './usePlanning';
 import { useSiteChoices } from './useSiteChoices';
 import type { ItemTableState } from './useItemTableState';
+import { useNestedRows, type NestedView } from './useNestedRows';
 import styles from './ItemTableView.module.css';
 import { useWeekStart } from '../../lib/weekStart';
 
@@ -139,7 +140,9 @@ function sortedBy(filters: ItemFilters, field: ItemSortField): ItemFilters {
 
 interface ResultsTableProps {
   readonly table: ItemTableState;
+  /** 看得到的列，照畫面的順序（下層收在上層底下時是 nesting.items）。 */
   readonly items: readonly Item[];
+  readonly nesting: NestedView | null;
   readonly footer: ReactNode;
   readonly gridRef: Ref<RovingGridHandle>;
   readonly quickAdd: ReactNode;
@@ -147,7 +150,7 @@ interface ResultsTableProps {
 }
 
 /** 寬螢幕的表格：排序換了就改條件（回到預設的排序時拿掉）。 */
-function ResultsTable({ table, items, footer, gridRef, quickAdd, isRefreshing }: ResultsTableProps) {
+function ResultsTable({ table, items, nesting, footer, gridRef, quickAdd, isRefreshing }: ResultsTableProps) {
   const { filters, setFilters, columns, visibility, selection } = table;
   return (
     <SelectionProvider value={selection}>
@@ -162,9 +165,21 @@ function ResultsTable({ table, items, footer, gridRef, quickAdd, isRefreshing }:
         gridRef={gridRef}
         widthStore={table.widths}
         quickAdd={quickAdd}
+        nesting={nesting}
       />
     </SelectionProvider>
   );
+}
+
+/**
+ * 下層收在上層底下時，表格、選取（「選取全部」只選看得到的、收起來的下層從選取拿掉）、載入更多之後的焦點都只看看得到的列。
+ * 窄螢幕的清單照舊一個項目一列（也沒有多選）。
+ */
+function useVisibleRows(table: ItemTableState, items: readonly Item[], isCompact: boolean) {
+  const nesting = useNestedRows(isCompact ? null : table.nesting, items);
+  const visibleItems = nesting?.items ?? items;
+  useSyncSelection(table.selection, visibleItems, isCompact);
+  return { nesting, visibleItems };
 }
 
 /**
@@ -174,12 +189,12 @@ function ResultsTable({ table, items, footer, gridRef, quickAdd, isRefreshing }:
  */
 export function ItemResults({ table, quickAddHost }: { readonly table: ItemTableState; readonly quickAddHost: HTMLDivElement | null }) {
   const quickAdd = quickAddHost === null ? null : <QuickAddSlot host={quickAddHost} />;
-  const { filters, clearFilters, selection } = table;
+  const { filters, clearFilters } = table;
   const isCompact = useIsCompact();
   const { planning, isBlocked, hasNoCurrent, result } = useItemResults(filters, table.staleNow);
   const items = useMemo(() => flattenItemPages(result.data), [result.data]);
   const gridRef = useRef<RovingGridHandle>(null);
-  useSyncSelection(selection, items, isCompact);
+  const { nesting, visibleItems } = useVisibleRows(table, items, isCompact);
 
   if (isBlocked || hasNoCurrent) {
     return (
@@ -206,11 +221,12 @@ export function ItemResults({ table, quickAddHost }: { readonly table: ItemTable
     );
   }
   const onButtonGone = () => {
-    focusLastPage(result, items, gridRef);
+    focusLastPage(result, visibleItems, gridRef);
   };
   const footer = <LoadMore result={result} count={items.length} onButtonGone={onButtonGone} />;
   if (isCompact) {
     return <ProjectItemList items={items} isRefreshing={result.isPlaceholderData} footer={footer} />;
   }
-  return <ResultsTable table={table} items={items} footer={footer} gridRef={gridRef} quickAdd={quickAdd} isRefreshing={result.isPlaceholderData} />;
+  const isRefreshing = result.isPlaceholderData;
+  return <ResultsTable table={table} items={visibleItems} nesting={nesting} footer={footer} gridRef={gridRef} quickAdd={quickAdd} isRefreshing={isRefreshing} />;
 }

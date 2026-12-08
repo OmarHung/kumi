@@ -12,9 +12,9 @@ import {
   KeyCell,
   ParentCell,
   PriorityCell,
-  TitleLinkCell,
   TypeCell,
 } from './cells/CoreCells';
+import { ItemTitleCell } from './cells/ItemTitleCell';
 import { SelectCell } from '../bulk-edit/SelectCells';
 import { FieldCell } from './cells/FieldCells';
 import { CycleCell, MilestoneCell } from './cells/PlanningCells';
@@ -73,7 +73,7 @@ function coreColumns(blueprint: ProjectBlueprint): ItemColumn[] {
   const typeColumn = column('type', { label: '類型' }, (item) => <TypeCell item={item} />);
   return [
     column('key', { label: '編號', sortField: 'number', pin: 'key' }, (item) => <KeyCell item={item} />),
-    column('title', { label: '標題', sortField: 'title', pin: 'title' }, (item) => <TitleLinkCell item={item} />),
+    column('title', { label: '標題', sortField: 'title', pin: 'title' }, (item) => <ItemTitleCell item={item} />),
     ...(hasTypes ? [typeColumn] : []),
     column('state', { label: '狀態', sortField: 'state' }, (item) => <StateCell item={item} />),
     column('assignee', { label: '負責人' }, (item) => <AssigneeCell item={item} />),

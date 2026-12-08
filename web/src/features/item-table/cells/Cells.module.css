@@ -145,6 +145,45 @@
   white-space: nowrap;
 }
 
+/*
+ * 下層項目收在上層底下（docs/design/07-components.md 7.1「下層項目」）：標題的連結吃掉剩下的寬度（省略號照連結的寬度），
+ * 展開的按鈕（ItemTitleCell.module.css）靠格子的右緣，有下層的列按鈕對得齊。每深一層標題往右 --space-5：下層前面的箭頭（--space-4 見方）加間距
+ * （--space-1）剛好一層，第二層起再加縮排。最多縮四層（CoreCells.tsx 的 MAX_INDENT），再深的照第四層。
+ */
+.titleLinkNested {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.titleLinkNested .titleLine {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.titleLinkNested[data-indent='2'] {
+  padding-left: calc(var(--space-3) + var(--space-5));
+}
+
+.titleLinkNested[data-indent='3'] {
+  padding-left: calc(var(--space-3) + 2 * var(--space-5));
+}
+
+.titleLinkNested[data-indent='4'] {
+  padding-left: calc(var(--space-3) + 3 * var(--space-5));
+}
+
+/* 下層前面的箭頭：裝飾（上層項目一欄與縮排已經說了它在誰底下），字色次要，滑過標題時不跟著變色。 */
+.branch {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+  color: var(--color-text-muted);
+}
+
 /* 格子裡的編號（上層項目）：只換字型，不帶 .key 的內距與高度（否則和按鈕的疊在一起，那一列會變高）。 */
 .mono {
   font-family: var(--font-mono);
