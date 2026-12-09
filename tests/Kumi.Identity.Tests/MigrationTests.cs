@@ -46,6 +46,7 @@ public sealed class MigrationTests
         Assert.That(hasPendingChanges, Is.False);
     }
 
+    private const string BeforeLocales = "20261126183202_AddPersonProfile";
     private const string BeforeAccountSecurity = "20261125040519_AddCliLoginOrigin";
 
     [Test]
@@ -217,6 +218,44 @@ public sealed class MigrationTests
         Assert.That(await EmailOfAsync(database, id), Is.EqualTo("Mixed@Example.com"));
     }
 
+    [Test]
+    public async Task Migrate_ExistingOrganizationAndPerson_GetTheSourceDefaultAndNoPreference()
+    {
+        // Arrange：加語系之前的結構，已有組織與人
+        var database = await PostgresServer.CreateDatabaseAsync();
+        await MigrateToAsync(database, BeforeLocales);
+        var accountId = await AddAccountAsync(database, "locale@example.com");
+
+        // Act
+        await MigrateToAsync(database, null);
+
+        // Assert：遷移測試的例外，直接讀欄位
+        var (defaultLocale, personLocale) = await LocalesOfAsync(database, accountId);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(defaultLocale, Is.EqualTo("zh-Hant"));
+            Assert.That(personLocale, Is.Null);
+        }
+    }
+
+    private static async Task<(string? DefaultLocale, string? PersonLocale)> LocalesOfAsync(string connectionString, Guid accountId)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT o.default_locale, p.locale FROM identity.accounts a
+            JOIN identity.people p ON p.id = a.person_id
+            JOIN identity.organizations o ON o.id = a.organization_id
+            WHERE a.id = @id
+            """,
+            connection);
+        command.Parameters.AddWithValue("id", accountId);
+        await using var reader = await command.ExecuteReaderAsync();
+        await reader.ReadAsync();
+        return (reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1));
+    }
+
     private static async Task MigrateToAsync(string connectionString, string? migration)
     {
         await using var db = NewContext(connectionString);
@@ -234,23 +273,23 @@ public sealed class MigrationTests
     private static async Task<Guid> AddAccountAsync(string connectionString, string email, string passwordHash = "not-a-real-hash")
     {
         await using var db = NewContext(connectionString);
-        var organization = new OrganizationRow { Id = Guid.CreateVersion7(), Name = "範例組織", CreatedAt = DateTimeOffset.UtcNow };
+        var organizationId = Guid.CreateVersion7();
         var personId = Guid.CreateVersion7();
         var account = new AccountRow
         {
             Id = Guid.CreateVersion7(),
-            OrganizationId = organization.Id,
+            OrganizationId = organizationId,
             PersonId = personId,
             Email = email,
             PasswordHash = passwordHash,
             CreatedAt = DateTimeOffset.UtcNow,
         };
-        db.Organizations.Add(organization);
-        await db.SaveChangesAsync();
 
-        // 這是舊的結構（還沒有職稱欄位）：用 EF 寫人員會帶到現行模型才有的欄位，所以直接下 SQL。
+        // 這是舊的結構（還沒有職稱、語系的欄位）：用 EF 寫組織與人員會帶到現行模型才有的欄位，所以直接下 SQL。
         await db.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO identity.people (id, organization_id, display_name, role, created_at) VALUES ({personId}, {organization.Id}, {"範例使用者"}, {"member"}, {DateTimeOffset.UtcNow})");
+            $"INSERT INTO identity.organizations (id, name, created_at) VALUES ({organizationId}, {"範例組織"}, {DateTimeOffset.UtcNow})");
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO identity.people (id, organization_id, display_name, role, created_at) VALUES ({personId}, {organizationId}, {"範例使用者"}, {"member"}, {DateTimeOffset.UtcNow})");
         db.Accounts.Add(account);
         await db.SaveChangesAsync();
         return account.Id;

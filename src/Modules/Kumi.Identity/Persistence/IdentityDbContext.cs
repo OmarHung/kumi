@@ -18,6 +18,7 @@ internal sealed partial class IdentityDbContext(DbContextOptions<IdentityDbConte
 
     /// <summary>角色存成小寫的英文字，和對外的 snake_case 一致，直接查資料表也看得懂。</summary>
     private const int MaxRoleLength = 16;
+    private const int MaxLocaleLength = 16;
 
     /// <summary>SHA-256 的長度。資料庫也限制長度，寫錯的雜湊（例如存成明文）直接失敗，不會默默存進去。</summary>
     private const int TokenHashBytes = 32;
@@ -67,6 +68,7 @@ internal sealed partial class IdentityDbContext(DbContextOptions<IdentityDbConte
             organization.Property(o => o.Id).ValueGeneratedNever();
             organization.Property(o => o.Name).HasMaxLength(MaxOrganizationNameLength);
             organization.Property(o => o.TimeZone).HasDefaultValue(OrganizationTime.DefaultTimeZoneId);
+            organization.Property(o => o.DefaultLocale).HasMaxLength(MaxLocaleLength).HasDefaultValue(Locales.Source);
         });
 
         modelBuilder.Entity<PersonRow>(person =>
@@ -77,6 +79,7 @@ internal sealed partial class IdentityDbContext(DbContextOptions<IdentityDbConte
             person.Property(p => p.Role)
                 .HasMaxLength(MaxRoleLength)
                 .HasConversion(role => role.ToString().ToLowerInvariant(), name => Enum.Parse<OrganizationRole>(name, true));
+            person.Property(p => p.Locale).HasMaxLength(MaxLocaleLength);
             person.Property(p => p.JobTitle).HasMaxLength(IdentityRules.MaxJobTitleLength);
             person.Property(p => p.Responsibilities).HasMaxLength(IdentityRules.MaxResponsibilitiesLength);
             person.HasOne<OrganizationRow>().WithMany().HasForeignKey(p => p.OrganizationId).OnDelete(DeleteBehavior.Restrict);

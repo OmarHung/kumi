@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { lingui } from '@lingui/vite-plugin';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { buildIdPlugin } from './src/config/buildIdPlugin.ts';
@@ -15,7 +16,8 @@ function productNamePlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), productNamePlugin(), buildIdPlugin()],
+  // Lingui 的 macro（t``、<Trans>）用原生的轉換（Rust＋SWC），不需要 Babel（internal/planning/i18n.md 第 4.2 節）。
+  plugins: [react(), lingui({ macroTransform: true }), productNamePlugin(), buildIdPlugin()],
   server: {
     proxy: {
       // 即時更新（SignalR）走 WebSocket：要放在 /v1 前面，代理才會做協定升級。

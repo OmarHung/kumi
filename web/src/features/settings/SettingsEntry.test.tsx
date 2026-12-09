@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { signedInAs } from '../../test/api';
@@ -22,7 +22,10 @@ describe('專案的設定入口', () => {
 
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: '設定' })).toBeInTheDocument();
-    expect(currentPath(router)).toBe('/projects/SMK/settings/workflows');
+    // 標題先出現，換到第一個分頁的網址是之後才做的：慢的機器上要等。
+    await waitFor(() => {
+      expect(currentPath(router)).toBe('/projects/SMK/settings/workflows');
+    });
     expect(screen.getByRole('link', { name: '冒煙測試' })).toHaveAttribute('href', '/projects/SMK');
     expect(screen.getByRole('list', { name: '「任務流程」的狀態' })).toBeInTheDocument();
     await user.click(within(screen.getByRole('navigation', { name: '設定的區塊' })).getByRole('link', { name: '欄位' }));

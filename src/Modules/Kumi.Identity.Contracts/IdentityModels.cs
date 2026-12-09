@@ -21,6 +21,12 @@ public sealed record AuthenticatedUser(
     string Email,
     OrganizationRole Role)
 {
+    /// <summary>自己選的介面語系；null 是跟著瀏覽器。只會是 <see cref="Locales.All"/> 裡的值（資料庫裡不認得的當作 null）。</summary>
+    public string? LocalePreference { get; init; }
+
+    /// <summary>組織的預設語系：個人沒選、瀏覽器的語言也不在清單裡時用它。</summary>
+    public string OrganizationLocale { get; init; } = Locales.Source;
+
     public bool IsOrganizationAdmin => Role is OrganizationRole.Owner or OrganizationRole.Admin;
 
     public Actor ToActor() => new(OrganizationId, PersonId, IsOrganizationAdmin);
@@ -85,3 +91,6 @@ public static class IdentityRules
     /// </summary>
     public const int PasswordHashIterations = 210_000;
 }
+
+/// <summary>組織的基本資料。<see cref="DefaultLocale"/> 一定是支援的語系。</summary>
+public sealed record OrganizationProfile(Guid OrganizationId, string Name, string TimeZone, string DefaultLocale);

@@ -16,6 +16,7 @@ import { KNOWLEDGE_HOME, knowledgePageUrl, knowledgeSpaceUrl } from '../knowledg
 import { SpaceGate } from '../SpaceGate';
 import { TrashPurgeDialog } from './TrashPurgeDialog';
 import { useTrashPurge, type PurgeOutcome, type TrashPurge } from './useTrashPurge';
+import { formatNumber } from '../../../i18n/format';
 import styles from '../Knowledge.module.css';
 
 const SKELETON_ROWS = 3;
@@ -217,7 +218,7 @@ function TrashToolbar({ capacity, purge }: { readonly capacity: KnowledgeTrashCa
   return (
     <div className={styles.trashBar}>
       <p className={styles.trashCapacity}>
-        <span>{`垃圾桶 ${capacity.batches.toLocaleString('en-US')}／${capacity.maxBatches.toLocaleString('en-US')} 批`}</span>
+        <span>{`垃圾桶 ${formatNumber(capacity.batches)}／${formatNumber(capacity.maxBatches)} 批`}</span>
         {isFull && <span>{'。已經滿了，先清掉或永久刪除不要的，才能再刪頁面。'}</span>}
       </p>
       <Button

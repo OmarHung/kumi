@@ -11,6 +11,7 @@ internal sealed class FakeModules
         Sessions = new FakeSessionService(Authentication, Time);
         Accounts = new FakeAccountService(Authentication, Sessions);
         AccessTokens = new FakeAccessTokenService(Authentication, Time);
+        Locales = new FakeLocaleSettings(Authentication);
     }
 
     public FakeAuthenticationService Authentication { get; } = new();
@@ -28,6 +29,8 @@ internal sealed class FakeModules
     public FakeAuditLog Audit { get; } = new();
 
     public FakePeopleDirectory People { get; } = new();
+
+    public FakeLocaleSettings Locales { get; }
 
     public FakeIdentityBootstrapper Bootstrapper { get; } = new();
 

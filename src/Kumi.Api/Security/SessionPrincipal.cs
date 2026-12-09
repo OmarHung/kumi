@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Kumi.Abstractions;
 using Kumi.Identity;
 
 namespace Kumi.Api.Security;
@@ -21,6 +22,10 @@ internal static class SessionPrincipal
     private const string DisplayNameClaim = "kumi:display_name";
     private const string EmailClaim = "kumi:email";
     private const string RoleClaim = "kumi:organization_role";
+
+    /// <summary>偏好是 null（跟著瀏覽器）時不放這個 claim。</summary>
+    private const string LocalePreferenceClaim = "kumi:locale_preference";
+    private const string OrganizationLocaleClaim = "kumi:organization_locale";
 
     private const string AccessTokenIdClaim = "kumi:access_token_id";
     private const string AccessTokenScopeClaim = "kumi:access_token_scope";
@@ -73,6 +78,8 @@ internal static class SessionPrincipal
         new(DisplayNameClaim, user.DisplayName),
         new(EmailClaim, user.Email),
         new(RoleClaim, user.Role.ToString()),
+        .. user.LocalePreference is { } preference ? [new Claim(LocalePreferenceClaim, preference)] : Array.Empty<Claim>(),
+        new(OrganizationLocaleClaim, user.OrganizationLocale),
     ];
 
     /// <summary>票證裡的使用者；沒登入或票證的內容不完整時是 null。</summary>
@@ -90,7 +97,14 @@ internal static class SessionPrincipal
             return null;
         }
 
-        return new AuthenticatedUser(accountId, personId, organizationId, organizationName, displayName, email, role);
+        // 語系的 claim 是後來才加的：舊的票證沒有它，照原文讀，和身分模組回的不同時就換發，不必叫大家重新登入。
+        var preference = principal.FindFirstValue(LocalePreferenceClaim);
+        var organizationLocale = principal.FindFirstValue(OrganizationLocaleClaim);
+        return new AuthenticatedUser(accountId, personId, organizationId, organizationName, displayName, email, role)
+        {
+            LocalePreference = Locales.IsSupported(preference) ? preference : null,
+            OrganizationLocale = Locales.IsSupported(organizationLocale) ? organizationLocale! : Locales.Source,
+        };
     }
 
     /// <summary>給需要登入的端點用。走到這裡卻讀不到，表示授權的設定有漏洞，所以丟例外而不是默默當成匿名。</summary>

@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { SessionUser } from '../../api/types';
 import type { PageVariant } from '../../components/PageLayout/PageLayout';
 
@@ -9,6 +11,7 @@ export type SettingsHubPageKey =
   | 'notifications'
   | 'ai-accounts'
   | 'integrations'
+  | 'organization'
   | 'description-templates'
   | 'email-settings'
   | 'storage-usage'
@@ -30,6 +33,8 @@ export interface SettingsHubPage {
   readonly variant: Extract<PageVariant, 'reading' | 'list'>;
 }
 
+const ORGANIZATION_PAGE_LABEL = msg`組織`;
+
 export const SETTINGS_HUB_GROUP_LABELS: Readonly<Record<SettingsHubGroup, string>> = {
   personal: '個人',
   organization: '組織',
@@ -44,6 +49,8 @@ export const SETTINGS_HUB_PAGES: readonly SettingsHubPage[] = [
   { key: 'notifications', path: '/account/notifications', label: '通知', group: 'personal', access: 'everyone', variant: 'reading' },
   { key: 'ai-accounts', path: '/account/ai', label: '我的 AI 助理', group: 'personal', access: 'everyone', variant: 'reading' },
   { key: 'integrations', path: '/account/integrations', label: '命令列與整合', group: 'personal', access: 'everyone', variant: 'reading' },
+  // 這一頁的名稱是第一個用語系檔的：用 getter，每次讀都依當下的語言（元件要用 useLingui 訂閱語言，才會在換語言時重畫）。
+  { key: 'organization', path: '/organization', get label() { return i18n._(ORGANIZATION_PAGE_LABEL); }, group: 'organization', access: 'admin', variant: 'reading' },
   { key: 'description-templates', path: '/description-templates', label: '說明格式', group: 'organization', access: 'admin', variant: 'list' },
   { key: 'email-settings', path: '/email-settings', label: '寄信設定', group: 'organization', access: 'admin', variant: 'reading' },
   { key: 'storage-usage', path: '/storage-usage', label: '儲存空間', group: 'organization', access: 'admin', variant: 'reading' },

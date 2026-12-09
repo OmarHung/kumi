@@ -1,9 +1,11 @@
+import type { Locale } from '../i18n/locales';
 import { apiRequest } from './http';
 import type {
   AccessToken,
   ChangePasswordRequest,
   CreateAccessTokenRequest,
   CreatedAccessToken,
+  LocalePreferenceSaved,
   PasswordChanged,
   SignedOutSessions,
   SignOutOtherSessionsRequest,
@@ -43,4 +45,12 @@ export function createAccessToken(request: CreateAccessTokenRequest): Promise<Cr
 /** 撤銷一把存取權杖，回傳撤銷的那一把。404 access_token.not_found：不是自己的、不存在、已經撤銷。 */
 export function revokeAccessToken(tokenId: string): Promise<AccessToken> {
   return apiRequest<AccessToken>(`/v1/account/tokens/${encodeURIComponent(tokenId)}`, { method: 'DELETE' });
+}
+
+/**
+ * 設定自己的介面語言；null 是跟著瀏覽器。回傳伺服器存下的值。
+ * 失敗：422 locale.unsupported（細項路徑 locale）。
+ */
+export function setLocalePreference(locale: Locale | null): Promise<LocalePreferenceSaved> {
+  return apiRequest<LocalePreferenceSaved>('/v1/account/locale', { method: 'PUT', body: { locale } });
 }

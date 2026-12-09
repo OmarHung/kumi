@@ -1,4 +1,4 @@
-import { ApiError, apiRequest, ClientErrorCodes, CSRF_HEADER, networkError, unwrapResponse } from './http';
+import { ApiError, apiRequest, ClientErrorCodes, networkError, requestHeaders, unwrapResponse } from './http';
 import { itemResourcePath } from './items';
 import type { Instant, PersonRef } from './types';
 
@@ -117,8 +117,7 @@ export function uploadFile<T>(url: string, file: File, options: UploadOptions = 
     body.append('file', file, file.name);
     request.open('POST', url);
     request.responseType = 'text';
-    request.setRequestHeader('Accept', 'application/json');
-    request.setRequestHeader(CSRF_HEADER, '1');
+    for (const [name, value] of Object.entries(requestHeaders('application/json'))) request.setRequestHeader(name, value);
     request.send(body);
   });
 }

@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { applyLocale } from '../i18n/applyLocale';
 import { server } from '../test/server';
 import { resetBuildStatusForTests, useStaleBuild } from './buildStatus';
 import { ApiError, apiRequest, onAuthRequired, tooManyAttemptsMessage } from './http';
@@ -38,6 +39,25 @@ describe('apiRequest', () => {
 
     // Assert
     expect(data).toEqual([{ key: 'simple_tasks' }]);
+  });
+
+  it.each([['ja', 'ja'], ['pseudo', 'zh-Hant']] as const)('每個請求都帶目前的語系（%s 送 %s）', async (current, sent) => {
+    // Arrange
+    await applyLocale(current);
+    const seen = vi.fn<(language: string | null) => void>();
+    server.use(
+      http.get('/v1/projects', ({ request }) => {
+        seen(request.headers.get('Accept-Language'));
+        return HttpResponse.json({ success: true, data: [], error: null });
+      }),
+    );
+
+    // Act
+    await apiRequest('/v1/projects');
+    await applyLocale('zh-Hant');
+
+    // Assert
+    expect(seen).toHaveBeenCalledWith(sent);
   });
 
   it('每個請求都帶防偽標頭，Cookie 只送同一個來源', async () => {

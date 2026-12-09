@@ -1,5 +1,6 @@
 import type { SortDirection, StateCategory } from '../../api/blueprint';
 import type { Priority } from '../../api/types';
+import { collator } from '../../i18n/format';
 import { compareDueThenKey } from '../../domain/dates';
 import type { MyWorkColumnId } from './myWorkColumns';
 import { myWorkMineOf, type MyWorkMine } from '../../domain/myWorkView';
@@ -99,7 +100,9 @@ type Compare = (a: RowPlacement, b: RowPlacement) => number;
 const CATEGORY_RANK: Readonly<Record<StateCategory, number>> = { backlog: 0, not_started: 1, in_progress: 2, done: 3, canceled: 4 };
 const PRIORITY_RANK: Readonly<Record<Exclude<Priority, 'none'>, number>> = { low: 1, medium: 2, high: 3, urgent: 4 };
 
-const collator = new Intl.Collator('zh-Hant', { numeric: true, sensitivity: 'base' });
+// 標題照目前語系的排序、數字照大小；每次比的時候才取（語系可能切換過），格式器本身有快取。
+const COLLATOR_OPTIONS: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+const compareText = (a: string, b: string): number => collator(COLLATOR_OPTIONS).compare(a, b);
 
 function ordinal(a: string, b: string): number {
   if (a === b) return 0;
@@ -130,7 +133,7 @@ function comparatorOf(sort: MyWorkSort, projectName: (projectKey: string) => str
     case 'number':
       return directed((a, b) => ordinal(a.projectKey, b.projectKey) || a.number - b.number, direction);
     case 'title':
-      return directed((a, b) => collator.compare(a.title, b.title), direction);
+      return directed((a, b) => compareText(a.title, b.title), direction);
     case 'state':
       return directed((a, b) => CATEGORY_RANK[a.stateCategory] - CATEGORY_RANK[b.stateCategory] || ordinal(a.state, b.state), direction);
     case 'priority':
@@ -139,11 +142,11 @@ function comparatorOf(sort: MyWorkSort, projectName: (projectKey: string) => str
       return emptyLast((row) => row.dueDate, ordinal, direction);
     case 'assignee':
       // 沒有負責人的兩個方向都排最後；名字照畫面上的。
-      return emptyLast((row) => row.assignee?.displayName ?? null, (x, y) => collator.compare(x, y), direction);
+      return emptyLast((row) => row.assignee?.displayName ?? null, (x, y) => compareText(x, y), direction);
     case 'project': {
       // 照畫面上的名稱；還沒讀到專案內容的先用代號。
       const nameOf = (row: RowPlacement) => projectName(row.projectKey) ?? row.projectKey;
-      return directed((a, b) => collator.compare(nameOf(a), nameOf(b)), direction);
+      return directed((a, b) => compareText(nameOf(a), nameOf(b)), direction);
     }
   }
 }

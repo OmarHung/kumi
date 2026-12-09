@@ -1,6 +1,7 @@
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { Cycle, Milestone } from '../api/planning';
 import type { Activity, FieldChange, FieldValue, Member } from '../api/types';
+import { segmenter } from '../i18n/format';
 import { findState, itemTypeName } from './blueprint';
 import { formatDate } from './dates';
 import { fieldDefinition, fieldLabel, formatFieldValue, formatNumber } from './fields';
@@ -339,12 +340,10 @@ export function restoreDescription(activity: Activity, context: ActivityContext)
 const ANNOUNCED_COMMENT_LENGTH = 40;
 const ANNOUNCED_ACTION_LENGTH = 80;
 
-const graphemes = new Intl.Segmenter('zh-TW', { granularity: 'grapheme' });
-
 /** 換行與連續空白當成一個空白，超過 max 個字（以使用者看到的字為單位，表情符號不會被切開）就截斷。 */
 function shorten(content: string, max: number): string {
   const flat = content.replace(/\s+/g, ' ').trim();
-  const characters = Array.from(graphemes.segment(flat), (part) => part.segment);
+  const characters = Array.from(segmenter({ granularity: 'grapheme' }).segment(flat), (part) => part.segment);
   return characters.length <= max ? flat : `${characters.slice(0, max).join('')}…`;
 }
 

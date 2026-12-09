@@ -254,6 +254,9 @@ export const LazyDescriptionTemplatesPage = lazy(() =>
 export const LazyEmailSettingsPage = lazy(() =>
   import('../features/email-settings/EmailSettingsPage').then((module) => ({ default: module.EmailSettingsPage })),
 );
+export const LazyOrganizationPage = lazy(() =>
+  import('../features/organization/OrganizationPage').then((module) => ({ default: module.OrganizationPage })),
+);
 export const LazyStorageUsagePage = lazy(() =>
   import('../features/storage-usage/StorageUsagePage').then((module) => ({ default: module.StorageUsagePage })),
 );

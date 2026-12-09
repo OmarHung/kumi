@@ -18,29 +18,27 @@ NuGet packages: the server and the kumi command-line tool (39)
 - AngleSharp 1.10.5 (MIT) [L001]
   Copyright 2013-2026, AngleSharp.
   https://anglesharp.github.io/
-- Anthropic 13.8.0 (Apache-2.0) [L014, L015]
+- Anthropic 13.8.0 (Apache-2.0) [L025, L026]
   https://docs.anthropic.com/claude/reference/
-- BouncyCastle.Cryptography 2.7.0 (MIT) [L017]
+- BouncyCastle.Cryptography 2.7.0 (MIT) [L029]
   https://www.bouncycastle.org/stable/nuget/csharp/website
-- EFCore.NamingConventions 10.0.1 (Apache-2.0) [L025]
-  Copyright 2023 © Shay Rojansky
+- EFCore.NamingConventions 10.0.1 (Apache-2.0) [L028]
   git://github.com/efcore/EFCore.NamingConventions
-- Google.Api.Gax 4.13.1 (BSD-3-Clause) [L033]
+- Google.Api.Gax 4.13.1 (BSD-3-Clause) [L052]
   https://github.com/googleapis/gax-dotnet
-- Google.Api.Gax.Rest 4.13.1 (BSD-3-Clause) [L033]
+- Google.Api.Gax.Rest 4.13.1 (BSD-3-Clause) [L052]
   https://github.com/googleapis/gax-dotnet
-- Google.Apis 1.74.0 (Apache-2.0) [L034]
+- Google.Apis 1.74.0 (Apache-2.0) [L053]
   https://github.com/googleapis/google-api-dotnet-client
-- Google.Apis.Auth 1.74.0 (Apache-2.0) [L034]
+- Google.Apis.Auth 1.74.0 (Apache-2.0) [L053]
   https://github.com/googleapis/google-api-dotnet-client
-- Google.Apis.Core 1.74.0 (Apache-2.0) [L034]
+- Google.Apis.Core 1.74.0 (Apache-2.0) [L053]
   https://github.com/googleapis/google-api-dotnet-client
-- Google.Apis.Storage.v1 1.74.0.4115 (Apache-2.0) [L034]
+- Google.Apis.Storage.v1 1.74.0.4115 (Apache-2.0) [L053]
   https://github.com/google/google-api-dotnet-client
-- Google.Cloud.Storage.V1 4.16.0 (Apache-2.0) [L035]
+- Google.Cloud.Storage.V1 4.16.0 (Apache-2.0) [L054]
   https://github.com/googleapis/google-cloud-dotnet
-- Google.GenAI 1.28.0 (Apache-2.0) [L025]
-  Google LLC
+- Google.GenAI 1.28.0 (Apache-2.0) [L028]
   https://github.com/googleapis/dotnet-genai
 - MailKit 4.18.2 (MIT) [L001]
   .NET Foundation and Contributors
@@ -49,7 +47,7 @@ NuGet packages: the server and the kumi command-line tool (39)
   © Microsoft Corporation. All rights reserved.
   https://asp.net/
   Additional notices: [N001]
-- Microsoft.Bcl.AsyncInterfaces 6.0.0 (MIT) [L044]
+- Microsoft.Bcl.AsyncInterfaces 6.0.0 (MIT) [L069]
   https://dot.net/
   Additional notices: [N002]
 - Microsoft.EntityFrameworkCore 10.0.15 (MIT) [L001]
@@ -79,24 +77,20 @@ NuGet packages: the server and the kumi command-line tool (39)
 - MimeKit 4.18.2 (MIT) [L001]
   .NET Foundation and Contributors
   https://www.mimekit.net/
-- MimeTypes 2.5.2 (Apache-2.0) [L025]
-  Copyright © Kristian Hellang 2024
+- MimeTypes 2.5.2 (Apache-2.0) [L028]
   https://github.com/khellang/MimeTypes
-- ModelContextProtocol 2.3.1 (Apache-2.0) [L025]
-  © Model Context Protocol a Series of LF Projects, LLC.
+- ModelContextProtocol 2.3.1 (Apache-2.0) [L028]
   https://csharp.sdk.modelcontextprotocol.io/
-- ModelContextProtocol.AspNetCore 2.3.1 (Apache-2.0) [L025]
-  © Model Context Protocol a Series of LF Projects, LLC.
+- ModelContextProtocol.AspNetCore 2.3.1 (Apache-2.0) [L028]
   https://csharp.sdk.modelcontextprotocol.io/
-- ModelContextProtocol.Core 2.3.1 (Apache-2.0) [L025]
-  © Model Context Protocol a Series of LF Projects, LLC.
+- ModelContextProtocol.Core 2.3.1 (Apache-2.0) [L028]
   https://csharp.sdk.modelcontextprotocol.io/
-- Newtonsoft.Json 13.0.4 (MIT) [L046]
+- Newtonsoft.Json 13.0.4 (MIT) [L072]
   https://www.newtonsoft.com/json
-- Npgsql 10.0.3 (PostgreSQL) [L048]
+- Npgsql 10.0.3 (PostgreSQL) [L076]
   Copyright 2025 © The Npgsql Development Team
   https://github.com/npgsql/npgsql
-- Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3 (PostgreSQL) [L049]
+- Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3 (PostgreSQL) [L077]
   Copyright 2025 © The Npgsql Development Team
   https://github.com/npgsql/efcore.pg
 - OpenAI 2.14.0 (MIT) [L001]
@@ -105,10 +99,10 @@ NuGet packages: the server and the kumi command-line tool (39)
 - System.ClientModel 1.15.0 (MIT) [L001]
   © Microsoft Corporation. All rights reserved.
   https://github.com/Azure/azure-sdk-for-net/blob/System.ClientModel_1.15.0/sdk/core/System.ClientModel/README.md
-- System.CodeDom 7.0.0 (MIT) [L044]
+- System.CodeDom 7.0.0 (MIT) [L069]
   https://dot.net/
   Additional notices: [N003]
-- System.Management 7.0.2 (MIT) [L044]
+- System.Management 7.0.2 (MIT) [L069]
   https://dot.net/
   Additional notices: [N003]
 - System.Memory.Data 10.0.9 (MIT) [L001]
@@ -133,401 +127,545 @@ NuGet packages: the server and the kumi command-line tool (39)
   Copyright (c) .NET Foundation and Contributors
   https://github.com/dotnet/runtime
 
-npm packages: the web application (196)
+npm packages: the web application (268)
 
-- @dnd-kit/accessibility 3.1.1 (MIT) [L002]
+- @babel/code-frame 7.29.7 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-code-frame
+- @babel/compat-data 7.29.7 (MIT) [L002]
+  https://github.com/babel/babel
+- @babel/core 7.29.13 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-core
+- @babel/generator 7.29.14 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-generator
+- @babel/helper-compilation-targets 7.29.13 (MIT) [L002]
+  https://github.com/babel/babel
+- @babel/helper-globals 7.29.7 (MIT) [L002]
+  https://github.com/babel/babel
+- @babel/helper-module-imports 7.29.7 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-helper-module-imports
+- @babel/helper-module-transforms 7.29.14 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-helper-module-transforms
+- @babel/helper-string-parser 7.29.14 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-helper-string-parser
+- @babel/helper-validator-identifier 7.29.7 (MIT) [L002]
+  https://github.com/babel/babel
+- @babel/helper-validator-option 7.29.7 (MIT) [L002]
+  https://github.com/babel/babel
+- @babel/helpers 7.29.14 (MIT) [L003]
+  https://babel.dev/docs/en/next/babel-helpers
+- @babel/parser 7.29.14 (MIT) [L004]
+  https://babel.dev/docs/en/next/babel-parser
+- @babel/template 7.29.7 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-template
+- @babel/traverse 7.29.14 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-traverse
+- @babel/types 7.29.14 (MIT) [L002]
+  https://babel.dev/docs/en/next/babel-types
+- @dnd-kit/accessibility 3.1.1 (MIT) [L005]
   https://github.com/clauderic/dnd-kit
-- @dnd-kit/core 6.3.1 (MIT) [L002]
+- @dnd-kit/core 6.3.1 (MIT) [L005]
   https://github.com/clauderic/dnd-kit
-- @dnd-kit/utilities 3.2.2 (MIT) [L002]
+- @dnd-kit/utilities 3.2.2 (MIT) [L005]
   https://github.com/clauderic/dnd-kit
-- @floating-ui/core 1.8.0 (MIT) [L003]
+- @floating-ui/core 1.8.0 (MIT) [L006]
   https://floating-ui.com
-- @floating-ui/dom 1.8.0 (MIT) [L003]
+- @floating-ui/dom 1.8.0 (MIT) [L006]
   https://floating-ui.com
-- @floating-ui/utils 0.2.12 (MIT) [L003]
+- @floating-ui/utils 0.2.12 (MIT) [L006]
   https://floating-ui.com
-- @fontsource-variable/geist-mono 5.3.0 (OFL-1.1) [L004]
+- @fontsource-variable/geist-mono 5.3.0 (OFL-1.1) [L007]
   https://fontsource.org/fonts/geist-mono
-- @fontsource-variable/plus-jakarta-sans 5.3.0 (OFL-1.1) [L005]
+- @fontsource-variable/plus-jakarta-sans 5.3.0 (OFL-1.1) [L008]
   https://fontsource.org/fonts/plus-jakarta-sans
+- @jest/schemas 29.6.3 (MIT) [L009]
+  https://github.com/jestjs/jest
+- @jest/types 29.6.3 (MIT) [L009]
+  https://github.com/jestjs/jest
+- @jridgewell/gen-mapping 0.3.13 (MIT) [L010]
+  https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping
+- @jridgewell/remapping 2.3.5 (MIT) [L010]
+  https://github.com/jridgewell/sourcemaps/tree/main/packages/remapping
+- @jridgewell/resolve-uri 3.1.2 (MIT) [L011]
+  https://github.com/jridgewell/resolve-uri
+- @jridgewell/sourcemap-codec 1.6.0 (MIT) [L010]
+  https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec
+- @jridgewell/trace-mapping 0.3.31 (MIT) [L010]
+  https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping
+- @lingui/babel-plugin-lingui-macro 6.12.0 (MIT) [L012]
+  https://lingui.dev
+- @lingui/conf 6.12.0 (MIT) [L012]
+  https://lingui.dev
+- @lingui/core 6.12.0 (MIT) [L012]
+  https://lingui.dev
+- @lingui/message-utils 6.12.0 (MIT) [L012]
+  https://lingui.dev
+- @lingui/react 6.12.0 (MIT) [L012]
+  https://lingui.dev
+- @messageformat/date-skeleton 1.1.0 (MIT) [L013]
+  http://messageformat.github.io/messageformat/api/date-skeleton/
+- @messageformat/parser 5.2.0 (MIT) [L013]
+  http://messageformat.github.io/messageformat/api/parser/
 - @microsoft/signalr 10.0.11 (MIT) [L001]
   Microsoft
   https://github.com/dotnet/aspnetcore/tree/main/src/SignalR#readme
-- @remix-run/route-pattern 0.22.1 (MIT) [L006]
+- @noble/hashes 2.5.0 (MIT) [L014]
+  https://paulmillr.com/noble/
+- @remix-run/route-pattern 0.22.1 (MIT) [L015]
   https://github.com/remix-run/remix/tree/main/packages/route-pattern#readme
-- @tanstack/query-core 5.107.1 (MIT) [L007]
+- @sinclair/typebox 0.27.12 (MIT) [L016]
+  https://github.com/sinclairzx81/sinclair-typebox
+- @tanstack/query-core 5.107.1 (MIT) [L017]
   https://tanstack.com/query
-- @tanstack/react-query 5.107.1 (MIT) [L007]
+- @tanstack/react-query 5.107.1 (MIT) [L017]
   https://tanstack.com/query
-- @tanstack/react-store 0.11.2 (MIT) [L008]
+- @tanstack/react-store 0.11.2 (MIT) [L018]
   https://tanstack.com/store
-- @tanstack/react-table 9.3.1 (MIT) [L009]
+- @tanstack/react-table 9.3.1 (MIT) [L019]
   https://tanstack.com/table
-- @tanstack/store 0.11.2 (MIT) [L008]
+- @tanstack/store 0.11.2 (MIT) [L018]
   https://tanstack.com/store
-- @tanstack/table-core 9.3.1 (MIT) [L009]
+- @tanstack/table-core 9.3.1 (MIT) [L019]
   https://tanstack.com/table
-- @tiptap/core 3.35.0 (MIT) [L010]
+- @tiptap/core 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-blockquote 3.35.0 (MIT) [L010]
+- @tiptap/extension-blockquote 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-bold 3.35.0 (MIT) [L010]
+- @tiptap/extension-bold 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-bubble-menu 3.35.0 (MIT) [L010]
+- @tiptap/extension-bubble-menu 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-bullet-list 3.35.0 (MIT) [L010]
+- @tiptap/extension-bullet-list 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-code 3.35.0 (MIT) [L010]
+- @tiptap/extension-code 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-code-block 3.35.0 (MIT) [L010]
+- @tiptap/extension-code-block 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-document 3.35.0 (MIT) [L010]
+- @tiptap/extension-document 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-dropcursor 3.35.0 (MIT) [L010]
+- @tiptap/extension-dropcursor 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-floating-menu 3.35.0 (MIT) [L010]
+- @tiptap/extension-floating-menu 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-gapcursor 3.35.0 (MIT) [L010]
+- @tiptap/extension-gapcursor 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-hard-break 3.35.0 (MIT) [L010]
+- @tiptap/extension-hard-break 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-heading 3.35.0 (MIT) [L010]
+- @tiptap/extension-heading 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-horizontal-rule 3.35.0 (MIT) [L010]
+- @tiptap/extension-horizontal-rule 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-italic 3.35.0 (MIT) [L010]
+- @tiptap/extension-italic 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-link 3.35.0 (MIT) [L010]
+- @tiptap/extension-link 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-list 3.35.0 (MIT) [L010]
+- @tiptap/extension-list 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-list-item 3.35.0 (MIT) [L010]
+- @tiptap/extension-list-item 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-list-keymap 3.35.0 (MIT) [L010]
+- @tiptap/extension-list-keymap 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-mention 3.35.0 (MIT) [L010]
+- @tiptap/extension-mention 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-ordered-list 3.35.0 (MIT) [L010]
+- @tiptap/extension-ordered-list 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-paragraph 3.35.0 (MIT) [L010]
+- @tiptap/extension-paragraph 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-strike 3.35.0 (MIT) [L010]
+- @tiptap/extension-strike 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-table 3.35.0 (MIT) [L010]
+- @tiptap/extension-table 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-text 3.35.0 (MIT) [L010]
+- @tiptap/extension-text 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extension-underline 3.35.0 (MIT) [L010]
+- @tiptap/extension-underline 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/extensions 3.35.0 (MIT) [L010]
+- @tiptap/extensions 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/pm 3.35.0 (MIT) [L010]
+- @tiptap/pm 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/react 3.35.0 (MIT) [L010]
+- @tiptap/react 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/starter-kit 3.35.0 (MIT) [L010]
+- @tiptap/starter-kit 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @tiptap/suggestion 3.35.0 (MIT) [L010]
+- @tiptap/suggestion 3.35.0 (MIT) [L020]
   https://tiptap.dev
-- @types/debug 4.1.13 (MIT) [L011]
+- @types/debug 4.1.13 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/debug
-- @types/estree 1.0.10 (MIT) [L011]
+- @types/estree 1.0.10 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree
-- @types/estree-jsx 1.0.5 (MIT) [L011]
+- @types/estree-jsx 1.0.5 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree-jsx
-- @types/hast 3.0.5 (MIT) [L011]
+- @types/hast 3.0.5 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/hast
-- @types/mdast 4.0.4 (MIT) [L011]
+- @types/istanbul-lib-coverage 2.0.6 (MIT) [L021]
+  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/istanbul-lib-coverage
+- @types/istanbul-lib-report 3.0.3 (MIT) [L021]
+  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/istanbul-lib-report
+- @types/istanbul-reports 3.0.4 (MIT) [L021]
+  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/istanbul-reports
+- @types/mdast 4.0.4 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mdast
-- @types/ms 2.1.0 (MIT) [L011]
+- @types/ms 2.1.0 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ms
-- @types/react 19.3.0 (MIT) [L011]
+- @types/node 26.6.6 (MIT) [L021]
+  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node
+- @types/react 19.3.0 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react
-- @types/react-dom 19.3.0 (MIT) [L011]
+- @types/react-dom 19.3.0 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom
-- @types/unist 2.0.11 (MIT) [L011]
+- @types/unist 2.0.11 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist
-- @types/unist 3.0.3 (MIT) [L011]
+- @types/unist 3.0.3 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/unist
-- @types/use-sync-external-store 0.0.6 (MIT) [L011]
+- @types/use-sync-external-store 0.0.6 (MIT) [L021]
   https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/use-sync-external-store
-- @ungap/structured-clone 1.4.0 (ISC) [L012]
+- @types/yargs 17.0.35 (MIT) [L021]
+  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/yargs
+- @types/yargs-parser 21.0.3 (MIT) [L021]
+  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/yargs-parser
+- @ungap/structured-clone 1.4.0 (ISC) [L022]
   https://github.com/ungap/structured-clone#readme
-- abort-controller 3.0.0 (MIT) [L013]
+- abort-controller 3.0.0 (MIT) [L023]
   https://github.com/mysticatea/abort-controller#readme
-- bail 2.0.2 (MIT) [L016]
+- ansi-styles 4.3.0 (MIT) [L024]
+  chalk/ansi-styles
+- ansi-styles 5.2.0 (MIT) [L024]
+  chalk/ansi-styles
+- bail 2.0.2 (MIT) [L027]
   wooorm/bail
-- ccount 2.0.1 (MIT) [L016]
+- baseline-browser-mapping 2.11.36 (Apache-2.0) [L028]
+  https://github.com/web-platform-dx/baseline-browser-mapping
+- browserslist 4.29.5 (MIT) [L030]
+  browserslist/browserslist
+- camelcase 6.3.0 (MIT) [L031]
+  sindresorhus/camelcase
+- caniuse-lite 1.0.30001826 (CC-BY-4.0) [L032]
+  browserslist/caniuse-lite
+- ccount 2.0.1 (MIT) [L027]
   wooorm/ccount
-- character-entities 2.0.2 (MIT) [L016]
+- chalk 4.1.2 (MIT) [L024]
+  chalk/chalk
+- character-entities 2.0.2 (MIT) [L027]
   wooorm/character-entities
-- character-entities-html4 2.1.0 (MIT) [L016]
+- character-entities-html4 2.1.0 (MIT) [L027]
   wooorm/character-entities-html4
-- character-entities-legacy 3.0.0 (MIT) [L016]
+- character-entities-legacy 3.0.0 (MIT) [L027]
   wooorm/character-entities-legacy
-- character-reference-invalid 2.0.1 (MIT) [L016]
+- character-reference-invalid 2.0.1 (MIT) [L027]
   wooorm/character-reference-invalid
-- comma-separated-tokens 2.0.3 (MIT) [L018]
+- color-convert 2.0.1 (MIT) [L033]
+  Qix-/color-convert
+- color-name 1.1.4 (MIT) [L034]
+  https://github.com/colorjs/color-name
+- comma-separated-tokens 2.0.3 (MIT) [L035]
   wooorm/comma-separated-tokens
-- cookie-es 3.1.1 (MIT) [L019]
+- convert-source-map 2.0.0 (MIT) [L036]
+  https://github.com/thlorenz/convert-source-map
+- cookie-es 3.1.1 (MIT) [L037]
   unjs/cookie-es
-- csstype 3.2.3 (MIT) [L020]
+- csstype 3.2.3 (MIT) [L038]
   https://github.com/frenic/csstype
-- debug 4.4.3 (MIT) [L021]
+- debug 4.4.3 (MIT) [L039]
   git://github.com/debug-js/debug
-- decode-named-character-reference 1.3.0 (MIT) [L022]
+- decode-named-character-reference 1.3.0 (MIT) [L040]
   wooorm/decode-named-character-reference
-- dequal 2.0.3 (MIT) [L023]
+- dequal 2.0.3 (MIT) [L041]
   lukeed/dequal
-- devlop 1.1.0 (MIT) [L024]
+- devlop 1.1.0 (MIT) [L042]
   wooorm/devlop
-- escape-string-regexp 5.0.0 (MIT) [L026]
+- electron-to-chromium 1.5.483 (ISC) [L043]
+  https://github.com/Kilian/electron-to-chromium
+- escalade 3.2.0 (MIT) [L044]
+  lukeed/escalade
+- escape-string-regexp 5.0.0 (MIT) [L031]
   sindresorhus/escape-string-regexp
-- estree-util-is-identifier-name 3.0.0 (MIT) [L027]
+- estree-util-is-identifier-name 3.0.0 (MIT) [L045]
   syntax-tree/estree-util-is-identifier-name
-- event-target-shim 5.0.1 (MIT) [L028]
+- event-target-shim 5.0.1 (MIT) [L046]
   https://github.com/mysticatea/event-target-shim
-- eventsource 2.0.2 (MIT) [L029]
+- eventsource 2.0.2 (MIT) [L047]
   http://github.com/EventSource/eventsource
-- extend 3.0.2 (MIT) [L030]
+- extend 3.0.2 (MIT) [L048]
   https://github.com/justmoon/node-extend
-- fast-equals 5.4.5 (MIT) [L031]
+- fast-equals 5.4.5 (MIT) [L049]
   https://github.com/planttheidea/fast-equals#readme
-- fetch-cookie 2.2.0 (Unlicense) [L032]
+- fetch-cookie 2.2.0 (Unlicense) [L050]
   valeriangalliat/fetch-cookie
-- hast-util-to-jsx-runtime 2.3.7 (MIT) [L022]
+- gensync 1.0.0-beta.2 (MIT) [L051]
+  https://github.com/loganfsmyth/gensync
+- has-flag 4.0.0 (MIT) [L024]
+  sindresorhus/has-flag
+- hast-util-to-jsx-runtime 2.3.7 (MIT) [L040]
   syntax-tree/hast-util-to-jsx-runtime
-- hast-util-whitespace 3.0.0 (MIT) [L018]
+- hast-util-whitespace 3.0.0 (MIT) [L035]
   syntax-tree/hast-util-whitespace
-- html-url-attributes 3.0.1 (MIT) [L036]
+- html-url-attributes 3.0.1 (MIT) [L055]
   https://github.com/rehypejs/rehype-minify/tree/main/packages/html-url-attributes
-- inline-style-parser 0.2.9 (MIT) [L037]
+- inline-style-parser 0.2.9 (MIT) [L056]
   https://github.com/remarkablemark/inline-style-parser
-- is-alphabetical 2.0.1 (MIT) [L018]
+- is-alphabetical 2.0.1 (MIT) [L035]
   wooorm/is-alphabetical
-- is-alphanumerical 2.0.1 (MIT) [L018]
+- is-alphanumerical 2.0.1 (MIT) [L035]
   wooorm/is-alphanumerical
-- is-decimal 2.0.1 (MIT) [L018]
+- is-decimal 2.0.1 (MIT) [L035]
   wooorm/is-decimal
-- is-hexadecimal 2.0.1 (MIT) [L018]
+- is-hexadecimal 2.0.1 (MIT) [L035]
   wooorm/is-hexadecimal
-- is-plain-obj 4.1.0 (MIT) [L026]
+- is-plain-obj 4.1.0 (MIT) [L031]
   sindresorhus/is-plain-obj
-- linkifyjs 4.4.0 (MIT) [L038]
+- jest-get-type 29.6.3 (MIT) [L009]
+  https://github.com/jestjs/jest
+- jest-validate 29.7.0 (MIT) [L009]
+  https://github.com/jestjs/jest
+- jiti 2.7.0 (MIT) [L057]
+  unjs/jiti
+- js-tokens 4.0.0 (MIT) [L058]
+  lydell/js-tokens
+- jsesc 3.1.0 (MIT) [L059]
+  https://mths.be/jsesc
+- json5 2.2.3 (MIT) [L060]
+  http://json5.org/
+- leven 3.1.0 (MIT) [L024]
+  sindresorhus/leven
+- lilconfig 3.1.5 (MIT) [L061]
+  https://github.com/antonk52/lilconfig
+- linkifyjs 4.4.0 (MIT) [L062]
   https://linkify.js.org
-- longest-streak 3.1.0 (MIT) [L039]
+- longest-streak 3.1.0 (MIT) [L063]
   wooorm/longest-streak
-- lucide-react 1.66.0 (ISC) [L040]
+- lru-cache 5.1.1 (ISC) [L064]
+  git://github.com/isaacs/node-lru-cache
+- lucide-react 1.66.0 (ISC) [L065]
   https://lucide.dev
-- markdown-table 3.1.0 (MIT) [L022]
+- markdown-table 3.1.0 (MIT) [L040]
   wooorm/markdown-table
-- mdast-util-find-and-replace 3.0.4 (MIT) [L022]
+- mdast-util-find-and-replace 3.0.4 (MIT) [L040]
   syntax-tree/mdast-util-find-and-replace
-- mdast-util-from-markdown 2.1.0 (MIT) [L022]
+- mdast-util-from-markdown 2.1.0 (MIT) [L040]
   syntax-tree/mdast-util-from-markdown
-- mdast-util-gfm 3.1.0 (MIT) [L022]
+- mdast-util-gfm 3.1.0 (MIT) [L040]
   syntax-tree/mdast-util-gfm
-- mdast-util-gfm-autolink-literal 2.1.0 (MIT) [L022]
+- mdast-util-gfm-autolink-literal 2.1.0 (MIT) [L040]
   syntax-tree/mdast-util-gfm-autolink-literal
-- mdast-util-gfm-footnote 2.1.0 (MIT) [L022]
+- mdast-util-gfm-footnote 2.1.0 (MIT) [L040]
   syntax-tree/mdast-util-gfm-footnote
-- mdast-util-gfm-strikethrough 2.0.1 (MIT) [L022]
+- mdast-util-gfm-strikethrough 2.0.1 (MIT) [L040]
   syntax-tree/mdast-util-gfm-strikethrough
-- mdast-util-gfm-table 2.0.1 (MIT) [L022]
+- mdast-util-gfm-table 2.0.1 (MIT) [L040]
   syntax-tree/mdast-util-gfm-table
-- mdast-util-gfm-task-list-item 2.0.1 (MIT) [L022]
+- mdast-util-gfm-task-list-item 2.0.1 (MIT) [L040]
   syntax-tree/mdast-util-gfm-task-list-item
-- mdast-util-mdx-expression 2.0.1 (MIT) [L027]
+- mdast-util-mdx-expression 2.0.1 (MIT) [L045]
   syntax-tree/mdast-util-mdx-expression
-- mdast-util-mdx-jsx 3.2.1 (MIT) [L022]
+- mdast-util-mdx-jsx 3.2.1 (MIT) [L040]
   syntax-tree/mdast-util-mdx-jsx
-- mdast-util-mdxjs-esm 2.0.1 (MIT) [L027]
+- mdast-util-mdxjs-esm 2.0.1 (MIT) [L045]
   syntax-tree/mdast-util-mdxjs-esm
-- mdast-util-newline-to-break 2.0.0 (MIT) [L041]
+- mdast-util-newline-to-break 2.0.0 (MIT) [L066]
   syntax-tree/mdast-util-newline-to-break
-- mdast-util-phrasing 4.1.0 (MIT) [L042]
+- mdast-util-phrasing 4.1.0 (MIT) [L067]
   syntax-tree/mdast-util-phrasing
-- mdast-util-to-hast 13.2.2 (MIT) [L022]
+- mdast-util-to-hast 13.2.2 (MIT) [L040]
   syntax-tree/mdast-util-to-hast
-- mdast-util-to-markdown 2.2.3 (MIT) [L022]
+- mdast-util-to-markdown 2.2.3 (MIT) [L040]
   syntax-tree/mdast-util-to-markdown
-- mdast-util-to-string 4.0.0 (MIT) [L016]
+- mdast-util-to-string 4.0.0 (MIT) [L027]
   syntax-tree/mdast-util-to-string
-- micromark 4.0.3 (MIT) [L022]
+- micromark 4.0.3 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark
-- micromark-core-commonmark 2.0.4 (MIT) [L022]
+- micromark-core-commonmark 2.0.4 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-core-commonmark
-- micromark-extension-gfm 3.0.0 (MIT) [L027]
+- micromark-extension-gfm 3.0.0 (MIT) [L045]
   micromark/micromark-extension-gfm
-- micromark-extension-gfm-autolink-literal 2.1.0 (MIT) [L027]
+- micromark-extension-gfm-autolink-literal 2.1.0 (MIT) [L045]
   micromark/micromark-extension-gfm-autolink-literal
-- micromark-extension-gfm-footnote 2.1.0 (MIT) [L043]
+- micromark-extension-gfm-footnote 2.1.0 (MIT) [L068]
   micromark/micromark-extension-gfm-footnote
-- micromark-extension-gfm-strikethrough 2.1.0 (MIT) [L027]
+- micromark-extension-gfm-strikethrough 2.1.0 (MIT) [L045]
   micromark/micromark-extension-gfm-strikethrough
-- micromark-extension-gfm-table 2.1.2 (MIT) [L022]
+- micromark-extension-gfm-table 2.1.2 (MIT) [L040]
   micromark/micromark-extension-gfm-table
-- micromark-extension-gfm-tagfilter 2.0.0 (MIT) [L027]
+- micromark-extension-gfm-tagfilter 2.0.0 (MIT) [L045]
   micromark/micromark-extension-gfm-tagfilter
-- micromark-extension-gfm-task-list-item 2.1.0 (MIT) [L027]
+- micromark-extension-gfm-task-list-item 2.1.0 (MIT) [L045]
   micromark/micromark-extension-gfm-task-list-item
-- micromark-factory-destination 2.0.1 (MIT) [L022]
+- micromark-factory-destination 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-destination
-- micromark-factory-label 2.0.1 (MIT) [L022]
+- micromark-factory-label 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-label
-- micromark-factory-space 2.1.0 (MIT) [L022]
+- micromark-factory-space 2.1.0 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-space
-- micromark-factory-title 2.0.1 (MIT) [L022]
+- micromark-factory-title 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-title
-- micromark-factory-whitespace 2.0.1 (MIT) [L022]
+- micromark-factory-whitespace 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-factory-whitespace
-- micromark-util-character 2.1.1 (MIT) [L022]
+- micromark-util-character 2.1.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-character
-- micromark-util-chunked 2.0.1 (MIT) [L022]
+- micromark-util-chunked 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-chunked
-- micromark-util-classify-character 2.0.1 (MIT) [L022]
+- micromark-util-classify-character 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-classify-character
-- micromark-util-combine-extensions 2.0.1 (MIT) [L022]
+- micromark-util-combine-extensions 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-combine-extensions
-- micromark-util-decode-numeric-character-reference 2.0.2 (MIT) [L022]
+- micromark-util-decode-numeric-character-reference 2.0.2 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-numeric-character-reference
-- micromark-util-decode-string 2.0.1 (MIT) [L022]
+- micromark-util-decode-string 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-string
-- micromark-util-edit-map 1.0.0 (MIT) [L022]
+- micromark-util-edit-map 1.0.0 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-edit-map
-- micromark-util-encode 2.0.1 (MIT) [L022]
+- micromark-util-encode 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-encode
-- micromark-util-html-tag-name 2.0.1 (MIT) [L022]
+- micromark-util-html-tag-name 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-html-tag-name
-- micromark-util-normalize-identifier 2.0.1 (MIT) [L022]
+- micromark-util-normalize-identifier 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-normalize-identifier
-- micromark-util-resolve-all 2.0.1 (MIT) [L022]
+- micromark-util-resolve-all 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-resolve-all
-- micromark-util-sanitize-uri 2.0.1 (MIT) [L022]
+- micromark-util-sanitize-uri 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-sanitize-uri
-- micromark-util-subtokenize 2.1.0 (MIT) [L022]
+- micromark-util-subtokenize 2.1.0 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-subtokenize
-- micromark-util-symbol 2.0.1 (MIT) [L022]
+- micromark-util-symbol 2.0.1 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-symbol
-- micromark-util-types 2.0.3 (MIT) [L022]
+- micromark-util-types 2.0.3 (MIT) [L040]
   https://github.com/micromark/micromark/tree/main/packages/micromark-util-types
-- ms 2.1.3 (MIT) [L045]
+- moo 0.5.3 (BSD-3-Clause) [L070]
+  https://github.com/tjvr/moo
+- ms 2.1.3 (MIT) [L071]
   vercel/ms
-- node-fetch 2.7.0 (MIT) [L047]
+- node-fetch 2.7.0 (MIT) [L073]
   https://github.com/bitinn/node-fetch
-- orderedmap 2.1.1 (MIT) [L050]
+- node-releases 2.0.63 (MIT) [L074]
+  https://github.com/chicoxyzzy/node-releases
+- normalize-path 3.0.0 (MIT) [L075]
+  https://github.com/jonschlinkert/normalize-path
+- orderedmap 2.1.1 (MIT) [L078]
   https://github.com/marijnh/orderedmap#readme
-- parse-entities 4.0.2 (MIT) [L051]
+- parse-entities 4.0.2 (MIT) [L079]
   wooorm/parse-entities
-- property-information 7.2.0 (MIT) [L051]
+- picocolors 1.1.1 (ISC) [L080]
+  alexeyraspopov/picocolors
+- pretty-format 29.7.0 (MIT) [L009]
+  https://github.com/jestjs/jest
+- property-information 7.2.0 (MIT) [L079]
   wooorm/property-information
-- prosemirror-changeset 2.4.6 (MIT) [L052]
+- prosemirror-changeset 2.4.6 (MIT) [L081]
   https://code.haverbeke.berlin/prosemirror/prosemirror-changeset
-- prosemirror-commands 1.7.2 (MIT) [L053]
+- prosemirror-commands 1.7.2 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-commands
-- prosemirror-dropcursor 1.8.4 (MIT) [L053]
+- prosemirror-dropcursor 1.8.4 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor
-- prosemirror-gapcursor 1.4.1 (MIT) [L053]
+- prosemirror-gapcursor 1.4.1 (MIT) [L082]
   git://github.com/prosemirror/prosemirror-gapcursor
-- prosemirror-history 1.5.2 (MIT) [L053]
+- prosemirror-history 1.5.2 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-history
-- prosemirror-inputrules 1.7.0 (MIT) [L053]
+- prosemirror-inputrules 1.7.0 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-inputrules
-- prosemirror-keymap 1.2.3 (MIT) [L053]
+- prosemirror-keymap 1.2.3 (MIT) [L082]
   git://github.com/prosemirror/prosemirror-keymap
-- prosemirror-model 1.25.13 (MIT) [L053]
+- prosemirror-model 1.25.13 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-model
-- prosemirror-schema-list 1.6.1 (MIT) [L053]
+- prosemirror-schema-list 1.6.1 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-schema-list
-- prosemirror-state 1.4.4 (MIT) [L053]
+- prosemirror-state 1.4.4 (MIT) [L082]
   git://github.com/prosemirror/prosemirror-state
-- prosemirror-tables 1.8.5 (MIT) [L054]
+- prosemirror-tables 1.8.5 (MIT) [L083]
   https://github.com/ProseMirror/prosemirror-tables
-- prosemirror-transform 1.12.7 (MIT) [L053]
+- prosemirror-transform 1.12.7 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-transform
-- prosemirror-view 1.43.0 (MIT) [L053]
+- prosemirror-view 1.43.0 (MIT) [L082]
   https://code.haverbeke.berlin/prosemirror/prosemirror-view
-- psl 1.15.0 (MIT) [L055]
+- psl 1.15.0 (MIT) [L084]
   git@github.com:lupomontero/psl
-- punycode 2.3.1 (MIT) [L056]
+- punycode 2.3.1 (MIT) [L059]
   https://mths.be/punycode
-- querystringify 2.2.0 (MIT) [L057]
+- querystringify 2.2.0 (MIT) [L085]
   https://github.com/unshiftio/querystringify
-- react 19.3.1 (MIT) [L058]
+- react 19.3.1 (MIT) [L009]
   https://react.dev/
-- react-dom 19.3.1 (MIT) [L058]
+- react-dom 19.3.1 (MIT) [L009]
   https://react.dev/
-- react-markdown 10.1.0 (MIT) [L059]
+- react-is 18.3.1 (MIT) [L086]
+  https://reactjs.org/
+- react-markdown 10.1.0 (MIT) [L087]
   remarkjs/react-markdown
-- react-router 8.5.1 (MIT) [L060]
+- react-router 8.5.1 (MIT) [L088]
   https://github.com/remix-run/react-router
-- remark-breaks 4.0.0 (MIT) [L041]
+- remark-breaks 4.0.0 (MIT) [L066]
   remarkjs/remark-breaks
-- remark-gfm 4.0.1 (MIT) [L022]
+- remark-gfm 4.0.1 (MIT) [L040]
   remarkjs/remark-gfm
-- remark-parse 11.0.0 (MIT) [L061]
+- remark-parse 11.0.0 (MIT) [L089]
   https://remark.js.org
-- remark-rehype 11.1.2 (MIT) [L022]
+- remark-rehype 11.1.2 (MIT) [L040]
   remarkjs/remark-rehype
-- remark-stringify 11.0.0 (MIT) [L061]
+- remark-stringify 11.0.0 (MIT) [L089]
   https://remark.js.org
-- requires-port 1.0.0 (MIT) [L057]
+- requires-port 1.0.0 (MIT) [L085]
   https://github.com/unshiftio/requires-port
-- rope-sequence 1.3.4 (MIT) [L062]
+- rope-sequence 1.3.4 (MIT) [L090]
   https://github.com/marijnh/rope-sequence
-- scheduler 0.28.0 (MIT) [L058]
+- scheduler 0.28.0 (MIT) [L009]
   https://react.dev/
-- set-cookie-parser 2.7.3 (MIT) [L063]
+- semver 6.3.2 (ISC) [L064]
+  https://github.com/npm/node-semver
+- set-cookie-parser 2.7.3 (MIT) [L091]
   https://github.com/nfriedly/set-cookie-parser
-- space-separated-tokens 2.0.2 (MIT) [L018]
+- space-separated-tokens 2.0.2 (MIT) [L035]
   wooorm/space-separated-tokens
-- stringify-entities 4.0.4 (MIT) [L039]
+- stringify-entities 4.0.4 (MIT) [L063]
   wooorm/stringify-entities
-- style-to-object 2.0.2 (MIT) [L064]
+- style-to-object 2.0.2 (MIT) [L092]
   https://github.com/remarkablemark/style-to-object
-- tough-cookie 4.1.4 (BSD-3-Clause) [L065]
+- supports-color 7.2.0 (MIT) [L024]
+  chalk/supports-color
+- tough-cookie 4.1.4 (BSD-3-Clause) [L093]
   https://github.com/salesforce/tough-cookie
 - tr46 0.0.3 (MIT) [L001]
   Sebastian Mayr
   https://github.com/Sebmaster/tr46.js#readme
-- trim-lines 3.0.1 (MIT) [L039]
+- trim-lines 3.0.1 (MIT) [L063]
   wooorm/trim-lines
-- trough 2.2.0 (MIT) [L066]
+- trough 2.2.0 (MIT) [L094]
   wooorm/trough
-- tslib 2.9.1 (0BSD) [L067]
+- tslib 2.9.1 (0BSD) [L095]
   https://www.typescriptlang.org/
-- unified 11.0.5 (MIT) [L068]
+- undici-types 8.9.0 (MIT) [L096]
+  https://undici.nodejs.org
+- unified 11.0.5 (MIT) [L097]
   https://unifiedjs.com
-- unist-util-is 6.0.1 (MIT) [L069]
+- unist-util-is 6.0.1 (MIT) [L098]
   syntax-tree/unist-util-is
-- unist-util-position 5.0.0 (MIT) [L016]
+- unist-util-position 5.0.0 (MIT) [L027]
   syntax-tree/unist-util-position
-- unist-util-stringify-position 4.0.0 (MIT) [L018]
+- unist-util-stringify-position 4.0.0 (MIT) [L035]
   syntax-tree/unist-util-stringify-position
-- unist-util-visit 5.2.0 (MIT) [L022]
+- unist-util-visit 5.2.0 (MIT) [L040]
   syntax-tree/unist-util-visit
-- unist-util-visit-parents 6.1.0 (MIT) [L022]
+- unist-util-visit-parents 6.1.0 (MIT) [L040]
   syntax-tree/unist-util-visit-parents
-- universalify 0.2.0 (MIT) [L070]
+- universalify 0.2.0 (MIT) [L099]
   https://github.com/RyanZim/universalify#readme
-- url-parse 1.5.10 (MIT) [L057]
+- update-browserslist-db 1.3.4 (MIT) [L100]
+  browserslist/update-db
+- url-parse 1.5.10 (MIT) [L085]
   https://github.com/unshiftio/url-parse
-- use-sync-external-store 1.7.0 (MIT) [L058]
+- use-sync-external-store 1.7.0 (MIT) [L009]
   https://github.com/react/react
-- vfile 6.0.3 (MIT) [L068]
+- vfile 6.0.3 (MIT) [L097]
   vfile/vfile
-- vfile-message 4.0.4 (MIT) [L022]
+- vfile-message 4.0.4 (MIT) [L040]
   vfile/vfile-message
-- w3c-keyname 2.2.8 (MIT) [L050]
+- w3c-keyname 2.2.8 (MIT) [L078]
   https://github.com/marijnh/w3c-keyname#readme
-- webidl-conversions 3.0.1 (BSD-2-Clause) [L071]
+- webidl-conversions 3.0.1 (BSD-2-Clause) [L101]
   jsdom/webidl-conversions
-- whatwg-url 5.0.0 (MIT) [L072]
+- whatwg-url 5.0.0 (MIT) [L102]
   jsdom/whatwg-url
-- ws 7.5.14 (MIT) [L073]
+- ws 7.5.14 (MIT) [L103]
   https://github.com/websockets/ws
-- zwitch 2.0.4 (MIT) [L018]
+- yallist 3.1.1 (ISC) [L064]
+  https://github.com/isaacs/yallist
+- zwitch 2.0.4 (MIT) [L035]
   wooorm/zwitch
 
 ========================================================================
@@ -580,6 +718,101 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
 [L002] Applies to:
+  - @babel/code-frame 7.29.7 (LICENSE)
+  - @babel/compat-data 7.29.7 (LICENSE)
+  - @babel/core 7.29.13 (LICENSE)
+  - @babel/generator 7.29.14 (LICENSE)
+  - @babel/helper-compilation-targets 7.29.13 (LICENSE)
+  - @babel/helper-globals 7.29.7 (LICENSE)
+  - @babel/helper-module-imports 7.29.7 (LICENSE)
+  - @babel/helper-module-transforms 7.29.14 (LICENSE)
+  - @babel/helper-string-parser 7.29.14 (LICENSE)
+  - @babel/helper-validator-identifier 7.29.7 (LICENSE)
+  - @babel/helper-validator-option 7.29.7 (LICENSE)
+  - @babel/template 7.29.7 (LICENSE)
+  - @babel/traverse 7.29.14 (LICENSE)
+  - @babel/types 7.29.14 (LICENSE)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2014-present Sebastian McKenzie and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L003] Applies to:
+  - @babel/helpers 7.29.14 (LICENSE)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2014-present Sebastian McKenzie and other contributors
+Copyright (c) 2014-present, Facebook, Inc. (ONLY ./src/helpers/regenerator* files)
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L004] Applies to:
+  - @babel/parser 7.29.14 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright (C) 2012-2014 by various contributors (see AUTHORS)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L005] Applies to:
   - @dnd-kit/accessibility 3.1.1 (LICENSE)
   - @dnd-kit/core 6.3.1 (LICENSE)
   - @dnd-kit/utilities 3.2.2 (LICENSE)
@@ -608,7 +841,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L003] Applies to:
+[L006] Applies to:
   - @floating-ui/core 1.8.0 (LICENSE)
   - @floating-ui/dom 1.8.0 (LICENSE)
   - @floating-ui/utils 0.2.12 (LICENSE)
@@ -636,7 +869,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L004] Applies to:
+[L007] Applies to:
   - @fontsource-variable/geist-mono 5.3.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -735,7 +968,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ------------------------------------------------------------------------
-[L005] Applies to:
+[L008] Applies to:
   - @fontsource-variable/plus-jakarta-sans 5.3.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -834,7 +1067,180 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ------------------------------------------------------------------------
-[L006] Applies to:
+[L009] Applies to:
+  - @jest/schemas 29.6.3 (LICENSE)
+  - @jest/types 29.6.3 (LICENSE)
+  - jest-get-type 29.6.3 (LICENSE)
+  - jest-validate 29.7.0 (LICENSE)
+  - pretty-format 29.7.0 (LICENSE)
+  - react 19.3.1 (LICENSE)
+  - react-dom 19.3.1 (LICENSE)
+  - scheduler 0.28.0 (LICENSE)
+  - use-sync-external-store 1.7.0 (LICENSE)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L010] Applies to:
+  - @jridgewell/gen-mapping 0.3.13 (LICENSE)
+  - @jridgewell/remapping 2.3.5 (LICENSE)
+  - @jridgewell/sourcemap-codec 1.6.0 (LICENSE)
+  - @jridgewell/trace-mapping 0.3.31 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright 2024 Justin Ridgewell <justin@ridgewell.name>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L011] Applies to:
+  - @jridgewell/resolve-uri 3.1.2 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright 2019 Justin Ridgewell <jridgewell@google.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L012] Applies to:
+  - @lingui/babel-plugin-lingui-macro 6.12.0 (LICENSE)
+  - @lingui/conf 6.12.0 (LICENSE)
+  - @lingui/core 6.12.0 (LICENSE)
+  - @lingui/message-utils 6.12.0 (LICENSE)
+  - @lingui/react 6.12.0 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2017-2022 Tomáš Ehrlich, (c) 2022-2023 Crowdin.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L013] Applies to:
+  - @messageformat/date-skeleton 1.1.0 (LICENSE)
+  - @messageformat/parser 5.2.0 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright OpenJS Foundation and contributors, https://openjsf.org/
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L014] Applies to:
+  - @noble/hashes 2.5.0 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L015] Applies to:
   - @remix-run/route-pattern 0.22.1 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -861,7 +1267,36 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L007] Applies to:
+[L016] Applies to:
+  - @sinclair/typebox 0.27.12 (license)
+------------------------------------------------------------------------
+
+TypeBox: JSON Schema Type Builder with Static Type Resolution for TypeScript
+
+The MIT License (MIT)
+
+Copyright (c) 2017-2023 Haydn Paterson (sinclair) <haydn.developer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L017] Applies to:
   - @tanstack/query-core 5.107.1 (LICENSE)
   - @tanstack/react-query 5.107.1 (LICENSE)
 ------------------------------------------------------------------------
@@ -889,7 +1324,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L008] Applies to:
+[L018] Applies to:
   - @tanstack/react-store 0.11.2 (LICENSE)
   - @tanstack/store 0.11.2 (LICENSE)
 ------------------------------------------------------------------------
@@ -917,7 +1352,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L009] Applies to:
+[L019] Applies to:
   - @tanstack/react-table 9.3.1 (LICENSE)
   - @tanstack/table-core 9.3.1 (LICENSE)
 ------------------------------------------------------------------------
@@ -945,7 +1380,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L010] Applies to:
+[L020] Applies to:
   - @tiptap/core 3.35.0 (LICENSE.md)
   - @tiptap/extension-blockquote 3.35.0 (LICENSE.md)
   - @tiptap/extension-bold 3.35.0 (LICENSE.md)
@@ -1002,18 +1437,24 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L011] Applies to:
+[L021] Applies to:
   - @types/debug 4.1.13 (LICENSE)
   - @types/estree 1.0.10 (LICENSE)
   - @types/estree-jsx 1.0.5 (LICENSE)
   - @types/hast 3.0.5 (LICENSE)
+  - @types/istanbul-lib-coverage 2.0.6 (LICENSE)
+  - @types/istanbul-lib-report 3.0.3 (LICENSE)
+  - @types/istanbul-reports 3.0.4 (LICENSE)
   - @types/mdast 4.0.4 (LICENSE)
   - @types/ms 2.1.0 (LICENSE)
+  - @types/node 26.6.6 (LICENSE)
   - @types/react 19.3.0 (LICENSE)
   - @types/react-dom 19.3.0 (LICENSE)
   - @types/unist 2.0.11 (LICENSE)
   - @types/unist 3.0.3 (LICENSE)
   - @types/use-sync-external-store 0.0.6 (LICENSE)
+  - @types/yargs 17.0.35 (LICENSE)
+  - @types/yargs-parser 21.0.3 (LICENSE)
 ------------------------------------------------------------------------
 
 MIT License
@@ -1039,7 +1480,7 @@ MIT License
     SOFTWARE
 
 ------------------------------------------------------------------------
-[L012] Applies to:
+[L022] Applies to:
   - @ungap/structured-clone 1.4.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -1060,7 +1501,7 @@ OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------
-[L013] Applies to:
+[L023] Applies to:
   - abort-controller 3.0.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -1087,7 +1528,27 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L014] Applies to:
+[L024] Applies to:
+  - ansi-styles 4.3.0 (license)
+  - ansi-styles 5.2.0 (license)
+  - chalk 4.1.2 (license)
+  - has-flag 4.0.0 (license)
+  - leven 3.1.0 (license)
+  - supports-color 7.2.0 (license)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L025] Applies to:
   - Anthropic 13.8.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -1294,7 +1755,7 @@ Apache License
    limitations under the License.
 
 ------------------------------------------------------------------------
-[L015] Applies to:
+[L026] Applies to:
   - Anthropic 13.8.0 (LICENSE-MIT)
 ------------------------------------------------------------------------
 
@@ -1311,7 +1772,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L016] Applies to:
+[L027] Applies to:
   - bail 2.0.2 (license)
   - ccount 2.0.1 (license)
   - character-entities 2.0.2 (license)
@@ -1346,280 +1807,14 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L017] Applies to:
-  - BouncyCastle.Cryptography 2.7.0 (LICENSE.md)
-------------------------------------------------------------------------
-
-MIT License (https://opensource.org/licenses/MIT)
-
-Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
-associated documentation files (the "Software"), to deal in the Software without restriction,
-including without limitation the rights to use, copy, modify, merge, publish, distribute,
-sub license, and/or sell copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions: The above copyright notice and this
-permission notice shall be included in all copies or substantial portions of the Software.
-
-**THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
-NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
-OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
-
-------------------------------------------------------------------------
-[L018] Applies to:
-  - comma-separated-tokens 2.0.3 (license)
-  - hast-util-whitespace 3.0.0 (license)
-  - is-alphabetical 2.0.1 (license)
-  - is-alphanumerical 2.0.1 (license)
-  - is-decimal 2.0.1 (license)
-  - is-hexadecimal 2.0.1 (license)
-  - space-separated-tokens 2.0.2 (license)
-  - unist-util-stringify-position 4.0.0 (license)
-  - zwitch 2.0.4 (license)
-------------------------------------------------------------------------
-
-(The MIT License)
-
-Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------
-[L019] Applies to:
-  - cookie-es 3.1.1 (LICENSE)
-------------------------------------------------------------------------
-
-MIT License
-
-Cookie-es copyright (c) Pooya Parsa <pooya@pi0.io>
-
-Cookie parsing based on https://github.com/jshttp/cookie
-Copyright (c) 2012-2014 Roman Shtylman <shtylman@gmail.com>
-Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
-
-Set-Cookie parsing based on https://github.com/nfriedly/set-cookie-parser
-Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------
-[L020] Applies to:
-  - csstype 3.2.3 (LICENSE)
-------------------------------------------------------------------------
-
-Copyright (c) 2017-2018 Fredrik Nicol
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------
-[L021] Applies to:
-  - debug 4.4.3 (LICENSE)
-------------------------------------------------------------------------
-
-(The MIT License)
-
-Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>
-Copyright (c) 2018-2021 Josh Junon
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software
-and associated documentation files (the 'Software'), to deal in the Software without restriction,
-including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
-subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial
-portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
-LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------
-[L022] Applies to:
-  - decode-named-character-reference 1.3.0 (license)
-  - hast-util-to-jsx-runtime 2.3.7 (license)
-  - markdown-table 3.1.0 (license)
-  - mdast-util-find-and-replace 3.0.4 (license)
-  - mdast-util-from-markdown 2.1.0 (license)
-  - mdast-util-gfm 3.1.0 (license)
-  - mdast-util-gfm-autolink-literal 2.1.0 (license)
-  - mdast-util-gfm-footnote 2.1.0 (license)
-  - mdast-util-gfm-strikethrough 2.0.1 (license)
-  - mdast-util-gfm-table 2.0.1 (license)
-  - mdast-util-gfm-task-list-item 2.0.1 (license)
-  - mdast-util-mdx-jsx 3.2.1 (license)
-  - mdast-util-to-hast 13.2.2 (license)
-  - mdast-util-to-markdown 2.2.3 (license)
-  - micromark 4.0.3 (license)
-  - micromark-core-commonmark 2.0.4 (license)
-  - micromark-extension-gfm-table 2.1.2 (license)
-  - micromark-factory-destination 2.0.1 (license)
-  - micromark-factory-label 2.0.1 (license)
-  - micromark-factory-space 2.1.0 (license)
-  - micromark-factory-title 2.0.1 (license)
-  - micromark-factory-whitespace 2.0.1 (license)
-  - micromark-util-character 2.1.1 (license)
-  - micromark-util-chunked 2.0.1 (license)
-  - micromark-util-classify-character 2.0.1 (license)
-  - micromark-util-combine-extensions 2.0.1 (license)
-  - micromark-util-decode-numeric-character-reference 2.0.2 (license)
-  - micromark-util-decode-string 2.0.1 (license)
-  - micromark-util-edit-map 1.0.0 (license)
-  - micromark-util-encode 2.0.1 (license)
-  - micromark-util-html-tag-name 2.0.1 (license)
-  - micromark-util-normalize-identifier 2.0.1 (license)
-  - micromark-util-resolve-all 2.0.1 (license)
-  - micromark-util-sanitize-uri 2.0.1 (license)
-  - micromark-util-subtokenize 2.1.0 (license)
-  - micromark-util-symbol 2.0.1 (license)
-  - micromark-util-types 2.0.3 (license)
-  - remark-gfm 4.0.1 (license)
-  - remark-rehype 11.1.2 (license)
-  - unist-util-visit 5.2.0 (license)
-  - unist-util-visit-parents 6.1.0 (license)
-  - vfile-message 4.0.4 (license)
-------------------------------------------------------------------------
-
-(The MIT License)
-
-Copyright (c) Titus Wormer <tituswormer@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------
-[L023] Applies to:
-  - dequal 2.0.3 (license)
-------------------------------------------------------------------------
-
-The MIT License (MIT)
-
-Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-------------------------------------------------------------------------
-[L024] Applies to:
-  - devlop 1.1.0 (license)
-------------------------------------------------------------------------
-
-(The MIT License)
-
-Copyright (c) 2023 Titus Wormer <tituswormer@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------
-[L025] Applies to:
+[L028] Applies to:
+  - baseline-browser-mapping 2.11.36 (LICENSE.txt)
   - EFCore.NamingConventions 10.0.1 (Apache-2.0.txt)
   - Google.GenAI 1.28.0 (Apache-2.0.txt)
   - MimeTypes 2.5.2 (Apache-2.0.txt)
   - ModelContextProtocol 2.3.1 (Apache-2.0.txt)
   - ModelContextProtocol.AspNetCore 2.3.1 (Apache-2.0.txt)
   - ModelContextProtocol.Core 2.3.1 (Apache-2.0.txt)
-Not shipped inside the package. Text supplied from scripts/licenses/texts/;
-the copyright statements are listed in section 1.
 ------------------------------------------------------------------------
 
 Apache License
@@ -1825,7 +2020,55 @@ Apache License
    limitations under the License.
 
 ------------------------------------------------------------------------
-[L026] Applies to:
+[L029] Applies to:
+  - BouncyCastle.Cryptography 2.7.0 (LICENSE.md)
+------------------------------------------------------------------------
+
+MIT License (https://opensource.org/licenses/MIT)
+
+Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sub license, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions: The above copyright notice and this
+permission notice shall be included in all copies or substantial portions of the Software.
+
+**THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
+
+------------------------------------------------------------------------
+[L030] Applies to:
+  - browserslist 4.29.5 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright 2014 Andrey Sitnik <andrey@sitnik.es> and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L031] Applies to:
+  - camelcase 6.3.0 (license)
   - escape-string-regexp 5.0.0 (license)
   - is-plain-obj 4.1.0 (license)
 ------------------------------------------------------------------------
@@ -1841,7 +2084,747 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L027] Applies to:
+[L032] Applies to:
+  - caniuse-lite 1.0.30001826 (LICENSE)
+------------------------------------------------------------------------
+
+Attribution 4.0 International
+
+=======================================================================
+
+Creative Commons Corporation ("Creative Commons") is not a law firm and
+does not provide legal services or legal advice. Distribution of
+Creative Commons public licenses does not create a lawyer-client or
+other relationship. Creative Commons makes its licenses and related
+information available on an "as-is" basis. Creative Commons gives no
+warranties regarding its licenses, any material licensed under their
+terms and conditions, or any related information. Creative Commons
+disclaims all liability for damages resulting from their use to the
+fullest extent possible.
+
+Using Creative Commons Public Licenses
+
+Creative Commons public licenses provide a standard set of terms and
+conditions that creators and other rights holders may use to share
+original works of authorship and other material subject to copyright
+and certain other rights specified in the public license below. The
+following considerations are for informational purposes only, are not
+exhaustive, and do not form part of our licenses.
+
+     Considerations for licensors: Our public licenses are
+     intended for use by those authorized to give the public
+     permission to use material in ways otherwise restricted by
+     copyright and certain other rights. Our licenses are
+     irrevocable. Licensors should read and understand the terms
+     and conditions of the license they choose before applying it.
+     Licensors should also secure all rights necessary before
+     applying our licenses so that the public can reuse the
+     material as expected. Licensors should clearly mark any
+     material not subject to the license. This includes other CC-
+     licensed material, or material used under an exception or
+     limitation to copyright. More considerations for licensors:
+	wiki.creativecommons.org/Considerations_for_licensors
+
+     Considerations for the public: By using one of our public
+     licenses, a licensor grants the public permission to use the
+     licensed material under specified terms and conditions. If
+     the licensor's permission is not necessary for any reason--for
+     example, because of any applicable exception or limitation to
+     copyright--then that use is not regulated by the license. Our
+     licenses grant only permissions under copyright and certain
+     other rights that a licensor has authority to grant. Use of
+     the licensed material may still be restricted for other
+     reasons, including because others have copyright or other
+     rights in the material. A licensor may make special requests,
+     such as asking that all changes be marked or described.
+     Although not required by our licenses, you are encouraged to
+     respect those requests where reasonable. More_considerations
+     for the public:
+	wiki.creativecommons.org/Considerations_for_licensees
+
+=======================================================================
+
+Creative Commons Attribution 4.0 International Public License
+
+By exercising the Licensed Rights (defined below), You accept and agree
+to be bound by the terms and conditions of this Creative Commons
+Attribution 4.0 International Public License ("Public License"). To the
+extent this Public License may be interpreted as a contract, You are
+granted the Licensed Rights in consideration of Your acceptance of
+these terms and conditions, and the Licensor grants You such rights in
+consideration of benefits the Licensor receives from making the
+Licensed Material available under these terms and conditions.
+
+
+Section 1 -- Definitions.
+
+  a. Adapted Material means material subject to Copyright and Similar
+     Rights that is derived from or based upon the Licensed Material
+     and in which the Licensed Material is translated, altered,
+     arranged, transformed, or otherwise modified in a manner requiring
+     permission under the Copyright and Similar Rights held by the
+     Licensor. For purposes of this Public License, where the Licensed
+     Material is a musical work, performance, or sound recording,
+     Adapted Material is always produced where the Licensed Material is
+     synched in timed relation with a moving image.
+
+  b. Adapter's License means the license You apply to Your Copyright
+     and Similar Rights in Your contributions to Adapted Material in
+     accordance with the terms and conditions of this Public License.
+
+  c. Copyright and Similar Rights means copyright and/or similar rights
+     closely related to copyright including, without limitation,
+     performance, broadcast, sound recording, and Sui Generis Database
+     Rights, without regard to how the rights are labeled or
+     categorized. For purposes of this Public License, the rights
+     specified in Section 2(b)(1)-(2) are not Copyright and Similar
+     Rights.
+
+  d. Effective Technological Measures means those measures that, in the
+     absence of proper authority, may not be circumvented under laws
+     fulfilling obligations under Article 11 of the WIPO Copyright
+     Treaty adopted on December 20, 1996, and/or similar international
+     agreements.
+
+  e. Exceptions and Limitations means fair use, fair dealing, and/or
+     any other exception or limitation to Copyright and Similar Rights
+     that applies to Your use of the Licensed Material.
+
+  f. Licensed Material means the artistic or literary work, database,
+     or other material to which the Licensor applied this Public
+     License.
+
+  g. Licensed Rights means the rights granted to You subject to the
+     terms and conditions of this Public License, which are limited to
+     all Copyright and Similar Rights that apply to Your use of the
+     Licensed Material and that the Licensor has authority to license.
+
+  h. Licensor means the individual(s) or entity(ies) granting rights
+     under this Public License.
+
+  i. Share means to provide material to the public by any means or
+     process that requires permission under the Licensed Rights, such
+     as reproduction, public display, public performance, distribution,
+     dissemination, communication, or importation, and to make material
+     available to the public including in ways that members of the
+     public may access the material from a place and at a time
+     individually chosen by them.
+
+  j. Sui Generis Database Rights means rights other than copyright
+     resulting from Directive 96/9/EC of the European Parliament and of
+     the Council of 11 March 1996 on the legal protection of databases,
+     as amended and/or succeeded, as well as other essentially
+     equivalent rights anywhere in the world.
+
+  k. You means the individual or entity exercising the Licensed Rights
+     under this Public License. Your has a corresponding meaning.
+
+
+Section 2 -- Scope.
+
+  a. License grant.
+
+       1. Subject to the terms and conditions of this Public License,
+          the Licensor hereby grants You a worldwide, royalty-free,
+          non-sublicensable, non-exclusive, irrevocable license to
+          exercise the Licensed Rights in the Licensed Material to:
+
+            a. reproduce and Share the Licensed Material, in whole or
+               in part; and
+
+            b. produce, reproduce, and Share Adapted Material.
+
+       2. Exceptions and Limitations. For the avoidance of doubt, where
+          Exceptions and Limitations apply to Your use, this Public
+          License does not apply, and You do not need to comply with
+          its terms and conditions.
+
+       3. Term. The term of this Public License is specified in Section
+          6(a).
+
+       4. Media and formats; technical modifications allowed. The
+          Licensor authorizes You to exercise the Licensed Rights in
+          all media and formats whether now known or hereafter created,
+          and to make technical modifications necessary to do so. The
+          Licensor waives and/or agrees not to assert any right or
+          authority to forbid You from making technical modifications
+          necessary to exercise the Licensed Rights, including
+          technical modifications necessary to circumvent Effective
+          Technological Measures. For purposes of this Public License,
+          simply making modifications authorized by this Section 2(a)
+          (4) never produces Adapted Material.
+
+       5. Downstream recipients.
+
+            a. Offer from the Licensor -- Licensed Material. Every
+               recipient of the Licensed Material automatically
+               receives an offer from the Licensor to exercise the
+               Licensed Rights under the terms and conditions of this
+               Public License.
+
+            b. No downstream restrictions. You may not offer or impose
+               any additional or different terms or conditions on, or
+               apply any Effective Technological Measures to, the
+               Licensed Material if doing so restricts exercise of the
+               Licensed Rights by any recipient of the Licensed
+               Material.
+
+       6. No endorsement. Nothing in this Public License constitutes or
+          may be construed as permission to assert or imply that You
+          are, or that Your use of the Licensed Material is, connected
+          with, or sponsored, endorsed, or granted official status by,
+          the Licensor or others designated to receive attribution as
+          provided in Section 3(a)(1)(A)(i).
+
+  b. Other rights.
+
+       1. Moral rights, such as the right of integrity, are not
+          licensed under this Public License, nor are publicity,
+          privacy, and/or other similar personality rights; however, to
+          the extent possible, the Licensor waives and/or agrees not to
+          assert any such rights held by the Licensor to the limited
+          extent necessary to allow You to exercise the Licensed
+          Rights, but not otherwise.
+
+       2. Patent and trademark rights are not licensed under this
+          Public License.
+
+       3. To the extent possible, the Licensor waives any right to
+          collect royalties from You for the exercise of the Licensed
+          Rights, whether directly or through a collecting society
+          under any voluntary or waivable statutory or compulsory
+          licensing scheme. In all other cases the Licensor expressly
+          reserves any right to collect such royalties.
+
+
+Section 3 -- License Conditions.
+
+Your exercise of the Licensed Rights is expressly made subject to the
+following conditions.
+
+  a. Attribution.
+
+       1. If You Share the Licensed Material (including in modified
+          form), You must:
+
+            a. retain the following if it is supplied by the Licensor
+               with the Licensed Material:
+
+                 i. identification of the creator(s) of the Licensed
+                    Material and any others designated to receive
+                    attribution, in any reasonable manner requested by
+                    the Licensor (including by pseudonym if
+                    designated);
+
+                ii. a copyright notice;
+
+               iii. a notice that refers to this Public License;
+
+                iv. a notice that refers to the disclaimer of
+                    warranties;
+
+                 v. a URI or hyperlink to the Licensed Material to the
+                    extent reasonably practicable;
+
+            b. indicate if You modified the Licensed Material and
+               retain an indication of any previous modifications; and
+
+            c. indicate the Licensed Material is licensed under this
+               Public License, and include the text of, or the URI or
+               hyperlink to, this Public License.
+
+       2. You may satisfy the conditions in Section 3(a)(1) in any
+          reasonable manner based on the medium, means, and context in
+          which You Share the Licensed Material. For example, it may be
+          reasonable to satisfy the conditions by providing a URI or
+          hyperlink to a resource that includes the required
+          information.
+
+       3. If requested by the Licensor, You must remove any of the
+          information required by Section 3(a)(1)(A) to the extent
+          reasonably practicable.
+
+       4. If You Share Adapted Material You produce, the Adapter's
+          License You apply must not prevent recipients of the Adapted
+          Material from complying with this Public License.
+
+
+Section 4 -- Sui Generis Database Rights.
+
+Where the Licensed Rights include Sui Generis Database Rights that
+apply to Your use of the Licensed Material:
+
+  a. for the avoidance of doubt, Section 2(a)(1) grants You the right
+     to extract, reuse, reproduce, and Share all or a substantial
+     portion of the contents of the database;
+
+  b. if You include all or a substantial portion of the database
+     contents in a database in which You have Sui Generis Database
+     Rights, then the database in which You have Sui Generis Database
+     Rights (but not its individual contents) is Adapted Material; and
+
+  c. You must comply with the conditions in Section 3(a) if You Share
+     all or a substantial portion of the contents of the database.
+
+For the avoidance of doubt, this Section 4 supplements and does not
+replace Your obligations under this Public License where the Licensed
+Rights include other Copyright and Similar Rights.
+
+
+Section 5 -- Disclaimer of Warranties and Limitation of Liability.
+
+  a. UNLESS OTHERWISE SEPARATELY UNDERTAKEN BY THE LICENSOR, TO THE
+     EXTENT POSSIBLE, THE LICENSOR OFFERS THE LICENSED MATERIAL AS-IS
+     AND AS-AVAILABLE, AND MAKES NO REPRESENTATIONS OR WARRANTIES OF
+     ANY KIND CONCERNING THE LICENSED MATERIAL, WHETHER EXPRESS,
+     IMPLIED, STATUTORY, OR OTHER. THIS INCLUDES, WITHOUT LIMITATION,
+     WARRANTIES OF TITLE, MERCHANTABILITY, FITNESS FOR A PARTICULAR
+     PURPOSE, NON-INFRINGEMENT, ABSENCE OF LATENT OR OTHER DEFECTS,
+     ACCURACY, OR THE PRESENCE OR ABSENCE OF ERRORS, WHETHER OR NOT
+     KNOWN OR DISCOVERABLE. WHERE DISCLAIMERS OF WARRANTIES ARE NOT
+     ALLOWED IN FULL OR IN PART, THIS DISCLAIMER MAY NOT APPLY TO YOU.
+
+  b. TO THE EXTENT POSSIBLE, IN NO EVENT WILL THE LICENSOR BE LIABLE
+     TO YOU ON ANY LEGAL THEORY (INCLUDING, WITHOUT LIMITATION,
+     NEGLIGENCE) OR OTHERWISE FOR ANY DIRECT, SPECIAL, INDIRECT,
+     INCIDENTAL, CONSEQUENTIAL, PUNITIVE, EXEMPLARY, OR OTHER LOSSES,
+     COSTS, EXPENSES, OR DAMAGES ARISING OUT OF THIS PUBLIC LICENSE OR
+     USE OF THE LICENSED MATERIAL, EVEN IF THE LICENSOR HAS BEEN
+     ADVISED OF THE POSSIBILITY OF SUCH LOSSES, COSTS, EXPENSES, OR
+     DAMAGES. WHERE A LIMITATION OF LIABILITY IS NOT ALLOWED IN FULL OR
+     IN PART, THIS LIMITATION MAY NOT APPLY TO YOU.
+
+  c. The disclaimer of warranties and limitation of liability provided
+     above shall be interpreted in a manner that, to the extent
+     possible, most closely approximates an absolute disclaimer and
+     waiver of all liability.
+
+
+Section 6 -- Term and Termination.
+
+  a. This Public License applies for the term of the Copyright and
+     Similar Rights licensed here. However, if You fail to comply with
+     this Public License, then Your rights under this Public License
+     terminate automatically.
+
+  b. Where Your right to use the Licensed Material has terminated under
+     Section 6(a), it reinstates:
+
+       1. automatically as of the date the violation is cured, provided
+          it is cured within 30 days of Your discovery of the
+          violation; or
+
+       2. upon express reinstatement by the Licensor.
+
+     For the avoidance of doubt, this Section 6(b) does not affect any
+     right the Licensor may have to seek remedies for Your violations
+     of this Public License.
+
+  c. For the avoidance of doubt, the Licensor may also offer the
+     Licensed Material under separate terms or conditions or stop
+     distributing the Licensed Material at any time; however, doing so
+     will not terminate this Public License.
+
+  d. Sections 1, 5, 6, 7, and 8 survive termination of this Public
+     License.
+
+
+Section 7 -- Other Terms and Conditions.
+
+  a. The Licensor shall not be bound by any additional or different
+     terms or conditions communicated by You unless expressly agreed.
+
+  b. Any arrangements, understandings, or agreements regarding the
+     Licensed Material not stated herein are separate from and
+     independent of the terms and conditions of this Public License.
+
+
+Section 8 -- Interpretation.
+
+  a. For the avoidance of doubt, this Public License does not, and
+     shall not be interpreted to, reduce, limit, restrict, or impose
+     conditions on any use of the Licensed Material that could lawfully
+     be made without permission under this Public License.
+
+  b. To the extent possible, if any provision of this Public License is
+     deemed unenforceable, it shall be automatically reformed to the
+     minimum extent necessary to make it enforceable. If the provision
+     cannot be reformed, it shall be severed from this Public License
+     without affecting the enforceability of the remaining terms and
+     conditions.
+
+  c. No term or condition of this Public License will be waived and no
+     failure to comply consented to unless expressly agreed to by the
+     Licensor.
+
+  d. Nothing in this Public License constitutes or may be interpreted
+     as a limitation upon, or waiver of, any privileges and immunities
+     that apply to the Licensor or You, including from the legal
+     processes of any jurisdiction or authority.
+
+
+=======================================================================
+
+Creative Commons is not a party to its public
+licenses. Notwithstanding, Creative Commons may elect to apply one of
+its public licenses to material it publishes and in those instances
+will be considered the “Licensor.” The text of the Creative Commons
+public licenses is dedicated to the public domain under the CC0 Public
+Domain Dedication. Except for the limited purpose of indicating that
+material is shared under a Creative Commons public license or as
+otherwise permitted by the Creative Commons policies published at
+creativecommons.org/policies, Creative Commons does not authorize the
+use of the trademark "Creative Commons" or any other trademark or logo
+of Creative Commons without its prior written consent including,
+without limitation, in connection with any unauthorized modifications
+to any of its public licenses or any other arrangements,
+understandings, or agreements concerning use of licensed material. For
+the avoidance of doubt, this paragraph does not form part of the
+public licenses.
+
+Creative Commons may be contacted at creativecommons.org.
+
+------------------------------------------------------------------------
+[L033] Applies to:
+  - color-convert 2.0.1 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright (c) 2011-2016 Heather Arthur <fayearthur@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L034] Applies to:
+  - color-name 1.1.4 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+Copyright (c) 2015 Dmitry Ivanov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L035] Applies to:
+  - comma-separated-tokens 2.0.3 (license)
+  - hast-util-whitespace 3.0.0 (license)
+  - is-alphabetical 2.0.1 (license)
+  - is-alphanumerical 2.0.1 (license)
+  - is-decimal 2.0.1 (license)
+  - is-hexadecimal 2.0.1 (license)
+  - space-separated-tokens 2.0.2 (license)
+  - unist-util-stringify-position 4.0.0 (license)
+  - zwitch 2.0.4 (license)
+------------------------------------------------------------------------
+
+(The MIT License)
+
+Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L036] Applies to:
+  - convert-source-map 2.0.0 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright 2013 Thorsten Lorenz.
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L037] Applies to:
+  - cookie-es 3.1.1 (LICENSE)
+------------------------------------------------------------------------
+
+MIT License
+
+Cookie-es copyright (c) Pooya Parsa <pooya@pi0.io>
+
+Cookie parsing based on https://github.com/jshttp/cookie
+Copyright (c) 2012-2014 Roman Shtylman <shtylman@gmail.com>
+Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
+
+Set-Cookie parsing based on https://github.com/nfriedly/set-cookie-parser
+Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L038] Applies to:
+  - csstype 3.2.3 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright (c) 2017-2018 Fredrik Nicol
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L039] Applies to:
+  - debug 4.4.3 (LICENSE)
+------------------------------------------------------------------------
+
+(The MIT License)
+
+Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>
+Copyright (c) 2018-2021 Josh Junon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+and associated documentation files (the 'Software'), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L040] Applies to:
+  - decode-named-character-reference 1.3.0 (license)
+  - hast-util-to-jsx-runtime 2.3.7 (license)
+  - markdown-table 3.1.0 (license)
+  - mdast-util-find-and-replace 3.0.4 (license)
+  - mdast-util-from-markdown 2.1.0 (license)
+  - mdast-util-gfm 3.1.0 (license)
+  - mdast-util-gfm-autolink-literal 2.1.0 (license)
+  - mdast-util-gfm-footnote 2.1.0 (license)
+  - mdast-util-gfm-strikethrough 2.0.1 (license)
+  - mdast-util-gfm-table 2.0.1 (license)
+  - mdast-util-gfm-task-list-item 2.0.1 (license)
+  - mdast-util-mdx-jsx 3.2.1 (license)
+  - mdast-util-to-hast 13.2.2 (license)
+  - mdast-util-to-markdown 2.2.3 (license)
+  - micromark 4.0.3 (license)
+  - micromark-core-commonmark 2.0.4 (license)
+  - micromark-extension-gfm-table 2.1.2 (license)
+  - micromark-factory-destination 2.0.1 (license)
+  - micromark-factory-label 2.0.1 (license)
+  - micromark-factory-space 2.1.0 (license)
+  - micromark-factory-title 2.0.1 (license)
+  - micromark-factory-whitespace 2.0.1 (license)
+  - micromark-util-character 2.1.1 (license)
+  - micromark-util-chunked 2.0.1 (license)
+  - micromark-util-classify-character 2.0.1 (license)
+  - micromark-util-combine-extensions 2.0.1 (license)
+  - micromark-util-decode-numeric-character-reference 2.0.2 (license)
+  - micromark-util-decode-string 2.0.1 (license)
+  - micromark-util-edit-map 1.0.0 (license)
+  - micromark-util-encode 2.0.1 (license)
+  - micromark-util-html-tag-name 2.0.1 (license)
+  - micromark-util-normalize-identifier 2.0.1 (license)
+  - micromark-util-resolve-all 2.0.1 (license)
+  - micromark-util-sanitize-uri 2.0.1 (license)
+  - micromark-util-subtokenize 2.1.0 (license)
+  - micromark-util-symbol 2.0.1 (license)
+  - micromark-util-types 2.0.3 (license)
+  - remark-gfm 4.0.1 (license)
+  - remark-rehype 11.1.2 (license)
+  - unist-util-visit 5.2.0 (license)
+  - unist-util-visit-parents 6.1.0 (license)
+  - vfile-message 4.0.4 (license)
+------------------------------------------------------------------------
+
+(The MIT License)
+
+Copyright (c) Titus Wormer <tituswormer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L041] Applies to:
+  - dequal 2.0.3 (license)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L042] Applies to:
+  - devlop 1.1.0 (license)
+------------------------------------------------------------------------
+
+(The MIT License)
+
+Copyright (c) 2023 Titus Wormer <tituswormer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L043] Applies to:
+  - electron-to-chromium 1.5.483 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright 2018 Kilian Valkhof
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+------------------------------------------------------------------------
+[L044] Applies to:
+  - escalade 3.2.0 (license)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L045] Applies to:
   - estree-util-is-identifier-name 3.0.0 (license)
   - mdast-util-mdx-expression 2.0.1 (license)
   - mdast-util-mdxjs-esm 2.0.1 (license)
@@ -1876,7 +2859,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L028] Applies to:
+[L046] Applies to:
   - event-target-shim 5.0.1 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -1903,7 +2886,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L029] Applies to:
+[L047] Applies to:
   - eventsource 2.0.2 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -1931,7 +2914,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L030] Applies to:
+[L048] Applies to:
   - extend 3.0.2 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -1959,7 +2942,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L031] Applies to:
+[L049] Applies to:
   - fast-equals 5.4.5 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -1986,7 +2969,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L032] Applies to:
+[L050] Applies to:
   - fetch-cookie 2.2.0 (UNLICENSE)
 ------------------------------------------------------------------------
 
@@ -2016,7 +2999,20 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org/>
 
 ------------------------------------------------------------------------
-[L033] Applies to:
+[L051] Applies to:
+  - gensync 1.0.0-beta.2 (LICENSE)
+------------------------------------------------------------------------
+
+Copyright 2018 Logan Smyth <loganfsmyth@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L052] Applies to:
   - Google.Api.Gax 4.13.1 (LICENSE)
   - Google.Api.Gax.Rest 4.13.1 (LICENSE)
 ------------------------------------------------------------------------
@@ -2050,7 +3046,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------
-[L034] Applies to:
+[L053] Applies to:
   - Google.Apis 1.74.0 (LICENSE)
   - Google.Apis.Auth 1.74.0 (LICENSE)
   - Google.Apis.Core 1.74.0 (LICENSE)
@@ -2233,7 +3229,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
    of your accepting any such warranty or additional liability.
 
 ------------------------------------------------------------------------
-[L035] Applies to:
+[L054] Applies to:
   - Google.Cloud.Storage.V1 4.16.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -2440,7 +3436,7 @@ Apache License
    limitations under the License.
 
 ------------------------------------------------------------------------
-[L036] Applies to:
+[L055] Applies to:
   - html-url-attributes 3.0.1 (license)
 ------------------------------------------------------------------------
 
@@ -2467,7 +3463,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L037] Applies to:
+[L056] Applies to:
   - inline-style-parser 0.2.9 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -2482,7 +3478,144 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L038] Applies to:
+[L057] Applies to:
+  - jiti 2.7.0 (LICENSE)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) Pooya Parsa <pooya@pi0.io>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L058] Applies to:
+  - js-tokens 4.0.0 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L059] Applies to:
+  - jsesc 3.1.0 (LICENSE-MIT.txt)
+  - punycode 2.3.1 (LICENSE-MIT.txt)
+------------------------------------------------------------------------
+
+Copyright Mathias Bynens <https://mathiasbynens.be/>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L060] Applies to:
+  - json5 2.2.3 (LICENSE.md)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2012-2018 Aseem Kishore, and [others].
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+[others]: https://github.com/json5/json5/contributors
+
+------------------------------------------------------------------------
+[L061] Applies to:
+  - lilconfig 3.1.5 (LICENSE)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2022 Anton Kastritskiy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L062] Applies to:
   - linkifyjs 4.4.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -2507,7 +3640,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L039] Applies to:
+[L063] Applies to:
   - longest-streak 3.1.0 (license)
   - stringify-entities 4.0.4 (license)
   - trim-lines 3.0.1 (license)
@@ -2537,7 +3670,30 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L040] Applies to:
+[L064] Applies to:
+  - lru-cache 5.1.1 (LICENSE)
+  - semver 6.3.2 (LICENSE)
+  - yallist 3.1.1 (LICENSE)
+------------------------------------------------------------------------
+
+The ISC License
+
+Copyright (c) Isaac Z. Schlueter and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+------------------------------------------------------------------------
+[L065] Applies to:
   - lucide-react 1.66.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -2586,7 +3742,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L041] Applies to:
+[L066] Applies to:
   - mdast-util-newline-to-break 2.0.0 (license)
   - remark-breaks 4.0.0 (license)
 ------------------------------------------------------------------------
@@ -2615,7 +3771,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L042] Applies to:
+[L067] Applies to:
   - mdast-util-phrasing 4.1.0 (license)
 ------------------------------------------------------------------------
 
@@ -2644,7 +3800,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L043] Applies to:
+[L068] Applies to:
   - micromark-extension-gfm-footnote 2.1.0 (license)
 ------------------------------------------------------------------------
 
@@ -2672,7 +3828,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L044] Applies to:
+[L069] Applies to:
   - Microsoft.Bcl.AsyncInterfaces 6.0.0 (LICENSE.TXT)
   - System.CodeDom 7.0.0 (LICENSE.TXT)
   - System.Management 7.0.2 (LICENSE.TXT)
@@ -2703,7 +3859,42 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L045] Applies to:
+[L070] Applies to:
+  - moo 0.5.3 (LICENSE)
+------------------------------------------------------------------------
+
+BSD 3-Clause License
+
+Copyright (c) 2017, Tim Radvan (tjvr)
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------
+[L071] Applies to:
   - ms 2.1.3 (license.md)
 ------------------------------------------------------------------------
 
@@ -2730,7 +3921,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L046] Applies to:
+[L072] Applies to:
   - Newtonsoft.Json 13.0.4 (LICENSE.md)
 ------------------------------------------------------------------------
 
@@ -2756,7 +3947,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L047] Applies to:
+[L073] Applies to:
   - node-fetch 2.7.0 (LICENSE.md)
 ------------------------------------------------------------------------
 
@@ -2783,7 +3974,61 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L048] Applies to:
+[L074] Applies to:
+  - node-releases 2.0.63 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License
+
+Copyright (c) 2017 Sergey Rubanov (https://github.com/chicoxyzzy)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L075] Applies to:
+  - normalize-path 3.0.0 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright (c) 2014-2018, Jon Schlinkert.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L076] Applies to:
   - Npgsql 10.0.3 (by-package/npgsql.txt)
 Not shipped inside the package. Text supplied from scripts/licenses/texts/;
 the copyright statements are listed in section 1.
@@ -2808,7 +4053,7 @@ HAS NO OBLIGATIONS TO PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS,
 OR MODIFICATIONS.
 
 ------------------------------------------------------------------------
-[L049] Applies to:
+[L077] Applies to:
   - Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3 (by-package/npgsql.entityframeworkcore.postgresql.txt)
 Not shipped inside the package. Text supplied from scripts/licenses/texts/;
 the copyright statements are listed in section 1.
@@ -2833,7 +4078,7 @@ HAS NO OBLIGATIONS TO PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS,
 OR MODIFICATIONS.
 
 ------------------------------------------------------------------------
-[L050] Applies to:
+[L078] Applies to:
   - orderedmap 2.1.1 (LICENSE)
   - w3c-keyname 2.2.8 (LICENSE)
 ------------------------------------------------------------------------
@@ -2859,7 +4104,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L051] Applies to:
+[L079] Applies to:
   - parse-entities 4.0.2 (license)
   - property-information 7.2.0 (license)
 ------------------------------------------------------------------------
@@ -2888,7 +4133,28 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L052] Applies to:
+[L080] Applies to:
+  - picocolors 1.1.1 (LICENSE)
+------------------------------------------------------------------------
+
+ISC License
+
+Copyright (c) 2021-2024 Oleksii Raspopov, Kostiantyn Denysov, Anton Verinov
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+------------------------------------------------------------------------
+[L081] Applies to:
   - prosemirror-changeset 2.4.6 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -2913,7 +4179,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L053] Applies to:
+[L082] Applies to:
   - prosemirror-commands 1.7.2 (LICENSE)
   - prosemirror-dropcursor 1.8.4 (LICENSE)
   - prosemirror-gapcursor 1.4.1 (LICENSE)
@@ -2948,7 +4214,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L054] Applies to:
+[L083] Applies to:
   - prosemirror-tables 1.8.5 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -2973,7 +4239,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L055] Applies to:
+[L084] Applies to:
   - psl 1.15.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -2988,33 +4254,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L056] Applies to:
-  - punycode 2.3.1 (LICENSE-MIT.txt)
-------------------------------------------------------------------------
-
-Copyright Mathias Bynens <https://mathiasbynens.be/>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------
-[L057] Applies to:
+[L085] Applies to:
   - querystringify 2.2.0 (LICENSE)
   - requires-port 1.0.0 (LICENSE)
   - url-parse 1.5.10 (LICENSE)
@@ -3043,16 +4283,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L058] Applies to:
-  - react 19.3.1 (LICENSE)
-  - react-dom 19.3.1 (LICENSE)
-  - scheduler 0.28.0 (LICENSE)
-  - use-sync-external-store 1.7.0 (LICENSE)
+[L086] Applies to:
+  - react-is 18.3.1 (LICENSE)
 ------------------------------------------------------------------------
 
 MIT License
 
-Copyright (c) Meta Platforms, Inc. and affiliates.
+Copyright (c) Facebook, Inc. and its affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -3073,7 +4310,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L059] Applies to:
+[L087] Applies to:
   - react-markdown 10.1.0 (license)
 ------------------------------------------------------------------------
 
@@ -3100,7 +4337,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L060] Applies to:
+[L088] Applies to:
   - react-router 8.5.1 (LICENSE.md)
 ------------------------------------------------------------------------
 
@@ -3129,7 +4366,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-[L061] Applies to:
+[L089] Applies to:
   - remark-parse 11.0.0 (license)
   - remark-stringify 11.0.0 (license)
 ------------------------------------------------------------------------
@@ -3157,7 +4394,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L062] Applies to:
+[L090] Applies to:
   - rope-sequence 1.3.4 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -3182,7 +4419,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L063] Applies to:
+[L091] Applies to:
   - set-cookie-parser 2.7.3 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -3209,7 +4446,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L064] Applies to:
+[L092] Applies to:
   - style-to-object 2.0.2 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -3237,7 +4474,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L065] Applies to:
+[L093] Applies to:
   - tough-cookie 4.1.4 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -3255,7 +4492,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------
-[L066] Applies to:
+[L094] Applies to:
   - trough 2.2.0 (license)
 ------------------------------------------------------------------------
 
@@ -3282,7 +4519,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L067] Applies to:
+[L095] Applies to:
   - tslib 2.9.1 (LICENSE.txt)
 ------------------------------------------------------------------------
 
@@ -3300,7 +4537,34 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------
-[L068] Applies to:
+[L096] Applies to:
+  - undici-types 8.9.0 (LICENSE)
+------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) Matteo Collina and Undici contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+[L097] Applies to:
   - unified 11.0.5 (license)
   - vfile 6.0.3 (license)
 ------------------------------------------------------------------------
@@ -3328,7 +4592,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L069] Applies to:
+[L098] Applies to:
   - unist-util-is 6.0.1 (license)
 ------------------------------------------------------------------------
 
@@ -3356,7 +4620,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L070] Applies to:
+[L099] Applies to:
   - universalify 0.2.0 (LICENSE)
 ------------------------------------------------------------------------
 
@@ -3382,7 +4646,33 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L071] Applies to:
+[L100] Applies to:
+  - update-browserslist-db 1.3.4 (LICENSE)
+------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Copyright 2022 Andrey Sitnik <andrey@sitnik.es> and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------
+[L101] Applies to:
   - webidl-conversions 3.0.1 (LICENSE.md)
 ------------------------------------------------------------------------
 
@@ -3400,7 +4690,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------
-[L072] Applies to:
+[L102] Applies to:
   - whatwg-url 5.0.0 (LICENSE.txt)
 ------------------------------------------------------------------------
 
@@ -3427,7 +4717,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------
-[L073] Applies to:
+[L103] Applies to:
   - ws 7.5.14 (LICENSE)
 ------------------------------------------------------------------------
 

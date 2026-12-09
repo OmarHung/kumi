@@ -1,6 +1,7 @@
 import type { LocalEngineKind } from '../../api/aiTypes';
 import type { HostAgent, HostAgentState, HostAgentWarning, HostBilling, HostEngineReadiness, HostSource, HostSourceStatus, HostUsageTotals } from '../../api/hostAgentTypes';
 import { COMMAND_NAME } from '../../config/product';
+import { formatNumber } from '../../i18n/format';
 import { formatInstant, formatRelativeTime } from '../../domain/time';
 import { OPTION_LABELS } from '../ai/aiLabels';
 
@@ -74,8 +75,7 @@ export function sourceStatusText(source: HostSource): string {
   return source.statusMessage === null || source.statusMessage === '' ? base : `${base}：${source.statusMessage}`;
 }
 
-const NUMBER = new Intl.NumberFormat('en-US');
-export const formatCount = (value: number): string => NUMBER.format(value);
+export const formatCount = (value: number): string => formatNumber(value);
 
 /** 「12 則 · 輸入 1,200 · 輸出 300 token」。 */
 export function usageSummary(totals: HostUsageTotals): string {

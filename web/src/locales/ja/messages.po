@@ -1,0 +1,76 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-09 11:32+0800\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: ja\n"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "只有組織的擁有者與管理員可以看組織的設定。"
+msgstr "組織の設定を表示できるのは、組織のオーナーと管理者だけです。"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "名稱"
+msgstr "名前"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "基本資料"
+msgstr "基本情報"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "成員自己選的語言不受影響；其他成員下次載入頁面時套用。"
+msgstr "メンバー自身が選んだ言語には影響しません。ほかのメンバーには、次にページを読み込んだときに反映されます。"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "時區"
+msgstr "タイムゾーン"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "正在載入組織的資料…"
+msgstr "組織の情報を読み込み中…"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "沒有自己選語言、瀏覽器的語言也不在清單裡的成員，看到的是這個語言。"
+msgstr "自分で言語を選んでおらず、ブラウザーの言語も一覧にないメンバーには、この言語で表示されます。"
+
+#: src/features/account/LanguageSection.tsx
+msgid "瀏覽器的語言不在清單裡，目前使用組織的預設語言：{language}。"
+msgstr "ブラウザーの言語が一覧にないため、組織の既定の言語を使用しています：{language}。"
+
+#: src/features/account/LanguageSection.tsx
+msgid "目前依瀏覽器的語言顯示：{language}。"
+msgstr "現在はブラウザーの言語で表示しています：{language}。"
+
+#: src/features/settings-hub/settingsHubPages.ts
+msgid "組織"
+msgstr "組織"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "組織的名稱與時區目前還不能修改。"
+msgstr "組織の名前とタイムゾーンは、現時点では変更できません。"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "組織的資料載入失敗"
+msgstr "組織の情報を読み込めませんでした"
+
+#: src/features/account/LanguageSection.tsx
+msgid "語言"
+msgstr "言語"
+
+#: src/features/account/LanguageSection.tsx
+msgid "跟著瀏覽器"
+msgstr "ブラウザーの言語に合わせる"
+
+#: src/features/account/LanguageSection.tsx
+msgid "這是你自己的設定，在任何瀏覽器登入都一樣。"
+msgstr "これはあなた自身の設定で、どのブラウザーでサインインしても同じです。"
+
+#: src/features/account/LanguageSection.tsx
+msgid "選了立刻生效，不用按儲存。"
+msgstr "選ぶとすぐに反映されます。保存は不要です。"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "預設語言"
+msgstr "既定の言語"

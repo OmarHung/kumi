@@ -1,8 +1,11 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 import { onAuthRequired } from '../api/http';
 import { handleUnauthorized } from '../auth/session';
 import { LiveConnectionFactoryContext } from '../features/live/LiveUpdates';
+import { LocaleBoundary } from '../i18n/LocaleBoundary';
 import type { LiveConnectionFactory } from '../features/live/liveTypes';
 
 interface AppProvidersProps {
@@ -19,8 +22,12 @@ export function AppProviders({ queryClient, liveConnection, children }: AppProvi
   }), [queryClient]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <LiveConnectionFactoryContext value={liveConnection}>{children}</LiveConnectionFactoryContext>
-    </QueryClientProvider>
+    <I18nProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <LiveConnectionFactoryContext value={liveConnection}>
+          <LocaleBoundary>{children}</LocaleBoundary>
+        </LiveConnectionFactoryContext>
+      </QueryClientProvider>
+    </I18nProvider>
   );
 }

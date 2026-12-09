@@ -11,15 +11,15 @@ import { errorMessage, isApiError } from '../../api/http';
 import { PROVIDER_LABELS } from '../ai/aiLabels';
 import { useConnectionRowApi } from './connectionApi';
 import { ConnectionDialog } from './ConnectionDialog';
+import { formatNumber } from '../../i18n/format';
 import styles from './AiSettings.module.css';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
 const RATE_LIMITED = '請求太頻繁，請稍後再試。';
-const NUMBER = new Intl.NumberFormat('en-US');
 
 function usageText(connection: AiConnection): string {
   const { replies, inputTokens, outputTokens } = connection.usage;
-  return `本月 ${NUMBER.format(replies)} 則回覆 · 輸入 ${NUMBER.format(inputTokens)} · 輸出 ${NUMBER.format(outputTokens)} token`;
+  return `本月 ${formatNumber(replies)} 則回覆 · 輸入 ${formatNumber(inputTokens)} · 輸出 ${formatNumber(outputTokens)} token`;
 }
 
 /** 一個連線的摘要：名稱、供應商、金鑰的最後四個字、開放幾個模型、本月的用量。 */

@@ -1,4 +1,5 @@
 import type { Instant } from '../api/types';
+import { relativeTimeFormat } from '../i18n/format';
 import { toCalendarDate, formatDate } from './dates';
 
 const MINUTE_MS = 60_000;
@@ -7,7 +8,7 @@ const DAY_MS = 24 * HOUR_MS;
 /** 超過這麼多天就直接寫日期：「23 天前」要再心算一次，日期反而好懂。 */
 const RELATIVE_DAYS_LIMIT = 7;
 
-const relativeFormat = new Intl.RelativeTimeFormat('zh-TW', { numeric: 'auto' });
+const RELATIVE_OPTIONS: Intl.RelativeTimeFormatOptions = { numeric: 'auto' };
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -51,11 +52,11 @@ export function formatRelativeTime(at: Instant, now: number): string {
     return '剛剛';
   }
   if (elapsed < HOUR_MS) {
-    return relativeFormat.format(-Math.floor(elapsed / MINUTE_MS), 'minute');
+    return relativeTimeFormat(RELATIVE_OPTIONS).format(-Math.floor(elapsed / MINUTE_MS), 'minute');
   }
   if (elapsed < DAY_MS) {
-    return relativeFormat.format(-Math.floor(elapsed / HOUR_MS), 'hour');
+    return relativeTimeFormat(RELATIVE_OPTIONS).format(-Math.floor(elapsed / HOUR_MS), 'hour');
   }
   const days = calendarDaysBetween(date, new Date(now));
-  return days < RELATIVE_DAYS_LIMIT ? relativeFormat.format(-days, 'day') : formatDate(toCalendarDate(date));
+  return days < RELATIVE_DAYS_LIMIT ? relativeTimeFormat(RELATIVE_OPTIONS).format(-days, 'day') : formatDate(toCalendarDate(date));
 }

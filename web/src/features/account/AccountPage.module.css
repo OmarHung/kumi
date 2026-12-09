@@ -44,6 +44,10 @@
   color: var(--color-text-muted);
 }
 
+.languageField {
+  max-width: var(--account-field-width);
+}
+
 .fields {
   display: flex;
   flex-direction: column;

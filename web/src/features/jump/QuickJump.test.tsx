@@ -43,6 +43,7 @@ const HUB_OPTIONS_OWNER_BEFORE_PROJECT = [
   '專案',
   '人員',
   ...PERSONAL_HUB_OPTIONS,
+  '組織 組織設定',
   '說明格式 組織設定',
   '寄信設定 組織設定',
   '儲存空間 組織設定',
@@ -177,7 +178,7 @@ describe('快速跳轉：combobox', () => {
     expect(input).toHaveAttribute('aria-expanded', 'true');
     expect(input).toHaveAttribute('aria-autocomplete', 'list');
     const groups = within(listbox).getAllByRole('group');
-    expect(groups.map((group) => within(group).getAllByRole('option').length)).toEqual([1, 2, 17]);
+    expect(groups.map((group) => within(group).getAllByRole('option').length)).toEqual([1, 2, 18]);
     expect(within(listbox).getByRole('group', { name: '最近看過' })).toHaveTextContent('AGY-3 首頁設計稿');
     expect(within(listbox).getByRole('group', { name: '專案' })).toBeInTheDocument();
     expect(within(listbox).getByRole('group', { name: '頁面' })).toBeInTheDocument();

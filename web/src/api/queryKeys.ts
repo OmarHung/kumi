@@ -13,6 +13,7 @@ export const DATE_VIEW = 'date-view';
  */
 export const queryKeys = {
   session: ['session'],
+  organization: ['organization'],
   templates: ['templates'],
   // 開專案前的藍圖預覽（藍圖檔或來源專案）：鍵是來源的識別（讀檔時產生的、或來源專案的代號），不放整份檔案的文字。
   blueprintPreview: (sourceId: string) => ['blueprint-preview', sourceId],

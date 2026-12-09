@@ -1,4 +1,6 @@
+import { i18n } from '@lingui/core';
 import { BUILD_HEADER } from '../config/buildId';
+import { realLocaleOf } from '../i18n/localeResolution';
 import { reportServerBuild } from './buildStatus';
 import { parseEnvelope, type ApiErrorDetail } from './envelope';
 
@@ -88,8 +90,16 @@ export function onAuthRequired(listener: () => void): () => void {
   };
 }
 
+/**
+ * 每個請求都要帶的標頭（不經 apiRequest 的串流、上傳、釋放也用這一份）：
+ * CSRF，以及目前的語系（伺服器的回應文字依它；沒登入或沒設定時也靠它，決定順序見 internal/planning/i18n.md）。
+ */
+export function requestHeaders(accept: string): Record<string, string> {
+  return { Accept: accept, [CSRF_HEADER]: '1', 'Accept-Language': realLocaleOf(i18n.locale) };
+}
+
 function buildInit({ method = 'GET', body, signal }: RequestOptions): RequestInit {
-  const headers: Record<string, string> = { Accept: 'application/json', [CSRF_HEADER]: '1' };
+  const headers = requestHeaders('application/json');
   const init: RequestInit = { method, headers, credentials: 'same-origin', signal: signal ?? null };
   if (body === undefined) {
     return init;

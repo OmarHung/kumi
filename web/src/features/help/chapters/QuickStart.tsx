@@ -29,6 +29,9 @@ function SignIn() {
         ]}
       />
       <HelpNote>忘了密碼：請管理員在「人員」頁替你重設（Kumi 不寄重設密碼的信）。</HelpNote>
+      <HelpNote>
+        介面語言：<Link to="/account">設定 → 我的帳號</Link>的「語言」選了立刻換，不用重新整理；預設跟著瀏覽器。管理員可以在<Link to="/organization">設定 → 組織</Link>設定成員的預設語言（沒有自己選語言、瀏覽器的語言也不支援的人用它）。
+      </HelpNote>
     </HelpSection>
   );
 }

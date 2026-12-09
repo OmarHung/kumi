@@ -1,7 +1,7 @@
 import type { AssistantAttachment } from './aiTypes';
 import type { AssistantScope } from './assistant';
 import { uploadFile, type UploadOptions } from './attachments';
-import { apiRequest, CSRF_HEADER } from './http';
+import { apiRequest, requestHeaders } from './http';
 
 const MIB = 1024 * 1024;
 const KIB = 1024;
@@ -51,7 +51,7 @@ export function releaseAssistantAttachment(projectKey: AssistantScope, attachmen
       method: 'DELETE',
       keepalive: true,
       credentials: 'same-origin',
-      headers: { Accept: 'application/json', [CSRF_HEADER]: '1' },
+      headers: requestHeaders('application/json'),
     }).catch(() => undefined);
   } catch {
     // 同步丟出（環境不支援 fetch）：同樣當作沒送成。

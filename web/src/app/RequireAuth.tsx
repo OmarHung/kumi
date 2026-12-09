@@ -4,6 +4,7 @@ import { ErrorState, LoadingState } from '../components/StatusViews/StatusViews'
 import { CurrentUserProvider } from '../auth/CurrentUser';
 import { loginPathFor, SESSION_EXPIRED_STATE } from '../auth/nextPath';
 import { useSession } from '../auth/session';
+import { useSessionLocale } from '../i18n/useSessionLocale';
 import styles from './RequireAuth.module.css';
 
 /**
@@ -13,6 +14,7 @@ import styles from './RequireAuth.module.css';
  */
 export function RequireAuth() {
   const session = useSession();
+  useSessionLocale(session.data);
   const location = useLocation();
   // 「上一次畫的時候有登入的人」：照 React 的做法在渲染時記下來（不用 effect：導頁就在這一次渲染）。
   const [hadUser, setHadUser] = useState(false);

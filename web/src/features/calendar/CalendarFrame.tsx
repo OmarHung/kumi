@@ -17,14 +17,16 @@ import type { DateViewSource } from './dateViewSource';
 import { CompactCalendar } from './CompactCalendar';
 import { MonthTable, type MonthTableProps } from './MonthGrid';
 import { useAllItems } from './useAllItems';
+import { formatNumber } from '../../i18n/format';
 import styles from './Calendar.module.css';
 
-const TRUNCATED_MESSAGE = `這段時間的項目超過 ${CALENDAR_ITEM_LIMIT.toLocaleString('en-US')} 個，只顯示前 ${CALENDAR_ITEM_LIMIT.toLocaleString('en-US')} 個；用篩選縮小範圍。`;
+// 數字格式依目前的語系，所以每次畫的時候才組，不在模組載入時算好。
+const truncatedMessage = () => `這段時間的項目超過 ${formatNumber(CALENDAR_ITEM_LIMIT)} 個，只顯示前 ${formatNumber(CALENDAR_ITEM_LIMIT)} 個；用篩選縮小範圍。`;
 
 function TruncatedNotice() {
   return (
     <div className={styles.notices}>
-      <Notice tone="warning">{TRUNCATED_MESSAGE}</Notice>
+      <Notice tone="warning">{truncatedMessage()}</Notice>
     </div>
   );
 }

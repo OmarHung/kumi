@@ -1,6 +1,7 @@
 import type { AiEffort, AiModelOption, LocalEngineKind } from '../../api/aiTypes';
 import type { HostAgent, HostSource, HostSourceInput } from '../../api/hostAgentTypes';
 import { engineLabel, MAX_REQUEST_LIMIT, MAX_TOKEN_LIMIT } from './hostAgentText';
+import { formatNumber } from '../../i18n/format';
 
 /** 來源名稱的長度上限（和 AiRules.MaxNameLength 同一個數字）。 */
 export const MAX_SOURCE_NAME = 60;
@@ -121,7 +122,7 @@ function parseLimit(value: string, max: number): number | null | 'invalid' {
 
 export type SourceErrors = Readonly<Partial<Record<SourceField, string>>>;
 
-const limitMessage = (max: number) => `填 1 到 ${max.toLocaleString('en-US')} 的整數，留白是不限`;
+const limitMessage = (max: number) => `填 1 到 ${formatNumber(max)} 的整數，留白是不限`;
 
 /** 送出前的檢查（和後端同一套規則；真正的檢查還是後端）：名稱、開著時至少一個模型與計費確認、上限的範圍、預設要在開放的模型裡。 */
 export function validateSource(draft: SourceDraft): SourceErrors {

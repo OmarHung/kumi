@@ -57,6 +57,7 @@ internal static class ApiRoutes
             .MapStorageEndpoints()
             .MapSystemVersionEndpoints()
             .MapAccountEndpoints()
+            .MapLocaleEndpoints()
             .MapAccessTokenEndpoints()
             .MapOAuthAccountEndpoints()
             .MapCliLoginEndpoints()

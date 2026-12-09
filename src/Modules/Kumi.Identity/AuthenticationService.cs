@@ -107,6 +107,10 @@ internal sealed class AuthenticationService : IAuthenticationService
         public required OrganizationRow Organization { get; init; }
 
         public AuthenticatedUser ToUser() => new(
-            Account.Id, Person.Id, Organization.Id, Organization.Name, Person.DisplayName, Account.Email, Person.Role);
+            Account.Id, Person.Id, Organization.Id, Organization.Name, Person.DisplayName, Account.Email, Person.Role)
+        {
+            LocalePreference = LocaleRules.PreferenceOf(Person),
+            OrganizationLocale = LocaleRules.OrganizationLocaleOf(Organization),
+        };
     }
 }

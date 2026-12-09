@@ -4,6 +4,7 @@
  * 變更集的型別在 changeSetTypes.ts，最後一段從這裡轉出。
  */
 import type { BlueprintFile } from './blueprintImportTypes';
+import type { Locale } from '../i18n/locales';
 import type { Permission, ProjectBlueprint, SortDirection, StateCategory } from './blueprint';
 
 /** ISO 8601 的 UTC 時刻，例如 2026-11-13T08:00:00Z。 */
@@ -29,6 +30,18 @@ export interface SessionUser {
   readonly organizationId: string;
   readonly organizationName: string;
   readonly role: OrganizationRole;
+  /** 自己選的介面語言；null 是跟著瀏覽器。 */
+  readonly localePreference: Locale | null;
+  /** 組織的預設語言：沒選、瀏覽器的語言也不支援時用它。 */
+  readonly organizationLocale: Locale;
+}
+
+/** 組織的基本資料（GET /v1/organization）。 */
+export interface OrganizationProfile {
+  readonly organizationId: string;
+  readonly name: string;
+  readonly timeZone: string;
+  readonly defaultLocale: Locale;
 }
 
 export interface SessionData {
@@ -587,4 +600,9 @@ export interface DescriptionTemplateInput {
 export interface ProjectSearchHit {
   readonly project: Project;
   readonly snippet: string | null;
+}
+
+/** PUT /v1/account/locale 的回應。 */
+export interface LocalePreferenceSaved {
+  readonly localePreference: Locale | null;
 }

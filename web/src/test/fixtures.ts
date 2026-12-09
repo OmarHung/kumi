@@ -10,6 +10,8 @@ export const exampleOwner: SessionUser = {
   organizationId: '0190a000-0000-7000-8000-0000000000a1',
   organizationName: '範例組織',
   role: 'owner',
+  localePreference: null,
+  organizationLocale: 'zh-Hant',
 };
 
 export const exampleMember: SessionUser = {

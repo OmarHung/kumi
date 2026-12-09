@@ -43,6 +43,7 @@ const SETTINGS_HUB_ICONS: Readonly<Record<SettingsHubPageKey, IconName>> = {
   notifications: 'notifications',
   'ai-accounts': 'sparkles',
   integrations: 'link',
+  organization: 'settings',
   'description-templates': 'fileDocument',
   'email-settings': 'mail',
   'storage-usage': 'settings',

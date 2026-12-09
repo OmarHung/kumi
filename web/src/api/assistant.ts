@@ -11,7 +11,7 @@ import type {
   ProjectProposal,
 } from './aiTypes';
 import { createSseParser, toStreamEvent } from './assistantStream';
-import { ApiError, apiRequest, CSRF_HEADER, networkError, unwrapResponse } from './http';
+import { ApiError, apiRequest, networkError, requestHeaders, unwrapResponse } from './http';
 import { listItems } from './items';
 import { listCycles, listMilestones } from './planning';
 import type { Item } from './types';
@@ -157,11 +157,7 @@ async function openStream(path: string, input: AssistantMessageInput, signal: Ab
       method: 'POST',
       credentials: 'same-origin',
       signal,
-      headers: {
-        Accept: 'text/event-stream',
-        'Content-Type': 'application/json',
-        [CSRF_HEADER]: '1',
-      },
+      headers: { ...requestHeaders('text/event-stream'), 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     });
   } catch (error) {

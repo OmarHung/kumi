@@ -93,6 +93,7 @@ public static class IdentityModule
         services.TryAddSingleton<IAccountService, AccountService>();
         services.TryAddSingleton<IPeopleDirectory, PeopleDirectory>();
         services.TryAddSingleton<IPersonProfileService, PersonProfileService>();
+        services.TryAddSingleton<ILocaleSettings, LocaleSettings>();
         services.TryAddSingleton<IOrganizationClock>(provider => new OrganizationClock(
             provider.GetRequiredService<IDbContextFactory<IdentityDbContext>>(),
             provider.GetRequiredService<TimeProvider>(),

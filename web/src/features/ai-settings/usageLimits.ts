@@ -1,5 +1,6 @@
 import type { AiUsageLimits } from '../../api/aiTypes';
 import { MAX_REQUEST_LIMIT, MAX_TOKEN_LIMIT } from '../host-agents/hostAgentText';
+import { formatNumber } from '../../i18n/format';
 
 /** 空字串是不限。數字欄位照輸入的字存，送出時才轉。 */
 export interface LimitsDraft {
@@ -39,7 +40,7 @@ function parseLimit(value: string, max: number): number | null | 'invalid' {
   return parsed >= 1 && parsed <= max ? parsed : 'invalid';
 }
 
-const rangeMessage = (max: number) => `填 1 到 ${max.toLocaleString('en-US')} 的整數，留白是不限`;
+const rangeMessage = (max: number) => `填 1 到 ${formatNumber(max)} 的整數，留白是不限`;
 
 /** 送出前的檢查（和後端同一套範圍；真正的檢查還是後端）。 */
 export function validateLimits(draft: LimitsDraft): LimitErrors {
@@ -70,6 +71,6 @@ export function sameLimits(a: LimitsDraft, b: LimitsDraft): boolean {
 
 /** 「已用 12 / 上限 1,000」；不限時只寫已用。 */
 export function usageText(used: number, limit: number | null, unit: string): string {
-  const base = `這個月已用 ${used.toLocaleString('en-US')} ${unit}`;
-  return limit === null ? `${base}（不限）` : `${base}，上限 ${limit.toLocaleString('en-US')} ${unit}`;
+  const base = `這個月已用 ${formatNumber(used)} ${unit}`;
+  return limit === null ? `${base}（不限）` : `${base}，上限 ${formatNumber(limit)} ${unit}`;
 }

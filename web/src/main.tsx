@@ -7,6 +7,7 @@ import { createQueryClient } from './app/queryClient';
 import { routes } from './app/routes';
 import { queryKeys } from './api/queryKeys';
 import { createSignalRConnection } from './features/live/signalRConnection';
+import { bootstrapLocale } from './i18n/bootstrapLocale';
 import { installErrorReporting, pageErrorReporter, setSignedOutCheck } from './lib/errorReporting';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/geist-mono';
@@ -25,6 +26,9 @@ const queryClient = createQueryClient();
 // 登入狀態是 null 就是知道沒登入（登入頁、被登出之後）：那時回報只會是 401，不送。還在確認（undefined）時照樣送。
 setSignedOutCheck(() => queryClient.getQueryData(queryKeys.session) === null);
 const router = createBrowserRouter(routes);
+
+// 畫面第一次出現之前先載好語系檔，不會先閃一下別的語言；載不到時退回原文，不讓整頁空白。
+await bootstrapLocale();
 
 createRoot(container).render(
   <StrictMode>

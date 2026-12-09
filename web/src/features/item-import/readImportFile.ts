@@ -2,6 +2,7 @@ import { IMPORT_MAX_ROWS } from '../../api/itemImport';
 import { parseCsvTable, type CsvDelimiter, type CsvRecord } from '../../domain/csv';
 import { decodeCsvBytes, type CsvEncoding } from '../../domain/csvDecode';
 import { formatFileSize } from '../../domain/importSummary';
+import { formatNumber } from '../../i18n/format';
 
 /** 檔案最大 5 MB（internal/HANDOFF-pm4b-projects-import.md 4.2）。 */
 export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
@@ -53,8 +54,8 @@ export async function readImportFile(file: File): Promise<ReadOutcome> {
   if (table.header === null) return fail('這個檔案沒有內容。');
   if (table.rows.length === 0) return fail('這個檔案只有標題列，沒有可以匯入的資料。');
   if (table.rows.length > IMPORT_MAX_ROWS) {
-    const total = table.rows.length.toLocaleString('en-US');
-    return fail(`這個檔案有 ${total} 列資料，一次最多匯入 ${IMPORT_MAX_ROWS.toLocaleString('en-US')} 列。請分成幾個檔案。`);
+    const total = formatNumber(table.rows.length);
+    return fail(`這個檔案有 ${total} 列資料，一次最多匯入 ${formatNumber(IMPORT_MAX_ROWS)} 列。請分成幾個檔案。`);
   }
   return {
     ok: true,

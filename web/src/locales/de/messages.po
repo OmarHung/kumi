@@ -1,0 +1,76 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-09 11:32+0800\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "只有組織的擁有者與管理員可以看組織的設定。"
+msgstr "Nur Eigentümer und Administratoren der Organisation können die Einstellungen der Organisation einsehen."
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "名稱"
+msgstr "Name"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "基本資料"
+msgstr "Allgemeine Angaben"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "成員自己選的語言不受影響；其他成員下次載入頁面時套用。"
+msgstr "Die von Mitgliedern selbst gewählte Sprache bleibt unverändert; andere Mitglieder erhalten die neue Einstellung beim nächsten Laden der Seite."
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "時區"
+msgstr "Zeitzone"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "正在載入組織的資料…"
+msgstr "Organisationsdaten werden geladen …"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "沒有自己選語言、瀏覽器的語言也不在清單裡的成員，看到的是這個語言。"
+msgstr "Mitglieder, die keine Sprache gewählt haben und deren Browsersprache nicht in der Liste steht, sehen diese Sprache."
+
+#: src/features/account/LanguageSection.tsx
+msgid "瀏覽器的語言不在清單裡，目前使用組織的預設語言：{language}。"
+msgstr "Die Sprache Ihres Browsers ist nicht in der Liste, deshalb gilt die Standardsprache der Organisation: {language}."
+
+#: src/features/account/LanguageSection.tsx
+msgid "目前依瀏覽器的語言顯示：{language}。"
+msgstr "Derzeit wird die Browsersprache verwendet: {language}."
+
+#: src/features/settings-hub/settingsHubPages.ts
+msgid "組織"
+msgstr "Organisation"
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "組織的名稱與時區目前還不能修改。"
+msgstr "Name und Zeitzone der Organisation können derzeit noch nicht geändert werden."
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "組織的資料載入失敗"
+msgstr "Die Organisationsdaten konnten nicht geladen werden"
+
+#: src/features/account/LanguageSection.tsx
+msgid "語言"
+msgstr "Sprache"
+
+#: src/features/account/LanguageSection.tsx
+msgid "跟著瀏覽器"
+msgstr "Browsersprache verwenden"
+
+#: src/features/account/LanguageSection.tsx
+msgid "這是你自己的設定，在任何瀏覽器登入都一樣。"
+msgstr "Dies ist Ihre persönliche Einstellung und gilt in jedem Browser, mit dem Sie sich anmelden."
+
+#: src/features/account/LanguageSection.tsx
+msgid "選了立刻生效，不用按儲存。"
+msgstr "Die Auswahl wird sofort übernommen, Speichern ist nicht nötig."
+
+#: src/features/organization/OrganizationPage.tsx
+msgid "預設語言"
+msgstr "Standardsprache"

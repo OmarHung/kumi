@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { useCurrentUser } from '../../auth/CurrentUser';
@@ -34,6 +35,8 @@ function useScrollTopOnPageChange(pathname: string, hash: string) {
  * 各頁只畫內容（第一塊標 data-content-start），頁列的動作用 SettingsHubActions、標題的 ref 用 useSettingsHubHeading。
  */
 export function SettingsHubLayout() {
+  // 頁名有走語系檔（組織）：換語言時要重畫標題與次導覽。
+  useLingui();
   const user = useCurrentUser();
   const { pathname, hash } = useLocation();
   useScrollTopOnPageChange(pathname, hash);

@@ -18,4 +18,7 @@ internal sealed record PersonRow
 
     /// <summary>負責範圍，一行字；沒有是 null。</summary>
     public string? Responsibilities { get; init; }
+
+    /// <summary>自己選的介面語系；null 是跟著瀏覽器。</summary>
+    public string? Locale { get; init; }
 }

@@ -9,6 +9,7 @@ import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { NoPermission } from '../../components/StatusViews/NoPermission';
 import { ErrorState, RefetchErrorNotice } from '../../components/StatusViews/StatusViews';
 import { formatBytes, formatLimit } from './formatBytes';
+import { formatNumber } from '../../i18n/format';
 import styles from './StorageUsage.module.css';
 
 const SKELETON_ROWS = 4;
@@ -57,7 +58,7 @@ function AreaSection({ area }: { readonly area: StorageAreaUsage }) {
     <SettingsSection title={AREA_TITLES[area.area] ?? area.area}>
       <p className={styles.figure}>
         {formatBytes(area.bytes)}
-        <span className={styles.note}>{`・${area.files.toLocaleString('en-US')} 個檔案`}</span>
+        <span className={styles.note}>{`・${formatNumber(area.files)} 個檔案`}</span>
       </p>
     </SettingsSection>
   );

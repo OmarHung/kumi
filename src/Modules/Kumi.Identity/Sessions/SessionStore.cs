@@ -15,7 +15,11 @@ internal sealed record SessionWithAccount
     public required OrganizationRow Organization { get; init; }
 
     public AuthenticatedUser User => new(
-        Account.Id, Person.Id, Organization.Id, Organization.Name, Person.DisplayName, Account.Email, Person.Role);
+        Account.Id, Person.Id, Organization.Id, Organization.Name, Person.DisplayName, Account.Email, Person.Role)
+    {
+        LocalePreference = LocaleRules.PreferenceOf(Person),
+        OrganizationLocale = LocaleRules.OrganizationLocaleOf(Organization),
+    };
 }
 
 /// <summary>工作階段的查詢與作廢。查工作階段、登出其他裝置、改密碼、停用帳號都用這一份，「還有效」的定義才只有一個。</summary>

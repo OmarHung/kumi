@@ -14,11 +14,21 @@ namespace Kumi.Api.Endpoints;
 internal sealed record SignInRequest(string Email, string Password);
 
 /// <summary>回給用戶端的使用者。帳號編號只給伺服器用，不放進來。</summary>
+/// <param name="LocalePreference">自己選的介面語系；null 是跟著瀏覽器。</param>
+/// <param name="OrganizationLocale">組織的預設語系。</param>
 internal sealed record UserData(
-    Guid PersonId, string DisplayName, string Email, Guid OrganizationId, string OrganizationName, OrganizationRole Role)
+    Guid PersonId,
+    string DisplayName,
+    string Email,
+    Guid OrganizationId,
+    string OrganizationName,
+    OrganizationRole Role,
+    string? LocalePreference,
+    string OrganizationLocale)
 {
     public static UserData From(AuthenticatedUser user) => new(
-        user.PersonId, user.DisplayName, user.Email, user.OrganizationId, user.OrganizationName, user.Role);
+        user.PersonId, user.DisplayName, user.Email, user.OrganizationId, user.OrganizationName, user.Role,
+        user.LocalePreference, user.OrganizationLocale);
 }
 
 /// <param name="Scopes">

@@ -242,6 +242,7 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
         services.RemoveAll<IAuditLog>();
         services.RemoveAll<IPeopleDirectory>();
         services.RemoveAll<IPersonProfileService>();
+        services.RemoveAll<ILocaleSettings>();
         services.RemoveAll<IIdentityBootstrapper>();
         services.RemoveAll<IProjectService>();
         services.RemoveAll<IProjectDescriptionService>();
@@ -314,6 +315,7 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
         services.AddSingleton<IAuditLog>(Modules.Audit);
         services.AddSingleton<IPeopleDirectory>(Modules.People);
         services.AddSingleton<IPersonProfileService>(Modules.People);
+        services.AddSingleton<ILocaleSettings>(Modules.Locales);
         services.AddSingleton<IIdentityBootstrapper>(Modules.Bootstrapper);
         services.AddSingleton<IProjectService>(Modules.Projects);
         services.AddSingleton<IProjectDescriptionService>(Modules.Descriptions);

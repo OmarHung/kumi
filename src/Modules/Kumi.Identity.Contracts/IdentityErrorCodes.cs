@@ -9,6 +9,9 @@ public static class IdentityErrorCodes
 
     /// <summary>職稱或負責範圍太長、有控制字元或看不見的字元（422）；細項的路徑是 <c>jobTitle</c> 或 <c>responsibilities</c>。</summary>
     public const string ProfileInvalid = "person.profile_invalid";
+    /// <summary>不是支援的語系（Invalid，422）；細項的路徑是 <c>locale</c>（個人偏好）或 <c>defaultLocale</c>（組織的預設）。</summary>
+    public const string LocaleUnsupported = "locale.unsupported";
+
     public const string EmailInvalid = "person.email_invalid";
     public const string EmailTaken = "person.email_taken";
     public const string PasswordTooShort = "person.password_too_short";

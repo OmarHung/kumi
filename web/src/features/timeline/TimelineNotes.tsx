@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Notice } from '../../components/Notice/Notice';
 import { TIMELINE_ITEM_LIMIT } from './useTimelineData';
+import { formatNumber } from '../../i18n/format';
 import styles from './Timeline.module.css';
 
 interface TimelineNotesProps {
@@ -18,7 +19,7 @@ interface TimelineNotesProps {
  */
 export function TimelineNotes({ undatedHref, undatedCount, isUndatedTruncated, isTruncated, isMoreFailed }: TimelineNotesProps) {
   if (undatedCount === 0 && !isTruncated && !isMoreFailed) return null;
-  const limit = TIMELINE_ITEM_LIMIT.toLocaleString('en-US');
+  const limit = formatNumber(TIMELINE_ITEM_LIMIT);
   return (
     <div className={styles.notes}>
       {undatedCount > 0 && (

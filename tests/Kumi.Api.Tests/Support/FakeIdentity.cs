@@ -200,3 +200,61 @@ internal sealed class FakeIdentityBootstrapper : IIdentityBootstrapper
         return Failure is null ? Task.FromResult(true) : Task.FromException<bool>(Failure);
     }
 }
+
+/// <summary>
+/// 測試用的語系設定：偏好與預設語言寫回 <see cref="FakeAuthenticationService"/>，下一次查詢工作階段就看得到，和真的一樣。
+/// 規則（誰能改、支援的語系）在身分模組自己的測試裡測；這裡只照合約做，讓 API 的形狀與中介層看得出效果。
+/// </summary>
+internal sealed class FakeLocaleSettings(FakeAuthenticationService accounts) : ILocaleSettings
+{
+    private readonly ConcurrentDictionary<Guid, OrganizationProfile> _organizations = new();
+
+    public Task<Result<Unit>> SetPersonPreferenceAsync(Actor actor, string? locale, CancellationToken cancellationToken)
+    {
+        if (locale is not null && !Locales.IsSupported(locale))
+        {
+            return Task.FromResult<Result<Unit>>(Unsupported("locale"));
+        }
+
+        var user = TestUsers.All.Select(u => accounts.Current(u.AccountId)).OfType<AuthenticatedUser>().Single(u => u.PersonId == actor.PersonId);
+        accounts.Replace(user with { LocalePreference = locale });
+        return Task.FromResult<Result<Unit>>(Unit.Value);
+    }
+
+    public Task<Result<OrganizationProfile>> GetOrganizationAsync(Actor actor, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<OrganizationProfile>>(Profile(actor.OrganizationId));
+
+    public Task<Result<OrganizationProfile>> SetOrganizationDefaultLocaleAsync(Actor actor, string locale, CancellationToken cancellationToken)
+    {
+        if (!actor.IsOrganizationAdmin)
+        {
+            return Task.FromResult<Result<OrganizationProfile>>(new Failure(FailureKind.Forbidden, IdentityErrorCodes.Forbidden, "只有管理員。"));
+        }
+
+        if (!Locales.IsSupported(locale))
+        {
+            return Task.FromResult<Result<OrganizationProfile>>(Unsupported("defaultLocale"));
+        }
+
+        var profile = Profile(actor.OrganizationId) with { DefaultLocale = locale };
+        _organizations[actor.OrganizationId] = profile;
+        foreach (var user in TestUsers.All.Select(u => accounts.Current(u.AccountId)).OfType<AuthenticatedUser>())
+        {
+            accounts.Replace(user with { OrganizationLocale = locale });
+        }
+
+        return Task.FromResult<Result<OrganizationProfile>>(profile);
+    }
+
+    public Task<string> ResolveForPersonAsync(Guid organizationId, Guid personId, CancellationToken cancellationToken) =>
+        Task.FromResult(Profile(organizationId).DefaultLocale);
+
+    private OrganizationProfile Profile(Guid organizationId) =>
+        _organizations.GetOrAdd(organizationId, id => new OrganizationProfile(id, TestUsers.OrganizationName, OrganizationTime.DefaultTimeZoneId, Locales.Source));
+
+    private static Failure Unsupported(string path) =>
+        new(FailureKind.Invalid, IdentityErrorCodes.LocaleUnsupported, "不支援這個語言。")
+        {
+            Details = [new(IdentityErrorCodes.LocaleUnsupported, path, "不支援這個語言。")],
+        };
+}

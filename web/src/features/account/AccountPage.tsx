@@ -2,6 +2,7 @@ import type { SessionUser } from '../../api/types';
 import { useCurrentUser } from '../../auth/CurrentUser';
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection';
 import { ORGANIZATION_ROLE_LABELS } from '../../domain/labels';
+import { LanguageSection } from './LanguageSection';
 import { OtherSessionsSection } from './OtherSessionsSection';
 import { PasswordSection } from './PasswordSection';
 import styles from './AccountPage.module.css';
@@ -32,7 +33,7 @@ function ProfileSection({ user }: { readonly user: SessionUser }) {
 }
 
 /**
- * 我的帳號（設定中心的第一頁，docs/design/08-interaction.md 8.3「我的帳號」）：基本資料、密碼、其他裝置。
+ * 我的帳號（設定中心的第一頁，docs/design/08-interaction.md 8.3「我的帳號」）：基本資料、語言、密碼、其他裝置。
  * 從帳號選單的「我的帳號」與側欄的「設定」進來；頁列與次導覽在 SettingsHubLayout。
  */
 export function AccountPage() {
@@ -40,6 +41,7 @@ export function AccountPage() {
   return (
     <div className={styles.page}>
       <ProfileSection user={user} />
+      <LanguageSection />
       <PasswordSection />
       <OtherSessionsSection />
     </div>

@@ -1,3 +1,4 @@
+import { LOCALE_STORAGE_KEY } from '../i18n/localeResolution';
 import { LIST_WIDTH_STORAGE_KEY } from '../features/assistant/listWidth';
 import { LAUNCHER_HIDDEN_STORAGE_KEY } from '../features/assistant-panel/launcherPreference';
 import { LAUNCHER_POSITION_STORAGE_KEY } from '../features/assistant-panel/launcherPosition';
@@ -26,6 +27,7 @@ export const LAST_SIGNED_IN_KEY = 'session.lastPersonId';
  */
 export const PRESERVED_LOCAL_KEYS: ReadonlySet<string> = new Set([
   THEME_STORAGE_KEY,
+  LOCALE_STORAGE_KEY,
   SIDEBAR_STORAGE_KEY,
   SIDEBAR_PROJECTS_STORAGE_KEY,
   ITEM_PANEL_MODE_STORAGE_KEY,

@@ -12,7 +12,7 @@ import { BELOW_WIDE_QUERY } from '../../lib/useMediaQuery';
 const exampleAdmin: SessionUser = { ...exampleOwner, role: 'admin', displayName: '範例管理員' };
 
 const PERSONAL = ['我的帳號', '通知', '我的 AI 助理', '命令列與整合'];
-const ORGANIZATION = ['說明格式', '寄信設定', '儲存空間', 'AI 助理設定'];
+const ORGANIZATION = ['組織', '說明格式', '寄信設定', '儲存空間', 'AI 助理設定'];
 
 function serveHubPages() {
   serveEmailSettings();

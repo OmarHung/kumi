@@ -74,7 +74,7 @@ describe('jumpPages', () => {
     const pages = jumpPages({ user: exampleAdmin, project: null });
 
     // Assert
-    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '網站', '專案', '人員', ...PERSONAL_PAGES, '說明格式', '寄信設定', '儲存空間', 'AI 助理設定', '學習中心', '使用說明']);
+    expect(pages.map((page) => page.label)).toEqual(['我的工作', '知識庫', '網站', '專案', '人員', ...PERSONAL_PAGES, '組織', '說明格式', '寄信設定', '儲存空間', 'AI 助理設定', '學習中心', '使用說明']);
     expect(pages.map((page) => page.action)).toContainEqual({ kind: 'navigate', to: '/people' });
   });
 

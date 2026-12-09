@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import source from '../../public/theme-init.js?raw';
+import { LOCALE_STORAGE_KEY } from '../i18n/localeResolution';
+import { LOCALES } from '../i18n/locales';
 import { THEME_CHOICES, THEME_STORAGE_KEY } from './theme';
 
 // 手動選的主題（跟著系統以外的）：值從 lib/theme.ts 來，兩邊的選項不一致就會失敗。
@@ -16,6 +18,7 @@ function runThemeInit(): void {
 
 afterEach(() => {
   document.documentElement.removeAttribute('data-theme');
+  document.documentElement.lang = 'zh-Hant';
 });
 
 describe('載入時套用主題（theme-init.js）', () => {
@@ -71,6 +74,44 @@ describe('載入時套用主題（theme-init.js）', () => {
 
     // Assert
     expect(errors).toEqual([]);
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
+  });
+});
+
+describe('載入時套用介面語言（theme-init.js）', () => {
+  it.each(LOCALES.map((locale) => locale.code))('記住的是 %s 時設到 <html lang>', (code) => {
+    // Arrange
+    localStorage.setItem(LOCALE_STORAGE_KEY, code);
+
+    // Act
+    runThemeInit();
+
+    // Assert
+    expect(document.documentElement).toHaveAttribute('lang', code);
+  });
+
+  it('沒有記錄或不認得的值時不動 <html lang>', () => {
+    // Arrange
+    localStorage.setItem(LOCALE_STORAGE_KEY, 'xx');
+
+    // Act
+    runThemeInit();
+
+    // Assert
+    expect(document.documentElement).toHaveAttribute('lang', 'zh-Hant');
+  });
+
+  it('讀不到 localStorage 時語言與主題都不動、不丟出錯誤', () => {
+    // Arrange
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    // Act
+    runThemeInit();
+
+    // Assert
+    expect(document.documentElement).toHaveAttribute('lang', 'zh-Hant');
     expect(document.documentElement).not.toHaveAttribute('data-theme');
   });
 });

@@ -15,7 +15,8 @@
 - 建置：`dotnet build`
 - 測試：`dotnet test`
 - 測試加覆蓋率門檻：`dotnet test /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line`
-- 網頁（在 `web/` 底下）：`npm run typecheck`、`npm run lint`（ESLint 之後接著跑樣式檢查）、`npm run test:coverage`、`npm run build`
+- 網頁（在 `web/` 底下）：`npm run typecheck`、`npm run lint`（ESLint 之後接著跑樣式檢查與 `i18n:check`）、`npm run test:coverage`、`npm run build`
+- 語系檔（在 `web/` 底下）：`npm run i18n:extract`（改了畫面上的字之後更新 `src/locales/*/messages.po`）、`npm run i18n:check`（翻譯缺漏與沒包進翻譯的中文字串）
 - 只跑樣式檢查（在 `web/` 底下）：`node scripts/check-styles.mjs`，規則見 `docs/DESIGN.md` 第 13 節；共用元件的展示頁是開發伺服器的 `/design`
 - 本機執行整套：`bash scripts/ops/deploy-local.sh`（先備份、建置，停 api 再跑 `migrate` 服務（只有它拿得到擁有者的連線字串與第一個擁有者的密碼，結束代碼不是 0 就停），然後 `up`、等到就緒；api 自己不遷移，所以不能直接 `docker compose up`），然後開 `http://localhost:8080`（密碼在不進版控的 `.env`）。8080 上有使用者自己的資料，更新一律用這支腳本，不要直接 `docker compose up --build`，也不要 `down -v`
 - 本機維運：`bash scripts/ops/status.sh`（服務、就緒、備份、錯誤）、`errors.sh`、`backup-now.sh`、`restore-drill.sh`（在用完就丟的資料庫裡演練還原，不碰 8080），說明在 `docs/OPERATIONS.md`。`backups/` 是真實資料的備份，不進版控。改了 `scripts/ops/` 或 `compose.yaml` 之後要跑一次 `deploy-local.sh`：備份服務是從 repo 掛進去的腳本，容器重啟時會用新的腳本配舊的設定
@@ -90,6 +91,7 @@
   - **輸入**：Email 存 NFKC 加小寫（`EmailAddress.TryNormalize`；既有資料由 `IdentityMigrator` 每次啟動用同一個函式改寫，會撞就啟動失敗——不要改成用 SQL 做，資料庫和 .NET 對某些字元的大小寫規則不同）；Email、顯示名稱、電腦名稱、權杖名稱都擋看不見的字元（`InputText.HasInvisibleCharacters`）。密碼雜湊 21 萬次（`IdentityRules.PasswordHashIterations`）。
   - **新增端點時**：`tests/Kumi.Api.Tests/EndpointInventoryTests.cs` 把每個端點寫死在四類之一（匿名、機器憑證、只能用 Cookie、宣告了範圍），沒加進去測試會失敗。
 - `web/` 是網頁版（React、TypeScript、Vite），建置出來的靜態檔由 API 主機一起提供。
+- 多語系（`internal/planning/i18n.md`，交接 `internal/HANDOFF-i18n-*.md`）：八種語系 `zh-Hant`（原文）、`zh-Hans`、`en`、`ja`、`ko`、`fr`、`de`、`es`，清單只有 `web/src/i18n/locales.ts` 與 `Kumi.Abstractions/Locales.cs` 兩份、要一致（對應規則 `matchLocale`／`Locales.Match` 也是）。語系＝個人設定（`identity.people.locale`，null 是跟著瀏覽器）→ 瀏覽器（網頁 `navigator.languages`、API `Accept-Language`）→ 組織的預設（`identity.organizations.default_locale`）；「設定 → 我的帳號」的「語言」切換、「組織」頁改預設，`/v1/session` 的 `user` 帶 `localePreference`、`organizationLocale`。API 的 `RequestLocale` 中介層只設 `CurrentUICulture`（不動 `CurrentCulture`）並放進 `IRequestLocaleFeature`；背景工作沒有請求，用 `ILocaleSettings.ResolveForPersonAsync` 拿收件人的語系，不要讀 `CurrentUICulture`。網頁用 Lingui 6（原生轉換）：**畫面上的新字串一律包進 macro**（`t`、`<Trans>`；模組層級的常數用 `msg`、用到時 `i18n._()`，`Record<K, string>` 的標籤表用 `i18n/lazyLabels.ts`；`t` 不能在模組層級呼叫（載入時還不知道語系，檢查會擋）；`useLingui` 從 `@lingui/react/macro` 匯入時一定要解構；佔位符一律具名，`${item.key}` 這種運算式先取成變數或用 `ph()`，`{0}` 會被擋；寫法細節在 `internal/HANDOFF-i18n-1.md` 第 3 節），程式裡寫繁中原文，跑 `npm run i18n:extract` 後七種翻譯都要補（`check-catalogs` 擋空的、佔位符不一致的、英法德西韓的譯文含漢字的；分批翻譯用 `web/scripts/i18n/catalog-batch.mjs`）；沒包進 macro 的中文字串由棘輪擋（`web/scripts/i18n/source-text-baseline.json`，每個檔案的數量只能和基準相同，變少了要 `--update`；資料或協定用的中文在同一行或上一行加 `// i18n-ignore：原因`；`--list <路徑>` 看還剩哪些）。換語言時整棵樹重新掛載（`LocaleBoundary`），換之前先更新登入狀態的快取（不然重新掛上的 `useSessionLocale` 會換回舊的）。格式化一律用 `web/src/i18n/format.ts`（依當下的語系），不寫死 `zh-TW`、`en-US`。網頁的測試固定繁中、`navigator.languages` 是 `zh-TW`（`test/setup.ts` 在每個測試的 `cleanup()` 之後換回來；測試檔不要在自己的 `afterEach` 換回語言，那比 `cleanup()` 早跑）。系統自己組好存進資料庫的中文（AI 建議的錯誤、Email 的最近錯誤、代理的失敗等）在階段 2 改成存代碼＋參數，清單在 `internal/HANDOFF-i18n-0.md` 第 6 節：新增這種寫入時存代碼，不要存組好的句子。
 - 使用說明（給使用者的手冊）做在網頁裡：`web/src/features/help/`，側欄最下面的「使用說明」，`/help/:chapter`，一章一個元件（`chapters/`，不是 Markdown，裡面提到的頁面是站內連結）。章裡寫的按鈕與頁面名稱要和畫面一致：改了畫面上的名稱或流程，同一個提交裡改說明；新增一章加進 `helpChapters.ts` 的組裡。
 - 學習中心（`web/src/features/learn/`，側欄「學習中心」，`/learn/:chapter`）：常見的專案管理方式，由淺入深、穿插在 Kumi 裡怎麼做，每章附公開免費的延伸閱讀；外框與零件和使用說明共用（`features/help/BookPage.tsx`、`book.ts`）。章裡講到的模板、狀態、按鈕名稱要和畫面與 `src/Modules/Kumi.Work/Templates/` 一致：改了內建模板或畫面上的名稱，同一個提交裡改學習中心。
 - 部署以容器為主。
@@ -100,7 +102,7 @@
 - 先寫測試再寫實作。測試用 NUnit 的 `Assert.That`，名稱描述行為，結構是 Arrange／Act／Assert。
 - 不可變：模型一律用 record 與 init 屬性，不修改既有物件；對外的集合用 `IReadOnlyList<T>`。
 - 檔案以 200～400 行為宜，上限 800；函式 50 行以內；巢狀不超過 4 層。
-- 驗證問題一律用 `IssueCodes` 的常數。代碼是對外合約，不能改名。訊息用繁體中文。
+- 驗證問題一律用 `IssueCodes` 的常數。代碼是對外合約，不能改名。訊息用繁體中文（伺服器的訊息在多語系階段 2 搬進語系檔，之後照那時的規矩）。
 - JSON Schema 只能用這幾個關鍵字：`type`、`properties`、`required`、`additionalProperties: false`、`items`、`enum`、`const`、`$ref`。要加別的，先停下來問。理由：同一份 Schema 要能直接拿去約束語言模型的輸出。
 - 警告視為錯誤。不要用 `#pragma warning disable` 或 `NoWarn` 把警告關掉。
 - 授權：Kumi 以 Kumi License（`LICENSE`：Apache 2.0 加附加條件）公開原始碼，另外賣商業授權，不是 OSI 定義的開源，對外不要寫「開源」。`LICENSE` 的第二部分是 Apache 2.0 的原文，一個字都不能動；第一部分的條件要改，先停下來問。

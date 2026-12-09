@@ -10,6 +10,13 @@ import { resetTabBadgeForTests } from '../features/inbox/tabBadgePreference';
 import { resetItemPanelModeForTests } from '../lib/itemPanelMode';
 import { resetPageErrorReporter } from '../lib/errorReporting';
 import { server } from './server';
+import { i18n } from '@lingui/core';
+import { messages as sourceMessages } from '../locales/zh-Hant/messages.po';
+
+// 測試一律用繁中（原文），而且明確設定，不靠作業系統或瀏覽器的語系（CI 的執行器是 en-US）。
+i18n.loadAndActivate({ locale: 'zh-Hant', messages: sourceMessages });
+// jsdom 的瀏覽器語言是 en-US：登入後會依它換成英文。測試的瀏覽器一律是台灣的繁中，要測別的語言的測試自己改。
+Object.defineProperty(window.navigator, 'languages', { value: ['zh-TW'], configurable: true });
 
 // jsdom 沒有版面：ProseMirror（所見即所得的編輯器）點擊、捲動、算游標位置時會用到這幾個，補成「什麼都量不到」。
 const EMPTY_RECT = { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON: () => ({}) };
@@ -47,6 +54,11 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  // 語言換回繁中、瀏覽器換回台灣：有的測試會切換。要在 cleanup 之後：畫面還掛著時換語言會讓整棵重新掛載（LocaleBoundary），
+  // 重新掛上的元件會依那個測試的偏好再換一次，換到下一個測試裡（測試檔自己的 afterEach 比這裡早跑，所以不放在測試檔）。
+  if (i18n.locale !== 'zh-Hant') i18n.activate('zh-Hant');
+  document.documentElement.lang = 'zh-Hant';
+  Object.defineProperty(window.navigator, 'languages', { value: ['zh-TW'], configurable: true });
   const keyWarning = keyWarningIn(consoleError.mock.calls);
   consoleError.mockClear();
   server.resetHandlers();

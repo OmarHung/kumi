@@ -6,6 +6,7 @@ import { fieldControlClassName, FieldShell, TextField } from '../../components/F
 import { FormAlert } from '../../components/FormAlert/FormAlert';
 import { MILESTONE_DESCRIPTION_MAX, validateMilestone } from './planningRules';
 import { usePlanningForm } from './usePlanningForm';
+import { formatNumber } from '../../i18n/format';
 import styles from './Planning.module.css';
 
 const MAPPING = { fields: ['name', 'dueDate', 'description'], codes: { 'milestone.name_taken': 'name' } } as const;
@@ -46,7 +47,7 @@ export function MilestoneDialog({ title, submitLabel, initial, isPending, error,
           }}
         />
         <DateField label="到期日" value={form.draft.dueDate} error={form.errorOf('dueDate')} onChange={(dueDate) => { form.change({ dueDate }); }} />
-        <FieldShell label="說明" hint={`可以不填，最多 ${MILESTONE_DESCRIPTION_MAX.toLocaleString('en-US')} 個字。`} error={descriptionError}>
+        <FieldShell label="說明" hint={`可以不填，最多 ${formatNumber(MILESTONE_DESCRIPTION_MAX)} 個字。`} error={descriptionError}>
           {(control) => (
             <textarea
               id={control.id}

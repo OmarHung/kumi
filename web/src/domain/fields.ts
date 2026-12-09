@@ -2,6 +2,7 @@ import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { FieldValue, Member } from '../api/types';
 import { findItemType } from './blueprint';
 import { formatDate } from './dates';
+import { formatNumber as formatLocaleNumber } from '../i18n/format';
 
 /** 核心欄位在錯誤的 path 與轉換的 requireFields 裡用的名字。 */
 export const CORE_FIELD_LABELS: Readonly<Record<string, string>> = {
@@ -44,27 +45,27 @@ export function anyTypeHasParents(blueprint: ProjectBlueprint): boolean {
   return blueprint.itemTypes.some((itemType) => (itemType.parents ?? []).length > 0);
 }
 
-const numberFormat = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 6 });
+const NUMBER_OPTIONS: Intl.NumberFormatOptions = { maximumFractionDigits: 6 };
 
 function formatCurrency(value: number, currency: string | undefined): string {
   if (currency === undefined) {
-    return numberFormat.format(value);
+    return formatLocaleNumber(value, NUMBER_OPTIONS);
   }
   try {
-    return new Intl.NumberFormat('zh-TW', {
+    return formatLocaleNumber(value, {
       style: 'currency',
       currency,
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    }).format(value);
+    });
   } catch {
     // 藍圖的幣別代碼由後端驗證；萬一瀏覽器不認得，至少把數字和代碼都顯示出來。
-    return `${numberFormat.format(value)} ${currency}`;
+    return `${formatLocaleNumber(value, NUMBER_OPTIONS)} ${currency}`;
   }
 }
 
 export function formatNumber(value: number): string {
-  return numberFormat.format(value);
+  return formatLocaleNumber(value, NUMBER_OPTIONS);
 }
 
 function optionName(definition: FieldDefinition, key: string): string {

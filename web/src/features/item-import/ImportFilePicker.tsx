@@ -7,6 +7,7 @@ import { formatFileSize } from '../../domain/importSummary';
 import { TEMPLATE_FILE_NAME, templateCsv } from '../../domain/importTemplate';
 import { downloadTextFile } from './downloadTextFile';
 import { IMPORT_MAX_BYTES, readImportFile, type LoadedImportFile } from './readImportFile';
+import { formatNumber } from '../../i18n/format';
 import styles from './ItemImport.module.css';
 
 interface ImportFilePickerProps {
@@ -116,7 +117,7 @@ function DropZone({ blueprint, canManage, isLoaded, isReading, onFile }: DropZon
     >
       <DropActions blueprint={blueprint} canManage={canManage} isLoaded={isLoaded} isReading={isReading} onFile={onFile} />
       <p className={styles.hint}>
-        最大 {MAX_MB} MB、{IMPORT_MAX_ROWS.toLocaleString('en-US')} 列；第一列是標題。Excel 檔請先另存成 CSV。
+        最大 {MAX_MB} MB、{formatNumber(IMPORT_MAX_ROWS)} 列；第一列是標題。Excel 檔請先另存成 CSV。
       </p>
     </div>
   );
@@ -149,7 +150,7 @@ function LoadedSummary({ file }: { readonly file: LoadedImportFile }) {
       <p className={styles.fileLine}>
         <span className={styles.fileName}>{file.name}</span>
         <span className={styles.muted}>
-          {formatFileSize(file.size)}・{file.rows.length.toLocaleString('en-US')} 列資料
+          {formatFileSize(file.size)}・{formatNumber(file.rows.length)} 列資料
         </span>
       </p>
       {file.encoding === 'big5' && (

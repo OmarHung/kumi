@@ -29,7 +29,10 @@ public sealed class SessionEndpointTests
             Assert.That(data?["user"]?["organizationId"]?.GetValue<Guid>(), Is.EqualTo(owner.OrganizationId));
             Assert.That(data?["user"]?["organizationName"]?.GetValue<string>(), Is.EqualTo(owner.OrganizationName));
             Assert.That(data?["user"]?["role"]?.GetValue<string>(), Is.EqualTo("owner"));
-            Assert.That(data?["user"]?.AsObject().Count, Is.EqualTo(6), "帳號編號這類內部資料不回給用戶端");
+            Assert.That(data?["user"]?.AsObject().Count, Is.EqualTo(8), "帳號編號這類內部資料不回給用戶端");
+            Assert.That(data?["user"]?["localePreference"], Is.Null);
+            Assert.That(data?["user"]?.AsObject().ContainsKey("localePreference"), Is.True, "偏好是 null 也要帶這個欄位");
+            Assert.That(data?["user"]?["organizationLocale"]?.GetValue<string>(), Is.EqualTo("zh-Hant"));
             Assert.That(factory.Modules.Authentication.SignInCalls, Is.EqualTo(new[] { (owner.Email, TestUsers.Password) }));
             Assert.That(factory.Modules.Sessions.StartCalls, Is.EqualTo(new[] { owner }), "伺服器端開了一筆工作階段");
         }
