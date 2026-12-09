@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useMemo, useRef, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import { useProjectItems } from '../../api/queries';
@@ -34,11 +35,12 @@ const SKELETON_ROWS = 8;
 
 /** 第一次載入：表頭與幾列的形狀（列高 --row-height），載入好之後表格出現在同一個位置。 */
 function ResultsSkeleton({ isCompact, quickAdd }: { readonly isCompact: boolean; readonly quickAdd: ReactNode }) {
+  const { t } = useLingui();
   return (
     <div className={styles.skeleton}>
       {!isCompact && <div className={styles.skeletonHead} aria-hidden="true" />}
       {quickAdd}
-      <Skeleton label="正在載入項目…" rows={SKELETON_ROWS} />
+      <Skeleton label={t`正在載入項目…`} rows={SKELETON_ROWS} />
     </div>
   );
 }
@@ -51,24 +53,25 @@ interface EmptyResultsProps {
 }
 
 function EmptyResults({ isFiltered, isNoCurrentCycle = false, onClear }: EmptyResultsProps) {
+  const { t } = useLingui();
   const { can } = useProjectTable();
   const isCompact = useIsCompact();
   // 窄螢幕一定也不到寬螢幕；兩個都問，不靠媒體查詢的實作剛好一致。
   const isBelowWide = useIsBelowWide() || isCompact;
   if (isFiltered) {
     const action = (
-      <Button onClick={onClear}>清除條件</Button>
+      <Button onClick={onClear}>{t`清除條件`}</Button>
     );
     return (
-      <EmptyState title="沒有符合條件的項目" action={action}>
-        {isNoCurrentCycle ? <NoCurrentCycleHint /> : '換個搜尋文字或篩選條件，或清除條件看全部的項目。'}
+      <EmptyState title={t`沒有符合條件的項目`} action={action}>
+        {isNoCurrentCycle ? <NoCurrentCycleHint /> : t`換個搜尋文字或篩選條件，或清除條件看全部的項目。`}
       </EmptyState>
     );
   }
-  const createHint = isBelowWide ? '按「新增項目」建立第一個項目。' : '在上方輸入標題，按「新增」建立第一個項目。';
+  const createHint = isBelowWide ? t`按「新增項目」建立第一個項目。` : t`在上方輸入標題，按「新增」建立第一個項目。`;
   return (
-    <EmptyState title="這個專案還沒有項目" action={<NewProjectNextSteps />}>
-      {can.create ? createHint : '有人新增項目後會出現在這裡。'}
+    <EmptyState title={t`這個專案還沒有項目`} action={<NewProjectNextSteps />}>
+      {can.create ? createHint : t`有人新增項目後會出現在這裡。`}
     </EmptyState>
   );
 }
@@ -79,15 +82,16 @@ function EmptyResults({ isFiltered, isNoCurrentCycle = false, onClear }: EmptyRe
  * 看得到設定才有「看看流程設定」。對話框關上後焦點回到「加入成員」（Dialog 自己做）。
  */
 function NewProjectNextSteps() {
+  const { t } = useLingui();
   const { detail, can, onOpenMembers } = useProjectTable();
   const canReadSettings = detail.myPermissions.includes('blueprint.read');
   if (!can.manage && !canReadSettings) return null;
   return (
     <>
-      {can.manage && <Button onClick={onOpenMembers}>加入成員</Button>}
+      {can.manage && <Button onClick={onOpenMembers}>{t`加入成員`}</Button>}
       {canReadSettings && (
         <Link to={settingsSectionPath(detail.project.key, 'workflows')} className={buttonClassName('secondary')}>
-          看看流程設定
+          {t`看看流程設定`}
         </Link>
       )}
     </>
@@ -106,10 +110,11 @@ function MessageBelow({ quickAdd, children }: { readonly quickAdd: ReactNode; re
 
 /** 第一次就讀不到：說明與「重試」。 */
 function LoadError({ result }: { readonly result: ItemsResult }) {
+  const { t } = useLingui();
   const retry = () => {
     void result.refetch();
   };
-  return <ErrorState error={result.error} title="項目載入失敗" onRetry={retry} />;
+  return <ErrorState error={result.error} title={t`項目載入失敗`} onRetry={retry} />;
 }
 
 /**

@@ -1,7 +1,8 @@
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import { StateBar } from './StateBar';
 import { NumberCell, OpenFootnote, PlanCell, UpdatedCell } from './OverviewCells';
-import { ATTENTION_LABEL, ATTENTION_NUMBERS, DONE_RECENTLY_NUMBER } from './overviewColumns';
+import { attentionLabel, ATTENTION_NUMBERS, DONE_RECENTLY_NUMBER } from './overviewColumns';
 import type { ProjectOverview } from '../../api/overview';
 import { useProjectPageLink } from '../projects/projectViewPreference';
 import type { OverviewListProps } from './overviewTypes';
@@ -21,18 +22,19 @@ function CardTitle({ project }: { readonly project: ProjectOverview }) {
 
 /** 窄螢幕：一個專案一張卡片（不用橫向捲動的表格，docs/DESIGN.md 6.3），和表格同一套：需要注意一組、其他、進度合成一格。 */
 export function OverviewCards({ projects, now }: OverviewListProps) {
+  const { t } = useLingui();
   return (
-    <ul className={styles.cards} aria-label="專案總覽">
+    <ul className={styles.cards} aria-label={t`專案總覽`}>
       {projects.map((project, index) => (
         <li key={project.projectKey} className={styles.card} data-content-start={index === 0 || undefined}>
           <CardTitle project={project} />
-          {project.ownItemsOnly && <p className={styles.projectMeta}>只算你負責或建立的項目</p>}
+          {project.ownItemsOnly && <p className={styles.projectMeta}>{t`只算你負責或建立的項目`}</p>}
           <div className={styles.cardState}>
             <StateBar projectKey={project.projectKey} states={project.states} />
             <OpenFootnote project={project} />
           </div>
           <section className={styles.cardGroup}>
-            <h3 className={styles.groupTitle}>{ATTENTION_LABEL}</h3>
+            <h3 className={styles.groupTitle}>{attentionLabel()}</h3>
             <dl className={styles.numbers}>
               {ATTENTION_NUMBERS.map((number) => (
                 <div key={number.id} className={styles.numberItem}>
@@ -52,13 +54,13 @@ export function OverviewCards({ projects, now }: OverviewListProps) {
               </dd>
             </div>
             <div>
-              <dt>進度</dt>
+              <dt>{t`進度`}</dt>
               <dd>
                 <PlanCell project={project} />
               </dd>
             </div>
             <div>
-              <dt>最近更新</dt>
+              <dt>{t`最近更新`}</dt>
               <dd>
                 <UpdatedCell at={project.lastUpdatedAt} now={now} />
               </dd>

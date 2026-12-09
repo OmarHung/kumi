@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { AssistantAttachment } from './aiTypes';
 import type { AssistantScope } from './assistant';
 import { uploadFile, type UploadOptions } from './attachments';
@@ -17,7 +18,9 @@ export const ASSISTANT_ATTACHMENT_LIMITS = {
   maxTextBytes: 256 * KIB,
 } as const;
 
-const TOO_LARGE_MESSAGE = '檔案太大，無法上傳。';
+function tooLargeMessage(): string {
+  return t`檔案太大，無法上傳。`;
+}
 
 /** 專案對話的附件在專案底下；null 是不選專案的組織對話，附件在 /v1/assistant/attachments（兩邊分開，用錯一邊是 404）。 */
 const attachmentsPath = (projectKey: AssistantScope) =>
@@ -28,7 +31,7 @@ const attachmentsPath = (projectKey: AssistantScope) =>
  * 422 `ai.attachment_name_invalid`、409 `ai.too_many_attachments`、409 `ai.attachment_quota_exceeded`／`ai.attachment_daily_quota_exceeded`。
  */
 export function uploadAssistantAttachment(projectKey: AssistantScope, file: File, options: UploadOptions = {}): Promise<AssistantAttachment> {
-  return uploadFile<AssistantAttachment>(attachmentsPath(projectKey), file, { tooLargeMessage: TOO_LARGE_MESSAGE, ...options });
+  return uploadFile<AssistantAttachment>(attachmentsPath(projectKey), file, { tooLargeMessage: tooLargeMessage(), ...options });
 }
 
 /** 移除還沒送出的附件。404 `ai.attachment_not_found`（別人的、已經送出的、不存在的）。 */

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState, type RefObject } from 'react';
 import type { AssistantScope } from '../../api/assistant';
 import { assistantAttachmentUrl } from '../../api/assistantAttachments';
@@ -44,18 +45,19 @@ function Thumbnail({ entry, projectKey }: { readonly entry: AttachmentEntry; rea
 
 /** 小卡第二行：大小，或上傳中、失敗的簡短狀態（完整的原因在小卡列下面一行一行列出，觸控與鍵盤也看得到）。 */
 function ChipStatus({ entry, unreadableNote }: { readonly entry: AttachmentEntry; readonly unreadableNote: string | null }) {
+  const { t } = useLingui();
   if (entry.status === 'uploading') {
     return (
       <span className={styles.chipMeta}>
         <span className={styles.spinner} aria-hidden="true" />
-        上傳中…
+        {t`上傳中…`}
       </span>
     );
   }
   if (entry.status === 'failed' || entry.status === 'rejected') {
     return (
       <span className={styles.chipMeta} data-tone="danger">
-        {entry.status === 'failed' ? '上傳失敗' : '沒有上傳'}
+        {entry.status === 'failed' ? t`上傳失敗` : t`沒有上傳`}
       </span>
     );
   }
@@ -81,6 +83,7 @@ interface ChipProps {
 }
 
 function Chip({ entry, projectKey, source, isLocked, onRemove, onRetry }: ChipProps) {
+  const { t } = useLingui();
   const unreadableNote = source !== null && entry.status === 'ready' && isUnreadable(source, entry.kind) ? unreadableShortNote(source) : null;
   const isUnsupported = unreadableNote !== null;
   const name = nameOf(entry);
@@ -97,20 +100,20 @@ function Chip({ entry, projectKey, source, isLocked, onRemove, onRetry }: ChipPr
       {entry.status === 'failed' && entry.canRetry && (
         <Button
           size="sm"
-          aria-label={`重試上傳 ${name}`}
+          aria-label={t`重試上傳 ${name}`}
           disabled={isLocked}
           onClick={(event) => {
             onRetry(event, entry.id);
           }}
         >
-          重試
+          {t`重試`}
         </Button>
       )}
       <IconButton
         {...remove}
         icon="close"
         size="sm"
-        label={`移除附件 ${name}`}
+        label={t`移除附件 ${name}`}
         disabled={isLocked}
         onClick={(event) => {
           onRemove(event, entry.id);
@@ -122,13 +125,16 @@ function Chip({ entry, projectKey, source, isLocked, onRemove, onRetry }: ChipPr
 
 /** 失敗與沒有上傳的完整原因：每張一行、可以換行（小卡的高度固定，放不下整句）。在小卡列下面、文字框上面，文字框的位置不動。 */
 function Problems({ entries }: { readonly entries: readonly AttachmentEntry[] }) {
+  const { t } = useLingui();
   const problems = entries.filter((entry) => (entry.status === 'failed' || entry.status === 'rejected') && entry.message !== null);
   if (problems.length === 0) return null;
   return (
-    <ul className={styles.attachProblems} aria-label="附件的問題">
-      {problems.map((entry) => (
-        <li key={entry.id}>{`${nameOf(entry)}：${entry.message ?? ''}`}</li>
-      ))}
+    <ul className={styles.attachProblems} aria-label={t`附件的問題`}>
+      {problems.map((entry) => {
+        const name = nameOf(entry);
+        const message = entry.message ?? '';
+        return <li key={entry.id}>{t`${name}：${message}`}</li>;
+      })}
     </ul>
   );
 }
@@ -157,6 +163,7 @@ interface AttachmentChipsProps {
  * 焦點：移除之後到下一張小卡的 ×，沒有就前一張，再沒有就文字框；重試之後留在那張小卡的 ×（原本的「重試」會消失）。
  */
 export function AttachmentChips({ projectKey, entries, source, isLocked, inputRef, onRemove, onRetry }: AttachmentChipsProps) {
+  const { t } = useLingui();
   if (entries.length === 0) return null;
   const handleRemove = (event: React.MouseEvent<HTMLElement>, id: string) => {
     const { buttons, index } = removeButtonsAround(event);
@@ -171,7 +178,7 @@ export function AttachmentChips({ projectKey, entries, source, isLocked, inputRe
   };
   return (
     <>
-      <ul className={styles.chips} aria-label="附件">
+      <ul className={styles.chips} aria-label={t`附件`}>
         {entries.map((entry) => (
           <Chip key={entry.id} entry={entry} projectKey={projectKey} source={source} isLocked={isLocked} onRemove={handleRemove} onRetry={handleRetry} />
         ))}

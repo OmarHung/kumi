@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectOverview } from '../../api/overview';
 import { DONE_RECENTLY_DAYS, DUE_SOON_DAYS, STALE_DAYS } from '../../domain/overviewRules';
 import { overviewLinks } from './overviewLinks';
@@ -17,32 +18,96 @@ export interface OverviewNumber {
   readonly linkOf: ((projectKey: string) => string) | null;
 }
 
+// 文字用 getter：檔案載入時還不知道語系，讀的當下才翻（陣列與欄位的形狀照舊）。
 export const OVERVIEW_NUMBERS: readonly OverviewNumber[] = [
-  { id: 'open', label: '還沒結束', head: ['還沒結束'], description: '還沒結束（待規劃、未開始、進行中）的項目', valueOf: (p) => p.open, linkOf: overviewLinks.open },
-  { id: 'overdue', label: '已過期', head: ['已過期'], description: '還沒結束、到期日早於今天的項目', valueOf: (p) => p.overdue, linkOf: overviewLinks.overdue },
+  {
+    id: 'open',
+    get label() {
+      return t`還沒結束`;
+    },
+    get head() {
+      return [t`還沒結束`];
+    },
+    get description() {
+      return t`還沒結束（待規劃、未開始、進行中）的項目`;
+    },
+    valueOf: (p) => p.open,
+    linkOf: overviewLinks.open,
+  },
+  {
+    id: 'overdue',
+    get label() {
+      return t`已過期`;
+    },
+    get head() {
+      return [t`已過期`];
+    },
+    get description() {
+      return t`還沒結束、到期日早於今天的項目`;
+    },
+    valueOf: (p) => p.overdue,
+    linkOf: overviewLinks.overdue,
+  },
   {
     id: 'dueSoon',
-    label: `${String(DUE_SOON_DAYS)} 天內到期`,
+    get label() {
+      const days = DUE_SOON_DAYS;
+      return t`${days} 天內到期`;
+    },
     // 表頭寫一行的短名（「需要注意」底下）：兩行的表頭讓第一筆內容超過 6.2 節的高度預算；完整的天數在 title 與下面的說明。
-    head: ['快到期'],
-    description: `還沒結束、到期日在今天到 ${String(DUE_SOON_DAYS - 1)} 天後的項目`,
+    get head() {
+      return [t`快到期`];
+    },
+    get description() {
+      const days = DUE_SOON_DAYS - 1;
+      return t`還沒結束、到期日在今天到 ${days} 天後的項目`;
+    },
     valueOf: (p) => p.dueSoon,
     linkOf: overviewLinks.dueSoon,
   },
   {
     id: 'stale',
-    label: '停滯',
-    head: ['停滯'],
-    description: `還沒結束、${String(STALE_DAYS)} 天沒有更新的項目`,
+    get label() {
+      return t`停滯`;
+    },
+    get head() {
+      return [t`停滯`];
+    },
+    get description() {
+      const days = STALE_DAYS;
+      return t`還沒結束、${days} 天沒有更新的項目`;
+    },
     valueOf: (p) => p.stale,
     linkOf: overviewLinks.stale,
   },
-  { id: 'unassigned', label: '沒有負責人', head: ['未指派'], description: '還沒結束、沒有負責人的項目', valueOf: (p) => p.unassigned, linkOf: overviewLinks.unassigned },
+  {
+    id: 'unassigned',
+    get label() {
+      return t`沒有負責人`;
+    },
+    get head() {
+      return [t`未指派`];
+    },
+    get description() {
+      return t`還沒結束、沒有負責人的項目`;
+    },
+    valueOf: (p) => p.unassigned,
+    linkOf: overviewLinks.unassigned,
+  },
   {
     id: 'doneRecently',
-    label: `近 ${String(DONE_RECENTLY_DAYS)} 天完成`,
-    head: [`近 ${String(DONE_RECENTLY_DAYS)} 天`, '完成'],
-    description: `現在是完成、${String(DONE_RECENTLY_DAYS)} 天內有更新的項目（沒有記完成的時間，是近似值，所以不連到清單）`,
+    get label() {
+      const days = DONE_RECENTLY_DAYS;
+      return t`近 ${days} 天完成`;
+    },
+    get head() {
+      const days = DONE_RECENTLY_DAYS;
+      return [t`近 ${days} 天`, t`完成`];
+    },
+    get description() {
+      const days = DONE_RECENTLY_DAYS;
+      return t`現在是完成、${days} 天內有更新的項目（沒有記完成的時間，是近似值，所以不連到清單）`;
+    },
     valueOf: (p) => p.doneRecently,
     linkOf: null,
   },
@@ -50,6 +115,7 @@ export const OVERVIEW_NUMBERS: readonly OverviewNumber[] = [
 
 function numberOf(id: string): OverviewNumber {
   const found = OVERVIEW_NUMBERS.find((number) => number.id === id);
+  // i18n-ignore：開發時的錯誤訊息，不會顯示在畫面上
   if (found === undefined) throw new Error(`沒有這個數字：${id}`);
   return found;
 }
@@ -63,4 +129,6 @@ export const OPEN_NUMBER: OverviewNumber = numberOf('open');
 export const DONE_RECENTLY_NUMBER: OverviewNumber = numberOf('doneRecently');
 
 /** 「需要注意」的組名。 */
-export const ATTENTION_LABEL = '需要注意';
+export function attentionLabel(): string {
+  return t`需要注意`;
+}

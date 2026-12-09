@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyTranslations, pendingEntries } from './catalog-batch.mjs';
+import { applyTranslations, pendingEntries, reviewTranslations } from './catalog-batch.mjs';
 
 function entry(message, translation = '', extra = {}) {
   return { message, translation, obsolete: false, comments: [], origin: [['src/a.tsx', null]], extra: { flags: [], translatorComments: [] }, ...extra };
@@ -43,12 +43,12 @@ describe('applyTranslations', () => {
     const catalog = { a: entry('已載入 {count} 個') };
 
     // Act
-    const { catalog: next, applied, issues } = applyTranslations(catalog, [{ id: 'a', translation: '{count, plural, one {# loaded} other {# loaded}}' }], 'en');
+    const { catalog: next, applied, issues } = applyTranslations(catalog, [{ id: 'a', translation: '{count, plural, one {{count} loaded} other {{count} loaded}}' }], 'en');
 
     // Assert
     expect(issues).toEqual([]);
     expect(applied).toBe(1);
-    expect(next.a.translation).toBe('{count, plural, one {# loaded} other {# loaded}}');
+    expect(next.a.translation).toBe('{count, plural, one {{count} loaded} other {{count} loaded}}');
     expect(catalog.a.translation).toBe('');
   });
 
@@ -101,5 +101,26 @@ describe('applyTranslations', () => {
     expect(applied).toBe(0);
     expect(issues).toEqual([]);
     expect(next.a.translation).toBe('Save');
+  });
+});
+
+describe('reviewTranslations', () => {
+  it('只檢查不寫：列出有問題的與還沒翻的，翻好的算進 ready', () => {
+    // Arrange
+    const catalog = { a: entry('儲存'), b: entry('{count} 個'), c: entry('關閉') };
+    const records = [
+      { id: 'a', translation: 'Save' },
+      { id: 'b', translation: 'items' },
+      { id: 'c', translation: '' },
+    ];
+
+    // Act
+    const result = reviewTranslations(catalog, records, 'en');
+
+    // Assert
+    expect(result.ready).toBe(1);
+    expect(result.untranslated).toEqual(['c']);
+    expect(result.issues.map(({ id }) => id)).toEqual(['b']);
+    expect(catalog.a.translation).toBe('');
   });
 });

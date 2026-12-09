@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ReactNode, type RefObject } from 'react';
 import type { FieldDefinition } from '../../../api/blueprint';
 import type { Item, ProjectDetail } from '../../../api/types';
@@ -74,7 +75,7 @@ function bindSpec<TDraft>(key: string, spec: FieldEditSpec<TDraft>): FillField {
 /** 說明不是表格的格子（在項目頁），這裡用同一個長文字的編輯器。後端說缺，就是現在沒有說明。 */
 function descriptionSpec(): FieldEditSpec<string> {
   return {
-    label: '說明',
+    label: t`說明`,
     errorPaths: ['description'],
     initialDraft: () => '',
     toCommand: (draft) => (draft.trim() === '' ? UNCHANGED : patchCommand({ description: draft })),

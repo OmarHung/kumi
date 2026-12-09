@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import type { Person, SessionUser } from '../../api/types';
 import { useCurrentUser } from '../../auth/CurrentUser';
@@ -19,19 +20,19 @@ export interface PersonActionHandlers {
 }
 
 function accountItems(person: Person, handlers: PersonActionHandlers): MenuItem[] {
-  const reset: MenuItem = { key: 'reset-password', label: '重設密碼…', icon: 'resetPassword', onSelect: () => { handlers.onResetPassword(person); } };
+  const reset: MenuItem = { key: 'reset-password', label: t`重設密碼…`, icon: 'resetPassword', onSelect: () => { handlers.onResetPassword(person); } };
   // 停用會讓他立刻被登出，是這個選單裡最重的動作：放最後、危險色（docs/DESIGN.md 第 7 節的 Menu）。
   // 重新啟用可以再停用回去，不必確認，也不用危險色。
   const toggle: MenuItem = person.disabled
-    ? { key: 'enable', label: '重新啟用帳號', icon: 'enableAccount', startsGroup: true, onSelect: () => { handlers.onEnable(person); } }
-    : { key: 'disable', label: '停用帳號…', icon: 'disableAccount', tone: 'danger', startsGroup: true, onSelect: () => { handlers.onDisable(person); } };
+    ? { key: 'enable', label: t`重新啟用帳號`, icon: 'enableAccount', startsGroup: true, onSelect: () => { handlers.onEnable(person); } }
+    : { key: 'disable', label: t`停用帳號…`, icon: 'disableAccount', tone: 'danger', startsGroup: true, onSelect: () => { handlers.onDisable(person); } };
   return [reset, toggle];
 }
 
 /** 編輯職稱放第一個（任何人都能改、不具破壞性），接著變更角色；沒有登入帳號的人只剩這兩項。 */
 function actionItems(actor: SessionUser, person: Person, handlers: PersonActionHandlers): MenuItem[] {
-  const profile: MenuItem = { key: 'edit-profile', label: '編輯職稱…', icon: 'edit', onSelect: () => { handlers.onEditProfile(person); } };
-  const role: MenuItem = { key: 'change-role', label: '變更角色…', icon: 'members', onSelect: () => { handlers.onChangeRole(person); } };
+  const profile: MenuItem = { key: 'edit-profile', label: t`編輯職稱…`, icon: 'edit', onSelect: () => { handlers.onEditProfile(person); } };
+  const role: MenuItem = { key: 'change-role', label: t`變更角色…`, icon: 'members', onSelect: () => { handlers.onChangeRole(person); } };
   return [
     ...(canEditProfile(actor) ? [profile] : []),
     ...(canChangeRole(actor, person) ? [role] : []),
@@ -48,7 +49,8 @@ export function PersonActions({ person, ...handlers }: { readonly person: Person
   const user = useCurrentUser();
   const items = actionItems(user, person, handlers);
   if (items.length === 0) return null;
-  const label = `${person.displayName} 的動作`;
+  const name = person.displayName;
+  const label = t`${name} 的動作`;
   return (
     <Menu
       menuLabel={label}

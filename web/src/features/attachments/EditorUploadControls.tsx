@@ -3,8 +3,9 @@ import { Button } from '../../components/Button/Button';
 import { IconButton } from '../../components/IconButton/IconButton';
 import { Notice } from '../../components/Notice/Notice';
 import type { EditorUploads } from './useEditorUploads';
-import { UPLOADING_REASON } from './useEditorUploads';
+import { uploadingReason } from './useEditorUploads';
 import styles from './EditorUploadControls.module.css';
+import { t } from '@lingui/core/macro';
 
 /** 放進編輯器的「格式」工具列時：一個停駐點的 tabIndex 與 onFocus（左右鍵、Home、End 移得到，data-toolbar-item）。 */
 export interface ToolbarItemProps {
@@ -33,7 +34,7 @@ export function InsertFileButton({ uploads, isBusy = false, toolbarItem }: Inser
       <IconButton
         icon="fileImage"
         size="sm"
-        label="插入圖片或檔案"
+        label={t`插入圖片或檔案`}
         data-toolbar-item={toolbarItem === undefined ? undefined : ''}
         tabIndex={toolbarItem?.tabIndex}
         onFocus={toolbarItem?.onFocus}
@@ -50,7 +51,7 @@ export function InsertFileButton({ uploads, isBusy = false, toolbarItem }: Inser
         type="file"
         multiple
         hidden
-        aria-label="選擇要插入的圖片或檔案"
+        aria-label={t`選擇要插入的圖片或檔案`}
         onChange={(event) => {
           uploads.addFiles(Array.from(event.target.files ?? []));
           event.target.value = '';
@@ -73,7 +74,7 @@ export function UploadAwareSubmit({ isUploading, children, ...rest }: UploadAwar
   const reasonId = useId();
   const reason = isUploading && (
     <span id={reasonId} className={styles.reason}>
-      {UPLOADING_REASON}
+      {uploadingReason()}
     </span>
   );
   return (
@@ -100,7 +101,7 @@ export function EditorUploadNotes({ uploads }: { readonly uploads: EditorUploads
         </p>
       )}
       {problems.length > 0 && (
-        <Notice tone="warning" role="none" dismissLabel="知道了（檔案的問題）" onDismiss={uploads.dismissProblems}>
+        <Notice tone="warning" role="none" dismissLabel={t`知道了（檔案的問題）`} onDismiss={uploads.dismissProblems}>
           {problems.length === 1 ? (
             problems[0]
           ) : (

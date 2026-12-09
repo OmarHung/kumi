@@ -1,8 +1,9 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState, type SubmitEvent } from 'react';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
 import { SelectField, TextField } from '../../components/Field/Field';
 import { itemTypeKeyError } from '../../domain/settingsChecks';
-import { displayName, KEY_HINT, nameError } from '../../domain/settingsNames';
+import { displayName, keyHint, nameError } from '../../domain/settingsNames';
 import { addItemType, fieldsRequiredByWorkflow } from '../../domain/settingsTypes';
 import { suggestKey } from '../../domain/settingsValidation';
 import { Checklist } from './Checklist';
@@ -26,6 +27,7 @@ interface FormErrors {
 
 /** 新增類型：名稱、key、流程、可以掛在哪些類型底下、要套用的自訂欄位。加進草稿，還沒送出。 */
 export function AddItemTypeDialog({ onClose }: { readonly onClose: () => void }) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   useSettingsDialog();
   const { draft, base } = editor;
@@ -51,14 +53,14 @@ export function AddItemTypeDialog({ onClose }: { readonly onClose: () => void })
     label: base.workflows.find((candidate) => candidate.key === workflow.key)?.name ?? workflow.key,
   }));
   return (
-    <Dialog title="新增類型" description="加進這個專案的類型。送出變更之前都還可以改。" onClose={onClose}>
+    <Dialog title={t`新增類型`} description={t`加進這個專案的類型。送出變更之前都還可以改。`} onClose={onClose}>
       <form className={styles.dialogForm} noValidate onSubmit={handleSubmit}>
-        <TextField label="名稱" value={form.name} error={errors.name} onChange={(event) => { setForm({ ...form, name: event.target.value }); }} />
-        <TextField label="key" hint={KEY_HINT} value={key} error={errors.key} onChange={(event) => { setForm({ ...form, key: event.target.value }); }} />
-        <SelectField label="流程" value={form.workflow} options={workflowOptions} onChange={(workflow) => { setForm({ ...form, workflow }); }} />
-        <Checklist isStacked legend="可以掛在哪些類型底下（都不勾就不能有上層）" options={typeOptions} value={form.parents} onChange={(parents) => { setForm({ ...form, parents }); }} />
-        <Checklist isStacked legend="要套用的自訂欄位" options={fieldOptions} value={fields} onChange={(next) => { setForm({ ...form, fields: next }); }} />
-        <DialogFormActions submitLabel="加入" pendingLabel="加入" isPending={false} onCancel={onClose} />
+        <TextField label={t`名稱`} value={form.name} error={errors.name} onChange={(event) => { setForm({ ...form, name: event.target.value }); }} />
+        <TextField label="key" hint={keyHint()} value={key} error={errors.key} onChange={(event) => { setForm({ ...form, key: event.target.value }); }} />
+        <SelectField label={t({ message: `流程`, context: `專案的狀態流程` })} value={form.workflow} options={workflowOptions} onChange={(workflow) => { setForm({ ...form, workflow }); }} />
+        <Checklist isStacked legend={t`可以掛在哪些類型底下（都不勾就不能有上層）`} options={typeOptions} value={form.parents} onChange={(parents) => { setForm({ ...form, parents }); }} />
+        <Checklist isStacked legend={t`要套用的自訂欄位`} options={fieldOptions} value={fields} onChange={(next) => { setForm({ ...form, fields: next }); }} />
+        <DialogFormActions submitLabel={t`加入`} pendingLabel={t`加入`} isPending={false} onCancel={onClose} />
       </form>
     </Dialog>
   );

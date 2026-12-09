@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, type ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import styles from './Dialog.module.css';
@@ -82,7 +83,7 @@ export function DialogFormActions({
   return (
     <DialogActions>
       <Button onClick={onCancel} disabled={isPending}>
-        取消
+        {t`取消`}
       </Button>
       <Button
         type="submit"

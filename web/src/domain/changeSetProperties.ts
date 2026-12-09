@@ -1,5 +1,7 @@
+import { t } from '@lingui/core/macro';
 import type { Permission, ProjectBlueprint } from '../api/blueprint';
 import type { Change } from '../api/types';
+import { listSeparator } from './listText';
 import { nameIn, roleName, type ChangeSetBlueprints } from './changeSetNames';
 import { fieldName, quotedList, transitionIn, workflowTransitionsText } from './changeSetTransitions';
 import { viewFilterText } from './changeSetViewFilter';
@@ -12,25 +14,31 @@ import { orderedPermissions, PERMISSION_LABELS } from './labels';
 
 function allowedRolesText(change: Change, context: ChangeSetBlueprints): string {
   const roles = transitionIn(context.after, change)?.allowedRoles ?? [];
-  return roles.length === 0 ? '改成不限角色' : `允許的角色改成${quotedList(roles.map((role) => roleName(context, role)))}`;
+  if (roles.length === 0) return t`改成不限角色`;
+  const list = quotedList(roles.map((role) => roleName(context, role)));
+  return t`允許的角色改成${list}`;
 }
 
 function requireFieldsText(change: Change, context: ChangeSetBlueprints): string {
   const fields = transitionIn(context.after, change)?.requireFields ?? [];
-  return fields.length === 0 ? '改成不必先填任何欄位' : `要先填的欄位改成${quotedList(fields.map((field) => fieldName(context, field)))}`;
+  if (fields.length === 0) return t`改成不必先填任何欄位`;
+  const list = quotedList(fields.map((field) => fieldName(context, field)));
+  return t`要先填的欄位改成${list}`;
 }
 
 function typeWorkflowText(change: Change, { before, after }: ChangeSetBlueprints): string {
   const workflowOf = (blueprint: ProjectBlueprint) => blueprint.itemTypes.find((type) => type.key === change.key)?.workflow ?? '';
   const from = nameIn(before, after, 'workflow', workflowOf(before));
   const to = nameIn(after, before, 'workflow', workflowOf(after));
-  return `流程從「${from}」改成「${to}」`;
+  return t`流程從「${from}」改成「${to}」`;
 }
 
 function parentsText(change: Change, context: ChangeSetBlueprints): string {
   const parents = context.after.itemTypes.find((type) => type.key === change.key)?.parents ?? [];
   const names = parents.map((parent) => nameIn(context.after, context.before, 'item_type', parent));
-  return names.length === 0 ? '不能掛在任何類型底下' : `可以掛的上層類型改成${quotedList(names)}`;
+  if (names.length === 0) return t`不能掛在任何類型底下`;
+  const list = quotedList(names);
+  return t`可以掛的上層類型改成${list}`;
 }
 
 /** 權限多了哪些、少了哪些；同一組只是換了順序就說順序。 */
@@ -42,23 +50,29 @@ function permissionsText(change: Change, { before, after }: ChangeSetBlueprints)
   const labels = (permissions: readonly Permission[]) => quotedList(permissions.map((permission) => PERMISSION_LABELS[permission]));
   const added = next.filter((permission) => !old.includes(permission));
   const removed = old.filter((permission) => !next.includes(permission));
-  const parts = [added.length > 0 ? `權限多了${labels(added)}` : '', removed.length > 0 ? `少了${labels(removed)}` : ''];
-  const text = parts.filter((part) => part !== '').join('，');
-  return text === '' ? '調整了權限的順序' : text;
+  if (added.length === 0 && removed.length === 0) return t`調整了權限的順序`;
+  const addedList = labels(added);
+  const removedList = labels(removed);
+  if (removed.length === 0) return t`權限多了${addedList}`;
+  if (added.length === 0) return t`權限少了${removedList}`;
+  return t`權限多了${addedList}，少了${removedList}`;
 }
 
 /** 檢視沒寫 visibleTo 是所有成員都看得到；空陣列是一個角色都沒列（和沒寫不一樣）。 */
 function visibleToText(change: Change, context: ChangeSetBlueprints): string {
   const roles = context.after.views?.find((view) => view.key === change.key)?.visibleTo;
-  if (roles === undefined) return '改成所有成員都看得到';
-  if (roles.length === 0) return '看得到的角色改成一個都沒列';
-  return `看得到的角色改成${quotedList(roles.map((role) => roleName(context, role)))}`;
+  if (roles === undefined) return t`改成所有成員都看得到`;
+  if (roles.length === 0) return t`看得到的角色改成一個都沒列`;
+  const list = quotedList(roles.map((role) => roleName(context, role)));
+  return t`看得到的角色改成${list}`;
 }
 
 /** 新增的角色後面接權限（照固定的順序）：「，權限：查看項目、留言」。 */
 export function addedRoleSuffix(change: Change, { after }: ChangeSetBlueprints): string {
   const permissions = orderedPermissions(after.roles?.find((role) => role.key === change.key)?.permissions ?? []);
-  return permissions.length === 0 ? '，沒有任何權限' : `，權限：${permissions.map((permission) => PERMISSION_LABELS[permission]).join('、')}`;
+  if (permissions.length === 0) return t`，沒有任何權限`;
+  const list = permissions.map((permission) => PERMISSION_LABELS[permission]).join(listSeparator());
+  return t`，權限：${list}`;
 }
 
 /** 以「資源.屬性」為鍵。 */

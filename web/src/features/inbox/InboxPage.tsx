@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useSearchParams } from 'react-router';
 import { useMarkAllRead, useMarkRead, useNotifications, useUnreadCount } from '../../api/notificationQueries';
 import type { Notification } from '../../api/types';
@@ -15,14 +17,18 @@ import styles from './Inbox.module.css';
 
 /** 工具列右邊一直掛著的那一句：標成已讀的結果（成功與失敗）。 */
 function statusMessage(markAll: ReturnType<typeof useMarkAllRead>, markOne: ReturnType<typeof useMarkRead>): string {
-  if (markAll.isError) return '無法全部標為已讀，請再試一次。';
-  if (markOne.isError) return '無法標成已讀，下次打開收件匣時還是未讀。';
-  if (markAll.isSuccess) return `已將 ${String(markAll.data.updated)} 則通知標為已讀。`;
+  if (markAll.isError) return t`無法全部標為已讀，請再試一次。`;
+  if (markOne.isError) return t`無法標成已讀，下次打開收件匣時還是未讀。`;
+  if (markAll.isSuccess) {
+    const updated = markAll.data.updated;
+    return t`已將 ${updated} 則通知標為已讀。`;
+  }
   return '';
 }
 
 /** 頁列的「全部標為已讀」：沒有未讀、或正在送時是 aria-disabled，不是 disabled（有焦點的按鈕一停用，焦點就掉回頁面本體）。 */
 function MarkAllButton({ markAll }: { readonly markAll: ReturnType<typeof useMarkAllRead> }) {
+  const { t } = useLingui();
   const unreadCount = useUnreadCount();
   const isIdle = unreadCount.data === 0 || markAll.isPending;
   // 窄螢幕：有外框的按鈕和左邊的標題比重不協調，改成沒有外框的輕按鈕（觸控時仍有 44px 的點擊範圍）。
@@ -36,7 +42,7 @@ function MarkAllButton({ markAll }: { readonly markAll: ReturnType<typeof useMar
         if (!isIdle) markAll.mutate();
       }}
     >
-      全部標為已讀
+      {t`全部標為已讀`}
     </Button>
   );
 }
@@ -47,6 +53,7 @@ function MarkAllButton({ markAll }: { readonly markAll: ReturnType<typeof useMar
  * 剛讀的留在原位（不再是未讀的樣子），重新整理或換條件才從只看未讀的清單裡消失，點的當下清單不會跳。
  */
 export function InboxPage() {
+  const { t } = useLingui();
   const [searchParams] = useSearchParams();
   const filter = inboxFilterOf(searchParams);
   const notifications = useNotifications(filter.unreadOnly, filter.category === 'all' ? undefined : filter.category, filter.q);
@@ -72,7 +79,7 @@ export function InboxPage() {
   return (
     <PageLayout
       variant="list"
-      bar={<PageBar title="收件匣" actions={<MarkAllButton markAll={markAll} />} />}
+      bar={<PageBar title={t`收件匣`} actions={<MarkAllButton markAll={markAll} />} />}
       toolbar={
         <Toolbar end={status}>
           <InboxCategoryTabs filter={filter} />

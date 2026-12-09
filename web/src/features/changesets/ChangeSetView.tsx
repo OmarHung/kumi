@@ -1,4 +1,6 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import type { ChangeSet, ChangeSetDetail, ProjectDetail } from '../../api/types';
 import { Button, buttonClassName } from '../../components/Button/Button';
@@ -18,22 +20,21 @@ import styles from './ChangeSets.module.css';
 
 type Revise = ReturnType<typeof useReviseChangeSet>;
 
-const REVISE_HINT = '這是你剛從設定頁送出的修改。還想再改的話，「回去修改」會先放棄這份變更集，再帶著你的修改回到設定頁。';
-
 /**
  * 「回去修改」放在內容裡的提示，不放頁列：頁列最多兩顆按鈕（套用、放棄，docs/DESIGN.md 6.1）；
  * 而且按下去會先放棄這份變更集，旁邊要先寫清楚。一開始就在、不必唸：role="none"。
  * 送出中用 aria-disabled 而不是 disabled：按鈕停得到，焦點留在它身上（disabled 會讓焦點掉到頁面本體）；重複按下由 revise 忽略。
  */
 function ReviseNotice({ revise }: { readonly revise: Revise }) {
+  const { t } = useLingui();
   const action = (
     <Button size="sm" aria-disabled={revise.isPending || undefined} onClick={revise.revise}>
-      {revise.isPending ? '放棄中…' : '回去修改'}
+      {revise.isPending ? t`放棄中…` : t`回去修改`}
     </Button>
   );
   return (
     <Notice tone="info" role="none" actions={action}>
-      <p>{REVISE_HINT}</p>
+      <p>{t`這是你剛從設定頁送出的修改。還想再改的話，「回去修改」會先放棄這份變更集，再帶著你的修改回到設定頁。`}</p>
     </Notice>
   );
 }
@@ -52,9 +53,10 @@ function Section({ title, children }: { readonly title: string; readonly childre
 
 /** 提示裡的「到設定頁重新編輯」：放在提示的動作欄，長得像按鈕（點擊範圍和其他按鈕一樣大）。 */
 function EditSettingsLink({ projectKey }: { readonly projectKey: string }) {
+  const { t } = useLingui();
   return (
     <Link to={projectSettingsPath(projectKey)} className={buttonClassName('secondary', 'sm')}>
-      到設定頁重新編輯
+      {t`到設定頁重新編輯`}
     </Link>
   );
 }
@@ -96,6 +98,7 @@ interface ChangeSetNoticesProps {
 
 /** 頁首下面的提示：一直掛著的狀態列（放棄的結果）、套用或放棄被擋下的說明、回去修改、過期的說明。 */
 function ChangeSetNotices({ changeSet, projectKey, actions, revise, onDismissProblem, isArchived }: ChangeSetNoticesProps) {
+  const { t } = useLingui();
   return (
     <>
       <Notice tone="success" role="status">
@@ -105,7 +108,7 @@ function ChangeSetNotices({ changeSet, projectKey, actions, revise, onDismissPro
       {revise.canRevise && !isArchived && <ReviseNotice revise={revise} />}
       {changeSet.status === 'expired' && actions.problem === null && (
         <Notice tone="warning" role="none" actions={<EditSettingsLink projectKey={projectKey} />}>
-          別的變更已經先套用，這份已經過期，不能再套用。
+          {t`別的變更已經先套用，這份已經過期，不能再套用。`}
         </Notice>
       )}
     </>
@@ -126,9 +129,9 @@ function changeSetCrumbs(project: ProjectDetail, number: number, projectLink: st
   const projectKey = project.project.key;
   return [
     { label: project.project.name, to: projectLink },
-    { label: '設定', to: projectSettingsPath(projectKey) },
-    { label: '變更集', to: changeSetsPath(projectKey) },
-    { label: `#${String(number)}` },
+    { label: t`設定`, to: projectSettingsPath(projectKey) },
+    { label: t`變更集`, to: changeSetsPath(projectKey) },
+    { label: `#${String(number)}` }, // i18n-ignore：編號，不是文字
   ];
 }
 
@@ -140,6 +143,7 @@ interface ChangeSetHeadingProps {
 
 /** 內容區最上面：編號（h1，放棄之後焦點到這裡）、摘要、狀態、誰在何時提出與決定。 */
 function ChangeSetHeading({ changeSet, title, headingRef }: ChangeSetHeadingProps) {
+  const { t } = useLingui();
   const decided = decidedText(changeSet);
   return (
     <>
@@ -147,7 +151,7 @@ function ChangeSetHeading({ changeSet, title, headingRef }: ChangeSetHeadingProp
         <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
           {title}
         </h1>
-        <p className={styles.summary}>{changeSet.summary ?? '沒有摘要'}</p>
+        <p className={styles.summary}>{changeSet.summary ?? t`沒有摘要`}</p>
       </div>
       <p className={styles.meta}>
         <ChangeSetStatusBadge status={changeSet.status} />
@@ -172,6 +176,7 @@ interface ChangeSetViewProps {
  * 差異的「改之前」是基準版本的藍圖（baseBlueprint）：已套用的變更集，專案目前的藍圖已經是改之後的樣子。
  */
 export function ChangeSetView({ project, detail, notice }: ChangeSetViewProps) {
+  const { t } = useLingui();
   const { changeSet } = detail;
   const projectKey = project.project.key;
   const names = { before: detail.baseBlueprint, after: detail.blueprint };
@@ -182,7 +187,8 @@ export function ChangeSetView({ project, detail, notice }: ChangeSetViewProps) {
     focusPageHeading(headingRef.current);
     actions.clearProblem();
   };
-  const title = `變更集 #${String(changeSet.number)}`;
+  const changeSetNumber = changeSet.number;
+  const title = t`變更集 #${changeSetNumber}`;
   const projectLink = useProjectPageLink(projectKey);
   const bar = (
     <PageBar
@@ -200,14 +206,14 @@ export function ChangeSetView({ project, detail, notice }: ChangeSetViewProps) {
         <ChangeSetHeading changeSet={changeSet} title={title} headingRef={headingRef} />
         <ChangeSetNotices changeSet={changeSet} projectKey={projectKey} actions={actions} revise={revise} isArchived={project.project.archivedAt !== null} onDismissProblem={dismissProblem} />
         <ChangeSetOverview detail={detail} />
-        <Section title="設定的差異">
+        <Section title={t`設定的差異`}>
           <ChangeList detail={detail} names={names} />
         </Section>
-        <Section title="對既有資料的影響">
+        <Section title={t`對既有資料的影響`}>
           <ImpactList detail={detail} names={names} />
         </Section>
         {detail.blockers.length > 0 && (
-          <Section title="擋住套用的原因">
+          <Section title={t`擋住套用的原因`}>
             <BlockerList detail={detail} />
           </Section>
         )}

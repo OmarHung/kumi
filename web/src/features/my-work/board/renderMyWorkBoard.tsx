@@ -23,7 +23,7 @@ export function renderMyWorkBoard(initial: MyWorkFilters = DEFAULT_MY_WORK_FILTE
     setters.current = setFilters;
     return (
       <>
-        {/* 頁面上的搜尋框：卡片都不在畫面上時，焦點的去處（由頁面傳進來）。 */}
+        {/* i18n-ignore：測試用的假頁面。頁面上的搜尋框：卡片都不在畫面上時，焦點的去處（由頁面傳進來）。 */}
         {hasFallback && <input id={FALLBACK_ID} aria-label="頁面的搜尋框" />}
         <MyWorkBoard filters={filters} todayDate={todayDate} focusFallback={hasFallback ? [FALLBACK_ID] : undefined} />
       </>

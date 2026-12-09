@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { isApiError } from '../../../api/http';
 import { ErrorState, LoadingState, RefetchErrorNotice } from '../../../components/StatusViews/StatusViews';
@@ -14,13 +15,14 @@ const HTTP_NOT_FOUND = 404;
  * 網址上的代號不分大小寫，讀到之後換成空間自己的代號（樹、快取、連結才用同一份）。
  */
 export function KnowledgeSpacePage() {
+  const { t } = useLingui();
   const { spaceKey = '', pageNumber } = useParams();
   const location = useLocation();
   const query = useSpaceTree(spaceKey);
   if (query.isPending) {
     return (
-      <StatusPage title="知識庫">
-        <LoadingState label="正在載入空間…" />
+      <StatusPage title={t`知識庫`}>
+        <LoadingState label={t`正在載入空間…`} />
       </StatusPage>
     );
   }
@@ -28,18 +30,18 @@ export function KnowledgeSpacePage() {
     if (isApiError(query.error) && query.error.status === HTTP_NOT_FOUND) {
       return (
         <NotFoundPage
-          title="找不到這個空間"
-          message={`沒有代號是 ${spaceKey} 的空間，或是你沒有權限看它。`}
+          title={t`找不到這個空間`}
+          message={t`沒有代號是 ${spaceKey} 的空間，或是你沒有權限看它。`}
           backTo={KNOWLEDGE_HOME}
-          backLabel="回到知識庫"
+          backLabel={t`回到知識庫`}
         />
       );
     }
     return (
-      <StatusPage title="知識庫">
+      <StatusPage title={t`知識庫`}>
         <ErrorState
           error={query.error}
-          title="空間載入失敗"
+          title={t`空間載入失敗`}
           onRetry={() => {
             void query.refetch();
           }}
@@ -57,7 +59,7 @@ export function KnowledgeSpacePage() {
       key={spaceKey}
       tree={query.data}
       pageSegment={pageNumber}
-      notice={<RefetchErrorNotice query={query} message="無法更新頁面的最新資料，畫面上可能是舊的。" />}
+      notice={<RefetchErrorNotice query={query} message={t`無法更新頁面的最新資料，畫面上可能是舊的。`} />}
     />
   );
 }

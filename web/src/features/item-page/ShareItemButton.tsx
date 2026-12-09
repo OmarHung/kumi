@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Item } from '../../api/types';
 import { Button } from '../../components/Button/Button';
@@ -14,8 +15,6 @@ const COARSE_QUERY = '(pointer: coarse)';
 
 /** 複製好的打勾留多久（毫秒）：看得到、又不會一直掛著。 */
 const COPIED_MS = 2000;
-
-const DESCRIPTION = '複製這個項目的連結，貼給別人就能打開';
 
 interface ShareItemButtonProps {
   readonly item: Pick<Item, 'key' | 'title' | 'projectKey'>;
@@ -52,7 +51,7 @@ function CopyHint({ outcome, anchorRef, onHidden }: {
     <Floating anchorRef={anchorRef} align="end" onAnchorHidden={onHidden} className={styles.hint}>
       <span aria-hidden="true" className={styles.hintBody} data-tone={isCopied ? 'success' : 'danger'}>
         <Icon name={isCopied ? 'check' : 'warning'} />
-        {isCopied ? '已複製連結' : '無法複製連結'}
+        {isCopied ? t`已複製連結` : t`無法複製連結`}
       </span>
     </Floating>
   );
@@ -65,6 +64,8 @@ function CopyHint({ outcome, anchorRef, onHidden }: {
  * 按鈕不停用：一直按得到，再按一次就再複製一次。
  */
 export function ShareItemButton({ item, isCompact = false }: ShareItemButtonProps) {
+  const itemKey = item.key;
+  const description = t`複製這個項目的連結，貼給別人就能打開`;
   const isCoarse = useMediaQuery(COARSE_QUERY);
   const [outcome, setOutcome] = useOutcome();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -85,20 +86,20 @@ export function ShareItemButton({ item, isCompact = false }: ShareItemButtonProp
   return (
     <>
       {isCompact ? (
-        <IconButton icon={icon} label="分享" description={DESCRIPTION} {...shared} />
+        <IconButton icon={icon} label={t`分享`} description={description} {...shared} />
       ) : (
-        <Button size="sm" variant="secondary" title={DESCRIPTION} {...shared}>
+        <Button size="sm" variant="secondary" title={description} {...shared}>
           <Icon name={icon} />
-          分享
+          {t`分享`}
         </Button>
       )}
       {(outcome === 'copied' || outcome === 'failed') && <CopyHint outcome={outcome} anchorRef={buttonRef} onHidden={hideHint} />}
       <span role="status" className="visually-hidden">
-        {isCopied ? `已複製 ${item.key} 的連結。` : ''}
+        {isCopied ? t`已複製 ${itemKey} 的連結。` : ''}
       </span>
       {outcome === 'failed' && (
         <span role="alert" className="visually-hidden">
-          無法複製連結，請再試一次。
+          {t`無法複製連結，請再試一次。`}
         </span>
       )}
     </>

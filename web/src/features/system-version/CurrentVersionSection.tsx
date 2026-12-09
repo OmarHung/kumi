@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { CurrentVersion } from '../../api/systemVersion';
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection';
 import { formatInstant } from '../../domain/time';
@@ -8,21 +9,20 @@ import styles from './SystemVersion.module.css';
  * 只有本機建置時加一行說明，因為那時版本號不代表確切的程式碼。
  */
 export function CurrentVersionSection({ current }: { readonly current: CurrentVersion }) {
+  const { t } = useLingui();
+  const localBuildNote = current.dirty
+    ? t`本機建置：用 deploy-local.sh 從原始碼自己建的版本，版本號之後可能還有沒發行的改動。建置時有未提交的修改。`
+    : t`本機建置：用 deploy-local.sh 從原始碼自己建的版本，版本號之後可能還有沒發行的改動。`;
   return (
-    <SettingsSection title="目前的版本" description="這個伺服器正在跑的版本。" isContentStart>
+    <SettingsSection title={t`目前的版本`} description={t`這個伺服器正在跑的版本。`} isContentStart>
       <div className={styles.stack}>
         <p className={styles.figure}>{`Kumi ${current.version}`}</p>
-        {current.build === 'local' && <p className={styles.note}>{localBuildNote(current.dirty)}</p>}
+        {current.build === 'local' && <p className={styles.note}>{localBuildNote}</p>}
         <dl className={styles.facts}>
-          <dt>更新時間</dt>
-          <dd>{current.updatedAt === null ? '不明' : formatInstant(current.updatedAt)}</dd>
+          <dt>{t`更新時間`}</dt>
+          <dd>{current.updatedAt === null ? t`不明` : formatInstant(current.updatedAt)}</dd>
         </dl>
       </div>
     </SettingsSection>
   );
-}
-
-function localBuildNote(isDirty: boolean): string {
-  const base = '本機建置：用 deploy-local.sh 從原始碼自己建的版本，版本號之後可能還有沒發行的改動。';
-  return isDirty ? `${base}建置時有未提交的修改。` : base;
 }

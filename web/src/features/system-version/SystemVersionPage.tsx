@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react/macro';
+import { i18n } from '@lingui/core';
 import { useState } from 'react';
 import type { UpgradeWatch } from '../../api/upgradeWatch';
 import { isApiError } from '../../api/http';
@@ -26,6 +28,7 @@ interface ContentProps {
 }
 
 function VersionContent({ data, isRestarting, watch, onCancelled }: ContentProps) {
+  const { t } = useLingui();
   const now = useNow();
   // 頁面載入時的版本：升級完、api 換成新版之後它和 data.current.version 不同。
   const [loadedVersion] = useState(data.current.version);
@@ -36,7 +39,7 @@ function VersionContent({ data, isRestarting, watch, onCancelled }: ContentProps
       <ReleasesSection releases={data.releases} current={data.current.version} now={now} />
       <UpgradeSection data={data} loadedVersion={loadedVersion} isRestarting={isRestarting} watch={watch} onCancelled={onCancelled} />
       {lastRun !== null && lastRun.state !== 'running' && (
-        <SettingsSection title="上一次升級" description={<p>主機更新程式記下的最後一次升級。</p>}>
+        <SettingsSection title={t`上一次升級`} description={<p>{t`主機更新程式記下的最後一次升級。`}</p>}>
           <RunResult run={lastRun} />
         </SettingsSection>
       )}
@@ -45,22 +48,23 @@ function VersionContent({ data, isRestarting, watch, onCancelled }: ContentProps
 }
 
 function VersionBody() {
+  const { t } = useLingui();
   const { query, watch, clearWatch } = useSystemVersion();
   const isRestarting = isRestartingError(query.error);
   if (query.data !== undefined) return <VersionContent data={query.data} isRestarting={isRestarting} watch={watch} onCancelled={clearWatch} />;
   if (isRestarting) {
     return (
       <Notice tone="info" role="status">
-        Kumi 正在重新啟動…完成後這個頁面會自動接上，不用重新整理。
+        {t`Kumi 正在重新啟動…完成後這個頁面會自動接上，不用重新整理。`}
       </Notice>
     );
   }
-  if (query.isPending) return <Skeleton label="正在載入版本資訊…" rows={SKELETON_ROWS} />;
-  if (isApiError(query.error) && query.error.status === HTTP_FORBIDDEN) return <NoPermission message={NO_PERMISSION} />;
+  if (query.isPending) return <Skeleton label={t`正在載入版本資訊…`} rows={SKELETON_ROWS} />;
+  if (isApiError(query.error) && query.error.status === HTTP_FORBIDDEN) return <NoPermission message={i18n._(NO_PERMISSION)} />;
   return (
     <ErrorState
       error={query.error}
-      title="版本資訊載入失敗"
+      title={t`版本資訊載入失敗`}
       onRetry={() => {
         void query.refetch();
       }}
@@ -75,5 +79,5 @@ function VersionBody() {
  */
 export function SystemVersionPage() {
   const user = useCurrentUser();
-  return user.role === 'owner' ? <VersionBody /> : <NoPermission message={NO_PERMISSION} />;
+  return user.role === 'owner' ? <VersionBody /> : <NoPermission message={i18n._(NO_PERMISSION)} />;
 }

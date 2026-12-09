@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import type { WorkflowState } from '../../api/blueprint';
 import { errorMessage } from '../../api/http';
@@ -21,10 +22,12 @@ function ColumnCount({ result, count }: { readonly result: ColumnResult; readonl
     return null;
   }
   const hasMore = result.hasNextPage;
+  const loadedCount = String(count);
+  const loadedText = hasMore ? t`已載入 ${loadedCount} 個項目，還有更多` : t`已載入 ${loadedCount} 個項目`;
   return (
     <p className={styles.count}>
       <span aria-hidden="true">{hasMore ? `${String(count)}+` : String(count)}</span>
-      <span className="visually-hidden">{`已載入 ${String(count)} 個項目${hasMore ? '，還有更多' : ''}`}</span>
+      <span className="visually-hidden">{loadedText}</span>
     </p>
   );
 }
@@ -55,12 +58,13 @@ export function ColumnHeader({ state, headingId, result, count, blockedReason, q
         <ColumnCount result={result} count={count} />
         {quickAdd !== null && <QuickAddToggle quickAdd={quickAdd} />}
       </div>
-      {blockedReason !== null && <p className={styles.blockedNote}>{`走不到：${blockedReason}`}</p>}
+      {blockedReason !== null && <p className={styles.blockedNote}>{t`走不到：${blockedReason}`}</p>}
     </header>
   );
 }
 
 function LoadMore({ result, stateName }: { readonly result: ColumnResult; readonly stateName: string }) {
+  const loadMoreError = result.isFetchNextPageError ? errorMessage(result.error) : '';
   return (
     <>
       {result.hasNextPage && (
@@ -74,11 +78,11 @@ function LoadMore({ result, stateName }: { readonly result: ColumnResult; readon
             void result.fetchNextPage();
           }}
         >
-          {result.isFetchingNextPage ? '載入中…' : '載入更多'}
-          <span className="visually-hidden">{`「${stateName}」的項目`}</span>
+          {result.isFetchingNextPage ? t`載入中…` : t`載入更多`}
+          <span className="visually-hidden">{t`「${stateName}」的項目`}</span>
         </Button>
       )}
-      {result.isFetchNextPageError && <Notice tone="danger">{`載入更多失敗：${errorMessage(result.error)}`}</Notice>}
+      {result.isFetchNextPageError && <Notice tone="danger">{t`載入更多失敗：${loadMoreError}`}</Notice>}
     </>
   );
 }
@@ -99,12 +103,12 @@ export function ColumnBody({ result, items, state }: ColumnBodyProps) {
     return <CardSkeleton />;
   }
   if (result.data === undefined) {
-    return <ErrorState error={result.error} title="這一欄載入失敗" onRetry={() => { void result.refetch(); }} />;
+    return <ErrorState error={result.error} title={t`這一欄載入失敗`} onRetry={() => { void result.refetch(); }} />;
   }
-  const empty = hasActiveBoardFilters(filters) ? '沒有符合條件的項目' : '這一欄沒有項目';
+  const empty = hasActiveBoardFilters(filters) ? t`沒有符合條件的項目` : t`這一欄沒有項目`;
   return (
     <>
-      <RefetchErrorNotice query={result} message="無法更新這一欄的最新資料，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={result} message={t`無法更新這一欄的最新資料，畫面上可能是舊的。`} />
       {items.length === 0 ? (
         <p className={styles.empty}>{empty}</p>
       ) : (

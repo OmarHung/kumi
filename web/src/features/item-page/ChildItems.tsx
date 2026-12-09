@@ -1,3 +1,5 @@
+import { ph, t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useMemo, useRef, type RefObject } from 'react';
 import type { ItemTypeDefinition } from '../../api/blueprint';
 import { errorMessage } from '../../api/http';
@@ -63,6 +65,7 @@ interface LoadMoreProps {
 
 /** 載入中用 aria-disabled 而不是 disabled：有焦點的按鈕一停用，焦點就掉回頁面本體。 */
 function LoadMore({ result, onLoadMore }: LoadMoreProps) {
+  const { t } = useLingui();
   if (!result.hasNextPage && !result.isFetchNextPageError) {
     return null;
   }
@@ -71,12 +74,12 @@ function LoadMore({ result, onLoadMore }: LoadMoreProps) {
     <div className={styles.footer}>
       {result.hasNextPage && (
         <Button size="sm" aria-disabled={isFetching || undefined} onClick={onLoadMore}>
-          {isFetching ? '載入中…' : '載入更多'}
+          {isFetching ? t`載入中…` : t`載入更多`}
         </Button>
       )}
       {result.isFetchNextPageError && (
         <p role="alert" className={styles.loadError}>
-          載入更多失敗：{errorMessage(result.error)}
+          {t`載入更多失敗：${ph({ error: errorMessage(result.error) })}`}
         </p>
       )}
     </div>
@@ -109,6 +112,7 @@ function ChildRow({ child, entry }: ChildRowProps) {
 }
 
 function ChildList({ result, items }: { readonly result: ChildResult; readonly items: readonly Item[] }) {
+  const { t } = useLingui();
   const { listRef, loadMore } = useFocusAfterLastPage(result, items.length);
   // 整頁上：面板的上一個／下一個照下層清單的順序（面板裡的這份清單不登記）。
   useItemSequence(
@@ -118,20 +122,20 @@ function ChildList({ result, items }: { readonly result: ChildResult; readonly i
   // 從下層的整頁用上一頁回來時，焦點放回這一筆。
   const entry = useItemPageEntry();
   if (result.isPending) {
-    return <Skeleton label="正在載入下層項目…" rows={SKELETON_ROWS} />;
+    return <Skeleton label={t`正在載入下層項目…`} rows={SKELETON_ROWS} />;
   }
   if (result.data === undefined) {
     const retry = () => {
       void result.refetch();
     };
-    return <ErrorState error={result.error} title="下層項目載入失敗" onRetry={retry} />;
+    return <ErrorState error={result.error} title={t`下層項目載入失敗`} onRetry={retry} />;
   }
   if (items.length === 0) {
-    return <p className={styles.empty}>還沒有下層項目。</p>;
+    return <p className={styles.empty}>{t`還沒有下層項目。`}</p>;
   }
   return (
     <div ref={listRef}>
-      <List label="下層項目" footer={<LoadMore result={result} onLoadMore={loadMore} />}>
+      <List label={t`下層項目`} footer={<LoadMore result={result} onLoadMore={loadMore} />}>
         {items.map((child) => (
           <ChildRow key={child.key} child={child} entry={entry} />
         ))}
@@ -146,7 +150,8 @@ function progressText(result: ChildResult, items: readonly Item[]): string | nul
     return null;
   }
   const done = items.filter((child) => isTerminal(child.stateCategory)).length;
-  return `${String(done)} / ${String(items.length)} 完成`;
+  const total = items.length;
+  return t`${done} / ${total} 完成`;
 }
 
 interface ChildSectionProps {
@@ -155,6 +160,7 @@ interface ChildSectionProps {
 }
 
 function ChildSection({ item, childTypes }: ChildSectionProps) {
+  const { t } = useLingui();
   const { can } = useProjectTable();
   const headingId = useId();
   const query = childItemsQuery(item.key);
@@ -165,7 +171,7 @@ function ChildSection({ item, childTypes }: ChildSectionProps) {
     <section className={styles.section} aria-labelledby={headingId}>
       <div className={styles.header}>
         <SectionHeading id={headingId} className={styles.heading}>
-          下層項目
+          {t`下層項目`}
         </SectionHeading>
         {progress !== null && <span className={styles.progress}>{progress}</span>}
       </div>

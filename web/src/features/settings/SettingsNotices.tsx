@@ -1,3 +1,4 @@
+import { useLingui, Trans } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Ref } from 'react';
 import { Link } from 'react-router';
@@ -49,17 +50,23 @@ export function PendingNotice({ projectKey }: { readonly projectKey: string }) {
   if (pending.length === 0) {
     return null;
   }
+  const pendingCount = pending.length;
+  const mineNumber = mine?.number;
   return (
     <Notice tone="info" role="none">
       <p>
-        <Link to={changeSetsPath(projectKey)} className={styles.noticeLink}>{`有 ${String(pending.length)} 份變更等待核准`}</Link>
-        ：套用其中一份之後，其他以同一版為基準的會過期。
+        <Trans>
+          <Link to={changeSetsPath(projectKey)} className={styles.noticeLink}>有 {pendingCount} 份變更等待核准</Link>
+          ：套用其中一份之後，其他以同一版為基準的會過期。
+        </Trans>
       </p>
       {mine !== undefined && (
         <p>
-          你剛送出的
-          <Link to={changeSetPagePath(projectKey, mine.number)} className={styles.noticeLink}>{`變更集 #${String(mine.number)}`}</Link>
-          {' 還在等待核准，可以到預覽頁按「回去修改」帶著修改回來。'}
+          <Trans>
+            你剛送出的
+            <Link to={changeSetPagePath(projectKey, mine.number)} className={styles.noticeLink}>變更集 #{mineNumber}</Link>
+            {' '}還在等待核准，可以到預覽頁按「回去修改」帶著修改回來。
+          </Trans>
         </p>
       )}
     </Notice>
@@ -81,15 +88,19 @@ interface OutdatedNoticeProps {
  * 說明並讓使用者以最新版本重新開始。送出時才知道的，焦點會移到這裡（提示本身，tabIndex={-1}）。
  */
 export function OutdatedNotice({ baseVersion, latestVersion, error, onRestart, ref }: OutdatedNoticeProps) {
-  const latest = latestVersion > baseVersion ? `設定在你編輯時已經更新為第 ${String(latestVersion)} 版，` : '';
+  const { t } = useLingui();
+  const message =
+    latestVersion > baseVersion
+      ? t`別人已經套用了新版本：設定在你編輯時已經更新為第 ${latestVersion} 版，你的修改是以第 ${baseVersion} 版為準，送不出去。請以最新版本重新開始，你的修改會捨棄。`
+      : t`別人已經套用了新版本：你的修改是以第 ${baseVersion} 版為準，送不出去。請以最新版本重新開始，你的修改會捨棄。`;
   const restart = (
     <Button size="sm" onClick={onRestart}>
-      以最新版本重新開始
+      <Trans>以最新版本重新開始</Trans>
     </Button>
   );
   return (
     <Notice ref={ref} tabIndex={-1} tone="warning" role="alert" actions={restart}>
-      <p>{`別人已經套用了新版本：${latest}你的修改是以第 ${String(baseVersion)} 版為準，送不出去。請以最新版本重新開始，你的修改會捨棄。`}</p>
+      <p>{message}</p>
       {error !== null && <IssueText>{error}</IssueText>}
     </Notice>
   );

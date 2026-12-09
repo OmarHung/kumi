@@ -16,6 +16,6 @@ export const CalendarScopeContext = createContext<CalendarScope | null>(null);
 
 export function useCalendarScope(): CalendarScope {
   const scope = useContext(CalendarScopeContext);
-  if (scope === null) throw new Error('行事曆的項目要放在 CalendarFrame 裡面。');
+  if (scope === null) throw new Error('行事曆的項目要放在 CalendarFrame 裡面。'); // i18n-ignore：開發用錯誤，不給使用者看
   return scope;
 }

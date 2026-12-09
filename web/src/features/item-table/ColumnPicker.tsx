@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { Popover } from '../../components/Popover/Popover';
@@ -21,6 +22,7 @@ interface ColumnPickerProps {
  * 勾了之後有下層的列在標題後面多一顆展開的按鈕（cells/ItemTitleCell.tsx）。
  */
 function NestingOption({ nesting }: { readonly nesting: Pick<ItemNesting, 'isNested' | 'setNested'> }) {
+  const { t } = useLingui();
   return (
     <div className={pickerStyles.nesting}>
       <label className={styles.pickerItem}>
@@ -31,7 +33,7 @@ function NestingOption({ nesting }: { readonly nesting: Pick<ItemNesting, 'isNes
             nesting.setNested(event.target.checked);
           }}
         />
-        下層項目收在上層項目底下
+        {t`下層項目收在上層項目底下`}
       </label>
     </div>
   );
@@ -44,23 +46,24 @@ function NestingOption({ nesting }: { readonly nesting: Pick<ItemNesting, 'isNes
  * 按了不會不見、不停用（沒拉過時按了也沒有變化），焦點留在它身上。
  */
 export function ColumnPicker({ columns, visibility, onChange, onResetWidths, nesting = null }: ColumnPickerProps) {
+  const { t } = useLingui();
   const hiddenCount = columns.filter((column) => isHiddenByChoice(column.id, visibility)).length;
   return (
     <div className={styles.picker}>
-      {hiddenCount > 0 && <span className={styles.pickerNote}>隱藏了 {hiddenCount} 欄</span>}
+      {hiddenCount > 0 && <span className={styles.pickerNote}>{t`隱藏了 ${hiddenCount} 欄`}</span>}
       <Popover
-        label="顯示的欄位"
+        label={t`顯示的欄位`}
         align="end"
         renderTrigger={(trigger) => (
-          <Button {...trigger} variant="ghost" size="sm" title="顯示的欄位">
+          <Button {...trigger} variant="ghost" size="sm" title={t`顯示的欄位`}>
             <Icon name="columns" />
-            <span className={styles.pickerLabel}>顯示的欄位</span>
+            <span className={styles.pickerLabel}>{t`顯示的欄位`}</span>
           </Button>
         )}
       >
         {nesting !== null && <NestingOption nesting={nesting} />}
         <fieldset className={styles.pickerList}>
-          <legend className="visually-hidden">顯示的欄位</legend>
+          <legend className="visually-hidden">{t`顯示的欄位`}</legend>
           {columns.map((column) => (
             <label key={column.id} className={styles.pickerItem}>
               <input
@@ -76,7 +79,7 @@ export function ColumnPicker({ columns, visibility, onChange, onResetWidths, nes
         </fieldset>
         <div className={styles.pickerFooter}>
           <Button size="sm" onClick={onResetWidths}>
-            重設欄寬
+            {t`重設欄寬`}
           </Button>
         </div>
       </Popover>

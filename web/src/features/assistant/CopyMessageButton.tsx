@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton/IconButton';
 import styles from './Assistant.module.css';
@@ -23,6 +24,7 @@ async function writeClipboard(text: string): Promise<boolean> {
  * 平常看不到（滑鼠移過訊息或鍵盤焦點進來才出現，觸控一律顯示）；說明出現時按鈕一定看得到。
  */
 export function CopyMessageButton({ text }: { readonly text: string }) {
+  const { t } = useLingui();
   const [state, setState] = useState<CopyState>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -43,9 +45,9 @@ export function CopyMessageButton({ text }: { readonly text: string }) {
   return (
     <span className={styles.copyGroup} data-state={state}>
       <span className={styles.copyStatus} role="status">
-        {state === 'copied' ? '已複製' : state === 'failed' ? '無法複製' : ''}
+        {state === 'copied' ? t`已複製` : state === 'failed' ? t`無法複製` : ''}
       </span>
-      <IconButton className={styles.copyButton} icon={state === 'copied' ? 'check' : 'copy'} size="sm" label="複製訊息" onClick={copy} />
+      <IconButton className={styles.copyButton} icon={state === 'copied' ? 'check' : 'copy'} size="sm" label={t`複製訊息`} onClick={copy} />
     </span>
   );
 }

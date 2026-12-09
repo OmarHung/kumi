@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useId, useState } from 'react';
 import { errorMessage } from '../../api/http';
 import { useLocalAgents, useRemoveLocalAgent } from '../../api/personalAi';
@@ -11,25 +12,27 @@ import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { ErrorState, RefetchErrorNotice } from '../../components/StatusViews/StatusViews';
 import { focusableHeading } from './focusHeading';
 import { LocalAgentSetup } from './LocalAgentSetup';
-import { LOCAL_AGENT_NOTE_AFTER, LOCAL_AGENT_NOTE_BEFORE, LOCAL_ENGINES, enginesText, onlineText } from './localAgentText';
+import { enginesText, onlineText } from './localAgentText';
 import styles from './LocalAgent.module.css';
 
 function MachineRow({ machine, now, onRemove }: { readonly machine: LocalAgentMachine; readonly now: number; readonly onRemove: (machine: LocalAgentMachine) => void }) {
+  const { t } = useLingui();
+  const machineName = machine.name;
   return (
     <ListRow
       title={machine.name}
       meta={[
-        { key: 'status', label: '狀態', content: onlineText(machine, now) },
-        { key: 'engines', label: '引擎', content: enginesText(machine) },
+        { key: 'status', label: t({ message: '狀態', context: '電腦的在線狀態' }), content: onlineText(machine, now) },
+        { key: 'engines', label: t`引擎`, content: enginesText(machine) },
       ]}
       trailing={
         <Menu
-          menuLabel={`「${machine.name}」的動作`}
+          menuLabel={t`「${machineName}」的動作`}
           align="end"
           items={[
             {
               key: 'remove',
-              label: '移除',
+              label: t`移除`,
               icon: 'delete',
               tone: 'danger',
               onSelect: () => {
@@ -37,7 +40,7 @@ function MachineRow({ machine, now, onRemove }: { readonly machine: LocalAgentMa
               },
             },
           ]}
-          renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={`「${machine.name}」的更多動作`} size="sm" />}
+          renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`「${machineName}」的更多動作`} size="sm" />}
         />
       }
     />
@@ -45,13 +48,15 @@ function MachineRow({ machine, now, onRemove }: { readonly machine: LocalAgentMa
 }
 
 function RemoveDialog({ machine, onClose }: { readonly machine: LocalAgentMachine; readonly onClose: () => void }) {
+  const { t } = useLingui();
+  const machineName = machine.name;
   const remove = useRemoveLocalAgent();
   return (
     <ConfirmDialog
-      title={`移除「${machine.name}」？`}
-      description="它的 Claude Code／Codex 會從模型選單消失。那台電腦上的 kumi agent 還開著的話，下次連線會再登記回來。"
-      confirmLabel="移除"
-      pendingLabel="移除中…"
+      title={t`移除「${machineName}」？`}
+      description={t`它的 Claude Code／Codex 會從模型選單消失。那台電腦上的 kumi agent 還開著的話，下次連線會再登記回來。`}
+      confirmLabel={t`移除`}
+      pendingLabel={t`移除中…`}
       tone="danger"
       isPending={remove.isPending}
       keepsFocusWhilePending
@@ -68,9 +73,9 @@ function RemoveDialog({ machine, onClose }: { readonly machine: LocalAgentMachin
 function LocalAgentNote() {
   return (
     <p>
-      {LOCAL_AGENT_NOTE_BEFORE}
-      <span className={styles.keepTogether}>{LOCAL_ENGINES}</span>
-      {LOCAL_AGENT_NOTE_AFTER}
+      <Trans>
+        只有你能用。網頁的 AI 助理借用你電腦上的 <span className={styles.keepTogether}>Claude Code／Codex</span>，可以用你自己的訂閱；它不能碰你電腦上的檔案。
+      </Trans>
     </p>
   );
 }
@@ -82,13 +87,14 @@ function LocalAgentNote() {
  * isAllowed 是組織允許：不允許時（只剩登記過的電腦）只列、只能移除，沒有設定步驟。
  */
 export function LocalAgentSection({ isAllowed }: { readonly isAllowed: boolean }) {
+  const { t } = useLingui();
   const machines = useLocalAgents();
   const headingId = useId();
   const [removing, setRemoving] = useState<LocalAgentMachine | null>(null);
   const list = machines.data ?? [];
   return (
-    <SettingsSection title="本機代理" id="local-agent" headingId={headingId} description={<LocalAgentNote />}>
-      {machines.isPending && <Skeleton label="正在載入電腦…" rows={1} />}
+    <SettingsSection title={t`本機代理`} id="local-agent" headingId={headingId} description={<LocalAgentNote />}>
+      {machines.isPending && <Skeleton label={t`正在載入電腦…`} rows={1} />}
       {machines.isLoadingError && (
         <ErrorState
           error={machines.error}
@@ -97,9 +103,9 @@ export function LocalAgentSection({ isAllowed }: { readonly isAllowed: boolean }
           }}
         />
       )}
-      <RefetchErrorNotice query={machines} message="無法更新電腦的清單，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={machines} message={t`無法更新電腦的清單，畫面上可能是舊的。`} />
       {list.length > 0 && (
-        <List label="我的電腦">
+        <List label={t`我的電腦`}>
           {list.map((machine) => (
             <MachineRow key={machine.id} machine={machine} now={machines.dataUpdatedAt} onRemove={setRemoving} />
           ))}

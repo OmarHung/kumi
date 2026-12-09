@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useAiOptions } from '../../api/assistant';
 import { useOAuthGrants } from '../../api/oauth';
 import { useLocalAgents } from '../../api/personalAi';
@@ -7,8 +8,8 @@ import { agentsLine, cliLine, localAgentLine, type StatusLine } from './setupSta
 /** 看終端機那邊做完了沒的間隔。分頁看不見時 TanStack Query 不讀（refetchIntervalInBackground 預設 false）。 */
 export const SETUP_POLL_MS = 5000;
 
-const PENDING: StatusLine = { kind: 'pending', text: '讀取中…' };
-const FAILED: StatusLine = { kind: 'error', text: '暫時讀不到，稍後會再試' };
+const pendingLine = (): StatusLine => ({ kind: 'pending', text: t`讀取中…` });
+const failedLine = (): StatusLine => ({ kind: 'error', text: t`暫時讀不到，稍後會再試` });
 
 export interface SetupStatus {
   readonly cli: StatusLine;
@@ -26,13 +27,13 @@ export function useSetupStatus(): SetupStatus {
   const machines = useLocalAgents(SETUP_POLL_MS);
   const options = useAiOptions();
 
-  const cli = tokens.data === undefined ? (tokens.isError ? FAILED : PENDING) : cliLine(tokens.data, tokens.dataUpdatedAt);
-  const agents = grants.data === undefined ? (grants.isError ? FAILED : PENDING) : agentsLine(grants.data);
+  const cli = tokens.data === undefined ? (tokens.isError ? failedLine() : pendingLine()) : cliLine(tokens.data, tokens.dataUpdatedAt);
+  const agents = grants.data === undefined ? (grants.isError ? failedLine() : pendingLine()) : agentsLine(grants.data);
   // 組織允許與否影響「沒有電腦」時怎麼說，所以選項還沒讀到、而且還沒有電腦時先不下結論。
   const hasMachines = (machines.data?.length ?? 0) > 0;
   let localAgent: StatusLine;
-  if (machines.data === undefined) localAgent = machines.isError ? FAILED : PENDING;
-  else if (!hasMachines && options.data === undefined) localAgent = options.isError ? localAgentLine(machines.data, false) : PENDING;
+  if (machines.data === undefined) localAgent = machines.isError ? failedLine() : pendingLine();
+  else if (!hasMachines && options.data === undefined) localAgent = options.isError ? localAgentLine(machines.data, false) : pendingLine();
   else localAgent = localAgentLine(machines.data, options.data?.canAddPersonal ?? false);
   return { cli, agents, localAgent };
 }

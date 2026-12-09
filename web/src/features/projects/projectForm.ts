@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { NewProjectRequest } from '../../api/types';
 import type { FieldErrors, FieldMapping } from '../../lib/formErrors';
 import type { ProjectSource } from './projectSource';
@@ -29,24 +30,25 @@ export const PROJECT_ERROR_MAPPING: FieldMapping<ProjectField> = {
   },
 };
 
-export const PROJECT_KEY_HINT = '大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。會成為項目編號的前綴，例如 WEB-12。';
+export function projectKeyHint(): string {
+  return t`大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。會成為項目編號的前綴，例如 WEB-12。`;
+}
 
 function keyError(key: string): string | undefined {
   if (key === '') {
-    return '請輸入專案代號。';
+    return t`請輸入專案代號。`;
   }
   return PROJECT_KEY_PATTERN.test(key)
     ? undefined
-    : '代號要用大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。';
+    : t`代號要用大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。`;
 }
 
 function nameError(name: string): string | undefined {
   if (name === '') {
-    return '請輸入專案名稱。';
+    return t`請輸入專案名稱。`;
   }
-  return name.length > PROJECT_NAME_MAX_LENGTH
-    ? `名稱最多 ${PROJECT_NAME_MAX_LENGTH} 個字。`
-    : undefined;
+  const max = PROJECT_NAME_MAX_LENGTH;
+  return name.length > max ? t`名稱最多 ${max} 個字。` : undefined;
 }
 
 /** 回傳每個欄位的問題；沒有問題的欄位是 undefined。 */
@@ -54,14 +56,14 @@ export function validateProject(request: NewProjectRequest): FieldErrors<Project
   return {
     key: keyError(request.key),
     name: nameError(request.name),
-    template: request.template === '' ? '請選擇模板。' : undefined,
+    template: request.template === '' ? t`請選擇模板。` : undefined,
   };
 }
 
 /** 藍圖檔與複製專案的來源還沒選好時的說明（模板由 validateProject 檢查）。 */
 export function validateSource(kind: ProjectSource, hasBlueprint: boolean, copyFrom: string): FieldErrors<ProjectField> {
   return {
-    source: kind === 'blueprint' && !hasBlueprint ? '請選擇藍圖檔。' : undefined,
-    copyFrom: kind === 'copy' && copyFrom === '' ? '請選擇要複製的專案。' : undefined,
+    source: kind === 'blueprint' && !hasBlueprint ? t`請選擇藍圖檔。` : undefined,
+    copyFrom: kind === 'copy' && copyFrom === '' ? t`請選擇要複製的專案。` : undefined,
   };
 }

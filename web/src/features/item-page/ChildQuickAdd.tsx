@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef, useState, type SubmitEvent } from 'react';
 import type { ItemTypeDefinition } from '../../api/blueprint';
 import { Button } from '../../components/Button/Button';
@@ -26,6 +27,7 @@ interface ChildQuickAddProps {
  * 類型（多於一種才要選）加標題，上層就是這個項目；欄位的標籤視覺上隱藏（名稱還在），標題框的提示文字說明怎麼用。
  */
 export function ChildQuickAdd({ parentKey, childTypes, listKey }: ChildQuickAddProps) {
+  const { t } = useLingui();
   const titleRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<CreateItemDraft>({ type: childTypes[0]?.key ?? '', parentKey, title: '' });
   const hasTypes = childTypes.length > 1;
@@ -40,7 +42,7 @@ export function ChildQuickAdd({ parentKey, childTypes, listKey }: ChildQuickAddP
   }
 
   return (
-    <form className={quickAddStyles.form} aria-label="新增下層項目" noValidate onSubmit={handleSubmit}>
+    <form className={quickAddStyles.form} aria-label={t`新增下層項目`} noValidate onSubmit={handleSubmit}>
       <FormAlert message={create.formError} />
       <div className={cx(quickAddStyles.row, styles.quickAddRow)}>
         <Icon name="add" className={quickAddStyles.icon} />
@@ -52,11 +54,11 @@ export function ChildQuickAdd({ parentKey, childTypes, listKey }: ChildQuickAddP
           size="sm"
           isLabelHidden
           className={quickAddStyles.title}
-          label="標題"
+          label={t`標題`}
           value={draft.title}
           maxLength={MAX_TITLE_LENGTH}
           autoComplete="off"
-          placeholder="輸入標題後按 Enter 新增"
+          placeholder={t`輸入標題後按 Enter 新增`}
           error={create.fieldErrors.title}
           isErrorInside
           onChange={(event) => {
@@ -65,7 +67,7 @@ export function ChildQuickAdd({ parentKey, childTypes, listKey }: ChildQuickAddP
           }}
         />
         <Button type="submit" variant="primary" size="sm" disabled={create.isPending}>
-          {create.isPending ? '新增中…' : '新增'}
+          {create.isPending ? t`新增中…` : t`新增`}
         </Button>
         <CreatedStatus createdKey={create.createdKey} className={quickAddStyles.status} />
       </div>

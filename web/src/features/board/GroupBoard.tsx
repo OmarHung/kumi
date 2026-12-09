@@ -1,3 +1,4 @@
+import { ph, t } from '@lingui/core/macro';
 import { DndContext, DragOverlay, type CollisionDetection } from '@dnd-kit/core';
 import { useCallback, useMemo, useState } from 'react';
 import { errorMessage } from '../../api/http';
@@ -74,10 +75,15 @@ function useColumnSeed(group: GroupMode): (column: GroupColumnModel) => { readon
 function moveStatus(moves: GroupMoves, group: GroupMode, nameOf: (columnKey: string) => string): string {
   const latest = moves.pending.at(-1);
   if (latest !== undefined) {
-    return `正在把 ${latest.item.key} 移到「${nameOf(latest.to)}」…`;
+    const itemKey = latest.item.key;
+    const columnName = nameOf(latest.to);
+    return t`正在把 ${itemKey} 移到「${columnName}」…`;
   }
   const { landed } = moves;
-  return landed === null ? '' : `已把 ${landed.key} 移到「${nameOf(columnKeyOf(landed, group))}」。`;
+  if (landed === null) return '';
+  const itemKey = landed.key;
+  const columnName = nameOf(columnKeyOf(landed, group));
+  return t`已把 ${itemKey} 移到「${columnName}」。`;
 }
 
 function LoadMore({ result }: { readonly result: ReturnType<typeof useBoardColumnItems> }) {
@@ -93,10 +99,10 @@ function LoadMore({ result }: { readonly result: ReturnType<typeof useBoardColum
             void result.fetchNextPage();
           }}
         >
-          {result.isFetchingNextPage ? '載入中…' : '載入更多'}
+          {result.isFetchingNextPage ? t`載入中…` : t`載入更多`}
         </Button>
       )}
-      {result.isFetchNextPageError && <Notice tone="danger">{`載入更多失敗：${errorMessage(result.error)}`}</Notice>}
+      {result.isFetchNextPageError && <Notice tone="danger">{t`載入更多失敗：${ph({ error: errorMessage(result.error) })}`}</Notice>}
     </div>
   );
 }
@@ -170,7 +176,7 @@ function GroupLanes({ group, items, columns, hasMore, isBusy, listKey, activeIte
 function LoadingLanes() {
   return (
     <div className={styles.lanes}>
-      <section className={styles.column} aria-label="載入中">
+      <section className={styles.column} aria-label={t`載入中`}>
         <div className={styles.laneScroll}>
           <div className={styles.laneBody}>
             <CardSkeleton />
@@ -258,7 +264,7 @@ export function GroupBoard({ group, filters, moves: allMoves, focusFallback }: G
       {result.isPending ? (
         <LoadingLanes />
       ) : result.data === undefined ? (
-        <ErrorState error={result.error} title="看板載入失敗" onRetry={() => { void result.refetch(); }} />
+        <ErrorState error={result.error} title={t`看板載入失敗`} onRetry={() => { void result.refetch(); }} />
       ) : (
         <>
           <GroupLanes

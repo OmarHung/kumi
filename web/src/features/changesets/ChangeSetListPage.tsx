@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Link, useParams } from 'react-router';
 import { useChangeSets, useProject } from '../../api/queries';
 import type { ChangeSet, ProjectDetail } from '../../api/types';
@@ -26,6 +27,8 @@ interface ChangeSetRowProps {
 }
 
 function ChangeSetRow({ projectKey, changeSet, isFirst }: ChangeSetRowProps) {
+  const { t } = useLingui();
+  const appliedVersion = changeSet.appliedVersion;
   const number = `#${String(changeSet.number)}`;
   return (
     <tr data-content-start={isFirst || undefined}>
@@ -34,10 +37,10 @@ function ChangeSetRow({ projectKey, changeSet, isFirst }: ChangeSetRowProps) {
           {number}
         </Link>
       </th>
-      <td className={changeSet.summary === null ? tableStyles.muted : tableStyles.primaryCell}>{changeSet.summary ?? '沒有摘要'}</td>
+      <td className={changeSet.summary === null ? tableStyles.muted : tableStyles.primaryCell}>{changeSet.summary ?? t`沒有摘要`}</td>
       <td className={tableStyles.nowrap}>
         <ChangeSetStatusBadge status={changeSet.status} />
-        {changeSet.appliedVersion !== null && `（第 ${String(changeSet.appliedVersion)} 版）`}
+        {appliedVersion !== null && t`（第 ${appliedVersion} 版）`}
       </td>
       <td className={tableStyles.nowrap}>
         {changeSet.proposedBy.displayName}<ChangeSetOriginBadge origin={changeSet.origin} />
@@ -51,16 +54,17 @@ function ChangeSetRow({ projectKey, changeSet, isFirst }: ChangeSetRowProps) {
 
 function ChangeSetTable({ projectKey, changeSets }: { readonly projectKey: string; readonly changeSets: readonly ChangeSet[] }) {
   // 窄螢幕換成一筆兩行的清單（docs/DESIGN.md 7.1），內容一樣；測試環境沒有 matchMedia，看到的是表格。
+  const { t } = useLingui();
   const isCompact = useIsCompact();
   if (changeSets.length === 0) {
     const action = (
       <Link to={projectSettingsPath(projectKey)} className={buttonClassName('secondary', 'sm')}>
-        到設定頁修改
+        {t`到設定頁修改`}
       </Link>
     );
     return (
-      <EmptyState title="還沒有變更集" action={action}>
-        在設定頁修改狀態或欄位、按「預覽變更」，就會產生一份等待核准的變更集。
+      <EmptyState title={t`還沒有變更集`} action={action}>
+        {t`在設定頁修改狀態或欄位、按「預覽變更」，就會產生一份等待核准的變更集。`}
       </EmptyState>
     );
   }
@@ -68,16 +72,16 @@ function ChangeSetTable({ projectKey, changeSets }: { readonly projectKey: strin
     return <ChangeSetCompactList projectKey={projectKey} changeSets={changeSets} />;
   }
   return (
-    <TableScroll label="變更集" layout="page">
+    <TableScroll label={t`變更集`} layout="page">
       <table className={tableStyles.table}>
-        <caption className="visually-hidden">變更集</caption>
+        <caption className="visually-hidden">{t`變更集`}</caption>
         <thead>
           <tr>
-            <th scope="col">編號</th>
-            <th scope="col">摘要</th>
-            <th scope="col">狀態</th>
-            <th scope="col">提出的人</th>
-            <th scope="col">提出時間</th>
+            <th scope="col">{t`編號`}</th>
+            <th scope="col">{t`摘要`}</th>
+            <th scope="col">{t({ message: '狀態', context: '變更集的狀態' })}</th>
+            <th scope="col">{t`提出的人`}</th>
+            <th scope="col">{t`提出時間`}</th>
           </tr>
         </thead>
         <tbody>
@@ -91,26 +95,27 @@ function ChangeSetTable({ projectKey, changeSets }: { readonly projectKey: strin
 }
 
 function ChangeSetList({ project }: { readonly project: ProjectDetail }) {
+  const { t } = useLingui();
   const projectKey = project.project.key;
   const changeSets = useChangeSets(projectKey);
   const actions = (
     <Link to={projectSettingsPath(projectKey)} className={buttonClassName('secondary')}>
-      到設定頁修改
+      {t`到設定頁修改`}
     </Link>
   );
   // 專案的連結照這個專案上次用的檢視開（和側欄、項目頁的麵包屑一樣）。
   const crumbs = [
     { label: project.project.name, to: useProjectPageLink(projectKey) },
-    { label: '設定', to: projectSettingsPath(projectKey) },
+    { label: t`設定`, to: projectSettingsPath(projectKey) },
   ];
   // 清單頁：說明文字不放頁列（docs/DESIGN.md 6.1）；沒有變更集時，空白狀態說明它們怎麼來。
   return (
-    <PageLayout variant="list" bar={<PageBar title="變更集" crumbs={crumbs} actions={actions} />}>
+    <PageLayout variant="list" bar={<PageBar title={t`變更集`} crumbs={crumbs} actions={actions} />}>
       <ArchivedNotice detail={project} />
-      <RefetchErrorNotice query={changeSets} message="無法更新變更集清單，畫面上可能是舊的。" />
-      {changeSets.isPending && <LoadingState label="正在載入變更集…" />}
+      <RefetchErrorNotice query={changeSets} message={t`無法更新變更集清單，畫面上可能是舊的。`} />
+      {changeSets.isPending && <LoadingState label={t`正在載入變更集…`} />}
       {changeSets.isLoadingError && (
-        <ErrorState error={changeSets.error} title="變更集載入失敗" onRetry={() => { void changeSets.refetch(); }} />
+        <ErrorState error={changeSets.error} title={t`變更集載入失敗`} onRetry={() => { void changeSets.refetch(); }} />
       )}
       {changeSets.data !== undefined && <ChangeSetTable projectKey={projectKey} changeSets={changeSets.data} />}
     </PageLayout>
@@ -119,12 +124,13 @@ function ChangeSetList({ project }: { readonly project: ProjectDetail }) {
 
 /** 變更集清單（/projects/:projectKey/changesets）：編號、摘要、狀態、提出的人、時間，連到預覽頁。 */
 export function ChangeSetListPage() {
+  const { t } = useLingui();
   const { projectKey = '' } = useParams();
   const project = useProject(projectKey);
   if (project.isPending) {
     return (
-      <StatusPage title="變更集">
-        <LoadingState label="正在載入變更集…" />
+      <StatusPage title={t`變更集`}>
+        <LoadingState label={t`正在載入變更集…`} />
       </StatusPage>
     );
   }

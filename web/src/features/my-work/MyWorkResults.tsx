@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { RefObject } from 'react';
 import type { CalendarDate, Item } from '../../api/types';
 import { Button } from '../../components/Button/Button';
@@ -18,9 +19,10 @@ const SKELETON_ROWS = 6;
 
 /** 有條件、而且沒有符合的項目：說換個條件，給「清除條件」（和專案的表格一樣）。 */
 function NoMatches({ onClear }: { readonly onClear: () => void }) {
+  const { t } = useLingui();
   return (
-    <EmptyState title="沒有符合條件的項目" action={<Button onClick={onClear}>清除條件</Button>}>
-      換個搜尋文字或篩選條件，或清除條件看全部的項目。
+    <EmptyState title={t`沒有符合條件的項目`} action={<Button onClick={onClear}>{t`清除條件`}</Button>}>
+      {t`換個搜尋文字或篩選條件，或清除條件看全部的項目。`}
     </EmptyState>
   );
 }
@@ -49,16 +51,18 @@ interface MyWorkResultsProps {
  * 沒有項目時兩種說法（預設的條件說這裡會出現什麼；有條件時說沒有符合的並給「清除條件」），有項目時是表格與「載入更多」。
  */
 export function MyWorkResults(props: MyWorkResultsProps) {
+  const { t } = useLingui();
   const { result, isImpossible } = props;
   return (
     <>
-      {!isImpossible && <RefetchErrorNotice query={result} message="無法更新我的工作，清單可能是舊的。" />}
+      {!isImpossible && <RefetchErrorNotice query={result} message={t`無法更新我的工作，清單可能是舊的。`} />}
       <MyWorkBody {...props} />
     </>
   );
 }
 
 function MyWorkBody(props: MyWorkResultsProps) {
+  const { t } = useLingui();
   const { result, isImpossible, rows, listed, isFiltered, mine, onClear, gridRef } = props;
   if (!isImpossible && result.isLoadingError) {
     return (
@@ -72,7 +76,7 @@ function MyWorkBody(props: MyWorkResultsProps) {
   }
   if (!isImpossible && result.isPending) {
     // 第一次載入用骨架（一列 --row-height），表格出現時不會跳。
-    return <Skeleton label="正在載入我的工作…" rows={SKELETON_ROWS} />;
+    return <Skeleton label={t`正在載入我的工作…`} rows={SKELETON_ROWS} />;
   }
   if (rows.length === 0) {
     return isFiltered ? <NoMatches onClear={onClear} /> : <MyWorkEmpty mine={mine} />;

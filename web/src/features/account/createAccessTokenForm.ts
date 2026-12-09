@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, useState, type SubmitEvent } from 'react';
 import type { AccessTokenScope, CreateAccessTokenRequest } from '../../api/types';
 import { firstInvalidField, hasErrors, mapApiErrorToFields, type FieldErrors, type FieldMapping } from '../../lib/formErrors';
@@ -35,11 +36,12 @@ const INITIAL: TokenDraft = {
 function validate(draft: TokenDraft): FieldErrors<TokenFieldName> {
   const name = draft.name.trim();
   let nameError: string | undefined;
-  if (name === '') nameError = '請輸入名稱。';
-  else if (name.length > NAME_MAX_LENGTH) nameError = `名稱不能超過 ${String(NAME_MAX_LENGTH)} 個字元。`;
+  const maxLength = NAME_MAX_LENGTH;
+  if (name === '') nameError = t`請輸入名稱。`;
+  else if (name.length > NAME_MAX_LENGTH) nameError = t`名稱不能超過 ${maxLength} 個字元。`;
   return {
     name: nameError,
-    scopes: draft.scopes.length === 0 ? '至少選一個範圍。' : undefined,
+    scopes: draft.scopes.length === 0 ? t`至少選一個範圍。` : undefined,
   };
 }
 
@@ -53,9 +55,10 @@ function useScopeAndExpiry(draft: TokenDraft, change: (next: Partial<TokenDraft>
   function toggleScope(scope: AccessTokenScope, isChecked: boolean) {
     const kept = draft.scopes.filter((candidate) => candidate !== scope);
     const scopes = isChecked ? SCOPE_OPTIONS.map((option) => option.scope).filter((s) => s === scope || kept.includes(s)) : kept;
+    const maxDays = AGENT_EXPIRY_MAX_DAYS;
     const isCapped = !isExpiryAllowed(draft.expiry, scopes);
     change(isCapped ? { scopes, expiry: DEFAULT_EXPIRY } : { scopes }, 'scopes');
-    setExpiryNote(isCapped ? `本機代理的權杖最長 ${String(AGENT_EXPIRY_MAX_DAYS)} 天，期限已改成 ${String(AGENT_EXPIRY_MAX_DAYS)} 天。` : null);
+    setExpiryNote(isCapped ? t`本機代理的權杖最長 ${maxDays} 天，期限已改成 ${maxDays} 天。` : null);
   }
 
   function changeExpiry(expiry: string) {

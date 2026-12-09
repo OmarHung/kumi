@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Member } from '../../../api/types';
 import { Avatar } from '../../../components/Avatar/Avatar';
@@ -47,7 +48,7 @@ export function MentionList({ listId, options, active, anchorRef, onPoint, onCho
   }, [listId, active, options]);
   return (
     <Floating anchorRef={anchorRef} align="start" keepsAnchorFocus onAnchorHidden={onAnchorHidden} className={styles.surface}>
-      <ul ref={listRef} id={listId} role="listbox" aria-label="提及成員" className={styles.list}>
+      <ul ref={listRef} id={listId} role="listbox" aria-label={t`提及成員`} className={styles.list}>
         {options.map((member, index) => (
           <li
             key={member.personId}
@@ -69,7 +70,7 @@ export function MentionList({ listId, options, active, anchorRef, onPoint, onCho
         ))}
         {options.length === 0 && (
           <li id={mentionEmptyId(listId)} role="option" aria-disabled="true" aria-selected={false} className={styles.empty}>
-            沒有符合的成員
+            {t`沒有符合的成員`}
           </li>
         )}
       </ul>

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import type { Item } from '../../api/types';
 import { itemPagePath } from '../work-items/itemLinks';
@@ -14,8 +15,9 @@ interface ChildLinksProps {
 
 /** 擋下刪除或改類型的下層項目，各自連到項目頁，使用者可以直接去處理。 */
 export function ChildLinks({ projectKey, keys, known, suffix }: ChildLinksProps) {
+  const { t } = useLingui();
   return (
-    <ul className={styles.children} aria-label="下層項目">
+    <ul className={styles.children} aria-label={t`下層項目`}>
       {keys.map((key) => {
         const item = known.find((candidate) => candidate.key === key);
         const text = item === undefined ? key : `${key} ${item.title}`;

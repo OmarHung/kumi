@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ProjectBlueprint } from '../../api/blueprint';
 import { Notice } from '../../components/Notice/Notice';
 import { TableScroll, tableStyles } from '../../components/Table/Table';
@@ -22,6 +23,7 @@ interface ImportCheckResultProps {
 }
 
 function IssueList({ issues }: { readonly issues: readonly RowIssue[] }) {
+  const { t } = useLingui();
   const sorted = [...issues].sort((a, b) => a.line - b.line);
   const lines = [...new Set(sorted.map((issue) => issue.line))];
   const shownLines = new Set(lines.slice(0, MAX_ISSUE_ROWS));
@@ -29,29 +31,31 @@ function IssueList({ issues }: { readonly issues: readonly RowIssue[] }) {
   const hidden = lines.length - shownLines.size;
   return (
     <div>
-      <h3 className={styles.subheading}>有問題的列</h3>
+      <h3 className={styles.subheading}>{t`有問題的列`}</h3>
       <ul className={styles.issues}>
         {shown.map((issue, index) => (
           <li key={`${String(issue.line)}-${String(index)}`}>{issueSentence(issue)}</li>
         ))}
       </ul>
-      {hidden > 0 && <p className={styles.hint}>還有 {hidden} 列有問題沒有列出。</p>}
+      {hidden > 0 && <p className={styles.hint}>{t`還有 ${hidden} 列有問題沒有列出。`}</p>}
     </div>
   );
 }
 
 function Preview({ blueprint, mapping, rows }: Pick<ImportCheckResultProps, 'blueprint' | 'mapping'> & { readonly rows: readonly ConvertedRow[] }) {
+  const { t } = useLingui();
+  const previewCount = Math.min(PREVIEW_ROWS, rows.length);
   const labels = new Map(importTargets(blueprint).map((option) => [option.id, option.label]));
   const targets = mapping.flatMap((target) => (target === null ? [] : [target]));
   return (
     <div>
-      <h3 className={styles.subheading}>預覽（前 {Math.min(PREVIEW_ROWS, rows.length)} 列）</h3>
-      <TableScroll label="匯入內容的預覽" layout="inline">
+      <h3 className={styles.subheading}>{t`預覽（前 ${previewCount} 列）`}</h3>
+      <TableScroll label={t`匯入內容的預覽`} layout="inline">
         <table className={tableStyles.table}>
-          <caption className="visually-hidden">匯入內容的預覽</caption>
+          <caption className="visually-hidden">{t`匯入內容的預覽`}</caption>
           <thead>
             <tr>
-              <th scope="col">列</th>
+              <th scope="col">{t({ message: '列', context: '預覽表格的列號欄' })}</th>
               {targets.map((target) => (
                 <th key={target} scope="col">{labels.get(target) ?? target}</th>
               ))}
@@ -75,13 +79,14 @@ function Preview({ blueprint, mapping, rows }: Pick<ImportCheckResultProps, 'blu
 
 /** 檢查的結果：一行摘要、有問題的列、可以匯入的前幾列預覽。 */
 export function ImportCheckResult(props: ImportCheckResultProps) {
+  const { t } = useLingui();
   const { totalRows, importable, issues, general, isChecking } = props;
   const problemLines = new Set(issues.map((issue) => issue.line));
   const invalidCount = totalRows - importable.length;
   return (
     <div className={styles.result}>
       <p className={styles.summary} role="status">
-        {isChecking ? '正在檢查…' : summaryText(totalRows, importable.length)}
+        {isChecking ? t`正在檢查…` : summaryText(totalRows, importable.length)}
       </p>
       {invalidCount > 0 && problemLines.size > 0 && <IssueList issues={issues} />}
       {general.map((message, index) => (

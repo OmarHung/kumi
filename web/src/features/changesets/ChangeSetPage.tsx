@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useParams } from 'react-router';
 import { isApiError } from '../../api/http';
 import { useChangeSet, useProject } from '../../api/queries';
@@ -13,10 +15,11 @@ const NUMBER = /^[1-9]\d{0,15}$/;
 
 /** 載入中、讀不到與載入好的分頁標題一致（ChangeSetView 的標題也是這個）。 */
 function changeSetTitle(number: number): string {
-  return `變更集 #${String(number)}`;
+  return t`變更集 #${number}`;
 }
 
 function ChangeSetLoader({ projectKey, number }: { readonly projectKey: string; readonly number: number }) {
+  const { t } = useLingui();
   const project = useProject(projectKey);
   const canRead = project.data?.myPermissions.includes('blueprint.read') ?? false;
   const changeSet = useChangeSet(projectKey, number, canRead);
@@ -32,19 +35,19 @@ function ChangeSetLoader({ projectKey, number }: { readonly projectKey: string; 
     if (status === HTTP_FORBIDDEN) return <NoPermission projectKey={projectKey} />;
     return (
       <StatusPage title={changeSetTitle(number)}>
-        <ErrorState error={changeSet.error} title="變更集載入失敗" onRetry={() => { void changeSet.refetch(); }} />
+        <ErrorState error={changeSet.error} title={t`變更集載入失敗`} onRetry={() => { void changeSet.refetch(); }} />
       </StatusPage>
     );
   }
   if (project.data === undefined || changeSet.data === undefined) {
     return (
       <StatusPage title={changeSetTitle(number)}>
-        <LoadingState label="正在載入變更集…" />
+        <LoadingState label={t`正在載入變更集…`} />
       </StatusPage>
     );
   }
   // 提示放在內容最上面固定的位置，出現或消失都不會讓 ChangeSetView 重新掛載。
-  const notice = <RefetchErrorNotice query={changeSet} message="無法更新這份變更集的最新內容，畫面上可能是舊的。" />;
+  const notice = <RefetchErrorNotice query={changeSet} message={t`無法更新這份變更集的最新內容，畫面上可能是舊的。`} />;
   return <ChangeSetView project={project.data} detail={changeSet.data} notice={notice} />;
 }
 

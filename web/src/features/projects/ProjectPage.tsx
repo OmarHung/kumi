@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAiOptions } from '../../api/assistant';
@@ -34,6 +35,7 @@ import styles from './ProjectPage.module.css';
  * 只有第一次就讀不到才換成錯誤畫面；已經有資料時重抓失敗，留著表格與編輯中的格子，只多一行提示。
  */
 export function ProjectPage() {
+  const { t } = useLingui();
   const { projectKey = '' } = useParams();
   const project = useProject(projectKey);
   const planning = usePlanning(projectKey);
@@ -52,13 +54,13 @@ export function ProjectPage() {
   if (project.isPending || planning.isPending) {
     return (
       <StatusPage title={projectKey}>
-        <LoadingState label="正在載入專案…" />
+        <LoadingState label={t`正在載入專案…`} />
       </StatusPage>
     );
   }
 
   // 提示放在內容最上面固定的位置，出現或消失都不會讓 LoadedProject 重新掛載。
-  const notice = <RefetchErrorNotice query={project} message="無法更新專案的最新資料，畫面上可能是舊的。" />;
+  const notice = <RefetchErrorNotice query={project} message={t`無法更新專案的最新資料，畫面上可能是舊的。`} />;
   return <LoadedProject key={projectKey} detail={project.data} notice={notice} />;
 }
 
@@ -92,6 +94,7 @@ function useCanUseAssistant(detail: ProjectDetail): boolean {
  * 選了就導過去（成員是打開對話框，改名是打開對話框）。「資訊」是旁邊獨立的圖示按鈕（看得到專案的人都有，最常用）。
  */
 function CompactProjectActions(props: ProjectActionsProps) {
+  const { t } = useLingui();
   const { detail, onOpenMembers } = props;
   const navigate = useNavigate();
   const { key } = detail.project;
@@ -101,27 +104,27 @@ function CompactProjectActions(props: ProjectActionsProps) {
   const space = useProjectKnowledgeSpace(key);
   const items: readonly MenuItem[] = [
     ...(canUseAssistant
-      ? [{ key: 'assistant', label: 'AI 助理', icon: 'sparkles', onSelect: () => void navigate(projectAssistantPath(key)) } satisfies MenuItem]
+      ? [{ key: 'assistant', label: t`AI 助理`, icon: 'sparkles', onSelect: () => void navigate(projectAssistantPath(key)) } satisfies MenuItem]
       : []),
     // 知識庫：這個專案有空間才有（空間綁在專案上）。
     ...(space === undefined
       ? []
-      : [{ key: 'knowledge', label: '知識庫', icon: 'knowledge', onSelect: () => void navigate(knowledgeSpaceUrl(space.key)) } satisfies MenuItem]),
+      : [{ key: 'knowledge', label: t`知識庫`, icon: 'knowledge', onSelect: () => void navigate(knowledgeSpaceUrl(space.key)) } satisfies MenuItem]),
     ...(canReadSettings
-      ? [{ key: 'settings', label: '設定', icon: 'settings', onSelect: () => void navigate(projectSettingsPath(key)) } satisfies MenuItem]
+      ? [{ key: 'settings', label: t({ message: '設定', comment: '專案的設定頁' }), icon: 'settings', onSelect: () => void navigate(projectSettingsPath(key)) } satisfies MenuItem]
       : []),
-    { key: 'planning', label: '規劃', icon: 'calendar', onSelect: () => void navigate(projectPlanningPath(key)) },
-    { key: 'members', label: '成員', icon: 'members', onSelect: onOpenMembers },
+    { key: 'planning', label: t`規劃`, icon: 'calendar', onSelect: () => void navigate(projectPlanningPath(key)) },
+    { key: 'members', label: t`成員`, icon: 'members', onSelect: onOpenMembers },
     ...more,
   ];
   return (
     <>
-      <IconLink to={projectInfoPath(key)} icon="info" label={`${key} 的資訊`} />
+      <IconLink to={projectInfoPath(key)} icon="info" label={t`${key} 的資訊`} />
       <Menu
-        menuLabel="專案的動作"
+        menuLabel={t`專案的動作`}
         align="end"
         items={items}
-        renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label="專案的動作" />}
+        renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`專案的動作`} />}
       />
     </>
   );
@@ -129,13 +132,14 @@ function CompactProjectActions(props: ProjectActionsProps) {
 
 /** 寬螢幕頁列最後的「更多」：匯入、已刪除、改名、封存；沒有任何一項（沒有對應的權限）時不畫按鈕。 */
 function MoreActions({ items }: { readonly items: readonly MenuItem[] }) {
+  const { t } = useLingui();
   if (items.length === 0) return null;
   return (
     <Menu
-      menuLabel="專案的更多動作"
+      menuLabel={t`專案的更多動作`}
       align="end"
       items={items}
-      renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label="專案的更多動作" />}
+      renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`專案的更多動作`} />}
     />
   );
 }
@@ -155,10 +159,11 @@ function PageLink({ to, icon, children }: { readonly to: string; readonly icon: 
  * 64rem 以下頁列放不下，標籤不畫，文字還在 DOM 裡只給報讀軟體。
  */
 function RoleTag({ detail }: { readonly detail: ProjectDetail }) {
+  const { t } = useLingui();
   const role = projectRoleLabel(detail.project.myRole, detail.blueprint.roles);
   return (
     <span className={styles.role}>
-      <span className={styles.roleName}>{`我的角色：${role}`}</span>
+      <span className={styles.roleName}>{t`我的角色：${role}`}</span>
       <span aria-hidden="true" className={styles.roleBadge}>
         <Badge>{role}</Badge>
       </span>
@@ -171,6 +176,7 @@ function RoleTag({ detail }: { readonly detail: ProjectDetail }) {
  * 64rem 以下：「資訊」的圖示按鈕加一顆「專案的動作」：平板上名稱被擠成「Scrum 衝刺…」（2026-11-28 版型比例優化）。
  */
 function ProjectActions(props: ProjectActionsProps) {
+  const { t } = useLingui();
   const tier = useLayoutTier();
   const { detail, onOpenMembers } = props;
   const { project: summary } = detail;
@@ -182,15 +188,15 @@ function ProjectActions(props: ProjectActionsProps) {
   if (tier !== 'wide') return <CompactProjectActions {...props} />;
   return (
     <>
-      {canUseAssistant && <PageLink to={projectAssistantPath(summary.key)} icon="sparkles">AI 助理</PageLink>}
-      <PageLink to={projectInfoPath(summary.key)} icon="info">資訊</PageLink>
-      {space !== undefined && <PageLink to={knowledgeSpaceUrl(space.key)} icon="knowledge">知識庫</PageLink>}
-      {canReadSettings && <PageLink to={projectSettingsPath(summary.key)} icon="settings">設定</PageLink>}
+      {canUseAssistant && <PageLink to={projectAssistantPath(summary.key)} icon="sparkles">{t`AI 助理`}</PageLink>}
+      <PageLink to={projectInfoPath(summary.key)} icon="info">{t`資訊`}</PageLink>
+      {space !== undefined && <PageLink to={knowledgeSpaceUrl(space.key)} icon="knowledge">{t`知識庫`}</PageLink>}
+      {canReadSettings && <PageLink to={projectSettingsPath(summary.key)} icon="settings">{t({ message: '設定', comment: '專案的設定頁' })}</PageLink>}
       {/* 規劃（週期與里程碑）：看得到項目的人都能看，改的入口在頁面裡依 item.update 決定。 */}
-      <PageLink to={projectPlanningPath(summary.key)} icon="calendar">規劃</PageLink>
+      <PageLink to={projectPlanningPath(summary.key)} icon="calendar">{t`規劃`}</PageLink>
       <Button variant="ghost" size="sm" onClick={onOpenMembers}>
         <Icon name="members" />
-        成員
+        {t`成員`}
       </Button>
       {more.length > 0 && <PageBarDivider />}
       <MoreActions items={more} />

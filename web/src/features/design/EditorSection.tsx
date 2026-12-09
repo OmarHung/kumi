@@ -3,7 +3,7 @@ import type { Member } from '../../api/types';
 import { Button } from '../../components/Button/Button';
 import fill from '../project-info/editorFill.module.css';
 import type { EditorUploads } from '../attachments/useEditorUploads';
-import { RichTextEditor, SUBMIT_SHORTCUT, type RichTextEditorProps } from '../rich-text/RichTextEditor';
+import { RichTextEditor, submitShortcut, type RichTextEditorProps } from '../rich-text/RichTextEditor';
 import { Demo, DemoSection } from './DemoSection';
 import styles from './Design.module.css';
 
@@ -69,7 +69,7 @@ function EditorDemo({ label, initial = '', ...rest }: DemoProps) {
     <RichTextEditor
       maxLength={50_000}
       rows={6}
-      hint={`${SUBMIT_SHORTCUT} 儲存`}
+      hint={`${submitShortcut()} 儲存`}
       onSubmit={() => undefined}
       isBusy={false}
       error={null}

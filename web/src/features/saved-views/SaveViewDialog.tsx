@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
 import { TextField } from '../../components/Field/Field';
 import { FormAlert } from '../../components/FormAlert/FormAlert';
@@ -26,8 +28,9 @@ interface SaveViewDialogProps {
 }
 
 function nameProblem(name: string): string | null {
-  if (name === '') return '請輸入檢視的名稱。';
-  return nameLength(name) > SAVED_VIEW_NAME_MAX_LENGTH ? `名稱最多 ${String(SAVED_VIEW_NAME_MAX_LENGTH)} 個字。` : null;
+  if (name === '') return t`請輸入檢視的名稱。`;
+  const maxLength = SAVED_VIEW_NAME_MAX_LENGTH;
+  return nameLength(name) > maxLength ? t`名稱最多 ${maxLength} 個字。` : null;
 }
 
 /**
@@ -35,6 +38,7 @@ function nameProblem(name: string): string | null {
  * 名稱重複（不分大小寫）留在欄位上、焦點回到名稱，改了就能再送。
  */
 export function SaveViewDialog({ title, description, submitLabel, pendingLabel, initialName, isPending, error, onSubmit, onEdit, onClose }: SaveViewDialogProps) {
+  const { t } = useLingui();
   const [name, setName] = useState(initialName);
   const [localError, setLocalError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,7 +74,7 @@ export function SaveViewDialog({ title, description, submitLabel, pendingLabel, 
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <TextField
           ref={inputRef}
-          label="名稱"
+          label={t`名稱`}
           value={name}
           error={fieldError}
           onChange={(event) => {

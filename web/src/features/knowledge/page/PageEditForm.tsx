@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type RefObject, type SubmitEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { knowledgeAttachmentContentUrl, KNOWLEDGE_PAGE_BODY_MAX, KNOWLEDGE_PAGE_TITLE_MAX } from '../../../api/knowledge';
 import type { KnowledgePage } from '../../../api/knowledgeTypes';
 import { Button } from '../../../components/Button/Button';
@@ -10,7 +11,7 @@ import type { EditorUploads } from '../../attachments/useEditorUploads';
 import { DescriptionConflictNotice } from '../../item-page/DescriptionConflictNotice';
 import { RestoredDraftNotice } from '../../item-page/RestoredDraftNotice';
 import fill from '../../project-info/editorFill.module.css';
-import { RichTextEditor, SUBMIT_SHORTCUT } from '../../rich-text/RichTextEditor';
+import { RichTextEditor, submitShortcut } from '../../rich-text/RichTextEditor';
 import type { RichTextEditorHandle } from '../../rich-text/types';
 import type { PageDraft } from './pageDraft';
 import type { PageEditor } from './usePageEditor';
@@ -28,14 +29,15 @@ function useThenFocus(editorRef: RefObject<RichTextEditorHandle | null>) {
 }
 
 function EditNotices({ editor, editorRef }: { readonly editor: PageEditor; readonly editorRef: RefObject<RichTextEditorHandle | null> }) {
+  const { t } = useLingui();
   const thenFocus = useThenFocus(editorRef);
   return (
     <>
-      {editor.isRestored && <RestoredDraftNotice target="還沒儲存的頁面" outdated={editor.outdated} onDiscard={thenFocus(editor.discard)} />}
+      {editor.isRestored && <RestoredDraftNotice target={t`還沒儲存的頁面`} outdated={editor.outdated} onDiscard={thenFocus(editor.discard)} />}
       {editor.conflict !== null && (
         <DescriptionConflictNotice
           conflict={editor.conflict}
-          subject="這一頁"
+          subject={t`這一頁`}
           isBusy={editor.isSaving || editor.isResolving}
           onReload={thenFocus(editor.reload)}
           onKeepEditing={thenFocus(editor.keepEditing)}
@@ -57,6 +59,7 @@ interface TitleFieldProps {
 
 /** 標題裡按 Enter 是跳到內容，不是儲存（打標題時順手按 Enter 不該把一頁存出去）；⌘／Ctrl+Enter 儲存、Esc 取消。 */
 function TitleField({ editor, save, cancel, draft, shouldAutoFocus, focusEditor }: TitleFieldProps) {
+  const { t } = useLingui();
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -72,11 +75,11 @@ function TitleField({ editor, save, cancel, draft, shouldAutoFocus, focusEditor 
   }
   return (
     <TextField
-      label="標題"
+      label={t`標題`}
       isLabelHidden
       value={draft.title}
       maxLength={KNOWLEDGE_PAGE_TITLE_MAX}
-      placeholder="頁面標題"
+      placeholder={t`頁面標題`}
       readOnly={editor.isSaving}
       error={editor.titleError ?? undefined}
       autoFocus={shouldAutoFocus && draft.title === ''}
@@ -106,10 +109,12 @@ interface BodyEditorProps {
 }
 
 function BodyEditor({ editor, save, cancel, draft, uploads, editorRef, shouldAutoFocus }: BodyEditorProps) {
+  const { t } = useLingui();
+  const shortcut = submitShortcut();
   return (
     <RichTextEditor
       ref={editorRef}
-      label="內容"
+      label={t`內容`}
       isLabelHidden
       value={draft.body}
       onChange={(body) => {
@@ -120,7 +125,7 @@ function BodyEditor({ editor, save, cancel, draft, uploads, editorRef, shouldAut
       fillsViewport
       uploads={uploads}
       attachmentUrl={knowledgeAttachmentContentUrl}
-      hint={`${SUBMIT_SHORTCUT} 儲存，Esc 取消`}
+      hint={t`${shortcut} 儲存，Esc 取消`}
       onSubmit={save}
       onCancel={cancel}
       isBusy={editor.isSaving}
@@ -131,13 +136,14 @@ function BodyEditor({ editor, save, cancel, draft, uploads, editorRef, shouldAut
 }
 
 function EditActions({ editor, isUploading, onCancel }: { readonly editor: PageEditor; readonly isUploading: boolean; readonly onCancel: () => void }) {
+  const { t } = useLingui();
   return (
     <div className={styles.actions}>
       <Button size="sm" disabled={editor.isSaving} onClick={onCancel}>
-        取消
+        {t`取消`}
       </Button>
       <UploadAwareSubmit isUploading={isUploading} disabled={editor.isSaving}>
-        {editor.isSaving ? '儲存中…' : '儲存'}
+        {editor.isSaving ? t`儲存中…` : t`儲存`}
       </UploadAwareSubmit>
     </div>
   );
@@ -165,6 +171,7 @@ function usePageSubmit(editor: PageEditor, uploads: EditorUploads, editorRef: Re
  * 比項目的說明代價大得多（docs/design/08-interaction.md 8.3「頁面的編輯與衝突」）；沒修改就直接關。
  */
 function useCancelRequest(editor: PageEditor) {
+  const { t } = useLingui();
   const [isAsking, setIsAsking] = useState(false);
   const request = () => {
     if (editor.isSaving) return;
@@ -173,10 +180,10 @@ function useCancelRequest(editor: PageEditor) {
   };
   const dialog = isAsking && (
     <ConfirmDialog
-      title="捨棄修改？"
-      description="標題與內容的修改會不見。"
-      confirmLabel="捨棄修改"
-      cancelLabel="繼續編輯"
+      title={t`捨棄修改？`}
+      description={t`標題與內容的修改會不見。`}
+      confirmLabel={t`捨棄修改`}
+      cancelLabel={t`繼續編輯`}
       tone="danger"
       onConfirm={() => {
         setIsAsking(false);

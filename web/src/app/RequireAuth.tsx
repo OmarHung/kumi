@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { ErrorState, LoadingState } from '../components/StatusViews/StatusViews';
@@ -37,13 +38,13 @@ export function RequireAuth() {
       {session.isError ? (
         <ErrorState
           error={session.error}
-          title="無法確認登入狀態"
+          title={t`無法確認登入狀態`}
           onRetry={() => {
             void session.refetch();
           }}
         />
       ) : (
-        <LoadingState label="正在確認登入狀態…" />
+        <LoadingState label={t`正在確認登入狀態…`} />
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { FlexRender, useTable, type Cell, type Header, type Row } from '@tanstack/react-table';
 import { useId, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react';
 import type { Item, ItemSort, ItemSortField } from '../../api/types';
@@ -103,11 +104,12 @@ function ItemColumns({ columns, widthStore }: ItemColumnsProps) {
  * 自己跟著欄寬重畫；裡面的表格是上一層畫好的元素，不跟著重畫。
  */
 function ItemTableScroll({ widthStore, hasSelect, children }: { readonly widthStore: ColumnWidthStore; readonly hasSelect: boolean; readonly children: ReactNode }) {
+  const { t } = useLingui();
   const widths = useColumnWidths(widthStore);
   return (
     // 格子都停得到、走到哪捲到哪：捲動的區塊不必再多一個停駐點（從表格前面 Tab 一次就進到格子裡）。
     <TableScroll
-      label="項目表格"
+      label={t`項目表格`}
       layout="fill"
       className={styles.scroll}
       isFocusable={false}
@@ -143,7 +145,8 @@ function ItemTableHead({ headers, sort, onSort, widthStore }: ItemTableHeadProps
 
 /** 這個類型沒有的欄位：格子是淡底、不畫符號（7.1），報讀軟體唸「不適用」。 */
 function NotApplicable() {
-  return <span className="visually-hidden">不適用</span>;
+  const { t } = useLingui();
+  return <span className="visually-hidden">{t`不適用`}</span>;
 }
 
 function BodyCell({ cell }: { readonly cell: Cell<ItemTableFeatures, Item> }) {
@@ -241,6 +244,7 @@ function QuickAddLayer({ children }: { readonly children: ReactNode }) {
  */
 export function ItemTable(props: ItemTableProps) {
   const { items, columns, visibility, sort, onSort, isRefreshing, footer, gridRef, widthStore, quickAdd = null, nesting = null } = props;
+  const { t } = useLingui();
   const hintId = useId();
   const { can } = useProjectTable();
   const selection = useSelection();
@@ -273,7 +277,7 @@ export function ItemTable(props: ItemTableProps) {
           if (selection !== null && selection.count > 0) cancelOnEscape(event, selection.cancel);
         }}
       >
-        <caption className="visually-hidden">項目</caption>
+        <caption className="visually-hidden">{t`項目`}</caption>
         <ItemTableHead headers={headers} sort={sort} onSort={onSort} widthStore={widthStore} />
         <NestingProvider value={nesting}>
           <ItemTableBody rows={table.getRowModel().rows} nesting={nesting} />

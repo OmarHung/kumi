@@ -35,8 +35,11 @@ const MAX_DESCRIPTION_LENGTH = 300;
 /** 伺服器收一則訊息的字數上限（AiRules.MaxMessageLength）；回答整則不能超過。 */
 const MAX_MESSAGE_LENGTH = 8000;
 const ELLIPSIS = '…';
+// i18n-ignore：回答訊息是送給模型讀的內容（系統提示是繁中，模型靠這個開頭認得是回答），不跟著介面語系
 const ANSWER_HEADER = '回答你的問題：';
+// i18n-ignore：同上，送給模型的回答內容
 const SKIPPED_TEXT = '（略過）';
+// i18n-ignore：同上，送給模型的回答內容
 const LIST_SEPARATOR = '、';
 
 // 只認單獨一行的圍欄；內容不含圍欄本身（非貪婪）。
@@ -117,7 +120,7 @@ export function parseQuestionBlock(text: string): ParsedQuestionBlock {
 function answerText(answer: QuestionAnswer): string {
   if (answer.isSkipped) return SKIPPED_TEXT;
   const parts = [...answer.labels];
-  if (answer.other !== null) parts.push(`其他：${answer.other}`);
+  if (answer.other !== null) parts.push(`其他：${answer.other}`); // i18n-ignore：同上，送給模型的回答內容
   return parts.join(LIST_SEPARATOR);
 }
 

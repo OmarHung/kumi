@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { useSaveAiSettings } from '../../api/aiSettings';
 import type { AiEffort, AiSelection, AiSettings, AiSettingsInput } from '../../api/aiTypes';
@@ -8,7 +9,6 @@ import { draftFromLimits, LIMIT_FIELDS, limitsFromDraft, sameLimits, validateLim
 import { effectiveSelection, findChoice, modelChoices, sameSelection, selectionFor, type ModelChoice } from './aiSelection';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
-const RATE_LIMITED = '請求太頻繁，請稍後再試。';
 
 export interface AiSettingsFormState {
   readonly enabled: boolean;
@@ -93,13 +93,13 @@ function useSettingsSave() {
       mutation.mutate(limitsChanged ? { ...input, limits: limitsFromDraft(limits) } : input, {
         onSuccess: () => {
           onSaved();
-          setMessage('已儲存。');
+          setMessage(t`已儲存。`);
         },
         onError: (error) => {
           const isRateLimited = isApiError(error) && error.status === HTTP_TOO_MANY_REQUESTS;
           const mapped = mapApiErrorToFields(stripPathPrefix(error, 'limits.'), { fields: LIMIT_FIELDS });
           limitFeedback.show(mapped.fieldErrors);
-          setFormError(isRateLimited ? RATE_LIMITED : mapped.formError);
+          setFormError(isRateLimited ? t`請求太頻繁，請稍後再試。` : mapped.formError);
         },
       });
     },
@@ -202,7 +202,7 @@ export function useAiSettingsForm(settings: AiSettings): AiSettingsFormState {
   const selection = effectiveSelection(choices, draftSelection === null ? settings.default : draftSelection.value);
   const { limits } = limitsState;
   const hasChanges = hasUnsavedChanges(settings, choices, { enabled, allowPersonal, selection, limits });
-  const guard = useUnsavedChangesGuard(hasChanges, '離開這一頁的話，AI 設定的修改會不見。');
+  const guard = useUnsavedChangesGuard(hasChanges, t`離開這一頁的話，AI 設定的修改會不見。`);
 
   return {
     enabled,

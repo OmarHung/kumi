@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import type { AiOptions } from '../../api/aiTypes';
@@ -9,8 +10,6 @@ import { storeProject } from './panelMemory';
 import type { PanelSession } from './usePanelSession';
 import styles from './AssistantPanel.module.css';
 
-export const CHOOSE_PROJECT_TEXT = '先在上面選一個專案，助理會幫你調整它的設定；或選「不選專案」，問模板、規劃，請助理幫你開新專案。';
-
 interface PanelContentProps {
   readonly session: PanelSession;
   readonly options: AiOptions;
@@ -18,10 +17,11 @@ interface PanelContentProps {
 
 /** 組織沒設定 AI、但可以接自己的 AI 帳號：說明去哪裡加。 */
 function AddPersonalHint() {
+  const { t } = useLingui();
   return (
     <div className={styles.message}>
-      <p>組織還沒設定 AI。你可以在「我的 AI 助理」接自己的 AI 帳號。</p>
-      <Link to="/account/ai">前往「我的 AI 助理」</Link>
+      <p>{t`組織還沒設定 AI。你可以在「我的 AI 助理」接自己的 AI 帳號。`}</p>
+      <Link to="/account/ai">{t`前往「我的 AI 助理」`}</Link>
     </div>
   );
 }
@@ -47,6 +47,7 @@ function OrganizationConversation({ session, options }: PanelContentProps) {
 }
 
 function ProjectConversation({ projectKey, session, options }: PanelContentProps & { readonly projectKey: string }) {
+  const { t } = useLingui();
   const project = useProject(projectKey);
   const [selection, handleSelection] = useSelection(options);
   // 讀得到才記：路由上不存在的代號、沒有權限的專案不留在瀏覽器裡。
@@ -55,13 +56,13 @@ function ProjectConversation({ projectKey, session, options }: PanelContentProps
     if (isReadable) storeProject(projectKey);
   }, [isReadable, projectKey]);
   if (project.data !== undefined && !project.data.myPermissions.includes('blueprint.read')) {
-    return <p className={styles.message}>你沒有讀取這個專案設定的權限，不能使用 AI 助理。</p>;
+    return <p className={styles.message}>{t`你沒有讀取這個專案設定的權限，不能使用 AI 助理。`}</p>;
   }
   if (project.isLoadingError) {
     return (
       <ErrorState
         error={project.error}
-        title="專案載入失敗"
+        title={t`專案載入失敗`}
         onRetry={() => {
           void project.refetch();
         }}
@@ -85,8 +86,9 @@ function ProjectConversation({ projectKey, session, options }: PanelContentProps
 
 /** 面板的主體：沒有能用的模型、還沒選專案、專案讀不到或沒有權限時說明原因，否則就是和整頁版同一套的對話（不選專案時是組織的對話）。 */
 export function PanelContent({ session, options }: PanelContentProps) {
+  const { t } = useLingui();
   if (!options.available) return <AddPersonalHint />;
-  if (session.projectKey === undefined) return <p className={styles.message}>{CHOOSE_PROJECT_TEXT}</p>;
+  if (session.projectKey === undefined) return <p className={styles.message}>{t`先在上面選一個專案，助理會幫你調整它的設定；或選「不選專案」，問模板、規劃，請助理幫你開新專案。`}</p>;
   if (session.projectKey === null) return <OrganizationConversation session={session} options={options} />;
   return <ProjectConversation projectKey={session.projectKey} session={session} options={options} />;
 }

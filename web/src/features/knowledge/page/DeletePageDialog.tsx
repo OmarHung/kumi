@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { errorMessage } from '../../../api/http';
 import type { KnowledgePageDeletion, KnowledgePageNode } from '../../../api/knowledgeTypes';
@@ -15,11 +17,11 @@ interface DeletePageDialogProps {
 
 /** 刪不了的原因；可以刪是 null。要讀到那一頁才知道底下有沒有自己看不到的頁面（樹上只有看得到的）。 */
 function blockedReasonOf(page: ReturnType<typeof useKnowledgePage>): string | null {
-  if (page.isPending) return '正在確認這一頁能不能刪除…';
-  if (page.data === undefined) return '現在無法確認這一頁能不能刪除，請稍後再試。';
+  if (page.isPending) return t`正在確認這一頁能不能刪除…`;
+  if (page.data === undefined) return t`現在無法確認這一頁能不能刪除，請稍後再試。`;
   const { canEdit, canDelete } = page.data.myPermissions;
-  if (!canEdit) return '你沒有權限刪除這一頁。';
-  return canDelete ? null : '底下有你看不到的頁面，不能刪除。';
+  if (!canEdit) return t`你沒有權限刪除這一頁。`;
+  return canDelete ? null : t`底下有你看不到的頁面，不能刪除。`;
 }
 
 /**
@@ -27,18 +29,17 @@ function blockedReasonOf(page: ReturnType<typeof useKnowledgePage>): string | nu
  * 選單裡的「刪除…」一直都在（不因為底下有看不到的頁面就藏起來，使用者才知道為什麼刪不了），打開之後才說明原因。
  */
 export function DeletePageDialog({ spaceKey, node, model, remove, onClose }: DeletePageDialogProps) {
+  const { t } = useLingui();
+  const pageTitle = node.title;
   const page = useKnowledgePage(spaceKey, node.number);
   const below = descendantNumbers(model, node).size;
-  const description =
-    below === 0
-      ? '這一頁會放進垃圾桶，可以從垃圾桶復原。'
-      : `連同底下 ${String(below)} 頁一起放進垃圾桶，可以從垃圾桶復原。`;
+  const description = below === 0 ? t`這一頁會放進垃圾桶，可以從垃圾桶復原。` : t`連同底下 ${below} 頁一起放進垃圾桶，可以從垃圾桶復原。`;
   return (
     <ConfirmDialog
-      title={`刪除「${node.title}」？`}
+      title={t`刪除「${pageTitle}」？`}
       description={description}
-      confirmLabel="刪除"
-      pendingLabel="刪除中…"
+      confirmLabel={t`刪除`}
+      pendingLabel={t`刪除中…`}
       tone="danger"
       isPending={remove.isPending}
       keepsFocusWhilePending

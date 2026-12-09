@@ -15,6 +15,6 @@ export const TimelineTrackContext = createContext<TimelineTrackContextValue | nu
 
 export function useTimelineTrack(): TimelineTrackContextValue {
   const value = useContext(TimelineTrackContext);
-  if (value === null) throw new Error('TimelineList 要放在 TimelineFrame 裡面');
+  if (value === null) throw new Error('TimelineList 要放在 TimelineFrame 裡面'); // i18n-ignore：開發用錯誤，不給使用者看
   return value;
 }

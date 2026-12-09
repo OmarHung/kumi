@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect } from 'react';
 import { Icon } from '../../components/Icon/Icon';
 import type { JumpGroup, JumpOption } from './jumpGroups';
@@ -86,7 +87,7 @@ export function JumpResults({ id, groups, activeIndex, onActivate, onPick }: Jum
     <div
       id={id}
       role="listbox"
-      aria-label="結果"
+      aria-label={t({ message: '結果', comment: '搜尋結果的清單' })}
       className={styles.results}
       hidden={groups.length === 0}
       // 按在選項上時焦點留在輸入框：combobox 的焦點一直在輸入框，選起來的那一個靠 aria-activedescendant。

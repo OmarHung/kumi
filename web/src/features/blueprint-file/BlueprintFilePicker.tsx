@@ -1,4 +1,5 @@
 import type { Ref } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { FieldShell, fieldLabelClassName } from '../../components/Field/Field';
 import { BlueprintFileControl } from './BlueprintFileControl';
 import type { useBlueprintFile } from './useBlueprintFile';
@@ -17,11 +18,12 @@ interface BlueprintFilePickerProps {
  * 標籤不指到按鈕：那樣按鈕的名稱會被標籤蓋掉，唸不出「選擇檔案」；改成整組的名稱（BlueprintFileControl）。
  */
 export function BlueprintFilePicker({ ref, file, hint, describedBy, error }: BlueprintFilePickerProps) {
+  const { t } = useLingui();
   return (
-    <FieldShell label="藍圖檔" hasOwnLabel hint={hint} error={error} describedBy={describedBy}>
+    <FieldShell label={t`藍圖檔`} hasOwnLabel hint={hint} error={error} describedBy={describedBy}>
       {(control) => (
         <>
-          <span id={`${control.id}-label`} className={fieldLabelClassName()}>藍圖檔</span>
+          <span id={`${control.id}-label`} className={fieldLabelClassName()}>{t`藍圖檔`}</span>
           <BlueprintFileControl
             ref={ref}
             labelId={`${control.id}-label`}

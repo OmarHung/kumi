@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { proposeChangeSet } from '../../api/changesets';
@@ -14,7 +15,6 @@ const CHANGE_SET_INVALID = 'changeset.invalid';
 /** 基準版本已經不是目前的版本：別人先套用了新的一版，這份草稿怎麼改都送不出去。 */
 const BASE_VERSION_MISMATCH = 'plan.base_version_mismatch';
 const SUMMARY_PATH = '/summary';
-const OUTDATED_ALERT = '別人已經套用了新版本，這份修改送不出去。請到頁面上方「以最新版本重新開始」。';
 
 /** 按「預覽變更」之後要顯示的東西：每一列的問題、摘要旁的問題、版本是否過時、送出列上方的說明。 */
 interface Feedback {
@@ -42,8 +42,8 @@ function feedbackOf(error: unknown, request: ChangeSetRequest, session: EditSess
     .map((detail) => ({ target: locateIssue(detail.path, request, session), message: detail.message }));
   const count = issues.length + (summary === undefined ? 0 : 1);
   const breakdown = issueBreakdown(issues, summary !== undefined);
-  const placed = count > 0 ? `伺服器檢查後擋下了這份變更（${String(count)} 個問題），請看標示的地方。${breakdown}。` : errorMessage(error);
-  return { issues, summaryProblem: summary?.message, isBaseOutdated, alert: isBaseOutdated ? OUTDATED_ALERT : placed };
+  const placed = count > 0 ? t`伺服器檢查後擋下了這份變更（${count} 個問題），請看標示的地方。${breakdown}。` : errorMessage(error);
+  return { issues, summaryProblem: summary?.message, isBaseOutdated, alert: isBaseOutdated ? t`別人已經套用了新版本，這份修改送不出去。請到頁面上方「以最新版本重新開始」。` : placed };
 }
 
 /** 送出成功時交給設定頁的東西：送出的那一份編輯、摘要與變成的變更集編號（記在記憶體，預覽頁才回得來）。 */
@@ -72,7 +72,7 @@ export function useProposal(projectKey: string, session: EditSession, onCreated?
     setShowErrors(true);
     if (count > 0) {
       const breakdown = issueBreakdown(local, summaryProblem !== undefined);
-      setFeedback({ ...NO_FEEDBACK, summaryProblem, alert: `還有 ${String(count)} 個地方要修正，請看標示的地方。${breakdown}。` });
+      setFeedback({ ...NO_FEEDBACK, summaryProblem, alert: t`還有 ${count} 個地方要修正，請看標示的地方。${breakdown}。` });
       return;
     }
     setFeedback(NO_FEEDBACK);

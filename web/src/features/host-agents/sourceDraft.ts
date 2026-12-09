@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { AiEffort, AiModelOption, LocalEngineKind } from '../../api/aiTypes';
 import type { HostAgent, HostSource, HostSourceInput } from '../../api/hostAgentTypes';
 import { engineLabel, MAX_REQUEST_LIMIT, MAX_TOKEN_LIMIT } from './hostAgentText';
@@ -79,11 +80,17 @@ export function emptySourceDraft(agents: readonly HostAgent[], sources: readonly
   );
 }
 
+/** 來源名稱的預設值：「主機上的 Claude Code」。 */
+export function defaultSourceName(engine: LocalEngineKind): string {
+  const engineName = engineLabel(engine);
+  return t`主機上的 ${engineName}`;
+}
+
 /** 換了代理或引擎：名稱預設「主機上的 Claude Code」（還沒改過的才換）、開放引擎回報的全部模型、能接工作才預設開著。 */
 export function draftForEngine(draft: SourceDraft, agent: HostAgent | undefined, previousDefaultName = ''): SourceDraft {
   const models = reportedModels(agent, draft.engine);
   const isReady = agent?.engines.find((candidate) => candidate.kind === draft.engine)?.readiness === 'ready';
-  const defaultName = `主機上的 ${engineLabel(draft.engine)}`;
+  const defaultName = defaultSourceName(draft.engine);
   return {
     ...draft,
     name: draft.name === '' || draft.name === previousDefaultName ? defaultName : draft.name,
@@ -122,21 +129,25 @@ function parseLimit(value: string, max: number): number | null | 'invalid' {
 
 export type SourceErrors = Readonly<Partial<Record<SourceField, string>>>;
 
-const limitMessage = (max: number) => `填 1 到 ${formatNumber(max)} 的整數，留白是不限`;
+const limitMessage = (max: number) => {
+  const maxText = formatNumber(max);
+  return t`填 1 到 ${maxText} 的整數，留白是不限`;
+};
 
 /** 送出前的檢查（和後端同一套規則；真正的檢查還是後端）：名稱、開著時至少一個模型與計費確認、上限的範圍、預設要在開放的模型裡。 */
 export function validateSource(draft: SourceDraft): SourceErrors {
   const errors: Partial<Record<SourceField, string>> = {};
   const name = draft.name.trim();
-  if (draft.agentId === '') errors.agentId = '先新增一台主機代理';
-  if (name === '') errors.name = '請填名稱';
-  else if (name.length > MAX_SOURCE_NAME) errors.name = `名稱最多 ${String(MAX_SOURCE_NAME)} 個字`;
-  if (draft.enabled && draft.enabledModels.length === 0) errors.enabledModels = '開著時至少開放一個模型';
-  if (draft.defaultModel !== '' && !draft.enabledModels.includes(draft.defaultModel)) errors.defaultModel = '預設的模型要在開放的模型裡';
+  const maxNameLength = MAX_SOURCE_NAME;
+  if (draft.agentId === '') errors.agentId = t`先新增一台主機代理`;
+  if (name === '') errors.name = t`請填名稱`;
+  else if (name.length > MAX_SOURCE_NAME) errors.name = t`名稱最多 ${maxNameLength} 個字`;
+  if (draft.enabled && draft.enabledModels.length === 0) errors.enabledModels = t`開著時至少開放一個模型`;
+  if (draft.defaultModel !== '' && !draft.enabledModels.includes(draft.defaultModel)) errors.defaultModel = t`預設的模型要在開放的模型裡`;
   if (parseLimit(draft.dailyRequestsPerPerson, MAX_REQUEST_LIMIT) === 'invalid') errors.dailyRequestsPerPerson = limitMessage(MAX_REQUEST_LIMIT);
   if (parseLimit(draft.monthlyRequests, MAX_REQUEST_LIMIT) === 'invalid') errors.monthlyRequests = limitMessage(MAX_REQUEST_LIMIT);
   if (parseLimit(draft.monthlyTokens, MAX_TOKEN_LIMIT) === 'invalid') errors.monthlyTokens = limitMessage(MAX_TOKEN_LIMIT);
-  if (draft.enabled && !draft.acknowledged) errors.acknowledgeApiBilling = '開著之前要先確認以 API 用量計費';
+  if (draft.enabled && !draft.acknowledged) errors.acknowledgeApiBilling = t`開著之前要先確認以 API 用量計費`;
   return errors;
 }
 

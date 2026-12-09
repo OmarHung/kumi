@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useLocation } from 'react-router';
 import { useProjectDetails, useProjects } from '../../api/queries';
@@ -15,15 +16,20 @@ import { useProjectSearch } from './useProjectSearch';
 import { useSiteSearch } from './useSiteSearch';
 import { useJumpCombobox } from './useJumpCombobox';
 import styles from './JumpDialog.module.css';
+import { listSeparator } from '../../domain/listText';
 
 /**
  * 對話框的標題，也是輸入框的名稱（標題就是看得到的標籤）。不帶省略號：已經在這裡了，不是「按了還會出現什麼」；
  * 側欄的按鈕與快捷鍵的說明才是「搜尋或跳到…」（SHORTCUTS.openJump.description）。
  */
-export const JUMP_TITLE = '搜尋或跳到';
+export function jumpTitle(): string {
+  return t`搜尋或跳到`;
+}
 
 // 範圍要說清楚：項目是跨專案搜尋，在不在專案裡都一樣，所以提示只有一句。
-const HINT = '輸入編號、標題、專案、主機名稱或頁面';
+function jumpHint(): string {
+  return t`輸入編號、標題、專案、主機名稱或頁面`;
+}
 
 /** 三個伺服器搜尋（項目、專案說明、網站）合起來的狀態：任何一個還在等就是 pending；失敗的是哪一個決定提示怎麼寫。 */
 interface JumpSearch {
@@ -38,19 +44,23 @@ interface SearchStatuses {
   readonly sites: ItemSearchStatus;
 }
 
-const FAILED_NAMES: readonly { readonly key: keyof SearchStatuses; readonly name: string }[] = [
-  { key: 'items', name: '項目' },
-  { key: 'projects', name: '專案說明' },
-  { key: 'sites', name: '網站' },
-];
+function failedNames(): readonly { readonly key: keyof SearchStatuses; readonly name: string }[] {
+  return [
+    { key: 'items', name: t({ message: '項目', comment: '搜尋範圍：工作項目' }) },
+    { key: 'projects', name: t`專案說明` },
+    { key: 'sites', name: t({ message: '網站', comment: '搜尋範圍' }) },
+  ];
+}
 
 /** 全部失敗說「搜尋失敗」；只有一部分失敗時說是哪幾個，其他組照樣有結果。 */
 function failureMessage(statuses: SearchStatuses): string | null {
-  const failed = FAILED_NAMES.filter(({ key }) => statuses[key] === 'error');
+  const names = failedNames();
+  const failed = names.filter(({ key }) => statuses[key] === 'error');
   if (failed.length === 0) return null;
-  const searched = FAILED_NAMES.filter(({ key }) => statuses[key] !== 'off');
-  if (failed.length === searched.length && failed.length > 1) return '搜尋失敗，請稍後再試。';
-  return `${failed.map(({ name }) => name).join('、')}搜尋失敗，請稍後再試。`;
+  const searched = names.filter(({ key }) => statuses[key] !== 'off');
+  if (failed.length === searched.length && failed.length > 1) return t`搜尋失敗，請稍後再試。`;
+  const failedList = failed.map(({ name }) => name).join(listSeparator());
+  return t`${failedList}搜尋失敗，請稍後再試。`;
 }
 
 function combineSearches(statuses: SearchStatuses, isSettled: boolean): JumpSearch {
@@ -65,9 +75,8 @@ function combineSearches(statuses: SearchStatuses, isSettled: boolean): JumpSear
 }
 
 function statusText(count: number, search: JumpSearch): string {
-  const found = `找到 ${String(count)} 筆`;
-  if (search.status === 'pending') return count > 0 ? `${found}，正在搜尋…` : '正在搜尋…';
-  return count > 0 ? `${found}。` : '沒有符合的結果。';
+  if (search.status === 'pending') return count > 0 ? t`找到 ${count} 筆，正在搜尋…` : t`正在搜尋…`;
+  return count > 0 ? t`找到 ${count} 筆。` : t`沒有符合的結果。`;
 }
 
 /**
@@ -129,7 +138,7 @@ function JumpInput({ listboxId, hint, query, isExpanded, activeId, onQueryChange
   return (
     <>
       <TextField
-        label={JUMP_TITLE}
+        label={jumpTitle()}
         isLabelHidden
         leadingIcon="search"
         type="text"
@@ -177,11 +186,11 @@ export function JumpDialog({ onClose, onChoose }: JumpDialogProps) {
   const status = useSettledStatus(statusText(options.length, search), search.isSettled);
 
   return (
-    <Dialog title={JUMP_TITLE} size="lg" onClose={onClose}>
+    <Dialog title={jumpTitle()} size="lg" onClose={onClose}>
       <div className={styles.body}>
         <JumpInput
           listboxId={listboxId}
-          hint={HINT}
+          hint={jumpHint()}
           query={query}
           isExpanded={options.length > 0}
           activeId={combobox.activeIndex < 0 ? undefined : jumpOptionId(listboxId, combobox.activeIndex)}
@@ -206,7 +215,7 @@ export function JumpDialog({ onClose, onChoose }: JumpDialogProps) {
             {status}
           </p>
           <Button size="sm" onClick={onClose}>
-            關閉
+            {t({ message: '關閉', comment: '按鈕：關閉對話框' })}
           </Button>
         </div>
       </div>

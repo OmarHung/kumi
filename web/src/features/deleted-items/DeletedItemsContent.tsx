@@ -11,6 +11,7 @@ import { flattenDeletedItems, useDeletedItemPages } from './useDeletedItemPages'
 import { useRestoreDeletedItem } from './useRestoreDeletedItem';
 import { useRestoreFocus } from './useRestoreFocus';
 import styles from './DeletedItems.module.css';
+import { t } from '@lingui/core/macro';
 
 interface DeletedItemsContentProps {
   readonly detail: ProjectDetail;
@@ -31,7 +32,7 @@ export function DeletedItemsContent({ detail, notice }: DeletedItemsContentProps
   const restoring = useRestoreDeletedItem({ projectKey, onRemoved: focus.planFocus });
   const crumbs = [{ label: projectKey, mono: true, to: useProjectPageLink(projectKey) }];
   return (
-    <PageLayout variant="list" bar={<PageBar title="已刪除的項目" crumbs={crumbs} headingRef={headingRef} />}>
+    <PageLayout variant="list" bar={<PageBar title={t`已刪除的項目`} crumbs={crumbs} headingRef={headingRef} />}>
       {notice}
       <ArchivedNotice detail={detail} />
       <div className={styles.page}>
@@ -45,7 +46,7 @@ export function DeletedItemsContent({ detail, notice }: DeletedItemsContentProps
             headingRef.current?.focus();
           }}
         />
-        <RefetchErrorNotice query={result} message="無法更新已刪除的項目，畫面上可能是舊的。" />
+        <RefetchErrorNotice query={result} message={t`無法更新已刪除的項目，畫面上可能是舊的。`} />
         <div ref={listRef}>
           <DeletedItemsBody
             result={result}

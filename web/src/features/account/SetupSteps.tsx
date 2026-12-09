@@ -1,4 +1,7 @@
+import { useLingui } from '@lingui/react/macro';
+import { i18n } from '@lingui/core';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { listFormat } from '../../i18n/format';
 import { cliDownloadPath, type CliPackage } from '../../api/cli';
 import { Button, buttonClassName } from '../../components/Button/Button';
 import { Icon, type IconName } from '../../components/Icon/Icon';
@@ -23,10 +26,11 @@ interface DownloadStepProps {
 
 /** 第一步：選平台、下載；已經裝好的直接跳過（按下載或「已經裝好」就算這一步做了）。 */
 export function DownloadStep({ choice, onDownloaded, onAlreadyInstalled }: DownloadStepProps) {
+  const { t } = useLingui();
   const { catalog, packages, pkg, version, choose } = choice;
   return (
     <>
-      {catalog.isPending && <Skeleton label="正在載入下載資訊…" rows={1} />}
+      {catalog.isPending && <Skeleton label={t`正在載入下載資訊…`} rows={1} />}
       {catalog.isLoadingError && (
         <ErrorState
           error={catalog.error}
@@ -35,14 +39,14 @@ export function DownloadStep({ choice, onDownloaded, onAlreadyInstalled }: Downl
           }}
         />
       )}
-      {catalog.isSuccess && (pkg === null || version === null) && <p className={accountStyles.note}>{NO_DOWNLOAD_NOTE}</p>}
+      {catalog.isSuccess && (pkg === null || version === null) && <p className={accountStyles.note}>{i18n._(NO_DOWNLOAD_NOTE)}</p>}
       {pkg !== null && version !== null && (
         <>
-          <PlatformPicker label="設定精靈的作業系統" packages={packages} value={pkg.platform} onChange={choose} />
+          <PlatformPicker label={t`設定精靈的作業系統`} packages={packages} value={pkg.platform} onChange={choose} />
           {/* 晶片的提示放在下載的前面：Safari、Firefox 猜不出 Intel 的 Mac，下載之前就要看到。 */}
-          {isMac(pkg.platform) && <p className={accountStyles.note}>{CHIP_HINT}</p>}
+          {isMac(pkg.platform) && <p className={accountStyles.note}>{i18n._(CHIP_HINT)}</p>}
           <CopyBlock label="SHA-256" text={pkg.sha256} />
-          <p className={accountStyles.note}>{HASH_NOTE}</p>
+          <p className={accountStyles.note}>{i18n._(HASH_NOTE)}</p>
         </>
       )}
       <div className={styles.actions}>
@@ -58,7 +62,7 @@ export function DownloadStep({ choice, onDownloaded, onAlreadyInstalled }: Downl
             {downloadLabel(version, pkg)}
           </a>
         )}
-        <Button onClick={onAlreadyInstalled}>已經裝好 {COMMAND_NAME} 了</Button>
+        <Button onClick={onAlreadyInstalled}>{t`已經裝好 ${COMMAND_NAME} 了`}</Button>
       </div>
     </>
   );
@@ -70,39 +74,35 @@ interface CommandStepProps {
   readonly onDone: (summary: string) => void;
 }
 
-function terminalHint(pkg: CliPackage | null): string {
-  if (pkg === null) return '在終端機貼上，按 Enter：';
-  return isMac(pkg.platform) ? '開「終端機」，貼上，按 Enter：' : '開 PowerShell，貼上，按 Enter：';
-}
-
 /**
  * 第二步：一行做完安裝、加進 PATH、啟動精靈。已經裝好、或伺服器沒有提供下載（沒有檔案可裝）時只給啟動精靈的那一行。
  * 按「複製」或「下一步」就算這一步做了：貼進哪個視窗我們看不到。
  */
 export function CommandStep({ pkg, isInstalled, onDone }: CommandStepProps) {
+  const { t } = useLingui();
   const origin = window.location.origin;
   const isFull = pkg !== null && !isInstalled;
   return (
     <>
-      <p>{terminalHint(pkg)}</p>
+      <p>{pkg === null ? t`在終端機貼上，按 Enter：` : isMac(pkg.platform) ? t`開「終端機」，貼上，按 Enter：` : t`開 PowerShell，貼上，按 Enter：`}</p>
       <CopyBlock
-        label={isFull ? '安裝並啟動設定精靈的指令' : '啟動設定精靈的指令'}
+        label={isFull ? t`安裝並啟動設定精靈的指令` : t`啟動設定精靈的指令`}
         text={isFull ? oneLineCommand(pkg, origin) : setupCommand(origin)}
         wrap
         onCopy={() => {
-          onDone('已複製指令');
+          onDone(t`已複製指令`);
         }}
       />
-      <p className={accountStyles.note}>{COMMAND_NOTE}</p>
+      <p className={accountStyles.note}>{i18n._(COMMAND_NOTE)}</p>
       {isFull && (
         <>
-          <p className={accountStyles.note}>已經裝好 {COMMAND_NAME} 的話，只要執行：</p>
+          <p className={accountStyles.note}>{t`已經裝好 ${COMMAND_NAME} 的話，只要執行：`}</p>
           <CopyBlock
-            label="啟動設定精靈的指令"
+            label={t`啟動設定精靈的指令`}
             text={setupCommand(origin)}
             wrap
             onCopy={() => {
-              onDone('已複製指令');
+              onDone(t`已複製指令`);
             }}
           />
         </>
@@ -110,10 +110,10 @@ export function CommandStep({ pkg, isInstalled, onDone }: CommandStepProps) {
       <div className={styles.actions}>
         <Button
           onClick={() => {
-            onDone('已執行指令');
+            onDone(t`已執行指令`);
           }}
         >
-          下一步
+          {t`下一步`}
         </Button>
       </div>
     </>
@@ -153,16 +153,9 @@ function StatusRow({ label, kind, text, action }: StatusRowProps) {
   );
 }
 
-const AGENTS_LABEL = `在 AI 工具裡用 ${PRODUCT_NAME}`;
-
 interface StatusEntry {
   readonly label: string;
   readonly line: StatusLine;
-}
-
-/** 「已登入：MacBook-Pro」唸成「命令列工具：已登入 MacBook-Pro」。 */
-function announcement({ label, line }: StatusEntry): string {
-  return `${label}：${line.text.replace('：', ' ')}`;
 }
 
 /**
@@ -171,12 +164,18 @@ function announcement({ label, line }: StatusEntry): string {
  * 狀態一到手就知道要報什麼，不必多畫一次。
  */
 function useCompletionAnnouncement(entries: readonly StatusEntry[]): string {
+  const { t } = useLingui();
+  // 「已登入：MacBook-Pro」唸成「命令列工具：已登入 MacBook-Pro」（冒號換成空白，各語系的冒號都收）。
+  const announcement = ({ label, line }: StatusEntry): string => {
+    const status = line.text.replace(/[：:]\s*/, ' ');
+    return t`${label}：${status}`;
+  };
   const kinds = entries.map((entry) => entry.line.kind).join();
   const [seen, setSeen] = useState({ kinds, message: '' });
   if (seen.kinds !== kinds) {
     const before = seen.kinds.split(',');
     const finished = entries.filter((entry, index) => before[index] === 'todo' && entry.line.kind === 'done');
-    setSeen({ kinds, message: finished.length === 0 ? seen.message : finished.map(announcement).join('；') });
+    setSeen({ kinds, message: finished.length === 0 ? seen.message : listFormat({ type: 'conjunction', style: 'narrow' }).format(finished.map(announcement)) });
   }
   return seen.message;
 }
@@ -210,20 +209,21 @@ function useOfflineHelp(isOffline: boolean) {
 
 /** 第三步：即時看完成了哪幾項（只有畫出這一步時才每 5 秒讀；分頁看不見時不讀）。 */
 export function StatusStep() {
+  const { t } = useLingui();
   const status = useSetupStatus();
   const isOffline = status.localAgent.isOffline === true;
   const { isOpen: isHelpOpen, anchorRef, open: openHelp, close: closeHelp } = useOfflineHelp(isOffline);
   const helpButton = (
     <Button size="sm" variant="ghost" onClick={openHelp}>
       <Icon name="info" />
-      排查說明
+      {t`排查說明`}
     </Button>
   );
   const entries: readonly StatusEntry[] = [
-    { label: '命令列工具', line: status.cli },
+    { label: t`命令列工具`, line: status.cli },
     // 兩項都有 Claude Code／Codex、方向相反：標籤寫出方向（在它們裡面用 Kumi／網頁的 AI 助理用它們）。
-    { label: AGENTS_LABEL, line: status.agents },
-    { label: '本機代理（AI 助理用你的電腦）', line: status.localAgent },
+    { label: t`在 AI 工具裡用 ${PRODUCT_NAME}`, line: status.agents },
+    { label: t`本機代理（AI 助理用你的電腦）`, line: status.localAgent },
   ];
   const message = useCompletionAnnouncement(entries);
   return (
@@ -243,7 +243,7 @@ export function StatusStep() {
       <p className="visually-hidden" role="status">
         {message}
       </p>
-      <p className={accountStyles.note}>{STATUS_NOTE}</p>
+      <p className={accountStyles.note}>{i18n._(STATUS_NOTE)}</p>
       {isHelpOpen && <LocalAgentOfflineHelp isOnline={!isOffline} onClose={closeHelp} />}
     </>
   );

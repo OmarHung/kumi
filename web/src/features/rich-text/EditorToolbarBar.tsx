@@ -1,4 +1,5 @@
 import { useId, type KeyboardEvent, type ReactNode } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import type { EditorMode } from '../../lib/editorMode';
 import styles from './EditorToolbar.module.css';
@@ -11,10 +12,12 @@ export interface EditorModeControl {
   readonly disabledReason: string | null;
 }
 
-const MODE_OPTIONS: readonly { readonly value: EditorMode; readonly label: string }[] = [
-  { value: 'rich', label: '所見即所得' },
-  { value: 'markdown', label: 'Markdown' },
-];
+function modeOptions(richLabel: string): readonly { readonly value: EditorMode; readonly label: string }[] {
+  return [
+    { value: 'rich', label: richLabel },
+    { value: 'markdown', label: 'Markdown' },
+  ];
+}
 
 interface EditorToolbarBarProps {
   readonly control: EditorModeControl;
@@ -30,6 +33,7 @@ interface EditorToolbarBarProps {
  * 所見即所得裡「上傳中」的記號是節點，切過去再切回來會被讀成一般的圖片，傳完就換不掉了。
  */
 export function EditorToolbarBar({ control, onShortcutKey, children }: EditorToolbarBarProps) {
+  const { t } = useLingui();
   const reasonId = useId();
   const { mode, onChange, disabledReason } = control;
   return (
@@ -42,9 +46,9 @@ export function EditorToolbarBar({ control, onShortcutKey, children }: EditorToo
           </span>
         )}
         <SegmentedControl
-          label="編輯方式"
+          label={t`編輯方式`}
           size="sm"
-          options={MODE_OPTIONS}
+          options={modeOptions(t`所見即所得`)}
           value={mode}
           onChange={onChange}
           isDisabled={disabledReason !== null}

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import { sitePagePath } from '../../api/sites';
 import type { SiteRef } from '../../api/siteTypes';
@@ -18,14 +19,16 @@ interface SiteTagProps {
  * 取消連結是圖示按鈕，名稱寫明是哪一個網站（一列可能有好幾個標籤）。
  */
 export function SiteTag({ site, onUnlink, isBusy = false }: SiteTagProps) {
+  const { t } = useLingui();
+  const siteName = site.name;
   return (
     <span className={styles.tag}>
       <Link to={sitePagePath(site.number)} className={styles.name}>
         {site.name}
       </Link>
-      {site.archivedAt !== null && <Badge>已封存</Badge>}
+      {site.archivedAt !== null && <Badge>{t`已封存`}</Badge>}
       {onUnlink !== undefined && (
-        <IconButton icon="close" size="sm" label={`取消連結 ${site.name}`} aria-disabled={isBusy || undefined} {...{ [UNLINK_ATTRIBUTE]: String(site.number) }} onClick={isBusy ? undefined : onUnlink} />
+        <IconButton icon="close" size="sm" label={t`取消連結 ${siteName}`} aria-disabled={isBusy || undefined} {...{ [UNLINK_ATTRIBUTE]: String(site.number) }} onClick={isBusy ? undefined : onUnlink} />
       )}
     </span>
   );

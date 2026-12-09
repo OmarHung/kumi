@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { DescriptionTemplateInput } from '../../api/types';
 import type { FieldErrors, FieldMapping } from '../../lib/formErrors';
 
@@ -23,13 +24,14 @@ export const TEMPLATE_ERROR_MAPPING: FieldMapping<TemplateField> = {
 
 export function validateTemplate(input: DescriptionTemplateInput): FieldErrors<TemplateField> {
   const name = input.name.trim();
+  const maxLength = TEMPLATE_NAME_MAX_LENGTH;
   return {
-    name: name === '' ? '請輸入名稱。' : name.length > TEMPLATE_NAME_MAX_LENGTH ? `名稱最多 ${String(TEMPLATE_NAME_MAX_LENGTH)} 個字。` : undefined,
-    body: input.body.trim() === '' ? '請輸入內容。' : undefined,
+    name: name === '' ? t`請輸入名稱。` : name.length > maxLength ? t`名稱最多 ${maxLength} 個字。` : undefined,
+    body: input.body.trim() === '' ? t`請輸入內容。` : undefined,
   };
 }
 
 /** 複製內建的格式時帶入的名稱。 */
 export function copyName(name: string): string {
-  return `${name}（副本）`;
+  return t`${name}（副本）`;
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectBlueprint, Workflow, WorkflowState } from '../api/blueprint';
 import type { Item, Member } from '../api/types';
 import { findItemType, itemTypeName, workflowForType } from './blueprint';
@@ -137,11 +138,16 @@ export function previewTypeChange(
 
 /** 不限制轉換時為什麼搬：新流程沒有這個狀態，或有同 key 的、但類別不同。 */
 function movedReason(workflow: Workflow | undefined, preview: TypeChangePreview): string {
-  const workflowName = `「${workflow?.name ?? preview.toType}」`;
+  const workflowName = workflow?.name ?? preview.toType;
   const sameKey = workflow?.states.find((state) => state.key === preview.stateFrom?.key);
-  if (sameKey !== undefined) return `${workflowName}的「${sameKey.name}」是另一個類別`;
+  if (sameKey !== undefined) {
+    const sameKeyName = sameKey.name;
+    return t`「${workflowName}」的「${sameKeyName}」是另一個類別`;
+  }
   const from = preview.stateFrom?.name ?? '';
-  return preview.stateRule === 'first_state' ? `${workflowName}沒有「${from}」，也沒有同類別的狀態` : `${workflowName}沒有「${from}」`;
+  return preview.stateRule === 'first_state'
+    ? t`「${workflowName}」沒有「${from}」，也沒有同類別的狀態`
+    : t`「${workflowName}」沒有「${from}」`;
 }
 
 /**
@@ -153,32 +159,41 @@ export function stateSentence(blueprint: ProjectBlueprint, preview: TypeChangePr
   const from = preview.stateFrom?.name ?? '';
   const to = preview.stateTo?.name ?? '';
   if (!preview.movesState) {
-    return `狀態維持「${to === '' ? from : to}」。`;
+    const kept = to === '' ? from : to;
+    return t`狀態維持「${kept}」。`;
   }
   const workflow = workflowForType(blueprint, preview.toType);
   switch (preview.stateRule) {
-    case 'restricted':
-      return `狀態會從「${from}」回到起始狀態：「${workflow?.name ?? preview.toType}」有限制轉換，改類型之後從起始狀態「${to}」開始，再照一般的方式改狀態。`;
-    case 'no_permission':
-      return `狀態會從「${from}」回到起始狀態：你沒有「${PERMISSION_LABELS['item.transition']}」的權限，改類型之後從起始狀態「${to}」開始。`;
-    default:
-      return `狀態會從「${from}」搬到「${to}」：${movedReason(workflow, preview)}。`;
+    case 'restricted': {
+      const workflowName = workflow?.name ?? preview.toType;
+      return t`狀態會從「${from}」回到起始狀態：「${workflowName}」有限制轉換，改類型之後從起始狀態「${to}」開始，再照一般的方式改狀態。`;
+    }
+    case 'no_permission': {
+      const permission = PERMISSION_LABELS['item.transition'];
+      return t`狀態會從「${from}」回到起始狀態：你沒有「${permission}」的權限，改類型之後從起始狀態「${to}」開始。`;
+    }
+    default: {
+      const reason = movedReason(workflow, preview);
+      return t`狀態會從「${from}」搬到「${to}」：${reason}。`;
+    }
   }
 }
 
 /** 下層只載入了一部分時的提醒；全部都檢查了是空字串。 */
 export function childrenNote(preview: TypeChangePreview): string {
-  return preview.checkedChildren === null ? '' : `只檢查了前 ${String(preview.checkedChildren)} 個下層，送出後以伺服器為準。`;
+  const count = preview.checkedChildren;
+  return count === null ? '' : t`只檢查了前 ${count} 個下層，送出後以伺服器為準。`;
 }
 
 /** 上層擋下的說明；沒有問題是空字串。 */
 export function parentSentence(blueprint: ProjectBlueprint, item: Item, preview: TypeChangePreview): string {
   const problem = preview.parentProblem;
-  const typeName = `「${itemTypeName(blueprint, preview.toType)}」`;
+  const typeName = itemTypeName(blueprint, preview.toType);
+  const parentKey = item.parentKey ?? '';
   if (problem === null) return '';
   if (problem.kind === 'no_parents') {
-    return `${typeName}不能掛在任何類型底下，這個項目目前在 ${item.parentKey ?? ''} 底下：要先拿掉上層項目才能改。`;
+    return t`「${typeName}」不能掛在任何類型底下，這個項目目前在 ${parentKey} 底下：要先拿掉上層項目才能改。`;
   }
-  const parentName = `「${itemTypeName(blueprint, problem.parentType)}」`;
-  return `${typeName}不能掛在${parentName}底下（上層 ${item.parentKey ?? ''} 是${parentName}）：要先換掉上層項目才能改。`;
+  const parentName = itemTypeName(blueprint, problem.parentType);
+  return t`「${typeName}」不能掛在「${parentName}」底下（上層 ${parentKey} 是「${parentName}」）：要先換掉上層項目才能改。`;
 }

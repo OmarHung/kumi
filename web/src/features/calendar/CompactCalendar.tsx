@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useProjectDetails } from '../../api/queries';
@@ -9,6 +10,7 @@ import { markersOf, type DayMarkers } from './calendarData';
 import { useCalendarScope } from './calendarScope';
 import { dayButtonName, dotsOfDay, moveSelectedDay, selectedDayOf } from './compactDay';
 import { markerRowsOfDay } from './dayRows';
+import { cycleEndText, cycleStartText, dayItemsLabel } from './dayText';
 import { MilestoneMarker } from './DayEntries';
 import { ItemListRow } from '../work-items/ItemListRow';
 import type { WeekStart } from '../../lib/weekStart';
@@ -124,10 +126,10 @@ function SelectedDay({ date, todayDate, items, markers }: SelectedDayProps) {
   const projects = useProjectDetails(projectKeys);
   const markerRows = markerRowsOfDay(markers);
   return (
-    <section className={styles.day} aria-label="選的那一天">
+    <section className={styles.day} aria-label={t`選的那一天`}>
       <h3 className={styles.dayHeading}>
         {dayHeading(date)}
-        {date === todayDate && ' · 今天'}
+        {date === todayDate && ` ${t`· 今天`}`}
       </h3>
       {markerRows.length > 0 && (
         <ul className={styles.markers}>
@@ -135,15 +137,15 @@ function SelectedDay({ date, todayDate, items, markers }: SelectedDayProps) {
             <li key={row.key} className={styles.markerLine}>
               <span className={cx(styles.dot, styles.marker)} aria-hidden="true" />
               {row.kind === 'milestone' && <MilestoneMarker projectKey={projectKey} id={row.milestone.id} name={row.milestone.name} hasSymbol={false} />}
-              {row.kind === 'cycleStart' && <span>{row.cycle.name} 開始</span>}
-              {row.kind === 'cycleEnd' && <span>{row.cycle.name} 結束</span>}
+              {row.kind === 'cycleStart' && <span>{cycleStartText(row.cycle.name)}</span>}
+              {row.kind === 'cycleEnd' && <span>{cycleEndText(row.cycle.name)}</span>}
             </li>
           ))}
         </ul>
       )}
-      {items.length === 0 && markerRows.length === 0 && <p className={styles.empty}>這一天沒有項目。</p>}
+      {items.length === 0 && markerRows.length === 0 && <p className={styles.empty}>{t`這一天沒有項目。`}</p>}
       {items.length > 0 && (
-        <List label={`${dayHeading(date)}的項目`} isFlush>
+        <List label={dayItemsLabel(dayHeading(date))} isFlush>
           {items.map((item) => (
             <ItemListRow
               key={item.key}

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type RefObject, type SubmitEvent } from 'react';
 import { mapApiErrorToFields, type FieldMapping } from '../../lib/formErrors';
 import { splitBlueprintIssues } from '../blueprint-file/blueprintIssues';
@@ -36,7 +37,7 @@ export function useImportForm(projectKey: string, fileRef: RefObject<HTMLButtonE
     summary,
     setSummary,
     file,
-    fileError: file.problem ?? (missingFile ? '請選擇藍圖檔。' : undefined),
+    fileError: file.problem ?? (missingFile ? t`請選擇藍圖檔。` : undefined),
     issues,
     summaryError: mapped?.fieldErrors[SUMMARY_FIELD],
     formError: mapped?.formError ?? null,

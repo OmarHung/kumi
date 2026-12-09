@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { AssistantAttachmentKind, AiOptions, AiSelection } from '../../api/aiTypes';
 import { ASSISTANT_ATTACHMENT_LIMITS as LIMITS } from '../../api/assistantAttachments';
 import { formatAttachmentSize } from '../../domain/attachments';
@@ -18,9 +19,8 @@ export const FILE_ACCEPT = [
   ...[...TEXT_EXTENSIONS].map((extension) => `.${extension}`),
 ].join(',');
 
-const ENGINE_LABELS = { claude_code: 'Claude Code', codex: 'Codex' } as const;
-
 /** 沒有檔名的貼上（截圖）用的名稱。 */
+// i18n-ignore：這是上傳到伺服器的檔名（資料），不是畫面上的說明
 export const PASTED_IMAGE_NAME = '貼上的圖片.png';
 
 function extensionOf(fileName: string): string {
@@ -46,10 +46,19 @@ function limitOf(kind: AssistantAttachmentKind | null): number {
 
 /** 這個檔案已經知道一定會被伺服器退回的原因（超過數量、太大、合計太大）；沒有問題是 null。 */
 export function rejectionReason(file: Pick<File, 'name' | 'type' | 'size'>, acceptedCount: number, acceptedBytes: number): string | null {
-  if (acceptedCount >= LIMITS.maxCount) return `一則訊息最多 ${String(LIMITS.maxCount)} 個附件。`;
+  if (acceptedCount >= LIMITS.maxCount) {
+    const maxCount = LIMITS.maxCount;
+    return t`一則訊息最多 ${maxCount} 個附件。`;
+  }
   const limit = limitOf(guessKind(file));
-  if (file.size > limit) return `檔案超過 ${formatAttachmentSize(limit)}。`;
-  if (acceptedBytes + file.size > LIMITS.maxTotalBytes) return `附件合計超過 ${formatAttachmentSize(LIMITS.maxTotalBytes)}。`;
+  if (file.size > limit) {
+    const size = formatAttachmentSize(limit);
+    return t`檔案超過 ${size}。`;
+  }
+  if (acceptedBytes + file.size > LIMITS.maxTotalBytes) {
+    const size = formatAttachmentSize(LIMITS.maxTotalBytes);
+    return t`附件合計超過 ${size}。`;
+  }
   return null;
 }
 
@@ -85,10 +94,11 @@ export function isUnreadable(source: EngineSource | null, kind: AssistantAttachm
 
 /** 小卡上的短字與報讀用。 */
 export function unreadableShortNote(source: EngineSource): string {
-  return `${ENGINE_LABELS[source.engine]} 讀不到 PDF`;
+  return source.engine === 'codex' ? t`Codex 讀不到 PDF` : t`Claude Code 讀不到 PDF`;
 }
 
 /** 輸入框上方的說明：是哪一個來源、能怎麼做。連線名稱本身就帶引擎（例如「Codex（某台電腦）」），不再另外寫引擎。 */
 export function unreadableNote(source: EngineSource): string {
-  return `你選的「${source.name}」讀不到 PDF：移除它，或改選 Claude Code。`;
+  const name = source.name;
+  return t`你選的「${name}」讀不到 PDF：移除它，或改選 Claude Code。`;
 }

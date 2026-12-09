@@ -8,6 +8,7 @@ import { formatInstant, formatRelativeTime } from '../../domain/time';
 import { ROW_ACTION_ATTRIBUTE } from './useRemovalFocus';
 import type { UploadEntry } from './useUploadQueue';
 import styles from './AttachmentSection.module.css';
+import { t } from '@lingui/core/macro';
 
 function FileIcon({ contentType, fileName }: { readonly contentType: string; readonly fileName: string }) {
   return (
@@ -47,12 +48,13 @@ interface AttachmentRowProps {
 
 /** 一個附件：圖示、檔名連結、大小、上傳的人與時間，最右邊的「刪除」。 */
 export function AttachmentRow({ attachment, now, onDelete }: AttachmentRowProps) {
+  const fileName = attachment.fileName;
   const meta: readonly ListMeta[] = [
-    { key: 'size', label: '大小', content: formatAttachmentSize(attachment.sizeBytes) },
-    { key: 'by', label: '上傳者', content: attachment.uploadedBy.displayName },
+    { key: 'size', label: t`大小`, content: formatAttachmentSize(attachment.sizeBytes) },
+    { key: 'by', label: t`上傳者`, content: attachment.uploadedBy.displayName },
     {
       key: 'at',
-      label: '上傳時間',
+      label: t`上傳時間`,
       content: (
         <time dateTime={attachment.uploadedAt} title={formatInstant(attachment.uploadedAt)}>
           {formatRelativeTime(attachment.uploadedAt, now)}
@@ -70,13 +72,13 @@ export function AttachmentRow({ attachment, now, onDelete }: AttachmentRowProps)
           <Button
             variant="ghost"
             size="sm"
-            aria-label={`刪除 ${attachment.fileName}`}
+            aria-label={t({ message: `刪除 ${fileName}`, context: '按鈕' })}
             {...{ [ROW_ACTION_ATTRIBUTE]: attachment.id }}
             onClick={() => {
               onDelete(attachment);
             }}
           >
-            刪除
+            {t({ message: '刪除', context: '按鈕' })}
           </Button>
         )
       }
@@ -90,6 +92,7 @@ function percentOf(entry: UploadEntry): number | null {
 }
 
 function UploadProgress({ entry }: { readonly entry: UploadEntry }) {
+  const fileName = entry.file.name;
   const percent = percentOf(entry);
   return (
     <span className={styles.progressLine}>
@@ -97,19 +100,20 @@ function UploadProgress({ entry }: { readonly entry: UploadEntry }) {
         className={styles.progress}
         max={100}
         value={percent ?? undefined}
-        aria-label={`${entry.file.name} 的上傳進度`}
+        aria-label={t`${fileName} 的上傳進度`}
       />
-      <span className={styles.percent}>{percent === null ? '上傳中…' : `${String(percent)}%`}</span>
+      <span className={styles.percent}>{percent === null ? t`上傳中…` : `${String(percent)}%`}</span>
     </span>
   );
 }
 
 function uploadMeta(entry: UploadEntry): readonly ListMeta[] {
   if (entry.status === 'queued') {
-    return [{ key: 'state', content: '等待上傳…' }];
+    return [{ key: 'state', content: t`等待上傳…` }];
   }
   if (entry.status === 'failed') {
-    return [{ key: 'state', content: <span className={styles.failure}>{`上傳失敗：${entry.message ?? '請再試一次。'}`}</span> }];
+    const reason = entry.message ?? t`請再試一次。`;
+    return [{ key: 'state', content: <span className={styles.failure}>{t`上傳失敗：${reason}`}</span> }];
   }
   return [{ key: 'state', content: <UploadProgress entry={entry} /> }];
 }
@@ -138,24 +142,24 @@ export function UploadRow({ entry, onCancel, onRetry }: UploadRowProps) {
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`重試 ${name}`}
+              aria-label={t`重試 ${name}`}
               onClick={() => {
                 onRetry(entry.id);
               }}
             >
-              重試
+              {t`重試`}
             </Button>
           )}
           <Button
             variant="ghost"
             size="sm"
-            aria-label={`${isFailed ? '移除' : '取消'} ${name}`}
+            aria-label={isFailed ? t({ message: `移除 ${name}`, context: '上傳列的按鈕' }) : t({ message: `取消 ${name}`, context: '上傳列的按鈕' })}
             {...{ [ROW_ACTION_ATTRIBUTE]: entry.id }}
             onClick={() => {
               onCancel(entry.id);
             }}
           >
-            {isFailed ? '移除' : '取消'}
+            {isFailed ? t({ message: '移除', context: '上傳列的按鈕' }) : t({ message: '取消', context: '上傳列的按鈕' })}
           </Button>
         </>
       }

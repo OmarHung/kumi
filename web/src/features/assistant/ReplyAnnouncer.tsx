@@ -1,9 +1,9 @@
+import { t } from '@lingui/core/macro';
 import type { AssistantMessage } from '../../api/aiTypes';
 import type { ReplyPhase } from './replyPhase';
 import { replyPhaseText } from './replyPhase';
 
 const PROPOSE_TOOL = 'propose_changeset';
-const DEFAULT_FAILURE = '回覆失敗了';
 
 function changeSetNumberOf(message: AssistantMessage): number | null {
   for (const part of message.parts) {
@@ -18,16 +18,20 @@ function announcementFor(message: AssistantMessage | undefined, isStreaming: boo
   switch (message.status) {
     case 'complete': {
       const number = changeSetNumberOf(message);
-      return number === null ? '助理回覆完成' : `助理回覆完成。已提出變更集 #${String(number)}`;
+      return number === null ? t`助理回覆完成` : t`助理回覆完成。已提出變更集 #${number}`;
     }
     case 'stopped':
-      return '回覆已停止';
+      return t`回覆已停止`;
     case 'failed':
-      return `回覆失敗：${message.error ?? DEFAULT_FAILURE}`;
+      {
+      const reason = message.error ?? t`回覆失敗了`;
+      return t`回覆失敗：${reason}`;
+    }
     default:
       if (!isStreaming) return '';
       // 主機來源：排隊中與執行中各說一句（位置變了才換句）；其他來源沒有進度，照舊「助理正在回覆」。
-      return phase === null ? '助理正在回覆' : replyPhaseText(phase).replace('…', '');
+      // 去掉句尾的省略號再念：譯文可能寫成「…」或「...」。
+      return phase === null ? t`助理正在回覆` : replyPhaseText(phase).replace(/\s*(…|\.\.\.)\s*$/u, '');
   }
 }
 

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Button } from '../../components/Button/Button';
 import { Dialog, DialogActions } from '../../components/Dialog/Dialog';
 import { FormAlert } from '../../components/FormAlert/FormAlert';
@@ -20,23 +21,24 @@ interface AddItemDialogProps {
  * 開著沒有與打到一半的內容放在 QuickAddState（不隨寬窄換掉）：視窗變寬時對話框照樣開著，內容還在。
  */
 export function AddItemDialog({ filters, state, refetchesAll = false }: AddItemDialogProps) {
+  const { t } = useLingui();
   const quickAdd = useQuickAdd(filters, state, { refetchesAll });
   const { create } = quickAdd;
   const close = () => {
     if (!create.isPending) state.setIsDialogOpen(false);
   };
   return (
-    <Dialog title="新增項目" onClose={close}>
-      <form className={styles.dialogForm} aria-label="新增項目" noValidate onSubmit={quickAdd.handleSubmit}>
+    <Dialog title={t`新增項目`} onClose={close}>
+      <form className={styles.dialogForm} aria-label={t`新增項目`} noValidate onSubmit={quickAdd.handleSubmit}>
         <FormAlert message={create.formError} />
-        <QuickAddFields quickAdd={quickAdd} placeholder="輸入標題後按 Enter" />
+        <QuickAddFields quickAdd={quickAdd} placeholder={t`輸入標題後按 Enter`} />
         <CreatedStatus created={create.created} className={styles.status} />
         <DialogActions>
           <Button onClick={close} disabled={create.isPending}>
-            關閉
+            {t({ message: '關閉', context: '對話框的按鈕' })}
           </Button>
           <Button type="submit" variant="primary" disabled={create.isPending}>
-            {create.isPending ? '新增中…' : '新增'}
+            {create.isPending ? t`新增中…` : t`新增`}
           </Button>
         </DialogActions>
       </form>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode, Ref } from 'react';
 import { cx } from '../../lib/cx';
 import { Button } from '../Button/Button';
@@ -59,7 +60,7 @@ export function Notice({
   children,
   actions,
   onDismiss,
-  dismissLabel = '知道了',
+  dismissLabel = t`知道了`,
   role,
   id,
   className,

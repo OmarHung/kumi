@@ -1,4 +1,5 @@
 import type { Extensions } from '@tiptap/core';
+import { t } from '@lingui/core/macro';
 import { TaskList } from '@tiptap/extension-list';
 import { Mention } from '@tiptap/extension-mention';
 import { TableRow } from '@tiptap/extension-table';
@@ -31,6 +32,12 @@ export const EDITOR_BEHAVIOR_OPTIONS = { injectCSS: false, enablePasteRules: fal
 /** 連結只認 http、https、mailto（和顯示時的白名單不同：不收提及與附件，那兩種由自己的節點管）。 */
 const EDITOR_LINK_URL = /^(https?:|mailto:)/i;
 
+/** 待辦項目核取方塊的朗讀名稱：整句翻譯，內容空白時用「空的待辦」。 */
+function taskCheckboxLabel(text: string, checked: boolean): string {
+  const content = text === '' ? t`空的待辦` : text;
+  return checked ? t`已完成：${content}` : t`未完成：${content}`;
+}
+
 function mentionExtension(suggestion: ExtensionOptions['suggestion']) {
   return Mention.configure({
     HTMLAttributes: { class: markdownStyles.mention },
@@ -61,7 +68,7 @@ export function createExtensions({ isBusy, suggestion, placeholder }: ExtensionO
     TaskList,
     EditorTaskItem.configure({
       nested: true,
-      a11y: { checkboxLabel: (node, checked) => `${checked ? '已完成' : '未完成'}：${node.textContent === '' ? '空的待辦' : node.textContent}` },
+      a11y: { checkboxLabel: (node, checked) => taskCheckboxLabel(node.textContent, checked) },
     }),
     EditorTable,
     TableRow,

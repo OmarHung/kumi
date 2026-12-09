@@ -10,7 +10,7 @@ export interface ItemsMessage {
 /** 載入即時連線的程式一直失敗（部署新版之後舊分頁的檔名已經不存在）：放棄，不再重試。 */
 export class LiveUnavailableError extends Error {
   constructor(cause: unknown) {
-    super('載入即時連線的程式失敗', { cause });
+    super('載入即時連線的程式失敗', { cause }); // i18n-ignore：開發者看的程式錯誤，不會出現在畫面上
     this.name = 'LiveUnavailableError';
   }
 }
@@ -19,7 +19,7 @@ export class LiveRejectedError extends Error {
   readonly status: 401 | 403;
 
   constructor(status: 401 | 403) {
-    super(`即時連線被拒絕（${String(status)}）`);
+    super(`即時連線被拒絕（${String(status)}）`); // i18n-ignore：開發者看的程式錯誤，不會出現在畫面上
     this.name = 'LiveRejectedError';
     this.status = status;
   }

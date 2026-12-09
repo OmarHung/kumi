@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Notice } from '../../components/Notice/Notice';
 import { stateLabel } from '../../domain/blueprint';
 import { updateThenFocus, type FocusTarget } from '../../lib/updateThenFocus';
@@ -60,6 +61,8 @@ export function MoveProblems({ problems, onDismiss, focusFallback, labelsOf }: M
     <div className={styles.problems}>
       {problems.map((problem) => {
         const { item, to, error } = problem;
+        const itemKey = item.key;
+        const itemTitle = item.title;
         const { from, target } = labelsOf?.(problem) ?? {
           from: stateLabel(detail.blueprint, item.type, item.state, item.stateCategory),
           target: stateLabel(detail.blueprint, item.type, to, item.stateCategory),
@@ -70,8 +73,8 @@ export function MoveProblems({ problems, onDismiss, focusFallback, labelsOf }: M
             <Notice
               tone="danger"
               role="alert"
-              title={`${item.key}「${item.title}」沒有移到「${target}」，留在「${from}」。`}
-              dismissLabel={`知道了（${item.key}）`}
+              title={t`${itemKey}「${itemTitle}」沒有移到「${target}」，留在「${from}」。`}
+              dismissLabel={t`知道了（${itemKey}）`}
               onDismiss={() => {
                 dismissKeepingFocus(item.key, onDismiss, focusFallback);
               }}

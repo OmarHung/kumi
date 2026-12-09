@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import { useParentCandidates } from '../../../api/queries';
 import type { Item, Member, PersonRef, Priority } from '../../../api/types';
@@ -51,7 +53,7 @@ export function TypeCell({ item }: ItemCellProps) {
 function titleCommand(item: Item, draft: string): CellCommand {
   const title = draft.trim();
   if (title === '') {
-    return invalidCommand('請填標題。');
+    return invalidCommand(t`請填標題。`);
   }
   return title === item.title ? UNCHANGED : patchCommand({ title });
 }
@@ -94,7 +96,7 @@ export function TitleCell({ item }: ItemCellProps) {
   return (
     <EditableCell
       item={item}
-      label="標題"
+      label={t`標題`}
       text={item.title}
       canEdit={can.update}
       errorPaths={['title']}
@@ -132,13 +134,13 @@ export function memberOptions(
 /** 負責人的下拉：打開編輯時才讀職稱（人員清單），選項名稱下面寫職稱。 */
 function AssigneeEditor({ api, members, current }: { readonly api: EditorApi<string>; readonly members: readonly Member[]; readonly current: PersonRef | null }) {
   const titles = usePersonTitles();
-  return <SelectEditor api={api} options={memberOptions(members, '沒有負責人', current, titles)} />;
+  return <SelectEditor api={api} options={memberOptions(members, t`沒有負責人`, current, titles)} />;
 }
 
 export function assigneeSpec(item: Item, members: readonly Member[]): FieldEditSpec<string> {
   const current = item.assignee?.personId ?? '';
   return {
-    label: '負責人',
+    label: t`負責人`,
     errorPaths: ['assignee', 'assigneeId'],
     initialDraft: () => current,
     toCommand: (draft) => (draft === current ? UNCHANGED : patchCommand({ assigneeId: draft || null })),
@@ -156,7 +158,7 @@ export function AssigneeCell({ item, onAssigned }: AssigneeCellProps) {
   const name = item.assignee?.displayName ?? '';
   return (
     <EditableCell item={item} text={name} canEdit={can.update} onSaved={onAssigned} {...assigneeSpec(item, detail.members)}>
-      {name === '' ? <EmptyValue label="沒有負責人" /> : name}
+      {name === '' ? <EmptyValue label={t`沒有負責人`} /> : name}
     </EditableCell>
   );
 }
@@ -167,15 +169,17 @@ function isPriority(value: string): value is Priority {
   return PRIORITIES.some((priority) => priority === value);
 }
 
-const PRIORITY_OPTIONS = PRIORITIES.map((priority) => ({ value: priority, label: PRIORITY_LABELS[priority] }));
+function priorityOptions() {
+  return PRIORITIES.map((priority) => ({ value: priority, label: PRIORITY_LABELS[priority] }));
+}
 
 export function prioritySpec(item: Item): FieldEditSpec<string> {
   return {
-    label: '優先度',
+    label: t`優先度`,
     errorPaths: ['priority'],
     initialDraft: () => item.priority,
     toCommand: (draft) => (draft === item.priority || !isPriority(draft) ? UNCHANGED : patchCommand({ priority: draft })),
-    renderEditor: (api) => <SelectEditor api={api} options={PRIORITY_OPTIONS} />,
+    renderEditor: (api) => <SelectEditor api={api} options={priorityOptions()} />,
   };
 }
 
@@ -199,19 +203,20 @@ interface DateCellProps extends ItemCellProps {
   readonly field: DateField;
 }
 
-const DATE_CELLS = {
-  startDate: { label: '開始日', paths: ['start_date', 'startDate'] },
-  dueDate: { label: '到期日', paths: ['due_date', 'dueDate'] },
-} as const;
+function dateCell(field: DateField) {
+  return field === 'startDate'
+    ? { label: t`開始日`, paths: ['start_date', 'startDate'] }
+    : { label: t`到期日`, paths: ['due_date', 'dueDate'] };
+}
 
 function dateCommand(field: DateField, current: string | null, draft: string): CellCommand {
-  if (!isValidDateDraft(draft)) return invalidCommand(DATE_MESSAGE);
+  if (!isValidDateDraft(draft)) return invalidCommand(i18n._(DATE_MESSAGE));
   const value = dateValue(draft);
   return value === current ? UNCHANGED : patchCommand({ [field]: value });
 }
 
 export function dateSpec(item: Item, field: DateField): FieldEditSpec<string> {
-  const { label, paths } = DATE_CELLS[field];
+  const { label, paths } = dateCell(field);
   const current = item[field];
   return {
     label,
@@ -229,7 +234,7 @@ export function DateCell({ item, field }: DateCellProps) {
     field === 'dueDate' ? (
       <DueDateText dueDate={item.dueDate} category={item.stateCategory} today={todayDate} />
     ) : (
-      current === '' ? <EmptyValue label="沒有開始日" /> : formatDate(current)
+      current === '' ? <EmptyValue label={t`沒有開始日`} /> : formatDate(current)
     );
   return (
     <EditableCell item={item} text={current === '' ? '' : formatDate(current)} canEdit={can.update} {...dateSpec(item, field)}>
@@ -241,14 +246,14 @@ export function DateCell({ item, field }: DateCellProps) {
 function estimateCommand(item: Item, draft: string): CellCommand {
   const value = parseNumber(draft);
   if (value === 'invalid') {
-    return invalidCommand(NUMBER_MESSAGE);
+    return invalidCommand(i18n._(NUMBER_MESSAGE));
   }
   return value === item.estimate ? UNCHANGED : patchCommand({ estimate: value });
 }
 
 export function estimateSpec(item: Item): FieldEditSpec<string> {
   return {
-    label: '估計',
+    label: t`估計`,
     errorPaths: ['estimate'],
     initialDraft: () => numberDraft(item.estimate),
     toCommand: (draft) => estimateCommand(item, draft),
@@ -261,7 +266,7 @@ export function EstimateCell({ item }: ItemCellProps) {
   const text = item.estimate === null ? '' : formatNumber(item.estimate);
   return (
     <EditableCell item={item} text={text} canEdit={can.update} {...estimateSpec(item)}>
-      {text === '' ? <EmptyValue label="沒有估計" /> : text}
+      {text === '' ? <EmptyValue label={t`沒有估計`} /> : text}
     </EditableCell>
   );
 }
@@ -272,14 +277,14 @@ function ParentEditor({ api, item }: { readonly api: EditorApi<string>; readonly
   const candidates = useParentCandidates(item.projectKey, types, true);
   const loaded = (candidates.data ?? []).filter((candidate) => candidate.key !== item.key);
   const options: SelectOption[] = [
-    { value: '', label: '沒有上層項目' },
+    { value: '', label: t`沒有上層項目` },
     ...loaded.map((candidate) => ({ value: candidate.key, label: `${candidate.key} ${candidate.title}` })),
   ];
   const isMissing = api.draft !== '' && !options.some((option) => option.value === api.draft);
   return (
     <>
       <SelectEditor api={api} options={isMissing ? [...options, { value: api.draft, label: api.draft }] : options} />
-      {candidates.isPending && <span className={styles.hint}>正在載入可以選的項目…</span>}
+      {candidates.isPending && <span className={styles.hint}>{t`正在載入可以選的項目…`}</span>}
       {candidates.isError && <span className={styles.hint}>{errorMessage(candidates.error)}</span>}
     </>
   );
@@ -288,7 +293,7 @@ function ParentEditor({ api, item }: { readonly api: EditorApi<string>; readonly
 export function parentSpec(item: Item): FieldEditSpec<string> {
   const current = item.parentKey ?? '';
   return {
-    label: '上層項目',
+    label: t`上層項目`,
     errorPaths: ['parent', 'parentKey'],
     initialDraft: () => current,
     toCommand: (draft) => (draft === current ? UNCHANGED : patchCommand({ parentKey: draft || null })),
@@ -301,7 +306,7 @@ export function ParentCell({ item }: ItemCellProps) {
   const current = item.parentKey ?? '';
   return (
     <EditableCell item={item} text={current} canEdit={can.update} {...parentSpec(item)}>
-      {current === '' ? <EmptyValue label="沒有上層項目" /> : <span className={styles.mono}>{current}</span>}
+      {current === '' ? <EmptyValue label={t`沒有上層項目`} /> : <span className={styles.mono}>{current}</span>}
     </EditableCell>
   );
 }

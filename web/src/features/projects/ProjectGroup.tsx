@@ -1,3 +1,4 @@
+import { ph, t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import type { Project } from '../../api/types';
 import { buttonClassName } from '../../components/Button/Button';
@@ -40,20 +41,21 @@ export interface ProjectGroupProps {
   readonly snippets?: ReadonlyMap<string, string | null>;
 }
 
-function ProjectTable({ projects, isFirstGroup, label = '專案', hasArchivedDate = false, snippets }: ProjectGroupProps) {
+function ProjectTable({ projects, isFirstGroup, label: givenLabel, hasArchivedDate = false, snippets }: ProjectGroupProps) {
+  const label = givenLabel ?? t`專案`;
   return (
     <TableScroll label={label} layout="page">
       <table className={tableStyles.table}>
         <caption className="visually-hidden">{label}</caption>
         <thead>
           <tr>
-            <th scope="col">代號</th>
-            <th scope="col">名稱</th>
-            <th scope="col">我的角色</th>
-            {snippets !== undefined && <th scope="col">說明裡的</th>}
-            {hasArchivedDate && <th scope="col">封存於</th>}
+            <th scope="col">{t`代號`}</th>
+            <th scope="col">{t`名稱`}</th>
+            <th scope="col">{t`我的角色`}</th>
+            {snippets !== undefined && <th scope="col">{t`說明裡的`}</th>}
+            {hasArchivedDate && <th scope="col">{t`封存於`}</th>}
             <th scope="col">
-              <span className="visually-hidden">動作</span>
+              <span className="visually-hidden">{t`動作`}</span>
             </th>
           </tr>
         </thead>
@@ -77,9 +79,9 @@ function ProjectTable({ projects, isFirstGroup, label = '專案', hasArchivedDat
                 <Link
                   to={projectInfoPath(project.key)}
                   className={buttonClassName('secondary', 'sm')}
-                  aria-label={`${project.name} 的資訊`}
+                  aria-label={t`${ph({ projectName: project.name })} 的資訊`}
                 >
-                  資訊
+                  {t`資訊`}
                 </Link>
               </td>
             </tr>
@@ -94,13 +96,13 @@ function ProjectTable({ projects, isFirstGroup, label = '專案', hasArchivedDat
 function metaOf(project: Project, snippets: ProjectGroupProps['snippets']) {
   const snippet = snippets?.get(project.key) ?? null;
   return [
-    ...(snippet === null ? [] : [{ key: 'snippet', label: '說明裡的', content: snippet }]),
+    ...(snippet === null ? [] : [{ key: 'snippet', label: t`說明裡的`, content: snippet }]),
     ...(project.archivedAt === null
       ? []
       : [
           {
             key: 'archived',
-            label: '封存於',
+            label: t`封存於`,
             content: <ArchivedDate at={project.archivedAt} />,
           },
         ]),
@@ -111,7 +113,8 @@ function metaOf(project: Project, snippets: ProjectGroupProps['snippets']) {
  * 窄螢幕：專案改成清單，不用橫向捲動的表格（docs/DESIGN.md 7.1）。整筆是連到專案頁的連結（代號、名稱、我的角色）；
  * 「我的角色：」只給報讀軟體，表格裡它是欄的標題。第二行是說明的摘錄與封存的日期。
  */
-function ProjectList({ projects, isFirstGroup, label = '專案', snippets }: ProjectGroupProps) {
+function ProjectList({ projects, isFirstGroup, label: givenLabel, snippets }: ProjectGroupProps) {
+  const label = givenLabel ?? t`專案`;
   return (
     <List label={label}>
       {projects.map((project, index) => {
@@ -125,7 +128,7 @@ function ProjectList({ projects, isFirstGroup, label = '專案', snippets }: Pro
             meta={meta.length === 0 ? undefined : meta}
             trailing={
               <>
-                <span className="visually-hidden">我的角色：</span>
+                <span className="visually-hidden">{t`我的角色：`}</span>
                 {projectRoleLabel(project.myRole)}
               </>
             }

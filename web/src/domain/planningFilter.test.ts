@@ -5,10 +5,10 @@ import {
   currentCycle,
   cycleDefault,
   cycleQuery,
-  DELETED_CYCLE_TEXT,
-  DELETED_MILESTONE_TEXT,
-  UNKNOWN_CYCLE_TEXT,
-  UNKNOWN_MILESTONE_TEXT,
+  deletedCycleText,
+  deletedMilestoneText,
+  unknownCycleText,
+  unknownMilestoneText,
   displayCycleName,
   displayMilestoneName,
   hasNoCurrentCycle,
@@ -134,18 +134,18 @@ describe('名稱的顯示', () => {
   it('用目前的名稱，查不到的是「已刪除的…」', () => {
     // Arrange / Act / Assert
     expect(displayCycleName(SPRINT_1, CYCLES)).toBe('衝刺 1');
-    expect(displayCycleName('gone', CYCLES)).toBe(DELETED_CYCLE_TEXT);
+    expect(displayCycleName('gone', CYCLES)).toBe(deletedCycleText());
     expect(displayMilestoneName(V1, MILESTONES)).toBe('v1.0 上線');
-    expect(displayMilestoneName('gone', MILESTONES)).toBe(DELETED_MILESTONE_TEXT);
-    expect(DELETED_CYCLE_TEXT).toBe('已刪除的週期');
-    expect(DELETED_MILESTONE_TEXT).toBe('已刪除的里程碑');
+    expect(displayMilestoneName('gone', MILESTONES)).toBe(deletedMilestoneText());
+    expect(deletedCycleText()).toBe('已刪除的週期');
+    expect(deletedMilestoneText()).toBe('已刪除的里程碑');
   });
 
   it('清單讀不到（null）時用中性的說法，不說成已刪除', () => {
     // Arrange / Act / Assert
-    expect(displayCycleName(SPRINT_1, null)).toBe(UNKNOWN_CYCLE_TEXT);
-    expect(displayMilestoneName(V1, null)).toBe(UNKNOWN_MILESTONE_TEXT);
-    expect(UNKNOWN_CYCLE_TEXT).toBe('某個週期');
-    expect(UNKNOWN_MILESTONE_TEXT).toBe('某個里程碑');
+    expect(displayCycleName(SPRINT_1, null)).toBe(unknownCycleText());
+    expect(displayMilestoneName(V1, null)).toBe(unknownMilestoneText());
+    expect(unknownCycleText()).toBe('某個週期');
+    expect(unknownMilestoneText()).toBe('某個里程碑');
   });
 });

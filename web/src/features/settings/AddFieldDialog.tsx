@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useRef, useState, type SubmitEvent } from 'react';
 import type { FieldType } from '../../api/blueprint';
 import { Button } from '../../components/Button/Button';
@@ -5,7 +6,7 @@ import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
 import { SelectField, TextField } from '../../components/Field/Field';
 import { FIELD_TYPE_LABELS } from '../../domain/labels';
 import { addField } from '../../domain/settingsDraft';
-import { KEY_HINT } from '../../domain/settingsValidation';
+import { keyHint } from '../../domain/settingsValidation';
 import { updateThenFocus, type FocusTarget } from '../../lib/updateThenFocus';
 import {
   CURRENCIES,
@@ -27,8 +28,16 @@ import styles from './Settings.module.css';
 
 const NO_ERRORS: FieldFormErrors = { optionErrors: new Map() };
 
-const TYPE_OPTIONS = FIELD_TYPE_ORDER.map((type) => ({ value: type, label: FIELD_TYPE_LABELS[type] }));
-const CURRENCY_OPTIONS = CURRENCIES.map((currency) => ({ value: currency.code, label: `${currency.code}（${currency.name}）` }));
+function typeOptions() {
+  return FIELD_TYPE_ORDER.map((type) => ({ value: type, label: FIELD_TYPE_LABELS[type] }));
+}
+// 幣別的名稱用到時才翻：模組載入時還不知道語系。
+const CURRENCY_OPTIONS = CURRENCIES.map((currency) => ({
+  value: currency.code,
+  get label() {
+    return `${currency.code}（${currency.name}）`;
+  },
+}));
 
 interface OptionsEditorProps {
   readonly options: readonly OptionInput[];
@@ -38,6 +47,7 @@ interface OptionsEditorProps {
 
 /** 新欄位的選項：每一個都有名稱與 key（有建議值），至少要一個。 */
 function OptionsEditor({ options, errors, onChange }: OptionsEditorProps) {
+  const { t } = useLingui();
   const idPrefix = useId();
   const addRef = useRef<HTMLButtonElement>(null);
   const keys = resolvedOptionKeys(options);
@@ -54,31 +64,32 @@ function OptionsEditor({ options, errors, onChange }: OptionsEditorProps) {
   };
   return (
     <fieldset className={styles.newOptions}>
-      <legend className={styles.typesLegend}>選項</legend>
+      <legend className={styles.typesLegend}>{t`選項`}</legend>
       {errors.options !== undefined && <p className={styles.issue}>{errors.options}</p>}
       {options.map((option, index) => {
         const optionErrors = errors.optionErrors.get(option.id);
         const position = String(index + 1);
         return (
           <div key={option.id} className={styles.newOption}>
-            <TextField label={`第 ${position} 個選項的名稱`} value={option.name} error={optionErrors?.name} onChange={(event) => { change(option.id, { name: event.target.value }); }} />
-            <TextField label={`第 ${position} 個選項的 key`} value={keys[index] ?? ''} error={optionErrors?.key} onChange={(event) => { change(option.id, { key: event.target.value }); }} />
-            <Button id={removeId(option.id)} size="sm" variant="ghost" className={styles.newOptionButton} aria-label={`拿掉第 ${position} 個選項`} onClick={() => { remove(index, option.id); }}>
-              拿掉
+            <TextField label={t`第 ${position} 個選項的名稱`} value={option.name} error={optionErrors?.name} onChange={(event) => { change(option.id, { name: event.target.value }); }} />
+            <TextField label={t`第 ${position} 個選項的 key`} value={keys[index] ?? ''} error={optionErrors?.key} onChange={(event) => { change(option.id, { key: event.target.value }); }} />
+            <Button id={removeId(option.id)} size="sm" variant="ghost" className={styles.newOptionButton} aria-label={t`拿掉第 ${position} 個選項`} onClick={() => { remove(index, option.id); }}>
+              {t`拿掉`}
             </Button>
           </div>
         );
       })}
       <Button ref={addRef} size="sm" onClick={() => { onChange([...options, { id: nextId, name: '', key: null }]); }}>
-        再加一個選項
+        {t`再加一個選項`}
       </Button>
     </fieldset>
   );
 }
 
 function TypeSpecificFields({ form, errors, setForm }: { readonly form: FieldForm; readonly errors: FieldFormErrors; readonly setForm: (form: FieldForm) => void }) {
+  const { t } = useLingui();
   if (form.type === 'currency') {
-    return <SelectField label="幣別" value={form.currency} options={CURRENCY_OPTIONS} onChange={(currency) => { setForm({ ...form, currency }); }} />;
+    return <SelectField label={t`幣別`} value={form.currency} options={CURRENCY_OPTIONS} onChange={(currency) => { setForm({ ...form, currency }); }} />;
   }
   return isSelectType(form.type) ? (
     <OptionsEditor options={form.options} errors={errors} onChange={(options) => { setForm({ ...form, options }); }} />
@@ -87,6 +98,7 @@ function TypeSpecificFields({ form, errors, setForm }: { readonly form: FieldFor
 
 /** 新增欄位：名稱、key、型別（選項型要有選項、金額要選幣別）、套用到哪些類型。加進草稿，還沒送出。 */
 export function AddFieldDialog({ onClose }: { readonly onClose: () => void }) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   useSettingsDialog();
   const [form, setForm] = useState<FieldForm>(() => emptyFieldForm(editor.draft.itemTypes));
@@ -103,20 +115,20 @@ export function AddFieldDialog({ onClose }: { readonly onClose: () => void }) {
   }
 
   return (
-    <Dialog title="新增欄位" description="加進這個專案的自訂欄位。送出變更之前都還可以改。" onClose={onClose}>
+    <Dialog title={t`新增欄位`} description={t`加進這個專案的自訂欄位。送出變更之前都還可以改。`} onClose={onClose}>
       <form className={styles.dialogForm} noValidate onSubmit={handleSubmit}>
-        <TextField label="名稱" value={form.name} error={errors.name} onChange={(event) => { setForm({ ...form, name: event.target.value }); }} />
-        <TextField label="key" hint={KEY_HINT} value={key} error={errors.key} onChange={(event) => { setForm({ ...form, key: event.target.value }); }} />
+        <TextField label={t`名稱`} value={form.name} error={errors.name} onChange={(event) => { setForm({ ...form, name: event.target.value }); }} />
+        <TextField label="key" hint={keyHint()} value={key} error={errors.key} onChange={(event) => { setForm({ ...form, key: event.target.value }); }} />
         <SelectField
-          label="型別"
-          hint="送出後這一版還不能改型別。"
+          label={t`型別`}
+          hint={t`送出後這一版還不能改型別。`}
           value={form.type}
-          options={TYPE_OPTIONS}
+          options={typeOptions()}
           onChange={(type) => { setForm({ ...form, type: type as FieldType }); }}
         />
         <TypeSpecificFields form={form} errors={errors} setForm={setForm} />
-        <TypeChecklist types={editor.draft.itemTypes} legend="套用到的類型" value={form.appliesTo} onChange={(appliesTo) => { setForm({ ...form, appliesTo }); }} />
-        <DialogFormActions submitLabel="加入" pendingLabel="加入" isPending={false} onCancel={onClose} />
+        <TypeChecklist types={editor.draft.itemTypes} legend={t`套用到的類型`} value={form.appliesTo} onChange={(appliesTo) => { setForm({ ...form, appliesTo }); }} />
+        <DialogFormActions submitLabel={t`加入`} pendingLabel={t`加入`} isPending={false} onCancel={onClose} />
       </form>
     </Dialog>
   );

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useState, type SubmitEvent } from 'react';
 import type { WorkflowState } from '../../api/blueprint';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
@@ -26,6 +27,7 @@ function keepHidden(next: readonly string[], options: readonly ChecklistOption[]
 
 /** 一條轉換的限制：允許的角色（都不勾是不限）與要先填的欄位。按「套用」才寫進草稿，「取消」或 Esc 不改。 */
 export function TransitionDialog({ workflowKey, from, to, onClose }: TransitionDialogProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   useSettingsDialog();
   const hintId = useId();
@@ -48,18 +50,20 @@ export function TransitionDialog({ workflowKey, from, to, onClose }: TransitionD
     onClose();
   }
 
+  const fromName = displayName(from);
+  const toName = displayName(to);
   return (
-    <Dialog title={`從「${displayName(from)}」到「${displayName(to)}」`} description="誰可以走這條轉換、走之前要先填哪些欄位。送出變更之前都還可以改。" onClose={onClose}>
+    <Dialog title={t`從「${fromName}」到「${toName}」`} description={t`誰可以走這條轉換、走之前要先填哪些欄位。送出變更之前都還可以改。`} onClose={onClose}>
       <form className={styles.dialogForm} noValidate onSubmit={handleSubmit}>
-        <Checklist isStacked legend="允許的角色" options={roles} value={chosenRoles} onChange={setChosenRoles} describedBy={`${hintId}-roles`} />
+        <Checklist isStacked legend={t`允許的角色`} options={roles} value={chosenRoles} onChange={setChosenRoles} describedBy={`${hintId}-roles`} />
         <p id={`${hintId}-roles`} className={styles.note}>
-          都不勾：每個能改變狀態的角色都可以走。標著「不能改變狀態」的角色沒有這個權限，只允許它們的話沒有人走得了。
+          {t`都不勾：每個能改變狀態的角色都可以走。標著「不能改變狀態」的角色沒有這個權限，只允許它們的話沒有人走得了。`}
         </p>
-        <Checklist isStacked legend="要先填的欄位" options={fields} value={chosenFields} onChange={setChosenFields} describedBy={`${hintId}-fields`} />
+        <Checklist isStacked legend={t`要先填的欄位`} options={fields} value={chosenFields} onChange={setChosenFields} describedBy={`${hintId}-fields`} />
         <p id={`${hintId}-fields`} className={styles.note}>
-          要先填的自訂欄位要套用在每個用這個流程的類型；要先填上層項目時，這些類型都要能掛在別的類型底下。
+          {t`要先填的自訂欄位要套用在每個用這個流程的類型；要先填上層項目時，這些類型都要能掛在別的類型底下。`}
         </p>
-        <DialogFormActions submitLabel="套用" pendingLabel="套用" isPending={false} onCancel={onClose} />
+        <DialogFormActions submitLabel={t`套用`} pendingLabel={t`套用`} isPending={false} onCancel={onClose} />
       </form>
     </Dialog>
   );

@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const MISSING_FROM_FILE = '程式裡有這一句，語系檔沒有（跑 npm run i18n:extract）';
 const UNUSED_IN_FILE = '語系檔有這一句，程式已經不用了（跑 npm run i18n:extract）';
 const NO_PLACEHOLDER = '（無）';
+const HASH_IN_BRANCH = '分支裡用了 #：傳進來的數量常是格式化過的字串，# 會再格式化一次變成 NaN，改寫成 {變數}';
 const ARGUMENT_KINDS_WITH_BRANCHES = new Set(['plural', 'select', 'selectordinal']);
 // 這些語系的文字不會有漢字：有就是把原文貼了上去（日文、簡中本來就用漢字，不適用）。
 const LOCALES_WITHOUT_HAN = new Set(['en', 'fr', 'de', 'es', 'ko']);
@@ -27,16 +28,22 @@ export function placeholdersOf(message) {
   return found;
 }
 
+/** 分支（plural、select 的 {…}）裡有沒有沒跳脫的 #。 */
+function hasHashInBranch(message) {
+  return collectArguments(message, new Set()).hasHashInBranch;
+}
+
 function collectArguments(message, found) {
   let index = 0;
+  let hasHashInBranch = false;
   const readUntil = (stops) => {
     const start = index;
     while (index < message.length && !stops.includes(message[index])) index += 1;
     return message.slice(start, index).trim();
   };
   const skipQuoted = () => {
-    // ICU 的跳脫：'{ 開始一段文字，到下一個單引號結束；其他的單引號只是撇號。
-    if (message[index] !== "'" || !'{}'.includes(message[index + 1] ?? '')) return false;
+    // ICU 的跳脫：'{、'}、'# 開始一段文字，到下一個單引號結束；其他的單引號只是撇號。
+    if (message[index] !== "'" || !'{}#'.includes(message[index + 1] ?? '')) return false;
     const end = message.indexOf("'", index + 1);
     index = end === -1 ? message.length : end + 1;
     return true;
@@ -70,18 +77,22 @@ function collectArguments(message, found) {
       readUntil(['{', '}']); // 分支的關鍵字（one、other、=0、offset:1）
       if (message[index] !== '{') return;
       index += 1;
-      readBody();
+      readBody(true);
       if (message[index] === '}') index += 1;
     }
   };
-  const readBody = () => {
+  const readBody = (isBranch) => {
     while (index < message.length && message[index] !== '}') {
       if (skipQuoted()) continue;
       if (message[index] === '{') readArgument();
-      else index += 1;
+      else {
+        if (isBranch && message[index] === '#') hasHashInBranch = true;
+        index += 1;
+      }
     }
   };
-  readBody();
+  readBody(false);
+  return { hasHashInBranch };
 }
 
 function describeSet(set) {
@@ -92,10 +103,13 @@ function sameSet(a, b) {
   return a.size === b.size && [...a].every((item) => b.has(item));
 }
 
-/** 一句翻譯本身的問題（沒翻、該語言不該有漢字、佔位符與標籤不一致）；沒問題回 null。分批匯入（catalog-batch.mjs）也用這一份。 */
+/** 一句翻譯本身的問題（沒翻、該語言不該有漢字、分支裡用了 #、佔位符與標籤不一致）；沒問題回 null。分批匯入（catalog-batch.mjs）也用這一份。 */
 export function translationProblem(locale, message, translation) {
   if (translation.trim() === '') return '沒有翻譯';
   if (LOCALES_WITHOUT_HAN.has(locale) && HAN.test(translation)) return '翻譯裡有漢字（可能是貼上原文）';
+  // 複數分支裡的 # 會把值當數字再格式化一次，傳進來的是 formatNumber 之後的字串（「1,234」）時變成 NaN；
+  // select 的分支裡則原樣印出 #。原文是中文、沒有複數，只有譯文會寫出這種東西。
+  if (hasHashInBranch(translation)) return HASH_IN_BRANCH;
   const expected = placeholdersOf(message);
   const actual = placeholdersOf(translation);
   if (sameSet(expected, actual)) return null;

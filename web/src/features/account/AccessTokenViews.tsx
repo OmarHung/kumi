@@ -1,9 +1,10 @@
+import { useLingui } from '@lingui/react/macro';
 import type { AccessToken } from '../../api/types';
 import { Badge } from '../../components/Badge/Badge';
 import { Button } from '../../components/Button/Button';
 import { List, ListRow } from '../../components/List/List';
 import { COMMAND_NAME } from '../../config/product';
-import { dayText, expiryText, isExpired, lastUsedText, prefixText, revokeLabel, scopesText } from './accessTokenText';
+import { dayText, expiryDueText, isExpired, lastUsedSentence, prefixText, revokeLabel, scopesText } from './accessTokenText';
 import styles from './AccessTokens.module.css';
 
 interface AccessTokenViewProps {
@@ -14,6 +15,7 @@ interface AccessTokenViewProps {
 }
 
 function RevokeButton({ token, onRevoke }: { readonly token: AccessToken; readonly onRevoke: AccessTokenViewProps['onRevoke'] }) {
+  const { t } = useLingui();
   return (
     <Button
       variant="ghost"
@@ -23,29 +25,25 @@ function RevokeButton({ token, onRevoke }: { readonly token: AccessToken; readon
         onRevoke(token, event.currentTarget);
       }}
     >
-      撤銷
+      {t`撤銷`}
     </Button>
   );
 }
 
 /** 到期：「不過期」或「日期 到期」；過期了在後面標「已過期」（不只靠顏色）。 */
 function Expiry({ token, now }: { readonly token: AccessToken; readonly now: number }) {
+  const { t } = useLingui();
   return (
     <>
-      {token.expiresAt === null ? expiryText(token) : `${expiryText(token)} 到期`}
+      {expiryDueText(token)}
       {isExpired(token, now) && (
         <>
           {' '}
-          <Badge tone="danger">已過期</Badge>
+          <Badge tone="danger">{t({ message: '已過期', context: '存取權杖的狀態' })}</Badge>
         </>
       )}
     </>
   );
-}
-
-/** 最後使用：「還沒用過」或「5 小時前用過」（建立與到期也是日期，畫面上要看得出哪個是哪個）。 */
-function lastUsed(token: AccessToken, now: number): string {
-  return token.lastUsedAt === null ? lastUsedText(token, now) : `${lastUsedText(token, now)}用過`;
 }
 
 /**
@@ -54,27 +52,34 @@ function lastUsed(token: AccessToken, now: number): string {
  * 範圍被擠成四行）；權杖通常只有幾把，清單一眼看得完。
  */
 export function AccessTokenList({ tokens, now, onRevoke }: AccessTokenViewProps) {
+  const { t } = useLingui();
   return (
-    <List label="存取權杖">
-      {tokens.map((token) => (
+    <List label={t`存取權杖`}>
+      {tokens.map((token) => {
+        const machineName = token.machineName ?? '';
+        const createdFrom = token.createdFrom ?? '';
+        const scopes = scopesText(token.scopes);
+        const createdDay = dayText(token.createdAt);
+        return (
         <ListRow
           key={token.tokenId}
           title={token.name}
           meta={[
-            { key: 'prefix', label: '開頭', content: <span className={styles.prefix}>{prefixText(token)}</span> },
+            { key: 'prefix', label: t`開頭`, content: <span className={styles.prefix}>{prefixText(token)}</span> },
             // 瀏覽器登入建立的（machineName 有值）說明是哪台電腦：清單裡分得出哪一把是哪台電腦的、該撤銷哪一把。
-            ...(token.machineName === null ? [] : [{ key: 'machine', content: `從 ${token.machineName} 的 ${COMMAND_NAME} 登入` }]),
+            ...(token.machineName === null ? [] : [{ key: 'machine', content: t`從 ${machineName} 的 ${COMMAND_NAME} 登入` }]),
             // 第二行有兩個日期與一個相對時間：說法直接寫在畫面上（不只給報讀軟體），才分得出建立、使用與到期。
-            { key: 'scopes', content: `範圍：${scopesText(token.scopes)}` },
-            { key: 'created', content: `${dayText(token.createdAt)} 建立` },
+            { key: 'scopes', content: t`範圍：${scopes}` },
+            { key: 'created', content: t`${createdDay} 建立` },
             // 建立它的電腦或瀏覽器的位址：不是自己建的時候看得出來（舊的權杖沒記，不顯示）。
-            ...(token.createdFrom === null ? [] : [{ key: 'from', content: `從 ${token.createdFrom} 建立` }]),
-            { key: 'used', content: lastUsed(token, now) },
+            ...(token.createdFrom === null ? [] : [{ key: 'from', content: t`從 ${createdFrom} 建立` }]),
+            { key: 'used', content: lastUsedSentence(token, now) },
             { key: 'expiry', content: <Expiry token={token} now={now} /> },
           ]}
           trailing={<RevokeButton token={token} onRevoke={onRevoke} />}
         />
-      ))}
+        );
+      })}
     </List>
   );
 }

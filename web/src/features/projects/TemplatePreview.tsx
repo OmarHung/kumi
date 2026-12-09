@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment } from 'react';
 import type { BlueprintPreview, TemplateWorkflowPreview } from '../../api/types';
 import { Icon } from '../../components/Icon/Icon';
@@ -5,6 +6,7 @@ import { cx } from '../../lib/cx';
 import { StateBadge } from '../work-items/ItemCells';
 import { hierarchyChains, workflowParts, type HierarchyChain, type PreviewState } from './templatePreviewParts';
 import styles from './TemplatePreview.module.css';
+import { choiceSeparator, clauseSeparator, listSeparator, sentenceSeparator } from '../../domain/listText';
 
 interface TemplatePreviewProps {
   readonly id: string;
@@ -12,9 +14,19 @@ interface TemplatePreviewProps {
   readonly template: Pick<BlueprintPreview, 'workflows' | 'parents' | 'fields'>;
 }
 
-/** 報讀軟體才唸的標點：畫面上靠圖示與間距分開，唸的時候要有停頓。 */
-function Spoken({ text }: { readonly text: string }) {
-  return <span className="visually-hidden">{text}</span>;
+type SpokenKind = 'list' | 'clause' | 'colon' | 'end' | 'or' | 'below';
+
+/** 報讀軟體才唸的標點：畫面上靠圖示與間距分開，唸的時候要有停頓。標點因語言而異，所以每一種各自可以翻譯。 */
+function Spoken({ kind }: { readonly kind: SpokenKind }) {
+  const texts: Readonly<Record<SpokenKind, string>> = {
+    list: listSeparator(),
+    clause: clauseSeparator(),
+    colon: t({ message: '：', comment: '給報讀軟體的停頓：標題與內容之間' }),
+    end: sentenceSeparator(),
+    or: t({ message: '或', comment: '給報讀軟體：最上層類型是「其中之一」時，兩個類型之間' }),
+    below: t({ message: '，底下是', comment: '給報讀軟體：上層類型後面接下層類型' }),
+  };
+  return <span className="visually-hidden">{texts[kind]}</span>;
 }
 
 /**
@@ -30,18 +42,18 @@ function StateChain({ main, others }: { readonly main: readonly PreviewState[]; 
           <li key={state.name} className={cx(styles.step, isLast && others.length > 0 && styles.beforeOthers)}>
             <StateBadge label={state.name} category={state.category} />
             {!isLast && <Icon name="chevronRight" className={styles.arrow} />}
-            {!isLast && <Spoken text="、" />}
+            {!isLast && <Spoken kind="list" />}
           </li>
         );
       })}
       {others.length > 0 && (
         <li className={styles.others}>
-          <Spoken text="；" />
-          <span className={styles.othersLabel}>另外</span>
-          <Spoken text="：" />
+          <Spoken kind="clause" />
+          <span className={styles.othersLabel}>{t`另外`}</span>
+          <Spoken kind="colon" />
           {others.map((state, index) => (
             <span key={state.name} className={styles.step}>
-              {index > 0 && <Spoken text="、" />}
+              {index > 0 && <Spoken kind="list" />}
               <StateBadge label={state.name} category={state.category} />
             </span>
           ))}
@@ -56,11 +68,11 @@ function WorkflowBlock({ workflow }: { readonly workflow: TemplateWorkflowPrevie
   return (
     <div className={styles.workflow}>
       <p className={styles.types}>
-        {workflow.itemTypes.join('、')}
-        <Spoken text="：" />
+        {workflow.itemTypes.join(listSeparator())}
+        <Spoken kind="colon" />
       </p>
       <StateChain main={main} others={others} />
-      <Spoken text="。" />
+      <Spoken kind="end" />
     </div>
   );
 }
@@ -72,13 +84,13 @@ function WorkflowBlock({ workflow }: { readonly workflow: TemplateWorkflowPrevie
  */
 function Hierarchy({ chains }: { readonly chains: readonly HierarchyChain[] }) {
   return chains.map((chain, index) => (
-    <p key={`${chain.roots.join('、')}-${String(index)}`} className={styles.tree}>
-      {index > 0 && <Spoken text="；" />}
+    <p key={`${chain.roots.join('-')}-${String(index)}`} className={styles.tree}>
+      {index > 0 && <Spoken kind="clause" />}
       <span className={styles.typeName}>
         {chain.roots.map((root, rootIndex) => (
           <Fragment key={root}>
-            {rootIndex > 0 && <span aria-hidden="true">／</span>}
-            {rootIndex > 0 && <Spoken text="或" />}
+            {rootIndex > 0 && <span aria-hidden="true">{choiceSeparator()}</span>}
+            {rootIndex > 0 && <Spoken kind="or" />}
             {root}
           </Fragment>
         ))}
@@ -86,7 +98,7 @@ function Hierarchy({ chains }: { readonly chains: readonly HierarchyChain[] }) {
       {chain.levels.map((type, depth) => (
         <span key={`${type}-${String(depth)}`} className={styles.level}>
           <Icon name="subItem" className={styles.branch} />
-          <Spoken text="，底下是" />
+          <Spoken kind="below" />
           <span className={styles.typeName}>{type}</span>
         </span>
       ))}
@@ -115,21 +127,21 @@ export function TemplatePreview({ id, template }: TemplatePreviewProps) {
         <dl className={styles.facts}>
           {hasParents && (
             <>
-              <dt className={styles.factLabel}>上下層<Spoken text="：" /></dt>
+              <dt className={styles.factLabel}>{t`上下層`}<Spoken kind="colon" /></dt>
               <dd className={styles.factValue}>
                 <Hierarchy chains={hierarchyChains(template.parents)} />
-                <Spoken text="。" />
+                <Spoken kind="end" />
               </dd>
             </>
           )}
           {hasFields && (
             <>
-              <dt className={styles.factLabel}>欄位<Spoken text="：" /></dt>
+              <dt className={styles.factLabel}>{t({ message: '欄位', comment: '模板預覽裡的小標：模板有哪些自訂欄位' })}<Spoken kind="colon" /></dt>
               <dd className={styles.factValue}>
                 <ul className={styles.tags}>
                   {template.fields.map((field, index) => (
                     <li key={field} className={styles.tag}>
-                      {index > 0 && <Spoken text="、" />}
+                      {index > 0 && <Spoken kind="list" />}
                       {field}
                     </li>
                   ))}

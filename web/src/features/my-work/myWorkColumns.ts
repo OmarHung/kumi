@@ -1,5 +1,7 @@
+import { msg } from '@lingui/core/macro';
 import { clampWidth, DEFAULT_BOUNDS, remToPx, type ColumnWidths, type WidthBounds } from '../../components/Table/columnWidths';
 import type { TableVariables } from '../../components/Table/Table';
+import { lazyLabels } from '../../i18n/lazyLabels';
 
 /*
  * 我的工作的欄（docs/DESIGN.md 8.3「我的工作」、7.1「欄寬」）：所有組的表格共用一組欄寬，寬度是 MyWork.module.css 的區域變數，
@@ -21,14 +23,27 @@ export interface MyWorkColumn {
 const KEY_BOUNDS: WidthBounds = { min: 3, max: 16 };
 const TITLE_BOUNDS: WidthBounds = { min: 6, max: 32 };
 
-const COLUMNS: readonly MyWorkColumn[] = [
-  { id: 'key', label: '編號', bounds: KEY_BOUNDS },
-  { id: 'title', label: '標題', bounds: TITLE_BOUNDS },
-  { id: 'state', label: '狀態', bounds: DEFAULT_BOUNDS },
-  { id: 'priority', label: '優先度', bounds: DEFAULT_BOUNDS },
-  { id: 'due', label: '到期日', bounds: DEFAULT_BOUNDS },
-  { id: 'project', label: '專案', bounds: DEFAULT_BOUNDS },
-  { id: 'assignee', label: '負責人', bounds: DEFAULT_BOUNDS },
+// 欄名在畫面上才翻（檔案載入時還不知道語系）：標籤表用 lazyLabels，myWorkColumns 交出去時才補上 label。
+const COLUMN_LABELS = lazyLabels<MyWorkColumnId>({
+  key: msg({ message: '編號', comment: '表格欄名：項目編號' }),
+  title: msg({ message: '標題', comment: '表格欄名' }),
+  state: msg({ message: '狀態', comment: '表格欄名：項目的狀態' }),
+  priority: msg({ message: '優先度', comment: '表格欄名' }),
+  due: msg({ message: '到期日', comment: '表格欄名' }),
+  project: msg({ message: '專案', comment: '表格欄名' }),
+  assignee: msg({ message: '負責人', comment: '表格欄名' }),
+});
+
+type ColumnDefinition = Omit<MyWorkColumn, 'label'>;
+
+const COLUMNS: readonly ColumnDefinition[] = [
+  { id: 'key', bounds: KEY_BOUNDS },
+  { id: 'title', bounds: TITLE_BOUNDS },
+  { id: 'state', bounds: DEFAULT_BOUNDS },
+  { id: 'priority', bounds: DEFAULT_BOUNDS },
+  { id: 'due', bounds: DEFAULT_BOUNDS },
+  { id: 'project', bounds: DEFAULT_BOUNDS },
+  { id: 'assignee', bounds: DEFAULT_BOUNDS },
 ];
 
 const BY_ID = new Map(COLUMNS.map((column) => [column.id, column]));
@@ -41,7 +56,7 @@ export function myWorkColumns(order: readonly MyWorkColumnId[], showProject: boo
   return order.flatMap((id) => {
     const column = BY_ID.get(id);
     const isHidden = (id === 'project' && !showProject) || (id === 'assignee' && !showAssignee);
-    return column === undefined || isHidden ? [] : [column];
+    return column === undefined || isHidden ? [] : [{ ...column, label: COLUMN_LABELS[id] }];
   });
 }
 
@@ -63,7 +78,7 @@ const VARIABLES: Readonly<Record<MyWorkColumnId, `--${string}`>> = {
  * 拉過的標題欄夾在表格寬度（MyWorkGrid 包住捲動區塊的容器 my-work-table 的 100cqi）減掉它左邊固定的欄與
  * --my-work-scroll-reserve 之內：寬螢幕拉寬之後開了項目面板、或展開側欄，固定欄跟著縮，其他欄還捲得出來（和專案的表格一樣）。
  */
-function variableValue({ id, bounds }: MyWorkColumn, width: number): string {
+function variableValue({ id, bounds }: ColumnDefinition, width: number): string {
   if (id !== 'title') return `${String(clampWidth(width, bounds))}px`;
   // 標題欄只夾最小：沒拉過時它吃掉剩下的寬度、可能比 32rem 寬，從那裡往窄拉一點的寬度要留著；上限交給容器。
   const px = `${String(Math.round(Math.max(width, remToPx(bounds.min))))}px`;

@@ -1,4 +1,5 @@
 import type { UploadedFile } from './useUploadQueue';
+import { t } from '@lingui/core/macro';
 
 /** 伺服器會在瀏覽器裡直接顯示的圖片類型（api/attachments.ts 的 attachmentContentUrl）：只有這幾種插成圖片，其他是檔案連結。 */
 const INLINE_IMAGE_TYPES: ReadonlySet<string> = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
@@ -18,7 +19,8 @@ export function escapeFileName(name: string): string {
 
 /** 上傳中先放在游標位置的記號；沒有網址，所以不會被當成真的圖片或連結。serial 是同名檔案的序號（2 起算）。 */
 export function placeholderOf(file: File, serial = 1): string {
-  const label = `上傳中：${escapeFileName(labelOf(file, serial))}…`;
+  const fileLabel = escapeFileName(labelOf(file, serial));
+  const label = t`上傳中：${fileLabel}…`;
   return isInlineImageType(file.type) ? `![${label}]()` : `[${label}]()`;
 }
 
@@ -50,8 +52,8 @@ export function growthOf(file: File, placeholder: string): number {
   return Math.max(0, reference.length - placeholder.length);
 }
 
-/** 草稿裡的「上傳中」記號（含序號）；後面緊接的一個換行一起拿掉。 */
-const STALE_PLACEHOLDER = /!?\[上傳中：[^\n]*?…\]\(\)\n?/g;
+/** 草稿裡的「上傳中」記號（含序號）；後面緊接的一個換行一起拿掉。記號的字依語系而不同，所以只認「方括號裡以 … 結尾、網址是空的」。 */
+const STALE_PLACEHOLDER = /!?\[(?:\\.|[^\n[\]\\])*…\]\(\)\n?/g;
 
 /**
  * 還原的草稿裡殘留的「上傳中」記號：上傳在換頁時已經中止，留著送出去就是壞的參照。整個拿掉，回報拿掉了幾個。
@@ -80,7 +82,8 @@ export function pastedFileName(file: File, now: Date, taken: ReadonlySet<string>
   if (!file.type.startsWith('image/') || !GENERIC_IMAGE_NAME.test(file.name)) return file.name;
   const extension = /\.[a-z0-9]+$/i.exec(file.name)?.[0] ?? `.${file.type.slice('image/'.length).replace('jpeg', 'jpg')}`;
   const date = `${String(now.getFullYear())}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`;
-  const base = `截圖 ${date} ${twoDigits(now.getHours())}.${twoDigits(now.getMinutes())}`;
+  const time = `${twoDigits(now.getHours())}.${twoDigits(now.getMinutes())}`;
+  const base = t`截圖 ${date} ${time}`;
   for (let serial = 1; ; serial += 1) {
     const name = serial === 1 ? `${base}${extension}` : `${base} (${String(serial)})${extension}`;
     if (!taken.has(name)) return name;

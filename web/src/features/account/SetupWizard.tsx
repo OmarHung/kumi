@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAccessTokens } from '../../api/queries';
 import type { CliPackage } from '../../api/cli';
@@ -32,14 +34,6 @@ const INITIAL: Progress = {
   focused: null,
 };
 
-/** 命令列已經登入過：前兩步算做完，直接到第三步看狀態。 */
-const RETURNING: Progress = {
-  summaries: { 1: `已經裝好 ${COMMAND_NAME}`, 2: '已執行過' },
-  isInstalled: true,
-  reopened: [],
-  focused: null,
-};
-
 /** 讀存取權杖清單最多等這麼久；超過就照第一步開始（之後讀到也不改，不讓畫面在使用者手下變動）。 */
 export const PROGRESS_WAIT_MS = 1500;
 
@@ -53,12 +47,19 @@ function stateOf(step: StepId, current: StepId): StepState {
   return step < current ? 'done' : 'upcoming';
 }
 
+/** 命令列已經登入過：前兩步算做完，直接到第三步看狀態。 */
+function useReturningProgress(): Progress {
+  const { t } = useLingui();
+  return { summaries: { 1: t`已經裝好 ${COMMAND_NAME}`, 2: t`已執行過` }, isInstalled: true, reopened: [], focused: null };
+}
+
 /**
  * 步驟的進度與動作：只存在這一頁的記憶體裡。重新整理之後不從頭來：進頁時讀一次存取權杖清單（只讀一次，不輪詢），
  * 命令列已經登入過的人（有電腦名稱的權杖）前兩步算做完、直接看第三步；要設定另一台電腦按第一步的「重看」。
  * 決定之前（null）整塊是骨架：先畫第一步再跳到第三步會推動版面，而且可能在使用者已經開始操作時改掉他的進度。
  */
 function useProgress() {
+  const returning = useReturningProgress();
   const tokens = useAccessTokens();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [hasWaitedTooLong, setHasWaitedTooLong] = useState(false);
@@ -72,7 +73,7 @@ function useProgress() {
   }, []);
   const isSettled = tokens.isSuccess || tokens.isError || hasWaitedTooLong;
   if (progress === null && isSettled) {
-    setProgress(tokens.isSuccess && cliLine(tokens.data, tokens.dataUpdatedAt).kind === 'done' ? RETURNING : INITIAL);
+    setProgress(tokens.isSuccess && cliLine(tokens.data, tokens.dataUpdatedAt).kind === 'done' ? returning : INITIAL);
   }
   const shown = progress ?? INITIAL;
   const current = currentStep(shown.summaries);
@@ -140,10 +141,10 @@ function Step({ step, title, progress, current, onToggle, children }: StepProps)
 function WizardNote() {
   return (
     <>
-      <p>{WIZARD_INTRO}</p>
+      <p>{i18n._(WIZARD_INTRO)}</p>
       <ul className={styles.noteList}>
         {WIZARD_ITEMS.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item.id}>{i18n._(item)}</li>
         ))}
       </ul>
     </>
@@ -155,21 +156,23 @@ function WizardNote() {
  * 這個畫面只負責「把那一行指令交給使用者」，登入與設定都在終端機裡做；第三步用即時的清單看結果。
  */
 export function SetupWizard({ choice }: { readonly choice: DownloadChoice }) {
+  const { t } = useLingui();
   const { progress, isSettled, current, complete, toggle } = useProgress();
   const shared = { progress, current, onToggle: toggle };
   return (
-    <SettingsSection id="setup" title="設定精靈" description={<WizardNote />} isContentStart>
-      {!isSettled && <Skeleton label="正在確認設定的進度…" rows={3} />}
+    <SettingsSection id="setup" title={t`設定精靈`} description={<WizardNote />} isContentStart>
+      {!isSettled && <Skeleton label={t`正在確認設定的進度…`} rows={3} />}
       {isSettled && (
-        <ol className={styles.steps} aria-label="設定的步驟">
+        <ol className={styles.steps} aria-label={t`設定的步驟`}>
           <Step step={1} title={STEP_TITLES.download} {...shared}>
             <DownloadStep
               choice={choice}
               onDownloaded={(pkg: CliPackage, version: string) => {
-                complete(1, `已下載 ${COMMAND_NAME} ${version}（${PLATFORM_LABELS[pkg.platform]}）`, { isInstalled: false });
+                const platformName = PLATFORM_LABELS[pkg.platform];
+                complete(1, t`已下載 ${COMMAND_NAME} ${version}（${platformName}）`, { isInstalled: false });
               }}
               onAlreadyInstalled={() => {
-                complete(1, `已經裝好 ${COMMAND_NAME}`, { isInstalled: true });
+                complete(1, t`已經裝好 ${COMMAND_NAME}`, { isInstalled: true });
               }}
             />
           </Step>

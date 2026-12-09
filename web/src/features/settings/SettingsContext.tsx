@@ -28,6 +28,7 @@ export const SettingsEditorProvider = SettingsEditorContext.Provider;
 export function useSettingsEditor(): SettingsEditorValue {
   const value = use(SettingsEditorContext);
   if (value === null) {
+    // i18n-ignore：開發者看的錯誤，不會顯示在畫面上
     throw new Error('useSettingsEditor 只能用在設定頁裡。');
   }
   return value;

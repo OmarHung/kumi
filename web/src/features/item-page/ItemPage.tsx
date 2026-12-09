@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { isApiError } from '../../api/http';
 import { ErrorState, LoadingState } from '../../components/StatusViews/StatusViews';
@@ -6,7 +7,7 @@ import { ProjectLoadError } from '../projects/ProjectLoadError';
 import { StatusPage } from '../../components/StatusPage/StatusPage';
 import { projectPageLink } from '../projects/projectViewPreference';
 import { itemPagePath } from '../work-items/itemLinks';
-import { HTTP_FORBIDDEN, HTTP_NOT_FOUND, ITEM_FORBIDDEN, ITEM_NOT_FOUND, useItemContent } from './ItemContent';
+import { HTTP_FORBIDDEN, HTTP_NOT_FOUND, itemForbiddenText, itemNotFoundText, useItemContent } from './ItemContent';
 import { ItemDetailView } from './ItemDetailView';
 
 interface ItemLoadErrorProps {
@@ -17,17 +18,18 @@ interface ItemLoadErrorProps {
 }
 
 function ItemLoadError({ projectKey, itemKey, error, onRetry }: ItemLoadErrorProps) {
+  const { t } = useLingui();
   const status = isApiError(error) ? error.status : 0;
-  const back = { backTo: projectPageLink(projectKey), backLabel: '回到專案' };
+  const back = { backTo: projectPageLink(projectKey), backLabel: t`回到專案` };
   if (status === HTTP_NOT_FOUND) {
-    return <NotFoundPage title={ITEM_NOT_FOUND.title} message={ITEM_NOT_FOUND.message(itemKey)} {...back} />;
+    return <NotFoundPage {...itemNotFoundText(itemKey)} {...back} />;
   }
   if (status === HTTP_FORBIDDEN) {
-    return <NotFoundPage code="403" title={ITEM_FORBIDDEN.title} message={ITEM_FORBIDDEN.message} {...back} />;
+    return <NotFoundPage code="403" {...itemForbiddenText()} {...back} />;
   }
   return (
     <StatusPage title={itemKey}>
-      <ErrorState error={error} title="項目載入失敗" onRetry={onRetry} />
+      <ErrorState error={error} title={t`項目載入失敗`} onRetry={onRetry} />
     </StatusPage>
   );
 }
@@ -38,6 +40,7 @@ function ItemLoadError({ projectKey, itemKey, error, onRetry }: ItemLoadErrorPro
  * 留著畫面與寫到一半的說明、留言，只多一行提示。
  */
 export function ItemPage() {
+  const { t } = useLingui();
   const { projectKey = '', itemKey = '' } = useParams();
   const content = useItemContent(itemKey, projectKey);
   // 換到正規網址時帶著連進來的 state（刪除之後要回到的專案頁、回去時焦點放回哪一筆）。
@@ -55,7 +58,7 @@ export function ItemPage() {
     case 'loading':
       return (
         <StatusPage title={itemKey}>
-          <LoadingState label="正在載入項目…" />
+          <LoadingState label={t`正在載入項目…`} />
         </StatusPage>
       );
     case 'ready':

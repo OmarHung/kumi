@@ -1,6 +1,8 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectBlueprint, WorkflowTransition } from '../api/blueprint';
 import { CORE_FIELD_LABELS } from './fields';
 import { isBuiltInProjectRole, PERMISSION_LABELS } from './labels';
+import { listSeparator } from './listText';
 import type { ItemTypeDraft, SettingsDraft, WorkflowDraft } from './settingsDraft';
 import type { SettingsIssue, SettingsTarget } from './settingsIssues';
 import { displayName, keyFormatError, nameError } from './settingsNames';
@@ -12,6 +14,26 @@ import { requiredTypeMoves } from './settingsTypes';
  * 轉換、類型、角色的送出前檢查，和伺服器的語意規則一樣（WorkflowRules、TransitionRules、ItemTypeRules、ParentCycles、RoleRules）。
  * 自己轉到自己、重複的轉換在畫面上做不出來，不必檢查。
  */
+
+function unreachableMessage(firstName: string, name: string): string {
+  return t`從起始狀態「${firstName}」走不到「${name}」：請在「轉換」勾一條轉進來的路。`;
+}
+
+function noParentMessage(typeName: string, label: string): string {
+  return t`「${typeName}」不能掛在任何類型底下：這條轉換要求先填「${label}」，「${typeName}」永遠走不過去。`;
+}
+
+function notAppliedMessage(typeName: string, fieldName: string, workflowName: string): string {
+  return t`「${typeName}」沒有套用「${fieldName}」：用「${workflowName}」的類型都要有這個欄位，這條轉換才走得過去。`;
+}
+
+function cycleMessage(typeName: string, parentName: string): string {
+  return t`「${typeName}」把「${parentName}」當成上層，上層關係因此繞成一圈。`;
+}
+
+function typeMoveMessage(typeName: string, stateName: string): string {
+  return t`請選擇「${typeName}」停在「${stateName}」的項目要搬到哪個狀態。`;
+}
 
 const PARENT = 'parent';
 const TERMINAL = new Set(['done', 'canceled']);
@@ -48,10 +70,10 @@ export function reachabilityIssues(workflow: WorkflowDraft): readonly SettingsIs
     const name = displayName(state);
     const unreachable = reached.has(state.key)
       ? []
-      : [{ target, message: `從起始狀態「${displayName(first)}」走不到「${name}」：請在「轉換」勾一條轉進來的路。` }];
+      : [{ target, message: unreachableMessage(displayName(first), name) }];
     const hasExit = transitions.some((transition) => transition.from === state.key);
     const deadEnd =
-      TERMINAL.has(state.category) || hasExit ? [] : [{ target, message: `「${name}」不是完成或已取消類，卻沒有可以轉出去的轉換。` }];
+      TERMINAL.has(state.category) || hasExit ? [] : [{ target, message: t`「${name}」不是完成或已取消類，卻沒有可以轉出去的轉換。` }];
     return [...unreachable, ...deadEnd];
   });
 }
@@ -64,7 +86,7 @@ function missingMessages(draft: SettingsDraft, types: readonly ItemTypeDraft[], 
     const hasParent = (type: ItemTypeDraft) => type.parents.some((parent) => draft.itemTypes.some((candidate) => candidate.key === parent));
     return types
       .filter((type) => !hasParent(type))
-      .map((type) => `「${displayName(type)}」不能掛在任何類型底下：這條轉換要求先填「${label}」，「${displayName(type)}」永遠走不過去。`);
+      .map((type) => noParentMessage(displayName(type), label));
   }
   const definition = draft.fields.find((candidate) => candidate.key === field);
   if (definition === undefined) {
@@ -72,7 +94,7 @@ function missingMessages(draft: SettingsDraft, types: readonly ItemTypeDraft[], 
   }
   return types
     .filter((type) => !definition.appliesTo.includes(type.key))
-    .map((type) => `「${displayName(type)}」沒有套用「${displayName(definition)}」：用「${workflowName}」的類型都要有這個欄位，這條轉換才走得過去。`);
+    .map((type) => notAppliedMessage(displayName(type), displayName(definition), workflowName));
 }
 
 /** 轉換要求先填的欄位，每個用這個流程的類型都要填得了（類型換流程、欄位取消套用造成的都算）。標在那條轉換上。 */
@@ -88,7 +110,7 @@ export function requiredFieldIssues(base: ProjectBlueprint, draft: SettingsDraft
 }
 
 function quotedNames(names: readonly string[]): string {
-  return names.map((name) => `「${name}」`).join('、');
+  return names.map((name) => t`「${name}」`).join(listSeparator());
 }
 
 /**
@@ -106,8 +128,12 @@ export function transitionRoleIssues(draft: SettingsDraft, workflow: WorkflowDra
       return [];
     }
     // 轉換的問題列在表格下方時前面已經有「「A」→「B」：」，訊息裡不再重複兩端的名稱。
-    const who = roles.length === 1 ? '這個角色沒有' : '這些角色都沒有';
-    const message = `只允許${quotedNames(roles.map(roleName))}，但${who}「${PERMISSION_LABELS['item.transition']}」的權限，沒有人走得了這條轉換。`;
+    const allowed = quotedNames(roles.map(roleName));
+    const permission = PERMISSION_LABELS['item.transition'];
+    const message =
+      roles.length === 1
+        ? t`只允許${allowed}，但這個角色沒有「${permission}」的權限，沒有人走得了這條轉換。`
+        : t`只允許${allowed}，但這些角色都沒有「${permission}」的權限，沒有人走得了這條轉換。`;
     return [{ target: { kind: 'transition', workflow: workflow.key, from: transition.from, to: transition.to } as const, message }];
   });
 }
@@ -155,17 +181,17 @@ export function itemTypeIssues(base: ProjectBlueprint, draft: SettingsDraft): re
   const cycles = draft.itemTypes.flatMap((type) =>
     edges
       .filter(([from]) => from === type.key)
-      .map(([, parent]) => ({ target: target(type.key), message: `「${nameOf(type.key)}」把「${nameOf(parent)}」當成上層，上層關係因此繞成一圈。` })),
+      .map(([, parent]) => ({ target: target(type.key), message: cycleMessage(nameOf(type.key), nameOf(parent)) })),
   );
   const moves = requiredTypeMoves(base, draft).flatMap((move) => {
     const [first] = move.itemTypes;
     const at = { kind: 'typeMove', workflow: move.workflow, from: move.from.key } as const;
     return move.to !== '' || first === undefined
       ? []
-      : [{ target: at, message: `請選擇「${nameOf(first)}」停在「${move.from.name}」的項目要搬到哪個狀態。` }];
+      : [{ target: at, message: typeMoveMessage(nameOf(first), move.from.name) }];
   });
   // 一個類型都沒有的專案新增不了任何項目。伺服器沒有這條規則，前端先擋。
-  const none = draft.itemTypes.length === 0 ? [{ target: null, message: '至少要留一個類型。' }] : [];
+  const none = draft.itemTypes.length === 0 ? [{ target: null, message: t`至少要留一個類型。` }] : [];
   return [...none, ...names, ...cycles, ...moves];
 }
 
@@ -181,16 +207,16 @@ export function itemTypeKeyError(base: ProjectBlueprint, draft: SettingsDraft, k
   const format = keyFormatError(key);
   if (format !== undefined) return format;
   const taken = [...base.itemTypes, ...draft.itemTypes].some((type) => type.key === key);
-  return taken ? `已經有 key 是 ${key} 的類型。` : undefined;
+  return taken ? t`已經有 key 是 ${key} 的類型。` : undefined;
 }
 
 /** 新角色的 key：不能是內建角色；要刪除的角色的 key 也算用過（和狀態一樣）。 */
 export function roleKeyError(base: ProjectBlueprint, draft: SettingsDraft, key: string): string | undefined {
   const format = keyFormatError(key);
   if (format !== undefined) return format;
-  if (isBuiltInProjectRole(key)) return `「${key}」是內建角色的 key，自訂角色不能用。`;
+  if (isBuiltInProjectRole(key)) return t`「${key}」是內建角色的 key，自訂角色不能用。`;
   const taken = [...(base.roles ?? []), ...draft.roles].some((role) => role.key === key);
-  return taken ? `已經有 key 是 ${key} 的角色。` : undefined;
+  return taken ? t`已經有 key 是 ${key} 的角色。` : undefined;
 }
 
 /** 新檢視的 key：要刪除的檢視的 key 也算用過（和角色一樣）。 */
@@ -198,5 +224,5 @@ export function viewKeyError(base: ProjectBlueprint, draft: SettingsDraft, key: 
   const format = keyFormatError(key);
   if (format !== undefined) return format;
   const taken = [...(base.views ?? []), ...draft.views].some((view) => view.key === key);
-  return taken ? `已經有 key 是 ${key} 的檢視。` : undefined;
+  return taken ? t`已經有 key 是 ${key} 的檢視。` : undefined;
 }

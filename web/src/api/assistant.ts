@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type {
   AiOptions,
@@ -168,11 +169,10 @@ async function openStream(path: string, input: AssistantMessageInput, signal: Ab
 
 /** 伺服器每 15 秒送一次心跳；三倍的時間一個位元組都沒收到，就當連線已經斷了（代理或網路悄悄卡住）。 */
 export const STREAM_IDLE_TIMEOUT_MS = 45_000;
-const STREAM_INTERRUPTED = '回覆的連線中斷了，請再試一次。';
 
 /** 回應不是串流、或還沒開始（沒收到 start）就結束：什麼都沒送出去，照送出之前的失敗處理（字留著）。 */
 function streamInterrupted(): ApiError {
-  return new ApiError({ status: 0, code: 'client.stream_interrupted', message: STREAM_INTERRUPTED });
+  return new ApiError({ status: 0, code: 'client.stream_interrupted', message: t`回覆的連線中斷了，請再試一次。` });
 }
 
 /**

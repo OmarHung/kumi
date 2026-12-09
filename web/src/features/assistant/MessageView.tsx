@@ -1,3 +1,4 @@
+import { ph, t } from '@lingui/core/macro';
 import { plainMentions } from './composer/userMentionText';
 import { Link } from 'react-router';
 import type { AiOptions, AssistantMessage, AssistantToolPart } from '../../api/aiTypes';
@@ -49,7 +50,6 @@ const ACTION_PROPOSAL_TOOLS: ReadonlySet<string> = new Set([
   'propose_description_template_changes',
   'propose_site_changes',
 ]);
-const DEFAULT_FAILURE = '回覆失敗了，請再試一次。';
 
 function ToolRow({ tool }: { readonly tool: AssistantToolPart }) {
   const label = toolLabel(tool.name);
@@ -57,7 +57,7 @@ function ToolRow({ tool }: { readonly tool: AssistantToolPart }) {
     return (
       <div className={styles.toolRow} data-status="running" role="status">
         <span className={styles.spinner} aria-hidden="true" />
-        <span>{`${label}…中`}</span>
+        <span>{t`${label}…中`}</span>
       </div>
     );
   }
@@ -67,7 +67,7 @@ function ToolRow({ tool }: { readonly tool: AssistantToolPart }) {
       <Icon name={isFailed ? 'error' : 'check'} className={styles.toolIcon} />
       <span>
         {label}
-        {isFailed && tool.error !== null && <span className={styles.toolError}>{`：${tool.error}`}</span>}
+        {isFailed && tool.error !== null && <span className={styles.toolError}>{t`：${ph({ error: tool.error })}`}</span>}
       </span>
     </div>
   );
@@ -76,9 +76,9 @@ function ToolRow({ tool }: { readonly tool: AssistantToolPart }) {
 function ChangeSetCard({ projectKey, number }: { readonly projectKey: string; readonly number: number }) {
   return (
     <div className={styles.changeSetCard}>
-      <span className={styles.changeSetTitle}>{`變更集 #${String(number)} 等待核准`}</span>
+      <span className={styles.changeSetTitle}>{t`變更集 #${number} 等待核准`}</span>
       <Link to={changeSetPagePath(projectKey, number)} className={buttonClassName('secondary', 'sm')}>
-        查看變更集
+        {t`查看變更集`}
       </Link>
     </div>
   );
@@ -101,7 +101,7 @@ function AssistantText({ text, answer, isStreaming, draftKey }: AssistantTextPro
         {visible.trim() !== '' && markdown(visible)}
         <div className={styles.toolRow} role="status">
           <span className={styles.spinner} aria-hidden="true" />
-          <span>正在準備問題…</span>
+          <span>{t`正在準備問題…`}</span>
         </div>
       </>
     );
@@ -185,7 +185,7 @@ function footerText(message: AssistantMessage, options: AiOptions): string | nul
     parts.push(findModel(options, selection)?.displayName ?? selection.model);
     if (selection.effort !== null) parts.push(effortLabel(selection.effort));
   }
-  if (message.status === 'stopped') parts.push('已停止');
+  if (message.status === 'stopped') parts.push(t`已停止`);
   return parts.length === 0 ? null : parts.join(' · ');
 }
 
@@ -211,6 +211,7 @@ function copyTextOf(message: AssistantMessage): string {
 function UserMessage({ message, projectKey }: { readonly message: AssistantMessage; readonly projectKey: AssistantScope }) {
   // 提及的語法是給助理看的：使用者看到與複製的都是 @名稱。
   const text = plainMentions(copyTextOf(message));
+  const itemKey = message.itemKey ?? '';
   return (
     <div className={styles.userBlock}>
       <MessageAttachments attachments={message.attachments} projectKey={projectKey} />
@@ -218,7 +219,7 @@ function UserMessage({ message, projectKey }: { readonly message: AssistantMessa
         <div className={styles.userMessage}>
           {projectKey !== null && message.itemKey !== null && (
             <Link to={itemPagePath(projectKey, message.itemKey)} className={styles.aboutItem}>
-              {`關於 ${message.itemKey}`}
+              {t`關於 ${itemKey}`}
             </Link>
           )}
           {text}
@@ -256,7 +257,7 @@ export function MessageView({ message, projectKey, options, isStreaming, phase =
           <span>{replyPhaseText(phase)}</span>
         </div>
       )}
-      {message.status === 'failed' && <Notice tone="warning">{message.error ?? DEFAULT_FAILURE}</Notice>}
+      {message.status === 'failed' && <Notice tone="warning">{message.error ?? t`回覆失敗了，請再試一次。`}</Notice>}
       {(footer !== null || copyText !== '') && (
         <div className={styles.messageFooter}>
           <span className={styles.footerText}>{footer}</span>

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useProjects } from '../../api/queries';
@@ -23,12 +24,13 @@ const SEARCH_PARAM = 'q';
 
 /** 已封存的專案放在清單下面，自己一個標題；封存的專案只能看，但還找得到、可以取消封存。 */
 function ArchivedProjects({ projects, isFirstGroup }: { readonly projects: readonly Project[]; readonly isFirstGroup: boolean }) {
+  const { t } = useLingui();
   return (
     <section className={styles.archived} aria-labelledby="archived-projects-heading">
       <h2 id="archived-projects-heading" className={styles.archivedHeading}>
-        已封存的專案
+        {t`已封存的專案`}
       </h2>
-      <ProjectGroup projects={projects} isFirstGroup={isFirstGroup} label="已封存的專案" hasArchivedDate />
+      <ProjectGroup projects={projects} isFirstGroup={isFirstGroup} label={t`已封存的專案`} hasArchivedDate />
     </section>
   );
 }
@@ -66,10 +68,11 @@ function useSearchText(): readonly [string, (next: string) => void] {
 }
 
 function ProjectListContent({ canCreate }: { readonly canCreate: boolean }) {
+  const { t } = useLingui();
   const projects = useProjects();
   const [searchText, setSearchText] = useSearchText();
   if (projects.isPending) {
-    return <Skeleton label="正在載入專案…" rows={SKELETON_ROWS} />;
+    return <Skeleton label={t`正在載入專案…`} rows={SKELETON_ROWS} />;
   }
   // 只有第一次就讀不到才換成錯誤；已經有清單時重抓失敗，留著清單、多一行提示。
   if (projects.isLoadingError) {
@@ -82,13 +85,13 @@ function ProjectListContent({ canCreate }: { readonly canCreate: boolean }) {
       />
     );
   }
-  const notice = <RefetchErrorNotice query={projects} message="無法更新專案清單，畫面上可能是舊的。" />;
+  const notice = <RefetchErrorNotice query={projects} message={t`無法更新專案清單，畫面上可能是舊的。`} />;
   if (projects.data.length === 0) {
-    const hint = canCreate ? '按「新增專案」，從模板開第一個專案。' : '請專案的管理員把你加進專案，加入後會出現在這裡。';
+    const hint = canCreate ? t`按「新增專案」，從模板開第一個專案。` : t`請專案的管理員把你加進專案，加入後會出現在這裡。`;
     return (
       <>
         {notice}
-        <EmptyState title="還沒有專案">{hint}</EmptyState>
+        <EmptyState title={t`還沒有專案`}>{hint}</EmptyState>
       </>
     );
   }
@@ -98,8 +101,8 @@ function ProjectListContent({ canCreate }: { readonly canCreate: boolean }) {
       <div className={styles.search}>
         <SearchField
           isToolbar
-          label="搜尋專案"
-          placeholder="搜尋代號、名稱或說明，例如主機名稱"
+          label={t`搜尋專案`}
+          placeholder={t`搜尋代號、名稱或說明，例如主機名稱`}
           maxLength={PROJECT_SEARCH_MAX_LENGTH}
           value={searchText}
           onSearch={setSearchText}
@@ -112,6 +115,7 @@ function ProjectListContent({ canCreate }: { readonly canCreate: boolean }) {
 
 /** 把自己移出專案之後回到這裡時（navigate 的 state），焦點到頁面的標題、提示填進一直掛著的 status。 */
 export function ProjectListPage() {
+  const { t } = useLingui();
   const user = useCurrentUser();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const arrival = useArrivalNotice(headingRef);
@@ -126,12 +130,12 @@ export function ProjectListPage() {
         setIsCreating(true);
       }}
     >
-      新增專案
+      {t`新增專案`}
     </Button>
   ) : undefined;
 
   return (
-    <PageLayout variant="list" bar={<PageBar title="專案" actions={createButton} headingRef={headingRef} />}>
+    <PageLayout variant="list" bar={<PageBar title={t`專案`} actions={createButton} headingRef={headingRef} />}>
       <ArrivalNotice message={arrival} />
       <ProjectListContent canCreate={canCreate} />
       {isCreating && (

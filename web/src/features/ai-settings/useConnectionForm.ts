@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { AiConnection, AiConnectionScope, AiProviderKind } from '../../api/aiTypes';
 import { useStartOpenRouterLogin } from '../../api/personalAi';
@@ -21,7 +22,6 @@ import {
 } from './connectionDraft';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
-const RATE_LIMITED = '請求太頻繁，請稍後再試。';
 
 /** 基底網址只有相容端點有；其他供應商的細項放不到欄位，併到表單上方。 */
 function mappingFor(kind: AiProviderKind): FieldMapping<ConnectionField> {
@@ -32,7 +32,7 @@ function mappingFor(kind: AiProviderKind): FieldMapping<ConnectionField> {
 
 /** 失敗的說明：429 說太頻繁，其他用後端的訊息（沒有欄位可放時）。 */
 function failureText(error: unknown, formError: string | null): string | null {
-  return isApiError(error) && error.status === HTTP_TOO_MANY_REQUESTS ? RATE_LIMITED : formError;
+  return isApiError(error) && error.status === HTTP_TOO_MANY_REQUESTS ? t`請求太頻繁，請稍後再試。` : formError;
 }
 
 export interface ConnectionForm {
@@ -140,7 +140,7 @@ function useOpenRouterLoginStart(scope: AiConnectionScope) {
         onSuccess: ({ authorizeUrl }) => {
           // 網址來自伺服器：只導到 OpenRouter 自己的 https 網址（navigateTo 另外只放行 http(s)）。
           if (!isOpenRouterAuthorizeUrl(authorizeUrl)) {
-            setError('OpenRouter 的登入網址不能使用，請改貼 API 金鑰。');
+            setError(t`OpenRouter 的登入網址不能使用，請改貼 API 金鑰。`);
             return;
           }
           setIsRedirecting(true);

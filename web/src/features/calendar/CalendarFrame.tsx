@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMemo, useRef, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Cycle, Milestone } from '../../api/planning';
@@ -21,7 +22,10 @@ import { formatNumber } from '../../i18n/format';
 import styles from './Calendar.module.css';
 
 // 數字格式依目前的語系，所以每次畫的時候才組，不在模組載入時算好。
-const truncatedMessage = () => `這段時間的項目超過 ${formatNumber(CALENDAR_ITEM_LIMIT)} 個，只顯示前 ${formatNumber(CALENDAR_ITEM_LIMIT)} 個；用篩選縮小範圍。`;
+function truncatedMessage(): string {
+  const limit = formatNumber(CALENDAR_ITEM_LIMIT);
+  return t`這段時間的項目超過 ${limit} 個，只顯示前 ${limit} 個；用篩選縮小範圍。`;
+}
 
 function TruncatedNotice() {
   return (
@@ -71,8 +75,8 @@ interface CalendarBodyProps {
 /** 月曆本體：說明原因、載入失敗、載入中，或月曆（窄螢幕是小月曆加選的那一天，沒有到期日的說明放在最下面）。 */
 function CalendarBody({ problem, all, isFirstLoad, isCompact, noDue, content, title }: CalendarBodyProps) {
   if (problem !== null) return problem;
-  if (all.isError) return <ErrorState error={all.error} title="項目載入失敗" onRetry={all.retry} />;
-  if (isFirstLoad) return <LoadingState label="正在載入行事曆…" />;
+  if (all.isError) return <ErrorState error={all.error} title={t`項目載入失敗`} onRetry={all.retry} />;
+  if (isFirstLoad) return <LoadingState label={t`正在載入行事曆…`} />;
   if (isCompact) {
     return <CompactCalendar {...content} title={title} noDue={noDue} />;
   }
@@ -130,7 +134,7 @@ export function CalendarFrame({
   const noDue = !isWaiting && problem === null ? renderNoDue(isCompact ? 'bottom' : 'top', mode) : null;
   return (
     <CalendarScopeContext value={scope}>
-      <div ref={regionRef} role="region" aria-label="行事曆" className={styles.view}>
+      <div ref={regionRef} role="region" aria-label={t`行事曆`} className={styles.view}>
         <CalendarBar month={month} todayDate={todayDate} />
         {all.isTruncated && <TruncatedNotice />}
         {!isCompact && noDue}

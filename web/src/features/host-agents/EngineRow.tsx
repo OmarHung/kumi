@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { LocalEngineKind } from '../../api/aiTypes';
 import type { HostAgent, HostEngineStatus, HostLogin, HostLoginStart } from '../../api/hostAgentTypes';
@@ -11,11 +12,6 @@ import { CodeDialog } from './CodeDialog';
 import { BILLING_TEXT, engineLabel, loginCommand, loginRule, READINESS_TEXT } from './hostAgentText';
 import { TextWithCommands } from './CommandText';
 import styles from './HostAgents.module.css';
-
-const LOGIN_STATE_TEXT = {
-  pending: '等待在主機輸入登入碼',
-  claimed: '主機已收到登入碼，等待完成登入',
-} as const;
 
 /**
  * 還沒結束的登入，和最近失敗的那一次（失敗的原因要讓擁有者看到）。
@@ -31,25 +27,26 @@ function currentLogin(agent: HostAgent, engine: LocalEngineKind, authorizedAt: s
 }
 
 function EngineFacts({ status }: { readonly status: HostEngineStatus }) {
+  const { t } = useLingui();
+  const version = status.version;
+  const authorizedName = status.authorizedBy?.displayName ?? '';
+  const authorizedTime = status.authorizedAt === null ? '' : formatInstant(status.authorizedAt);
   const parts = [
-    status.version === null ? null : `版本 ${status.version}`,
+    version === null ? null : t`版本 ${version}`,
     status.loggedIn ? BILLING_TEXT[status.billing] : null,
-    status.authorizedBy === null || status.authorizedAt === null ? null : `${status.authorizedBy.displayName} 在 ${formatInstant(status.authorizedAt)} 授權`,
+    status.authorizedBy === null || status.authorizedAt === null ? null : t`${authorizedName} 在 ${authorizedTime} 授權`,
   ].filter((part) => part !== null);
   return parts.length === 0 ? null : <p className={styles.note}>{parts.join(' · ')}</p>;
 }
 
-function statusText(status: HostEngineStatus | undefined): string {
-  if (status === undefined) return '還沒回報';
-  return status.logoutPending ? '登出中' : READINESS_TEXT[status.readiness];
-}
-
 function EngineTitle({ id, label, status }: { readonly id: string; readonly label: string; readonly status: HostEngineStatus | undefined }) {
+  const { t } = useLingui();
+  const statusText = status === undefined ? t`還沒回報` : status.logoutPending ? t`登出中` : READINESS_TEXT[status.readiness];
   return (
     <div className={styles.info}>
       <p className={styles.name}>
         <span id={id}>{label}</span>
-        <span className={styles.status}>{statusText(status)}</span>
+        <span className={styles.status}>{statusText}</span>
       </p>
       {status !== undefined && <EngineFacts status={status} />}
     </div>
@@ -57,32 +54,37 @@ function EngineTitle({ id, label, status }: { readonly id: string; readonly labe
 }
 
 function LoginProgress({ login, onCancel, isCancelling }: { readonly login: HostLogin; readonly onCancel: () => void; readonly isCancelling: boolean }) {
+  const { t } = useLingui();
   if (login.state === 'failed') {
+    const reason = login.error ?? t`沒有說明原因`;
     return (
       <p className={styles.problem} data-tone="danger" role="alert">
-        {`上一次登入失敗：${login.error ?? '沒有說明原因'}`}
+        {t`上一次登入失敗：${reason}`}
       </p>
     );
   }
-  const text = login.state === 'claimed' ? LOGIN_STATE_TEXT.claimed : LOGIN_STATE_TEXT.pending;
+  const expiresAt = formatInstant(login.expiresAt);
+  const progress = login.state === 'claimed' ? t`登入進行中：主機已收到登入碼，等待完成登入（${expiresAt} 前）` : t`登入進行中：等待在主機輸入登入碼（${expiresAt} 前）`;
   return (
     <div className={styles.addRow}>
-      <p className={styles.note} role="status">{`登入進行中：${text}（${formatInstant(login.expiresAt)} 前）`}</p>
+      <p className={styles.note} role="status">{progress}</p>
       <Button size="sm" aria-disabled={isCancelling || undefined} onClick={onCancel}>
-        作廢
+        {t({ message: '作廢', context: '作廢進行中的登入' })}
       </Button>
     </div>
   );
 }
 
 function LogoutDialog({ agent, engine, onClose }: { readonly agent: HostAgent; readonly engine: LocalEngineKind; readonly onClose: () => void }) {
+  const { t } = useLingui();
+  const engineName = engineLabel(engine);
   const logout = useLogoutHostEngine();
   return (
     <ConfirmDialog
-      title={`登出主機上的 ${engineLabel(engine)}？`}
-      description="這個引擎的來源會立刻停止派工，排隊的工作取消、執行中的停下；主機下次連線時會真的登出。要再用就重新登入。"
-      confirmLabel="登出"
-      pendingLabel="登出中…"
+      title={t`登出主機上的 ${engineName}？`}
+      description={t`這個引擎的來源會立刻停止派工，排隊的工作取消、執行中的停下；主機下次連線時會真的登出。要再用就重新登入。`}
+      confirmLabel={t`登出`}
+      pendingLabel={t`登出中…`}
       tone="danger"
       isPending={logout.isPending}
       keepsFocusWhilePending
@@ -96,15 +98,18 @@ function LogoutDialog({ agent, engine, onClose }: { readonly agent: HostAgent; r
 }
 
 function LoginCodeDialog({ agent, engine, started, onClose }: { readonly agent: HostAgent; readonly engine: LocalEngineKind; readonly started: HostLoginStart; readonly onClose: () => void }) {
+  const { t } = useLingui();
+  const engineName = engineLabel(engine);
+  const agentName = agent.name;
   return (
     <CodeDialog
-      title={`登入主機上的 ${engineLabel(engine)}`}
-      description={`「${agent.name}」`}
+      title={t`登入主機上的 ${engineName}`}
+      description={t`「${agentName}」`}
       code={started.code}
-      codeLabel="登入碼"
+      codeLabel={t`登入碼`}
       expiresAt={started.login.expiresAt}
       command={loginCommand(engine)}
-      commandLabel="登入的指令"
+      commandLabel={t`登入的指令`}
       extra={<p className={styles.note}>{loginRule(engine)}</p>}
       onClose={onClose}
     />
@@ -158,17 +163,19 @@ function EngineActions({ canLogin, isAuthorized, isStarting, label, onLogin, onL
   readonly onLogin: () => void;
   readonly onLogout: () => void;
 }) {
-  const loginLabel = isAuthorized ? '重新登入' : '開始登入';
+  const { t } = useLingui();
+  const loginLabel = isAuthorized ? t`重新登入` : t`開始登入`;
+  const loginAriaLabel = isAuthorized ? t`重新登入 ${label}` : t`開始登入 ${label}`;
   return (
     <div className={styles.actions}>
       {canLogin && (
-        <Button size="sm" aria-label={`${loginLabel} ${label}`} aria-disabled={isStarting || undefined} onClick={onLogin}>
+        <Button size="sm" aria-label={loginAriaLabel} aria-disabled={isStarting || undefined} onClick={onLogin}>
           {loginLabel}
         </Button>
       )}
       {isAuthorized && (
-        <Button size="sm" variant="ghost" aria-label={`登出 ${label}`} onClick={onLogout}>
-          登出
+        <Button size="sm" variant="ghost" aria-label={t`登出 ${label}`} onClick={onLogout}>
+          {t`登出`}
         </Button>
       )}
     </div>

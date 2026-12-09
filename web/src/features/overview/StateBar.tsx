@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import type { OverviewStateCount } from '../../api/overview';
@@ -18,12 +19,13 @@ interface StateBarProps {
  * 顏色只是輔助：每一段有名稱與數量（連結的名稱、title），整條的說法放在 role="group" 的名稱裡；沒有項目時只畫一條空的底。
  */
 export function StateBar({ projectKey, states }: StateBarProps) {
+  const { t } = useLingui();
   if (states.length === 0) {
-    return <span className={styles.empty}>沒有項目</span>;
+    return <span className={styles.empty}>{t`沒有項目`}</span>;
   }
   const total = states.reduce((sum, state) => sum + state.count, 0);
   return (
-    <ul className={styles.bar} aria-label={`${projectKey} 各狀態的項目數，共 ${String(total)} 個`}>
+    <ul className={styles.bar} aria-label={t`${projectKey} 各狀態的項目數，共 ${total} 個`}>
       {states.map((state) => {
         const vars: SegmentVars = { '--count': state.count };
         const label = `${state.name} ${String(state.count)}`;

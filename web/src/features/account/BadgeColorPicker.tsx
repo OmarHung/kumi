@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { Popover } from '../../components/Popover/Popover';
 import { TAB_BADGE_COLOR_KEYS, TAB_BADGE_COLORS, type TabBadgeColor, type TabBadgeColorChoice } from '../inbox/faviconBadge';
@@ -59,11 +60,12 @@ interface CustomSwatchProps {
  * （從目前的顏色開始）再打開；選中之後再按是重新打開取色器。
  */
 function CustomSwatch({ isSelected, customColor, onSelectCustom, onCustomColorChange, preview }: CustomSwatchProps) {
+  const { t } = useLingui();
   // 名稱帶上目前的自訂色碼：報讀軟體聽得出調的是什麼顏色（只看得到色輪中間的一小點）。
-  const name = customColor === null ? '自訂顏色' : `自訂顏色（${customColor}）`;
+  const name = customColor === null ? t`自訂顏色` : t`自訂顏色（${customColor}）`;
   return (
     <Popover
-      label="自訂顏色"
+      label={t`自訂顏色`}
       align="end"
       renderTrigger={(trigger) => (
         <button
@@ -126,8 +128,9 @@ function PresetSwatch({ color, isSelected, onChange }: PresetSwatchProps) {
  * 色票用 SVG 的 fill 畫：顏色是圖示的資料（和分頁上的圓點同一個色碼），不是頁面的樣式，不經過設計變數。
  */
 export function BadgeColorPicker({ value, customColor, onChange, onSelectCustom, onCustomColorChange, customPreview }: BadgeColorPickerProps) {
+  const { t } = useLingui();
   return (
-    <div role="group" aria-label="顏色" className={styles.group}>
+    <div role="group" aria-label={t`顏色`} className={styles.group}>
       <div className={styles.track}>
         {TAB_BADGE_COLOR_KEYS.map((color) => (
           <PresetSwatch key={color} color={color} isSelected={color === value} onChange={onChange} />

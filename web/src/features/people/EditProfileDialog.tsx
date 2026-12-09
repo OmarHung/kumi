@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef, useState, type SubmitEvent } from 'react';
 import type { Person } from '../../api/types';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
@@ -64,17 +65,19 @@ function useProfileForm(person: Person, onSaved: (person: Person) => void) {
 export function EditProfileDialog({ person, onClose, onSaved }: EditProfileDialogProps) {
   const { jobTitleRef, responsibilitiesRef, jobTitle, setJobTitle, responsibilities, setResponsibilities, errors, formError, handleSubmit, isPending } =
     useProfileForm(person, onSaved);
+  const { t } = useLingui();
+  const name = person.displayName;
   const close = isPending ? () => undefined : onClose;
   return (
-    <Dialog title={`編輯「${person.displayName}」的職稱`} onClose={close}>
+    <Dialog title={t`編輯「${name}」的職稱`} onClose={close}>
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <FormAlert message={formError} />
         <TextField
           ref={jobTitleRef}
-          label="職稱"
+          label={t({ message: '職稱', context: '人員的職稱欄位' })}
           value={jobTitle}
           maxLength={PROFILE_LIMITS.jobTitle}
-          hint="例如「前端工程師」。"
+          hint={t`例如「前端工程師」。`}
           error={errors.jobTitle}
           onChange={(event) => {
             setJobTitle(event.target.value);
@@ -82,16 +85,16 @@ export function EditProfileDialog({ person, onClose, onSaved }: EditProfileDialo
         />
         <TextField
           ref={responsibilitiesRef}
-          label="負責範圍"
+          label={t`負責範圍`}
           value={responsibilities}
           maxLength={PROFILE_LIMITS.responsibilities}
-          hint="一行字，例如「WordPress 維運、範例客戶的網站」。AI 助理會依此判斷該指派給誰。"
+          hint={t`一行字，例如「WordPress 維運、範例客戶的網站」。AI 助理會依此判斷該指派給誰。`}
           error={errors.responsibilities}
           onChange={(event) => {
             setResponsibilities(event.target.value);
           }}
         />
-        <DialogFormActions submitLabel="儲存" pendingLabel="儲存中…" isPending={isPending} keepsFocusWhilePending onCancel={close} />
+        <DialogFormActions submitLabel={t`儲存`} pendingLabel={t`儲存中…`} isPending={isPending} keepsFocusWhilePending onCancel={close} />
       </form>
     </Dialog>
   );

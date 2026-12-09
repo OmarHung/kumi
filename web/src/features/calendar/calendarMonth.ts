@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CalendarDate } from '../../api/types';
 import { addDays, endOfWeek, startOfWeek } from '../../domain/dates';
 import type { WeekStart } from '../../lib/weekStart';
@@ -7,7 +8,6 @@ export type MonthKey = string;
 
 const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const DAYS_PER_WEEK = 7;
-const WEEKDAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'] as const;
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -36,20 +36,29 @@ export function shiftMonth(month: MonthKey, delta: number): MonthKey {
 
 export function monthTitle(month: MonthKey): string {
   const { year, monthIndex } = partsOf(month);
-  return `${String(year)} 年 ${String(monthIndex + 1)} 月`;
+  const yearText = String(year);
+  const monthText = String(monthIndex + 1);
+  return t`${yearText} 年 ${monthText} 月`;
 }
 
 /** 「11 月 18 日（週三）」：每一格的標題，報讀軟體靠它知道在哪一天。 */
 export function dayHeading(date: CalendarDate): string {
   const value = dateOf(date);
-  return `${String(value.getMonth() + 1)} 月 ${String(value.getDate())} 日（週${WEEKDAY_NAMES[value.getDay()] ?? ''}）`;
+  const monthText = String(value.getMonth() + 1);
+  const dayText = String(value.getDate());
+  const weekday = weekdayNameOf(value.getDay());
+  return t`${monthText} 月 ${dayText} 日（${weekday}）`;
 }
 
-/** 週一到週日的表頭；從週日開始時把週日挪到最前面。 */
-const WEEKDAY_HEADERS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'] as const;
+/** 週一到週日的表頭（index 0 是週日，和 Date.getDay 一致）；從週日開始時把週日挪到最前面。 */
+function weekdayNameOf(day: number): string {
+  const names = [t`週日`, t`週一`, t`週二`, t`週三`, t`週四`, t`週五`, t`週六`];
+  return names[day] ?? '';
+}
 
 export function weekdayHeaders(weekStart: WeekStart): readonly string[] {
-  return weekStart === 'monday' ? WEEKDAY_HEADERS : [WEEKDAY_HEADERS[6], ...WEEKDAY_HEADERS.slice(0, 6)];
+  const monday = [1, 2, 3, 4, 5, 6, 0].map(weekdayNameOf);
+  return weekStart === 'monday' ? monday : [monday[6] ?? '', ...monday.slice(0, 6)];
 }
 
 export interface MonthGrid {

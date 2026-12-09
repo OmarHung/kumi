@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { Ref } from 'react';
 import type { Template } from '../../api/types';
@@ -6,7 +7,7 @@ import type { BlueprintIssue } from '../blueprint-file/blueprintIssues';
 import type { useProjectSource } from './useProjectSource';
 import { BlueprintFileField } from './BlueprintFileField';
 import { CopyFromField } from './CopyFromField';
-import { SOURCE_OPTIONS, type ProjectSource } from './projectSource';
+import { sourceOptions, type ProjectSource } from './projectSource';
 import { TemplateField } from './TemplateField';
 import type { FieldErrors } from '../../lib/formErrors';
 import type { ProjectField } from './projectForm';
@@ -42,9 +43,10 @@ export function StartFields({
   fileRef,
   copyRef,
 }: StartFieldsProps) {
+  const { t } = useLingui();
   return (
     <>
-      <SegmentedControl label="起點" options={SOURCE_OPTIONS} value={kind} onChange={onKindChange} />
+      <SegmentedControl label={t`起點`} options={sourceOptions()} value={kind} onChange={onKindChange} />
       {kind === 'template' && (
         <TemplateField ref={templateRef} templates={templates} value={template} error={errors.template ?? errors.source} onChange={onTemplateChange} />
       )}

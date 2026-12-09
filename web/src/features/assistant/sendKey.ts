@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useSyncExternalStore } from 'react';
 import type { KeyboardEvent } from 'react';
 import { isCommitEnter } from '../../lib/keyboard';
@@ -93,12 +94,16 @@ export function isSendKeystroke(event: KeyboardEvent, sendKey: SendKey): boolean
 
 /** 選單裡的完整說法。 */
 export function sendKeyDescription(sendKey: SendKey): string {
-  return sendKey === 'enter' ? 'Enter 送出，Shift+Enter 換行' : `${modKeyName()}+Enter 送出，Enter 換行`;
+  if (sendKey === 'enter') return t`Enter 送出，Shift+Enter 換行`;
+  const modKey = modKeyName();
+  return t`${modKey}+Enter 送出，Enter 換行`;
 }
 
 /** 鈕上寫的按法（「Enter 送出」、「⌘+Enter 送出」）。 */
 export function sendKeyLabel(sendKey: SendKey): string {
-  return sendKey === 'enter' ? 'Enter 送出' : `${modKeyName()}+Enter 送出`;
+  if (sendKey === 'enter') return t`Enter 送出`;
+  const modKey = modKeyName();
+  return t`${modKey}+Enter 送出`;
 }
 
 /** 窄的時候鈕上只留按鍵（「↵」、「⌘↵」、「Ctrl↵」）。 */

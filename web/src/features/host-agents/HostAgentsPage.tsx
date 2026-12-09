@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { HostAgentPairing } from '../../api/hostAgentTypes';
 import { useHostOverview } from '../../api/hostAgents';
@@ -15,7 +18,7 @@ import { HOST_AGENTS_NOTE, PAIR_COMMAND, SOURCES_NOTE } from './hostAgentText';
 import { SourceList } from './SourceList';
 import styles from './HostAgents.module.css';
 
-const NO_PERMISSION = '只有組織的擁有者可以設定主機 AI 代理。';
+const NO_PERMISSION = msg`只有組織的擁有者可以設定主機 AI 代理。`;
 const SKELETON_ROWS = 2;
 
 interface OverviewBodyProps {
@@ -26,13 +29,14 @@ interface OverviewBodyProps {
 }
 
 function OverviewBody({ overview, onPaired, onAdd, addRef }: OverviewBodyProps) {
+  const { t } = useLingui();
   const data = overview.data;
-  if (overview.isPending) return <Skeleton label="正在載入主機 AI 代理…" rows={SKELETON_ROWS} />;
+  if (overview.isPending) return <Skeleton label={t`正在載入主機 AI 代理…`} rows={SKELETON_ROWS} />;
   if (data === undefined) {
     return (
       <ErrorState
         error={overview.error}
-        title="主機 AI 代理載入失敗"
+        title={t`主機 AI 代理載入失敗`}
         onRetry={() => {
           void overview.refetch();
         }}
@@ -41,37 +45,39 @@ function OverviewBody({ overview, onPaired, onAdd, addRef }: OverviewBodyProps) 
   }
   return (
     <>
-      <SettingsSection title="主機" description={<p>{HOST_AGENTS_NOTE}</p>}>
+      <SettingsSection title={t`主機`} description={<p>{i18n._(HOST_AGENTS_NOTE)}</p>}>
         <div className={styles.group}>
           <AgentList agents={data.agents} now={overview.dataUpdatedAt} onPaired={onPaired} />
           <div>
             <Button ref={addRef} onClick={onAdd}>
-              新增主機代理
+              {t`新增主機代理`}
             </Button>
           </div>
         </div>
       </SettingsSection>
-      <SettingsSection title="來源" description={<p>{SOURCES_NOTE}</p>}>
+      <SettingsSection title={t`來源`} description={<p>{i18n._(SOURCES_NOTE)}</p>}>
         <div className={styles.group}>
           <SourceList agents={data.agents} sources={data.sources} />
         </div>
       </SettingsSection>
       {/* 背景重讀偶爾失敗的說明放在最下面：出現時不推動上面的清單。 */}
-      <RefetchErrorNotice query={overview} message="無法更新主機 AI 代理，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={overview} message={t`無法更新主機 AI 代理，畫面上可能是舊的。`} />
     </>
   );
 }
 
 function PairingCodeDialog({ pairing, onClose }: { readonly pairing: HostAgentPairing; readonly onClose: () => void }) {
+  const { t } = useLingui();
+  const agentName = pairing.agent.name;
   return (
     <CodeDialog
-      title="配對主機代理"
-      description={`「${pairing.agent.name}」`}
+      title={t`配對主機代理`}
+      description={t`「${agentName}」`}
       code={pairing.pairingCode}
-      codeLabel="配對碼"
+      codeLabel={t`配對碼`}
       expiresAt={pairing.pairingExpiresAt}
       command={PAIR_COMMAND}
-      commandLabel="配對的指令"
+      commandLabel={t`配對的指令`}
       onClose={onClose}
     />
   );
@@ -130,5 +136,5 @@ function HostAgentsContent() {
  */
 export function HostAgentsPage() {
   const user = useCurrentUser();
-  return user.role === 'owner' ? <HostAgentsContent /> : <NoPermission message={NO_PERMISSION} />;
+  return user.role === 'owner' ? <HostAgentsContent /> : <NoPermission message={i18n._(NO_PERMISSION)} />;
 }

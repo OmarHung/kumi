@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useProjects } from '../../api/queries';
@@ -45,7 +46,7 @@ function SettingsLink() {
   return (
     <Link to="/account" className={styles.link} aria-current={isSettingsHubPath(pathname) ? 'page' : undefined}>
       <Icon name="settings" className={styles.linkIcon} />
-      <span className={styles.linkText}>設定</span>
+      <span className={styles.linkText}>{t({ message: '設定', comment: '側欄的設定中心入口' })}</span>
     </Link>
   );
 }
@@ -55,7 +56,7 @@ function RetryNote({ message, onRetry }: { readonly message: string; readonly on
     <p className={styles.note}>
       {message}
       <button type="button" className={styles.inlineButton} onClick={onRetry}>
-        重試
+        {t`重試`}
       </button>
     </p>
   );
@@ -74,7 +75,7 @@ function ProjectLink({ projectKey, name }: { readonly projectKey: string; readon
         <span className={styles.projectKey}>{projectKey}</span>
         <span className={styles.projectName}>{name}</span>
       </NavLink>
-      <Link to={projectInfoPath(projectKey)} className={styles.infoLink} aria-label={`${projectKey} 的資訊`} title="資訊">
+      <Link to={projectInfoPath(projectKey)} className={styles.infoLink} aria-label={t`${projectKey} 的資訊`} title={t({ message: '資訊', comment: '專案的資訊頁' })}>
         <Icon name="info" />
       </Link>
     </li>
@@ -87,16 +88,16 @@ function ProjectLinks() {
     void projects.refetch();
   };
   if (projects.isPending) {
-    return <p className={styles.note}>載入中…</p>;
+    return <p className={styles.note}>{t`載入中…`}</p>;
   }
   // 已經有清單時重抓失敗，連結照樣留著，只在下面說明。
   if (projects.isLoadingError) {
-    return <RetryNote message="專案清單載入失敗。" onRetry={retry} />;
+    return <RetryNote message={t`專案清單載入失敗。`} onRetry={retry} />;
   }
   // 封存的專案只能看：側欄不列，要找得到的話在專案清單頁（「已封存的專案」）與快速跳轉。
   const active = projects.data.filter((project) => project.archivedAt === null);
   if (active.length === 0) {
-    return <p className={styles.note}>{projects.data.length === 0 ? '還沒有專案' : '沒有進行中的專案'}</p>;
+    return <p className={styles.note}>{projects.data.length === 0 ? t`還沒有專案` : t`沒有進行中的專案`}</p>;
   }
   return (
     <>
@@ -105,7 +106,7 @@ function ProjectLinks() {
           <ProjectLink key={project.id} projectKey={project.key} name={project.name} />
         ))}
       </ul>
-      {projects.isRefetchError && <RetryNote message="專案清單無法更新。" onRetry={retry} />}
+      {projects.isRefetchError && <RetryNote message={t`專案清單無法更新。`} onRetry={retry} />}
     </>
   );
 }
@@ -121,13 +122,13 @@ function ProjectsSection({ isCollapsible }: { readonly isCollapsible: boolean })
   return (
     <>
       <div className={styles.sectionRow}>
-        <MainLink to="/projects" icon="projects" label="專案" end />
+        <MainLink to="/projects" icon="projects" label={t({ message: '專案', comment: '側欄的專案入口' })} end />
         {isCollapsible && (
           <IconButton
             size="sm"
             icon={isCollapsed ? 'chevronRight' : 'chevronDown'}
-            label="專案清單"
-            description={isCollapsed ? '展開專案清單' : '收合專案清單'}
+            label={t`專案清單`}
+            description={isCollapsed ? t`展開專案清單` : t`收合專案清單`}
             aria-expanded={!isCollapsed}
             aria-controls={listId}
             className={styles.sectionToggle}
@@ -160,7 +161,7 @@ interface SidebarProps {
  * 側欄是桌面（docs/DESIGN.md 6.1）：產品名稱、主要導覽、最下面的帳號選單。
  * 專案多了只有專案清單自己捲，「人員」與帳號選單一直看得到。收起來時用 hidden：裡面的連結不會被 Tab 走到，也不在無障礙樹裡。
  */
-export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = '主要導覽', canCollapseProjects = false }: SidebarProps) {
+export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = t({ message: '主要導覽', comment: '側欄導覽的名稱' }), canCollapseProjects = false }: SidebarProps) {
   const user = useCurrentUser();
   const myWorkCountId = useId();
   const inboxCountId = useId();
@@ -180,20 +181,20 @@ export function Sidebar({ ref, id, isOpen, isCollapsed, onClose, navLabel = '主
       </Link>
       <JumpButton />
       <nav aria-label={navLabel} className={styles.nav}>
-        <MainLink to="/my-work" icon="myWork" label="我的工作" describedBy={myWorkCountId}>
+        <MainLink to="/my-work" icon="myWork" label={t`我的工作`} describedBy={myWorkCountId}>
           <MyWorkCount id={myWorkCountId} />
         </MainLink>
-        <MainLink to="/overview" icon="overview" label="專案總覽" />
-        <MainLink to="/inbox" icon="notifications" label="收件匣" describedBy={inboxCountId}>
+        <MainLink to="/overview" icon="overview" label={t`專案總覽`} />
+        <MainLink to="/inbox" icon="notifications" label={t`收件匣`} describedBy={inboxCountId}>
           <InboxCount id={inboxCountId} />
         </MainLink>
-        <MainLink to="/knowledge" icon="knowledge" label="知識庫" />
-        {user.role !== 'guest' && <MainLink to="/sites" icon="sites" label="網站" />}
+        <MainLink to="/knowledge" icon="knowledge" label={t`知識庫`} />
+        {user.role !== 'guest' && <MainLink to="/sites" icon="sites" label={t({ message: '網站', comment: '側欄的網站入口' })} />}
         <ProjectsSection isCollapsible={canCollapseProjects} />
-        {isOrganizationAdmin(user) && <MainLink to="/people" icon="people" label="人員" />}
+        {isOrganizationAdmin(user) && <MainLink to="/people" icon="people" label={t({ message: '人員', comment: '側欄的人員入口' })} />}
         <SettingsLink />
-        <MainLink to="/learn" icon="learn" label="學習中心" />
-        <MainLink to="/help" icon="help" label="使用說明" />
+        <MainLink to="/learn" icon="learn" label={t`學習中心`} />
+        <MainLink to="/help" icon="help" label={t`使用說明`} />
       </nav>
       <AccountMenu />
     </aside>

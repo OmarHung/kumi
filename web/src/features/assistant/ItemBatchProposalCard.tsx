@@ -1,3 +1,5 @@
+import { ph } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import type { ItemBatchEntry, ItemBatchProposal, ReplyTarget } from '../../api/aiTypes';
@@ -9,7 +11,7 @@ import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
 import { Markdown } from '../../components/Markdown/Markdown';
 import { Notice } from '../../components/Notice/Notice';
-import { formatInstant } from '../../domain/time';
+import { closedText, descriptionConflictText, dismissedText } from './proposalText';
 import { itemPagePath } from '../work-items/itemLinks';
 import { changeRows, type ChangeRow } from './proposalChanges';
 import { DescriptionBox, replyText } from './ProposalCard';
@@ -18,13 +20,11 @@ import styles from './ProposalCard.module.css';
 const NO_MENTIONS: ReadonlyMap<string, string> = new Map();
 const CONFLICT_CODE = 'item.description_conflict';
 const CLOSED_CODE = 'ai.item_batch_proposal_closed';
-const CONFLICT_TEXT = '這個項目在建議之後被改過，請重新請助理建議。';
-const CLOSED_TEXT = '這份建議已經處理過了。';
 
 function failureText(error: unknown): string | null {
   if (error === null || error === undefined) return null;
-  if (isApiError(error) && error.code === CONFLICT_CODE) return CONFLICT_TEXT;
-  if (isApiError(error) && error.code === CLOSED_CODE) return CLOSED_TEXT;
+  if (isApiError(error) && error.code === CONFLICT_CODE) return descriptionConflictText();
+  if (isApiError(error) && error.code === CLOSED_CODE) return closedText();
   return errorMessage(error);
 }
 
@@ -40,13 +40,14 @@ function EntryHead({ entry, projectKey }: { readonly entry: ItemBatchEntry; read
 }
 
 function ValueLine({ row }: { readonly row: Extract<ChangeRow, { kind: 'value' }> }) {
+  const { t } = useLingui();
   return (
     <p className={styles.fieldLine}>
       <span className={styles.before}>{`${row.label}：`}</span>
       {row.before !== null && (
         <>
           <span className={styles.before}>{row.before}</span>
-          <span className="visually-hidden"> 改成 </span>
+          <span className="visually-hidden"> {t({ message: '改成', context: '畫面閱讀器：修改前後的值之間' })} </span>
           <span aria-hidden="true" className={styles.arrow}>
             →
           </span>
@@ -63,12 +64,13 @@ function ValueLine({ row }: { readonly row: Extract<ChangeRow, { kind: 'value' }
  * 建議的型別對不上（text 是 null）時沒有東西可展開，不畫按鈕。
  */
 function DescriptionLine({ row, itemKey }: { readonly row: Extract<ChangeRow, { kind: 'description' }>; readonly itemKey: string }) {
+  const { t } = useLingui();
   const [isOpen, setIsOpen] = useState(false);
   const boxId = useId();
   return (
     <div className={styles.fieldLine}>
       <span className={styles.before}>{`${row.label}：`}</span>
-      <span className={styles.after}>改寫</span>
+      <span className={styles.after}>{t`改寫`}</span>
       {row.text !== null && (
         <Button
           variant="ghost"
@@ -79,14 +81,14 @@ function DescriptionLine({ row, itemKey }: { readonly row: Extract<ChangeRow, { 
             setIsOpen((open) => !open);
           }}
         >
-          {isOpen ? '收起說明 ' : '展開說明 '}
+          {isOpen ? t`收起說明` : t`展開說明`}{' '}
           <span className="visually-hidden">{itemKey}</span>
         </Button>
       )}
       {isOpen && row.text !== null && (
         <div id={boxId} className={styles.compare}>
-          {row.before !== undefined && <DescriptionBox label={`現在的說明：${itemKey}`} heading="現在的" text={row.before} />}
-          <DescriptionBox label={`建議的說明：${itemKey}`} heading="建議的" text={row.text} linkHosts="always" />
+          {row.before !== undefined && <DescriptionBox label={t`現在的說明：${itemKey}`} heading={t`現在的`} text={row.before} />}
+          <DescriptionBox label={t`建議的說明：${itemKey}`} heading={t`建議的`} text={row.text} linkHosts="always" />
         </div>
       )}
     </div>
@@ -94,6 +96,7 @@ function DescriptionLine({ row, itemKey }: { readonly row: Extract<ChangeRow, { 
 }
 
 function CommentLine({ text, itemKey, replyTo }: { readonly text: string; readonly itemKey: string; readonly replyTo: ReplyTarget | null }) {
+  const { t } = useLingui();
   const [isOpen, setIsOpen] = useState(false);
   const quoteId = useId();
   return (
@@ -107,7 +110,7 @@ function CommentLine({ text, itemKey, replyTo }: { readonly text: string; readon
           setIsOpen((open) => !open);
         }}
       >
-        {'加留言 '}
+        {t`加留言`}{' '}
         <span className="visually-hidden">{itemKey}</span>
       </Button>
       {replyTo !== null && <span className={styles.before}>{replyText(replyTo)}</span>}
@@ -147,6 +150,7 @@ function PendingEntry({ entry, projectKey }: { readonly entry: ItemBatchEntry; r
 }
 
 function PendingBody({ proposal }: { readonly proposal: ItemBatchProposal }) {
+  const { t } = useLingui();
   const { apply, dismiss } = useDecideItemBatchProposal(proposal);
   const isWorking = apply.isPending || dismiss.isPending;
   return (
@@ -167,7 +171,7 @@ function PendingBody({ proposal }: { readonly proposal: ItemBatchProposal }) {
             apply.mutate();
           }}
         >
-          {apply.isPending ? '套用中…' : proposal.items.length === 1 ? '套用' : '全部套用'}
+          {apply.isPending ? t`套用中…` : proposal.items.length === 1 ? t`套用` : t`全部套用`}
         </Button>
         <Button
           size="sm"
@@ -178,7 +182,7 @@ function PendingBody({ proposal }: { readonly proposal: ItemBatchProposal }) {
             dismiss.mutate();
           }}
         >
-          不要
+          {t`不要`}
         </Button>
       </div>
       <Notice tone="danger">{failureText(apply.error ?? dismiss.error)}</Notice>
@@ -188,6 +192,7 @@ function PendingBody({ proposal }: { readonly proposal: ItemBatchProposal }) {
 
 /** 套用之後留著每個項目改了哪些欄位（建議的值）；說明很長只寫「改寫」。 */
 function AppliedEntry({ entry, projectKey }: { readonly entry: ItemBatchEntry; readonly projectKey: string }) {
+  const { t } = useLingui();
   const project = useProject(projectKey);
   const planning = useEntryPlanningNames(entry, projectKey);
   const rows = changeRows(entry.changes, project.data, undefined, planning);
@@ -198,28 +203,27 @@ function AppliedEntry({ entry, projectKey }: { readonly entry: ItemBatchEntry; r
         row.kind === 'description' ? (
           <p key={row.field} className={styles.fieldLine}>
             <span className={styles.before}>{`${row.label}：`}</span>
-            <span className={styles.after}>改寫</span>
+            <span className={styles.after}>{t`改寫`}</span>
           </p>
         ) : (
           <ValueLine key={row.field} row={row} />
         ),
       )}
-      {entry.comment !== null && <p className={styles.fieldLine}>加了一則留言</p>}
+      {entry.comment !== null && <p className={styles.fieldLine}>{t`加了一則留言`}</p>}
       {entry.error === null ? (
         <p className={styles.entryResult}>
           <Icon name="check" />
-          <span>已套用</span>
+          <span>{t`已套用`}</span>
         </p>
       ) : (
-        <Notice tone="warning">{`其餘已套用；沒套用的：${entry.error}`}</Notice>
+        <Notice tone="warning">{t`其餘已套用；沒套用的：${ph({ error: entry.error })}`}</Notice>
       )}
     </li>
   );
 }
 
 function ClosedBody({ proposal }: { readonly proposal: ItemBatchProposal }) {
-  const when = proposal.decidedAt === null ? '' : ` · ${formatInstant(proposal.decidedAt)}`;
-  if (proposal.status !== 'applied') return <p className={styles.status}>{`已略過${when}`}</p>;
+  if (proposal.status !== 'applied') return <p className={styles.status}>{dismissedText(proposal.decidedAt)}</p>;
   return (
     <>
       <ol className={styles.drafts}>
@@ -237,15 +241,18 @@ function ClosedBody({ proposal }: { readonly proposal: ItemBatchProposal }) {
  * （internal/HANDOFF-ai-revise.md 第 7 節）。
  */
 export function ItemBatchProposalCard({ proposalId }: { readonly proposalId: string }) {
+  const { t } = useLingui();
   const query = useItemBatchProposal(proposalId);
   const proposal: ItemBatchProposal | undefined = query.data;
   if (proposal === undefined) {
-    if (query.isError) return <Notice tone="warning">{`讀不到這份批次修改建議：${errorMessage(query.error)}`}</Notice>;
-    return <p className={styles.loading}>正在載入批次修改建議…</p>;
+    if (query.isError) return <Notice tone="warning">{t`讀不到這份批次修改建議：${ph({ error: errorMessage(query.error) })}`}</Notice>;
+    return <p className={styles.loading}>{t`正在載入批次修改建議…`}</p>;
   }
+  const projectKey = proposal.projectKey;
+  const count = proposal.items.length;
   return (
-    <section className={styles.card} aria-label={`批次修改建議 ${proposal.projectKey}`}>
-      <p className={styles.title}>{`建議修改 ${String(proposal.items.length)} 個項目（${proposal.projectKey}）`}</p>
+    <section className={styles.card} aria-label={t`批次修改建議 ${projectKey}`}>
+      <p className={styles.title}>{t`建議修改 ${count} 個項目（${projectKey}）`}</p>
       {proposal.status === 'pending' && <PendingBody proposal={proposal} />}
       <div role="status">{proposal.status !== 'pending' && <ClosedBody proposal={proposal} />}</div>
     </section>

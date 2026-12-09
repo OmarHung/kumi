@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type RefObject, type SubmitEvent } from 'react';
 import { createPerson } from '../../api/people';
@@ -12,10 +13,10 @@ import {
   assignableRoles,
   DISPLAY_NAME_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
-  PASSWORD_HINT,
   PASSWORD_MAX_LENGTH,
   PERSON_ERROR_MAPPING,
   PERSON_FIELDS,
+  passwordHint,
   validatePerson,
   type PersonField,
 } from './personForm';
@@ -95,6 +96,7 @@ export type NewPersonForm = ReturnType<typeof useNewPersonForm>;
 
 /** 表單上方的錯誤與四個欄位；送出與取消的按鈕由呼叫端放（對話框與就地展開的長相不同）。 */
 export function NewPersonFields({ form }: { readonly form: NewPersonForm }) {
+  const { t } = useLingui();
   const user = useCurrentUser();
   const { draft, update, create, nameRef, emailRef, passwordRef, roleRef } = form;
   const { fieldErrors } = create;
@@ -102,12 +104,12 @@ export function NewPersonFields({ form }: { readonly form: NewPersonForm }) {
   return (
     <>
       <FormAlert message={create.formError} />
-      <TextField ref={nameRef} label="名稱" value={draft.displayName} maxLength={DISPLAY_NAME_MAX_LENGTH} autoComplete="off" error={fieldErrors.displayName} onChange={(event) => { update('displayName', event.target.value); }} />
+      <TextField ref={nameRef} label={t`名稱`} value={draft.displayName} maxLength={DISPLAY_NAME_MAX_LENGTH} autoComplete="off" error={fieldErrors.displayName} onChange={(event) => { update('displayName', event.target.value); }} />
       <TextField ref={emailRef} label="Email" type="email" inputMode="email" value={draft.email} maxLength={EMAIL_MAX_LENGTH} autoComplete="off" error={fieldErrors.email} onChange={(event) => { update('email', event.target.value); }} />
-      <TextField ref={passwordRef} label="密碼" type="password" value={draft.password} maxLength={PASSWORD_MAX_LENGTH} autoComplete="new-password" hint={PASSWORD_HINT} error={fieldErrors.password} onChange={(event) => { update('password', event.target.value); }} />
+      <TextField ref={passwordRef} label={t`密碼`} type="password" value={draft.password} maxLength={PASSWORD_MAX_LENGTH} autoComplete="new-password" hint={passwordHint()} error={fieldErrors.password} onChange={(event) => { update('password', event.target.value); }} />
       <SelectField
         ref={roleRef}
-        label="組織角色"
+        label={t`組織角色`}
         value={draft.role}
         options={roleOptions}
         error={fieldErrors.role}

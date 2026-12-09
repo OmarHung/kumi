@@ -3,8 +3,11 @@ import { ATTACHMENT_MAX_BYTES, uploadAttachment } from '../../api/attachments';
 import { useProjectTable } from '../item-table/ProjectTableContext';
 import { useAttachmentCache } from './useAttachments';
 import { useEditorUploads, type EditorUploads, type EditorUploadsOptions } from './useEditorUploads';
+import { t } from '@lingui/core/macro';
 
-export const NO_UPLOAD_PERMISSION = '你不能在這個項目上傳檔案';
+export function noUploadPermission(): string {
+  return t`你不能在這個項目上傳檔案`;
+}
 
 type ItemEditorUploadsOptions = Pick<EditorUploadsOptions, 'value' | 'onChange' | 'maxLength' | 'isReadOnly'> & {
   readonly itemKey: string;
@@ -23,7 +26,7 @@ export function useItemEditorUploads({ itemKey, ...rest }: ItemEditorUploadsOpti
     upload,
     canUpload: can.update && detail.project.archivedAt === null,
     onUploaded: cache.added,
-    noPermissionMessage: NO_UPLOAD_PERMISSION,
+    noPermissionMessage: noUploadPermission(),
     maxBytes: ATTACHMENT_MAX_BYTES,
   });
 }

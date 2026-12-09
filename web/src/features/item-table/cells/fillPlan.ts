@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { isApiError } from '../../../api/http';
 import type { Item, ItemPatch } from '../../../api/types';
 import { mapApiErrorToFields } from '../../../lib/formErrors';
@@ -58,7 +59,8 @@ export function planFill(
     } else if (command.kind === 'patch') {
       patches.push(command.patch);
     } else if (command.kind === 'unchanged' && !saved.has(field.key)) {
-      errors.push([field.key, `請填「${field.label}」。`]);
+      const label = field.label;
+      errors.push([field.key, t`請填「${label}」。`]);
     }
   }
   return errors.length > 0

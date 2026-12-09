@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
@@ -32,12 +33,12 @@ interface MoveButtonProps {
  * 按了照樣交給呼叫端，唸出為什麼移不了（報讀軟體按了才知道）。
  */
 function MoveButton({ column, step, next, id, onMove }: MoveButtonProps) {
-  const word = step === -1 ? '往前移' : '往後移';
+  const columnName = column.label;
   return (
     <IconButton
       id={id}
       icon={step === -1 ? 'arrowUp' : 'arrowDown'}
-      label={`把「${column.label}」${word}`}
+      label={step === -1 ? t`把「${columnName}」往前移` : t`把「${columnName}」往後移`}
       size="sm"
       aria-disabled={next === null || undefined}
       onClick={() => {
@@ -50,10 +51,12 @@ function MoveButton({ column, step, next, id, onMove }: MoveButtonProps) {
 /** 移不了的原因：已經在最前、最後，或越過之後標題左邊會有放不下的欄。 */
 function blockedMessage(column: MyWorkColumn, step: -1 | 1, columns: readonly MyWorkColumn[]): string {
   const index = columns.findIndex(({ id }) => id === column.id);
-  if (step === -1 && index === 0) return `「${column.label}」已經在最前面。`;
-  if (step === 1 && index === columns.length - 1) return `「${column.label}」已經在最後面。`;
-  const word = step === -1 ? '往前' : '往後';
-  return `「${column.label}」不能再${word}移：標題和它左邊的欄固定在左邊，只放得下編號與專案。`;
+  const columnName = column.label;
+  if (step === -1 && index === 0) return t`「${columnName}」已經在最前面。`;
+  if (step === 1 && index === columns.length - 1) return t`「${columnName}」已經在最後面。`;
+  return step === -1
+    ? t`「${columnName}」不能再往前移：標題和它左邊的欄固定在左邊，只放得下編號與專案。`
+    : t`「${columnName}」不能再往後移：標題和它左邊的欄固定在左邊，只放得下編號與專案。`;
 }
 
 /**
@@ -121,20 +124,21 @@ export function MyWorkColumnOrderPicker({ orderStore, showProject, showAssignee 
       orderStore.set(next);
     }, [buttonId(column.id, step)]);
     const position = myWorkColumns(next, showProject, showAssignee).findIndex(({ id }) => id === column.id) + 1;
-    announce(`「${column.label}」移到第 ${String(position)} 欄。`);
+    const columnName = column.label;
+    announce(t`「${columnName}」移到第 ${position} 欄。`);
   };
   return (
     <Popover
-      label="欄的順序"
+      label={t`欄的順序`}
       align="end"
       renderTrigger={(trigger) => (
-        <Button {...trigger} size="sm" title="欄的順序">
+        <Button {...trigger} size="sm" title={t`欄的順序`}>
           <Icon name="columns" />
-          <span className={toolbarStyles.pickerLabel}>欄的順序</span>
+          <span className={toolbarStyles.pickerLabel}>{t`欄的順序`}</span>
         </Button>
       )}
     >
-      <p className={styles.orderNote}>由上到下是表格由左到右，也可以直接拖表頭。標題和它左邊的欄固定在左邊，只放得下編號與專案。</p>
+      <p className={styles.orderNote}>{t`由上到下是表格由左到右，也可以直接拖表頭。標題和它左邊的欄固定在左邊，只放得下編號與專案。`}</p>
       <OrderList order={order} columns={columns} buttonId={buttonId} onMove={move} />
       <p role="status" className="visually-hidden">
         {status}
@@ -144,10 +148,10 @@ export function MyWorkColumnOrderPicker({ orderStore, showProject, showAssignee 
           size="sm"
           onClick={() => {
             orderStore.reset();
-            announce('已回到預設的順序。');
+            announce(t`已回到預設的順序。`);
           }}
         >
-          回到預設的順序
+          {t`回到預設的順序`}
         </Button>
       </div>
     </Popover>

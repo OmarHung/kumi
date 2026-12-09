@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useParams } from 'react-router';
 import { errorMessage, isApiError } from '../../api/http';
 import { setSiteArchived, useSite, useSiteWrite } from '../../api/sites';
@@ -26,46 +28,51 @@ const HTTP_NOT_FOUND = 404;
 const SITES_PATH = '/sites';
 
 function SiteNotFound() {
+  const { t } = useLingui();
   return (
     <NotFoundPage
-      title="找不到這個網站"
-      message="網址可能打錯了，網站不存在，或是你沒有權限看它。"
+      title={t`找不到這個網站`}
+      message={t`網址可能打錯了，網站不存在，或是你沒有權限看它。`}
       backTo={SITES_PATH}
-      backLabel="回到網站清單"
+      backLabel={t`回到網站清單`}
     />
   );
 }
 
 /** 封存的網站：頁面上方的提示（狀態的說明，不是錯誤），旁邊是「取消封存」。 */
 function ArchivedSiteNotice({ onUnarchive, isBusy }: { readonly onUnarchive: () => void; readonly isBusy: boolean }) {
+  const { t } = useLingui();
   return (
     <Notice
       tone="info"
       role="none"
       actions={
         <Button size="sm" aria-disabled={isBusy || undefined} onClick={onUnarchive}>
-          {isBusy ? '取消封存中…' : '取消封存'}
+          {isBusy ? t`取消封存中…` : t`取消封存`}
         </Button>
       }
     >
-      這個網站已經封存：只能看，連結只能取消。
+      {t`這個網站已經封存：只能看，連結只能取消。`}
     </Notice>
   );
 }
 
 function updatedLine(site: Site): string {
-  return `最後更新：${site.updatedBy.displayName}・${formatRelativeTime(site.updatedAt, Date.now())}`;
+  const updatedByName = site.updatedBy.displayName;
+  const updatedWhen = formatRelativeTime(site.updatedAt, Date.now());
+  return t`最後更新：${updatedByName}・${updatedWhen}`;
 }
 
 function useSiteMenu(site: Site) {
+  const { t } = useLingui();
   const [isEditing, setIsEditing] = useState(false);
   const archive = useSiteWrite((archived: boolean) => setSiteArchived(site.number, archived));
   const isArchived = site.archivedAt !== null;
   const items: readonly MenuItem[] = isArchived
-    ? [{ key: 'unarchive', label: '取消封存', onSelect: () => { archive.mutate(false); } }]
+    ? [{ key: 'unarchive', label: t`取消封存`, onSelect: () => { archive.mutate(false); } }]
     : [
-        { key: 'edit', label: '改名稱與網址', icon: 'edit', onSelect: () => { setIsEditing(true); } },
-        { key: 'archive', label: '封存', onSelect: () => { archive.mutate(true); } },
+        { key: 'edit', label: t`改名稱與網址`, icon: 'edit', onSelect: () => { setIsEditing(true); } },
+        { key: 'archive', label: t({ message: '封存', context: '選單的動作' }), onSelect: () => { archive.mutate(true); } },
       ];
   return { items, archive, isEditing, closeEditing: () => { setIsEditing(false); } };
 }
@@ -99,6 +106,7 @@ function SiteHead({ site, notice, menu }: { readonly site: Site; readonly notice
 }
 
 function SiteContent({ site, notice }: { readonly site: Site; readonly notice: ReactNode }) {
+  const { t } = useLingui();
   const user = useCurrentUser();
   const menu = useSiteMenu(site);
   const isArchived = site.archivedAt !== null;
@@ -106,10 +114,10 @@ function SiteContent({ site, notice }: { readonly site: Site; readonly notice: R
   const canEdit = !isArchived && user.role !== 'guest';
   const moreMenu = (
     <Menu
-      menuLabel="網站的動作"
+      menuLabel={t`網站的動作`}
       items={menu.items}
       isDisabled={menu.archive.isPending}
-      renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label="網站的動作" />}
+      renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`網站的動作`} />}
     />
   );
   return (
@@ -118,8 +126,8 @@ function SiteContent({ site, notice }: { readonly site: Site; readonly notice: R
       bar={
         <PageBar
           title={site.name}
-          crumbs={[{ label: '網站', to: SITES_PATH }]}
-          titleAddon={isArchived ? <Badge>已封存</Badge> : undefined}
+          crumbs={[{ label: t`網站`, to: SITES_PATH }]}
+          titleAddon={isArchived ? <Badge>{t`已封存`}</Badge> : undefined}
           actions={user.role === 'guest' ? undefined : moreMenu}
         />
       }
@@ -136,23 +144,24 @@ function SiteContent({ site, notice }: { readonly site: Site; readonly notice: R
 }
 
 function LoadedSitePage({ number }: { readonly number: number }) {
+  const { t } = useLingui();
   const query = useSite(number);
   if (query.isPending) {
     return (
-      <StatusPage title="網站">
-        <LoadingState label="正在載入網站…" />
+      <StatusPage title={t`網站`}>
+        <LoadingState label={t`正在載入網站…`} />
       </StatusPage>
     );
   }
   if (query.isLoadingError) {
     if (isApiError(query.error) && query.error.status === HTTP_NOT_FOUND) return <SiteNotFound />;
     return (
-      <StatusPage title="網站">
-        <ErrorState error={query.error} title="網站載入失敗" onRetry={() => { void query.refetch(); }} />
+      <StatusPage title={t`網站`}>
+        <ErrorState error={query.error} title={t`網站載入失敗`} onRetry={() => { void query.refetch(); }} />
       </StatusPage>
     );
   }
-  const notice = <RefetchErrorNotice query={query} message="無法更新這個網站的最新資料，畫面上可能是舊的。" />;
+  const notice = <RefetchErrorNotice query={query} message={t`無法更新這個網站的最新資料，畫面上可能是舊的。`} />;
   return <SiteContent key={number} site={query.data} notice={notice} />;
 }
 

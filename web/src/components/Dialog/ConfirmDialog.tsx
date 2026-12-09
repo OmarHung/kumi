@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, type ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { FormAlert } from '../FormAlert/FormAlert';
@@ -43,7 +44,7 @@ export function ConfirmDialog({
   confirmLabel,
   pendingLabel = confirmLabel,
   isPending = false,
-  cancelLabel = '取消',
+  cancelLabel = t`取消`,
   tone = 'primary',
   error = null,
   blockedReason = null,

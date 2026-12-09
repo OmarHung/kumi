@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -11,19 +13,21 @@ const members: readonly Member[] = [{ personId: 'p-1', displayName: 'Alice Wang'
 function Harness({ autoFocus = false }: { readonly autoFocus?: boolean }) {
   const [value, setValue] = useState('');
   return (
-    <RichTextEditor
-      label="留言"
-      value={value}
-      onChange={setValue}
-      maxLength={1000}
-      rows={3}
-      hint="提示"
-      onSubmit={() => undefined}
-      isBusy={false}
-      error={null}
-      mentionMembers={members}
-      autoFocus={autoFocus}
-    />
+    <I18nProvider i18n={i18n}>
+      <RichTextEditor
+        label="留言"
+        value={value}
+        onChange={setValue}
+        maxLength={1000}
+        rows={3}
+        hint="提示"
+        onSubmit={() => undefined}
+        isBusy={false}
+        error={null}
+        mentionMembers={members}
+        autoFocus={autoFocus}
+      />
+    </I18nProvider>
   );
 }
 

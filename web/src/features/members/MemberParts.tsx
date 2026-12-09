@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import type { Member, ProjectDetail, SessionUser } from '../../api/types';
 import { isOrganizationAdmin, useCurrentUser } from '../../auth/CurrentUser';
@@ -48,6 +49,7 @@ export function isLockedAdmin(user: SessionUser, detail: ProjectDetail, member: 
 
 export function useMemberParts(props: MemberPartsProps, avatarSize: 'sm' | 'md'): MemberParts {
   const { detail, member, canManage, idPrefix, lastAdminNoteId, onRemove, onSaved, onFailed } = props;
+  const { t } = useLingui();
   const user = useCurrentUser();
   const jobTitle = usePersonTitles().get(member.personId);
   const isLocked = isLockedAdmin(user, detail, member, canManage);
@@ -70,8 +72,8 @@ export function useMemberParts(props: MemberPartsProps, avatarSize: 'sm' | 'md')
   const name = (
     <>
       {member.displayName}
-      {member.personId === user.personId && <> <Badge>你</Badge></>}
-      {member.disabled && !hasLeftOrganization(member) && <> <Badge>已停用</Badge></>}
+      {member.personId === user.personId && <> <Badge>{t`你`}</Badge></>}
+      {member.disabled && !hasLeftOrganization(member) && <> <Badge>{t`已停用`}</Badge></>}
       {jobTitle !== undefined && <> <span className={styles.jobTitle}>{jobTitle}</span></>}
     </>
   );

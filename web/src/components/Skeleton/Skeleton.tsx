@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import styles from './Skeleton.module.css';
 
 export interface SkeletonProps {
@@ -14,7 +15,7 @@ const DEFAULT_ROWS = 3;
  * 第一次載入時的骨架：形狀和要出現的內容一樣，載入完不會跳動。
  * 看得到的只有形狀；「載入中…」留給報讀軟體（docs/DESIGN.md 第 7 節）。
  */
-export function Skeleton({ label = '載入中…', rows = DEFAULT_ROWS, variant = 'rows' }: SkeletonProps) {
+export function Skeleton({ label = t`載入中…`, rows = DEFAULT_ROWS, variant = 'rows' }: SkeletonProps) {
   return (
     <div role="status" className={styles.skeleton} data-variant={variant}>
       <span className="visually-hidden">{label}</span>

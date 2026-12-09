@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router';
 import { isApiError } from '../../api/http';
 import type { ApiErrorDetail } from '../../api/envelope';
@@ -47,12 +49,13 @@ function useSubmitImport(projectKey: string, check: ImportCheck) {
 }
 
 function disabledReason(importable: number, check: ImportCheck): string | null {
-  if (check.status === 'failed') return '伺服器的檢查沒有完成，請重新檢查。';
+  if (check.status === 'failed') return t`伺服器的檢查沒有完成，請重新檢查。`;
   if (check.status === 'checking') return null;
-  return importable === 0 ? '沒有可以匯入的列：每一列都有問題。請修正檔案或調整對應。' : null;
+  return importable === 0 ? t`沒有可以匯入的列：每一列都有問題。請修正檔案或調整對應。` : null;
 }
 
 export function ImportSubmit({ projectKey, importable, skipped, check }: ImportSubmitProps) {
+  const { t } = useLingui();
   const submit = useSubmitImport(projectKey, check);
   const reason = disabledReason(importable.length, check);
   const reasonId = useId();
@@ -61,11 +64,11 @@ export function ImportSubmit({ projectKey, importable, skipped, check }: ImportS
   return (
     <div className={styles.submit}>
       {check.status === 'failed' && (
-        <Notice tone="danger" actions={<Button size="sm" onClick={check.retry}>重新檢查</Button>}>
+        <Notice tone="danger" actions={<Button size="sm" onClick={check.retry}>{t`重新檢查`}</Button>}>
           {check.failureMessage}
         </Notice>
       )}
-      {isRejected && <Notice tone="warning">伺服器重新檢查後有列不能匯入，一個項目都還沒建立。問題已經列在上面。</Notice>}
+      {isRejected && <Notice tone="warning">{t`伺服器重新檢查後有列不能匯入，一個項目都還沒建立。問題已經列在上面。`}</Notice>}
       {submit.isError && !isRejected && <Notice tone="danger">{importErrorMessage(submit.error)}</Notice>}
       <div className={styles.submitRow}>
         <Button
@@ -78,7 +81,7 @@ export function ImportSubmit({ projectKey, importable, skipped, check }: ImportS
             submit.mutate(importable);
           }}
         >
-          {submit.isPending ? '匯入中…' : check.status === 'checking' ? '檢查中…' : importButtonLabel(importable.length, skipped)}
+          {submit.isPending ? t`匯入中…` : check.status === 'checking' ? t`檢查中…` : importButtonLabel(importable.length, skipped)}
         </Button>
         {reason !== null && check.status !== 'failed' && <p id={reasonId} className={styles.hint}>{reason}</p>}
       </div>

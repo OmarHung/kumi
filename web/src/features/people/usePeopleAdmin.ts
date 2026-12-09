@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { errorMessage } from '../../api/http';
 import type { Person } from '../../api/types';
@@ -34,10 +35,13 @@ function useEnablePerson(feedback: Feedback) {
       .mutateAsync({ personId: person.personId, disabled: false })
       .then(
         () => {
-          feedback.succeed(`已重新啟用「${person.displayName}」的帳號。`);
+          const name = person.displayName;
+          feedback.succeed(t`已重新啟用「${name}」的帳號。`);
         },
         (error: unknown) => {
-          feedback.fail(`沒有重新啟用「${person.displayName}」的帳號：${errorMessage(error)}`);
+          const name = person.displayName;
+          const reason = errorMessage(error);
+          feedback.fail(t`沒有重新啟用「${name}」的帳號：${reason}`);
         },
       )
       .finally(() => {

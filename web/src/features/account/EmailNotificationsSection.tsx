@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useEmailNotificationPreference, useSetEmailNotificationPreference } from '../../api/emailSettings';
 import { errorMessage } from '../../api/http';
@@ -12,7 +13,9 @@ import { ErrorState, LoadingState } from '../../components/StatusViews/StatusVie
  * 組織還沒開寄信時勾選框照樣能改（開了之後才會寄），下面說明。
  */
 export function EmailNotificationsSection() {
+  const { t } = useLingui();
   const user = useCurrentUser();
+  const email = user.email;
   const preference = useEmailNotificationPreference();
   const update = useSetEmailNotificationPreference();
   const [failure, setFailure] = useState<string | null>(null);
@@ -29,12 +32,12 @@ export function EmailNotificationsSection() {
   }
 
   return (
-    <SettingsSection title="Email 通知" description="通知 5 分鐘後還沒讀，才會寄到你的信箱；同一時段的合併成一封。" isContentStart>
-      {preference.isPending && <LoadingState label="正在載入 Email 通知的設定…" />}
+    <SettingsSection title={t`Email 通知`} description={t`通知 5 分鐘後還沒讀，才會寄到你的信箱；同一時段的合併成一封。`} isContentStart>
+      {preference.isPending && <LoadingState label={t`正在載入 Email 通知的設定…`} />}
       {preference.isError && (
         <ErrorState
           error={preference.error}
-          title="Email 通知的設定載入失敗"
+          title={t`Email 通知的設定載入失敗`}
           onRetry={() => {
             void preference.refetch();
           }}
@@ -43,10 +46,10 @@ export function EmailNotificationsSection() {
       {preference.isSuccess && (
         <>
           <CheckboxField
-            label={`有新通知時寄 Email 到 ${user.email}`}
+            label={t`有新通知時寄 Email 到 ${email}`}
             checked={preference.data.enabled}
             aria-disabled={update.isPending || undefined}
-            hint={preference.data.organizationEnabled ? undefined : '組織還沒開啟寄信，開啟之後才會寄。'}
+            hint={preference.data.organizationEnabled ? undefined : t`組織還沒開啟寄信，開啟之後才會寄。`}
             onChange={(event) => {
               toggle(event.target.checked);
             }}

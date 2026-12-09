@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Ref, RefObject } from 'react';
 import type { SiteRef } from '../../api/siteTypes';
 import { Icon } from '../../components/Icon/Icon';
@@ -24,10 +25,12 @@ interface SiteLinkPickerProps {
  * 沒有可選的就不畫，免得開出一個空清單。
  */
 export function SiteLinkPicker({ candidates, onPick, isBusy = false, ref, emptiedFocusRef }: SiteLinkPickerProps) {
+  const { t } = useLingui();
   if (candidates.length === 0) return null;
+  const label = t`連結網站`;
   return (
     <Select
-      aria-label="連結網站"
+      aria-label={label}
       className={styles.picker}
       size="sm"
       width="content"
@@ -39,7 +42,7 @@ export function SiteLinkPicker({ candidates, onPick, isBusy = false, ref, emptie
       display={
         <span className={styles.display}>
           <Icon name="add" />
-          連結網站
+          {label}
         </span>
       }
       showChevron

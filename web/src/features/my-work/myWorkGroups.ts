@@ -1,4 +1,6 @@
+import { msg } from '@lingui/core/macro';
 import type { CalendarDate, Item } from '../../api/types';
+import { lazyLabels } from '../../i18n/lazyLabels';
 import type { WeekStart } from '../../lib/weekStart';
 import { compareDueThenKey, groupByDue, type DueGroup, type DueSortable } from '../../domain/dates';
 
@@ -8,13 +10,13 @@ export type MyWorkGrouping = 'urgency' | 'project';
 export const GROUPING_PARAM = 'group';
 const PROJECT_GROUPING = 'project';
 
-export const DUE_GROUP_LABELS: Readonly<Record<DueGroup, string>> = {
-  overdue: '已過期',
-  today: '今天',
-  thisWeek: '這一週',
-  later: '之後',
-  none: '沒有到期日',
-};
+export const DUE_GROUP_LABELS = lazyLabels<DueGroup>({
+  overdue: msg`已過期`,
+  today: msg`今天`,
+  thisWeek: msg`這一週`,
+  later: msg`之後`,
+  none: msg`沒有到期日`,
+});
 
 /** 不認得的值當成預設（依急迫程度）：分享來的網址打錯也照樣看得到清單。 */
 export function groupingOf(params: URLSearchParams): MyWorkGrouping {

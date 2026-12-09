@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { isApiError } from '../../api/http';
@@ -16,7 +17,6 @@ export interface FocusRequest {
 }
 
 const NOT_FOUND_CODE = 'description_template.not_found';
-const GONE_MESSAGE = '這個說明格式已經被刪掉了。按「儲存」會另存成新的格式。';
 
 /** 草稿、欄位的錯誤、焦點要去的欄位。改了某個欄位就清掉那一欄上次送出的錯誤。 */
 function useTemplateDraft(initial: DescriptionTemplateInput) {
@@ -48,6 +48,7 @@ function useTemplateDraft(initial: DescriptionTemplateInput) {
  * 存好回清單，提示「已儲存「名稱」。」（useArrivalNotice 讀 navigate 的 state）。
  */
 export function useTemplateForm(initial: DescriptionTemplateInput, id: string | undefined) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const create = useCreateDescriptionTemplate();
   const update = useUpdateDescriptionTemplate();
@@ -55,11 +56,12 @@ export function useTemplateForm(initial: DescriptionTemplateInput, id: string | 
   // 儲存時才知道別人已經把這一份刪掉（404）：表單與內容留著，之後的「儲存」改成另存新的。
   const [isGone, setIsGone] = useState(false);
   const isSaving = create.isPending || update.isPending;
-  const guard = useUnsavedChangesGuard(state.hasChanges, '離開這一頁的話，名稱與內容的修改會不見。');
+  const guard = useUnsavedChangesGuard(state.hasChanges, t`離開這一頁的話，名稱與內容的修改會不見。`);
 
   function save() {
     if (isSaving) return;
     const input = { ...state.draft, name: state.draft.name.trim() };
+    const savedName = input.name;
     const errors = validateTemplate(input);
     if (hasErrors(errors)) {
       state.showErrors(errors, null);
@@ -69,12 +71,12 @@ export function useTemplateForm(initial: DescriptionTemplateInput, id: string | 
     const options = {
       onSuccess: () => {
         guard.allowLeave();
-        void navigate(TEMPLATES_PATH, { state: { notice: `已儲存「${input.name}」。` } });
+        void navigate(TEMPLATES_PATH, { state: { notice: t`已儲存「${savedName}」。` } });
       },
       onError: (error: unknown) => {
         if (isApiError(error) && error.code === NOT_FOUND_CODE) {
           setIsGone(true);
-          state.showErrors({}, GONE_MESSAGE);
+          state.showErrors({}, t`這個說明格式已經被刪掉了。按「儲存」會另存成新的格式。`);
           return;
         }
         const mapped = mapApiErrorToFields(error, TEMPLATE_ERROR_MAPPING);

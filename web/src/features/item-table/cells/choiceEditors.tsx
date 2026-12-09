@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FocusEvent, KeyboardEvent } from 'react';
 import { Button } from '../../../components/Button/Button';
 import { CheckboxField } from '../../../components/CheckboxField/CheckboxField';
@@ -56,7 +57,7 @@ function DoneButton({ api }: { readonly api: EditorApi<readonly string[]> }) {
         api.commit('enter');
       }}
     >
-      完成
+      {t({ message: '完成', context: '按鈕：選好之後結束編輯' })}
     </Button>
   );
 }

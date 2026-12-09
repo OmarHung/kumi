@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Ref, RefObject } from 'react';
 import type { CalendarDate } from '../../api/types';
 import { today } from '../../domain/dates';
@@ -23,11 +24,21 @@ export interface DateCalendarProps {
 }
 
 /** 每一種畫面的左右兩顆按鈕的名稱。 */
-const STEP_LABELS: Readonly<Record<CalendarView, readonly [string, string]>> = {
-  days: ['上一個月', '下一個月'],
-  months: ['上一年', '下一年'],
-  years: ['前 12 年', '後 12 年'],
-};
+function stepLabels(view: CalendarView): readonly [string, string] {
+  switch (view) {
+    case 'days':
+      return [t`上一個月`, t`下一個月`];
+    case 'months':
+      return [t`上一年`, t`下一年`];
+    case 'years':
+      return [t`前 12 年`, t`後 12 年`];
+  }
+}
+
+function yearRangeTitle(pageStart: number): string {
+  const range = yearRangeLabel(pageStart);
+  return t`${range} 年`;
+}
 
 /** 這一頁的標題：日期畫面「2026 年 12 月」、月份畫面「2026 年」、年份畫面「2024～2035」。 */
 function pageTitle(view: CalendarView, cursor: CalendarDate, pageStart: number): string {
@@ -46,7 +57,7 @@ function PageTitle({ picker }: { readonly picker: DatePickerState }) {
   if (view.view === 'years') return <p className={styles.title}>{title}</p>;
   const isDays = view.view === 'days';
   return (
-    <Button variant="ghost" size="sm" className={styles.titleButton} aria-label={`${title}，${isDays ? '選擇年份與月份' : '選擇年份'}`} onClick={isDays ? view.showMonths : view.showYears}>
+    <Button variant="ghost" size="sm" className={styles.titleButton} aria-label={isDays ? t`${title}，選擇年份與月份` : t`${title}，選擇年份`} onClick={isDays ? view.showMonths : view.showYears}>
       {title}
       <Icon name="chevronDown" className={styles.titleChevron} />
     </Button>
@@ -59,8 +70,8 @@ function PageTitle({ picker }: { readonly picker: DatePickerState }) {
  */
 function CalendarHeader({ picker }: { readonly picker: DatePickerState }) {
   const { view, cursor } = picker;
-  const [previous, next] = STEP_LABELS[view.view];
-  const title = view.view === 'years' ? `${yearRangeLabel(view.pageStart)} 年` : pageTitle(view.view, cursor, view.pageStart);
+  const [previous, next] = stepLabels(view.view);
+  const title = view.view === 'years' ? yearRangeTitle(view.pageStart) : pageTitle(view.view, cursor, view.pageStart);
   const spoken = picker.isTypingDriven ? '' : title;
   return (
     <div className={styles.header}>
@@ -102,7 +113,7 @@ function CalendarBody({ picker, value }: { readonly picker: DatePickerState; rea
     : yearsFrom(view.pageStart).map((cell) => ({ ...cell, date: view.dateOfYear(Number(cell.key)) }));
   return (
     <PeriodGrid
-      label={isMonths ? yearLabel(cursor) : `${yearRangeLabel(view.pageStart)} 年`}
+      label={isMonths ? yearLabel(cursor) : yearRangeTitle(view.pageStart)}
       cells={cells}
       focusKey={cursor.slice(0, length)}
       selectedKey={selectedPeriodKey(value, length)}
@@ -124,7 +135,7 @@ function CalendarFooter({ onPick }: { readonly onPick: (value: string) => void }
           onPick(today());
         }}
       >
-        今天
+        {t`今天`}
       </Button>
       <Button
         variant="ghost"
@@ -133,7 +144,7 @@ function CalendarFooter({ onPick }: { readonly onPick: (value: string) => void }
           onPick('');
         }}
       >
-        清除
+        {t`清除`}
       </Button>
     </div>
   );
@@ -147,7 +158,7 @@ function CalendarFooter({ onPick }: { readonly onPick: (value: string) => void }
 export function DateCalendar({ id, calendarRef, anchorRef, value, picker }: DateCalendarProps) {
   return (
     <Floating anchorRef={anchorRef} align="start" keepsAnchorFocus onAnchorHidden={picker.closeWhenAnchorHidden} className={styles.calendar}>
-      <div ref={calendarRef} id={id} role="dialog" aria-label="選擇日期" className={styles.dialog} onKeyDown={picker.handleCalendarKeyDown} {...{ [TRANSIENT_FOCUS_ATTRIBUTE]: '' }}>
+      <div ref={calendarRef} id={id} role="dialog" aria-label={t`選擇日期`} className={styles.dialog} onKeyDown={picker.handleCalendarKeyDown} {...{ [TRANSIENT_FOCUS_ATTRIBUTE]: '' }}>
         <CalendarHeader picker={picker} />
         <CalendarBody picker={picker} value={value} />
         <CalendarFooter onPick={picker.pick} />

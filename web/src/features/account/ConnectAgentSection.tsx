@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/Button/Button';
@@ -39,6 +40,7 @@ type CopyResult = 'copied' | 'failed' | null;
  * `onCopy`：複製成功時呼叫（設定精靈用它判斷這一步做了）。
  */
 export function CopyBlock({ label, text, wrap = false, onCopy }: { readonly label: string; readonly text: string | null; readonly wrap?: boolean; readonly onCopy?: () => void }) {
+  const { t } = useLingui();
   const [result, setResult] = useState<CopyResult>(null);
   useEffect(() => {
     if (result === null) return undefined;
@@ -50,7 +52,7 @@ export function CopyBlock({ label, text, wrap = false, onCopy }: { readonly labe
     };
   }, [result]);
   // 網址的形狀不合時沒有指令可給：寧可不給，也不產生一行會被終端機照字面解讀的東西。
-  if (text === null) return <p className={accountStyles.note}>這個網址含有不支援的字元，沒辦法產生{label}。</p>;
+  if (text === null) return <p className={accountStyles.note}>{t`這個網址含有不支援的字元，沒辦法產生${label}。`}</p>;
   return (
     <div className={styles.block}>
       <pre className={wrap ? `${styles.code} ${styles.wrap}` : styles.code} tabIndex={0} role="region" aria-label={label}>
@@ -59,7 +61,7 @@ export function CopyBlock({ label, text, wrap = false, onCopy }: { readonly labe
       <div className={styles.copyRow}>
         <Button
           size="sm"
-          aria-label={`複製${label}`}
+          aria-label={t`複製${label}`}
           onClick={() => {
             void copyToClipboard(text).then((isCopied) => {
               setResult(isCopied ? 'copied' : 'failed');
@@ -67,18 +69,16 @@ export function CopyBlock({ label, text, wrap = false, onCopy }: { readonly labe
             });
           }}
         >
-          複製
+          {t`複製`}
         </Button>
         <span className={styles.result} role="status">
-          {result === 'copied' ? '已複製' : null}
-          {result === 'failed' ? '無法自動複製，請選取上面的文字手動複製。' : null}
+          {result === 'copied' ? t`已複製` : null}
+          {result === 'failed' ? t`無法自動複製，請選取上面的文字手動複製。` : null}
         </span>
       </div>
     </div>
   );
 }
-
-const CONNECT_TITLE = `在 AI 工具裡用 ${PRODUCT_NAME}`;
 
 /**
  * 左欄的說明：Claude Code／Codex 在這一頁出現兩次、方向相反（這裡是在它們裡面用 Kumi 的工具，本機代理是讓網頁的 AI 助理用它們），
@@ -87,8 +87,10 @@ const CONNECT_TITLE = `在 AI 工具裡用 ${PRODUCT_NAME}`;
 function ConnectNote() {
   return (
     <p>
-      只有你能用。在你電腦上的 Claude Code／Codex 裡叫 {PRODUCT_NAME} 的工具，用的是你自己的 Claude／ChatGPT 訂閱，看得到、做得到的和你自己一樣。反過來讓網頁的 AI
-      助理用你的 Claude Code／Codex，是「我的 AI 助理」的<Link to="/account/ai#local-agent">本機代理</Link>。
+      <Trans>
+        只有你能用。在你電腦上的 Claude Code／Codex 裡叫 {PRODUCT_NAME} 的工具，用的是你自己的 Claude／ChatGPT 訂閱，看得到、做得到的和你自己一樣。反過來讓網頁的 AI
+        助理用你的 Claude Code／Codex，是「我的 AI 助理」的<Link to="/account/ai#local-agent">本機代理</Link>。
+      </Trans>
     </p>
   );
 }
@@ -98,20 +100,21 @@ function ConnectNote() {
  * 兩行指令一起貼：加進去之後接著登入，瀏覽器會開授權頁，使用者按「允許」就綁好了。上面的設定精靈會自動做這些。
  */
 export function ConnectAgentSection() {
+  const { t } = useLingui();
   const url = mcpUrl();
   return (
-    <SettingsSection title={CONNECT_TITLE} description={<ConnectNote />}>
+    <SettingsSection title={t`在 AI 工具裡用 ${PRODUCT_NAME}`} description={<ConnectNote />}>
       <p className={accountStyles.note}>
-        MCP 網址：<code>{url}</code>。上面的設定精靈會自動做下面的事；想自己來，照下面貼進終端機。
+        <Trans>MCP 網址：<code>{url}</code>。上面的設定精靈會自動做下面的事；想自己來，照下面貼進終端機。</Trans>
       </p>
       <h3 className={styles.subheading}>Claude Code</h3>
-      <CopyBlock label="Claude Code 的指令" text={claudeCodeCommand(url)} wrap />
+      <CopyBlock label={t`Claude Code 的指令`} text={claudeCodeCommand(url)} wrap />
       <p className={accountStyles.note}>
-        第一行加進 Claude Code（所有資料夾都能用），第二行開瀏覽器到授權頁，按「允許」。
+        {t`第一行加進 Claude Code（所有資料夾都能用），第二行開瀏覽器到授權頁，按「允許」。`}
       </p>
       <h3 className={styles.subheading}>Codex</h3>
-      <CopyBlock label="Codex 的指令" text={codexCommand(url)} wrap />
-      <p className={accountStyles.note}>同樣，第一行加進 Codex，第二行開瀏覽器到授權頁。</p>
+      <CopyBlock label={t`Codex 的指令`} text={codexCommand(url)} wrap />
+      <p className={accountStyles.note}>{t`同樣，第一行加進 Codex，第二行開瀏覽器到授權頁。`}</p>
     </SettingsSection>
   );
 }

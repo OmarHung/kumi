@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link, useSearchParams } from 'react-router';
 import type { CalendarDate } from '../../api/types';
 import { buttonClassName } from '../../components/Button/Button';
@@ -28,7 +29,13 @@ function paramsWithMonth(current: URLSearchParams, month: MonthKey, todayDate: C
   return `?${next.toString()}`;
 }
 
-const WEEK_START_OPTIONS = WEEK_STARTS.map((value) => ({ value, label: WEEK_START_LABELS[value] }));
+// 標籤用到時才翻：模組載入時還不知道語系。
+const WEEK_START_OPTIONS = WEEK_STARTS.map((value) => ({
+  value,
+  get label() {
+    return WEEK_START_LABELS[value];
+  },
+}));
 
 function isWeekStart(value: string): value is WeekStart {
   return WEEK_STARTS.some((choice) => choice === value);
@@ -41,7 +48,7 @@ function WeekStartSelect() {
     <Select
       size="sm"
       width="content"
-      aria-label="一週從"
+      aria-label={t`一週從`}
       value={weekStart}
       options={WEEK_START_OPTIONS}
       onChange={(value) => {
@@ -51,14 +58,19 @@ function WeekStartSelect() {
   );
 }
 
-const DATE_MODE_OPTIONS = CALENDAR_DATE_MODES.map((value) => ({ value, label: CALENDAR_DATE_MODE_LABELS[value] }));
+const DATE_MODE_OPTIONS = CALENDAR_DATE_MODES.map((value) => ({
+  value,
+  get label() {
+    return CALENDAR_DATE_MODE_LABELS[value];
+  },
+}));
 
 /** 項目排在哪幾天：到期日那一天，或從開始日畫到到期日。個人的顯示偏好（lib/calendarDateMode.ts），記在這個瀏覽器，不進網址。 */
 function DateModeSwitch() {
   const mode = useCalendarDateMode();
   return (
     <SegmentedControl
-      label="排法"
+      label={t`排法`}
       options={DATE_MODE_OPTIONS}
       value={mode}
       onChange={(value) => {
@@ -92,15 +104,15 @@ export function CalendarBar({ month, todayDate }: CalendarBarProps) {
       <div className={styles.controls}>
         {!isCompact && <DateModeSwitch />}
         {!isCompact && <WeekStartSelect />}
-        <nav className={styles.nav} aria-label="切換月份">
+        <nav className={styles.nav} aria-label={t`切換月份`}>
           <Link replace to={link(shiftMonth(month, -1))} className={buttonClassName('secondary', 'sm')}>
-            {isCompact ? '‹ 上月' : '‹ 上個月'}
+            {isCompact ? t`‹ 上月` : t`‹ 上個月`}
           </Link>
           <Link replace to={link(todayDate.slice(0, 7))} className={buttonClassName('secondary', 'sm')}>
-            今天
+            {t`今天`}
           </Link>
           <Link replace to={link(shiftMonth(month, 1))} className={buttonClassName('secondary', 'sm')}>
-            {isCompact ? '下月 ›' : '下個月 ›'}
+            {isCompact ? t`下月 ›` : t`下個月 ›`}
           </Link>
         </nav>
       </div>

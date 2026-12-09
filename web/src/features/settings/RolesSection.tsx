@@ -1,7 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
-import { ITEM_READ_OWN_NOTE } from '../../domain/labels';
+import { itemReadOwnNote } from '../../domain/labels';
 import { BUILT_IN_ROLES, removedRoles } from '../../domain/settingsRoles';
 import { sectionHeadingId } from './settingsSections';
 import { AddRoleDialog } from './AddRoleDialog';
@@ -22,27 +23,30 @@ export function RolesSection() {
     <section className={styles.section} aria-labelledby={headingId} data-content-start>
       <div className={styles.sectionHeader}>
         <h2 id={headingId} tabIndex={-1} className={styles.sectionTitle}>
-          角色
+          {t({ message: `角色`, context: `專案的成員角色` })}
         </h2>
-        <p className={styles.sectionHint}>內建的五個角色寫死在系統裡，不能修改；自訂角色可以改名稱與權限。成員的角色在「成員」裡調整。{ITEM_READ_OWN_NOTE}</p>
+        <p className={styles.sectionHint}>
+          {t`內建的五個角色寫死在系統裡，不能修改；自訂角色可以改名稱與權限。成員的角色在「成員」裡調整。`}
+          {itemReadOwnNote()}
+        </p>
       </div>
-      <ul className={styles.list} aria-label="內建角色">
+      <ul className={styles.list} aria-label={t`內建角色`}>
         {BUILT_IN_ROLES.map((role) => (
           <BuiltInRoleRow key={role.key} role={role} />
         ))}
       </ul>
       {editor.canEdit && <PermissionsNote />}
       {editor.draft.roles.length > 0 ? (
-        <ul className={styles.list} aria-label="自訂角色">
+        <ul className={styles.list} aria-label={t`自訂角色`}>
           {editor.draft.roles.map((role) => (
             <RoleRow key={role.key} role={role} addButtonId={addButtonId} />
           ))}
         </ul>
       ) : (
-        <p className={styles.note}>還沒有自訂角色。</p>
+        <p className={styles.note}>{t`還沒有自訂角色。`}</p>
       )}
       {removed.length > 0 && (
-        <ul className={styles.list} aria-label="要刪除的角色">
+        <ul className={styles.list} aria-label={t`要刪除的角色`}>
           {removed.map((role) => (
             <RemovedRoleRow key={role.key} role={role} />
           ))}
@@ -51,7 +55,7 @@ export function RolesSection() {
       {editor.canEdit && (
         <Button id={addButtonId} size="sm" className={styles.addButton} onClick={() => { setIsAdding(true); }}>
           <Icon name="add" />
-          新增角色
+          {t`新增角色`}
         </Button>
       )}
       {isAdding && <AddRoleDialog onClose={() => { setIsAdding(false); }} />}

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { useItem, useProject } from '../../api/queries';
 import type { ItemDetail, ProjectDetail } from '../../api/types';
@@ -29,18 +30,18 @@ export type ItemContentState =
 export const HTTP_FORBIDDEN = 403;
 export const HTTP_NOT_FOUND = 404;
 
-/** 找不到、沒有權限看的說明：整頁與面板用同一套文字。 */
-export const ITEM_NOT_FOUND = {
-  title: '找不到這個項目',
-  message: (itemKey: string) => `沒有編號是 ${itemKey} 的項目，或是你沒有權限看它。`,
-};
-export const ITEM_FORBIDDEN = {
-  title: '沒有權限看這個項目',
-  message: '你在這個專案的角色不能看項目。需要的話，請專案的管理員調整你的角色。',
-};
+/**
+ * 找不到、沒有權限看的說明：整頁與面板用同一套文字。
+ * 用函式、呼叫的當下才翻：檔案載入時還不知道語系；也不要匯出帶 getter 的物件，
+ * 開發模式的 Fast Refresh 載入時會讀匯出物件的每個屬性（判斷是不是元件），getter 就在語系啟用前被呼叫了。
+ */
+export function itemNotFoundText(itemKey: string): { readonly title: string; readonly message: string } {
+  return { title: t`找不到這個項目`, message: t`沒有編號是 ${itemKey} 的項目，或是你沒有權限看它。` };
+}
 
-const STALE_ITEM = '無法更新這個項目的最新資料，畫面上可能是舊的。';
-const STALE_PROJECT = '無法更新專案的最新資料（欄位、成員與權限），畫面上可能是舊的。';
+export function itemForbiddenText(): { readonly title: string; readonly message: string } {
+  return { title: t`沒有權限看這個項目`, message: t`你在這個專案的角色不能看項目。需要的話，請專案的管理員調整你的角色。` };
+}
 
 /**
  * followItem：專案以項目自己的為準（面板：我的工作跨專案，網址上只有編號）；整頁照網址的專案讀，對不上就是 misplaced。
@@ -70,8 +71,8 @@ export function useItemContent(itemKey: string, projectKey: string, followItem =
   }
   const notices = (
     <>
-      <RefetchErrorNotice query={item} message={STALE_ITEM} />
-      <RefetchErrorNotice query={project} message={STALE_PROJECT} />
+      <RefetchErrorNotice query={item} message={t`無法更新這個項目的最新資料，畫面上可能是舊的。`} />
+      <RefetchErrorNotice query={project} message={t`無法更新專案的最新資料（欄位、成員與權限），畫面上可能是舊的。`} />
     </>
   );
   return { status: 'ready', item: item.data, detail: project.data, notices };

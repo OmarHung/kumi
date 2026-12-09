@@ -2,13 +2,13 @@ import { useRef, type RefObject } from 'react';
 import { EditorUploadNotes } from '../attachments/EditorUploadControls';
 import { useItemEditorUploads } from '../attachments/useItemEditorUploads';
 import { MAX_COMMENT_LENGTH } from '../item-table/cells/drafts';
-import { RichTextEditor, SUBMIT_SHORTCUT } from '../rich-text/RichTextEditor';
+import { RichTextEditor, submitShortcut } from '../rich-text/RichTextEditor';
 import type { RichTextEditorHandle, RichTextEditorProps } from '../rich-text/types';
 import type { EditorUploads } from '../attachments/useEditorUploads';
 import type { Member } from '../../api/types';
 import { useMentionCandidates } from './useMentionCandidates';
 
-export { SUBMIT_SHORTCUT };
+export { submitShortcut };
 
 interface EditorPartsInput {
   readonly itemKey: string;

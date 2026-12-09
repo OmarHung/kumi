@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { isPlainLeftClick } from '../../components/SidePanel/plainClick';
@@ -7,7 +9,7 @@ import { useOpenItem } from './OpenItemContext';
 import { useProjectTable } from './ProjectTableContext';
 import styles from './QuickAddItem.module.css';
 
-export const OUTSIDE_CONDITIONS_TEXT = '它不符合目前的條件，清除條件之後可以看到。';
+export const OUTSIDE_CONDITIONS_TEXT = msg`它不符合目前的條件，清除條件之後可以看到。`;
 
 /** 剛新增的項目：編號，以及它符不符合清單目前的條件（不符合時重抓之後就不在這份清單裡了）。 */
 export interface CreatedItem {
@@ -27,8 +29,8 @@ function OpenLink({ itemKey }: { readonly itemKey: string }) {
   }
   return (
     // 名稱以看得到的「開啟」開頭（說得出看到的字就按得到），後面帶上編號。
-    <Link to={itemPagePath(detail.project.key, itemKey)} state={entry} aria-label={`開啟 ${itemKey}`} className={styles.openLink} onClick={handleClick}>
-      開啟
+    <Link to={itemPagePath(detail.project.key, itemKey)} state={entry} aria-label={t`開啟 ${itemKey}`} className={styles.openLink} onClick={handleClick}>
+      {t({ message: '開啟', context: '連結：開啟剛新增的項目' })}
     </Link>
   );
 }
@@ -52,8 +54,8 @@ export function CreatedStatus({ created, createdKey, className }: CreatedStatusP
   return (
     <div className={cx(styles.created, className)} data-created={key !== null}>
       <p role="status">
-        {key !== null && `已新增 ${key}。`}
-        {key !== null && isOutside && <span className={styles.outside}>{OUTSIDE_CONDITIONS_TEXT}</span>}
+        {key !== null && t`已新增 ${key}。`}
+        {key !== null && isOutside && <span className={styles.outside}>{i18n._(OUTSIDE_CONDITIONS_TEXT)}</span>}
       </p>
       {key !== null && <OpenLink itemKey={key} />}
     </div>

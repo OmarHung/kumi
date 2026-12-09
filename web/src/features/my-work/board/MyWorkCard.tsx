@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useDraggable } from '@dnd-kit/core';
 import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router';
@@ -20,29 +21,30 @@ import styles from './MyWorkBoard.module.css';
  * 那正是追開出去的項目時要看的）。放不下時換行，不縮短。
  */
 function CardMeta({ item }: { readonly item: Item }) {
+  const { t } = useLingui();
   const { projects, todayDate, showAssignee } = useMyWorkBoard();
   const detail = projects.get(item.projectKey);
   return (
     <dl className={cx(cardStyles.cardMeta, styles.meta)}>
       <div className={cardStyles.cardFact}>
-        <dt className="visually-hidden">專案</dt>
+        <dt className="visually-hidden">{t`專案`}</dt>
         <dd className={styles.projectName}>{detail?.project.name ?? item.projectKey}</dd>
       </div>
       <div className={cardStyles.cardFact}>
-        <dt className="visually-hidden">狀態</dt>
+        <dt className="visually-hidden">{t({ message: '狀態', comment: '卡片上的欄位名稱，只給報讀軟體' })}</dt>
         <dd>
           <StateBadge label={stateLabel(detail?.blueprint, item.type, item.state, item.stateCategory)} category={item.stateCategory} />
         </dd>
       </div>
       {showAssignee && (
         <div className={cardStyles.cardFact}>
-          <dt className="visually-hidden">負責人</dt>
-          <dd>{item.assignee?.displayName ?? '沒有負責人'}</dd>
+          <dt className="visually-hidden">{t`負責人`}</dt>
+          <dd>{item.assignee?.displayName ?? t`沒有負責人`}</dd>
         </div>
       )}
       {item.priority !== 'none' && (
         <div className={cardStyles.cardFact}>
-          <dt className="visually-hidden">優先度</dt>
+          <dt className="visually-hidden">{t`優先度`}</dt>
           <dd>
             <PriorityText priority={item.priority} />
           </dd>
@@ -50,7 +52,7 @@ function CardMeta({ item }: { readonly item: Item }) {
       )}
       {item.dueDate !== null && (
         <div className={cardStyles.cardFact}>
-          <dt className="visually-hidden">到期日</dt>
+          <dt className="visually-hidden">{t`到期日`}</dt>
           <dd>
             <DueDateText dueDate={item.dueDate} category={item.stateCategory} today={todayDate} />
           </dd>
@@ -117,6 +119,7 @@ interface MyWorkCardProps {
  * 能不能移動看那個項目自己專案的 item.transition（專案內容還沒讀到時先不能動）；沒有權限時兩個都沒有。
  */
 export function MyWorkCard({ item, isPending }: MyWorkCardProps) {
+  const { t } = useLingui();
   const { projects, failedKeys, landedKey, picker } = useMyWorkBoard();
   const detail = projects.get(item.projectKey);
   const canTransition = detail !== undefined && abilitiesOf(detail).transition;
@@ -152,7 +155,7 @@ export function MyWorkCard({ item, isPending }: MyWorkCardProps) {
       aria-busy={isPending || undefined}
     >
       <CardContent item={item} titleId={titleId} actions={actions} />
-      {isPending && <p className={cardStyles.sending}>送出中…</p>}
+      {isPending && <p className={cardStyles.sending}>{t`送出中…`}</p>}
     </article>
   );
 }

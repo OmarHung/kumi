@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Button } from '../../components/Button/Button';
 import { hasActiveMyWorkFilters, myWorkConditionCount, type MyWorkFilters } from '../../domain/myWorkView';
 import { FilterPopover, SearchField } from '../item-table/FilterFields';
@@ -22,15 +23,16 @@ interface MyWorkCompactFiltersProps {
  * 優先度、專案），表格時最後多「分組」與「排序」。條件一改就套用、浮層留著。
  */
 export function MyWorkCompactFilters({ filters, onChange, onClear, buttonId, isTable, hasSearch = true }: MyWorkCompactFiltersProps) {
+  const { t } = useLingui();
   return (
-    <FilterPopover count={myWorkConditionCount(filters)} buttonId={buttonId} groupLabel="篩選項目">
+    <FilterPopover count={myWorkConditionCount(filters)} buttonId={buttonId} groupLabel={t`篩選項目`}>
       {hasSearch && <SearchField value={filters.q} onSearch={(q) => { onChange({ ...filters, q }); }} />}
       <MyWorkConditionFields filters={filters} keys={ALL_MY_WORK_CONDITIONS} onChange={onChange} />
       {isTable && <MyWorkGroupingField />}
       {isTable && <MyWorkSortField />}
       {hasActiveMyWorkFilters(filters) && (
         <Button size="sm" onClick={onClear}>
-          清除條件
+          {t`清除條件`}
         </Button>
       )}
     </FilterPopover>

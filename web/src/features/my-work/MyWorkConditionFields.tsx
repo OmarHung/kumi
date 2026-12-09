@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useItemTypes, useProjects } from '../../api/queries';
 import { SelectField } from '../../components/Field/Field';
 import type { SelectOption } from '../../components/Select/Select';
@@ -77,13 +78,14 @@ interface FieldProps {
 }
 
 function TypeField({ filters, onChange, fieldProps }: FieldProps) {
+  const { t } = useLingui();
   const { detail } = useMyWorkScope(filters.project);
   const { options, hasChoice } = useTypeChoices(filters);
   if (!hasChoice) return null;
   return (
     <SelectField
       {...fieldProps}
-      label="類型"
+      label={t`類型`}
       value={filters.type ?? ''}
       options={options}
       onChange={(next) => {
@@ -95,11 +97,12 @@ function TypeField({ filters, onChange, fieldProps }: FieldProps) {
 }
 
 function StatusField({ filters, onChange, fieldProps }: FieldProps) {
+  const { t } = useLingui();
   const { detail } = useMyWorkScope(filters.project);
   return (
     <SelectField
       {...fieldProps}
-      label="狀態"
+      label={t`狀態`}
       value={statusValueOf(filters.status)}
       options={statusOptions(filters, detail)}
       onChange={(next) => {
@@ -110,11 +113,12 @@ function StatusField({ filters, onChange, fieldProps }: FieldProps) {
 }
 
 function ProjectField({ filters, onChange, fieldProps }: FieldProps) {
+  const { t } = useLingui();
   const projects = useProjects();
   return (
     <SelectField
       {...fieldProps}
-      label="專案"
+      label={t`專案`}
       value={filters.project ?? ''}
       options={projectOptions(projects.data, filters.project)}
       onChange={(project) => {

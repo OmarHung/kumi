@@ -19,7 +19,7 @@ const STACK_MAX = 4000;
 const PATH_MAX = 500;
 const KEYS_MAX = 20;
 
-const NO_MESSAGE = '（沒有訊息）';
+const NO_MESSAGE = '（沒有訊息）'; // i18n-ignore：回報給伺服器的內容（給開發者看），不是畫面上的字
 
 /**
  * 沒有例外物件、我們也修不了的雜訊：別的網域的腳本只給「Script error.」；ResizeObserver 這一輪沒來得及通知完

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState, type SubmitEvent } from 'react';
 import { errorMessage } from '../../api/http';
 import type { OrganizationRole, Person } from '../../api/types';
@@ -7,6 +8,7 @@ import { SelectField } from '../../components/Field/Field';
 import { FormAlert } from '../../components/FormAlert/FormAlert';
 import type { SelectOption } from '../../components/Select/Select';
 import { ORGANIZATION_ROLE_DESCRIPTIONS, ORGANIZATION_ROLE_LABELS } from '../../domain/labels';
+import { joinFullSentences } from '../../domain/listText';
 import { ORGANIZATION_ROLES, roleUnavailableReason } from './personAccess';
 import { useSetPersonRole } from './personMutations';
 import styles from './PeoplePage.module.css';
@@ -18,9 +20,6 @@ interface ChangeRoleDialogProps {
   readonly onChanged: (person: Person) => void;
 }
 
-/** 不能選的原因不只寫在選項裡（選單沒打開時看不到）：不是擁有者的人打開時，下拉下面就先說明。 */
-const OWNER_ONLY_NOTE = '擁有者與管理員只有擁有者能設定。';
-
 function isOrganizationRole(value: string): value is OrganizationRole {
   return ORGANIZATION_ROLES.some((role) => role === value);
 }
@@ -31,6 +30,8 @@ function isOrganizationRole(value: string): value is OrganizationRole {
  * 送出中 Esc 與「取消」都不作用；儲存鈕只標 aria-disabled，焦點留在它身上，失敗之後 Esc 與 Tab 照常在對話框裡。
  */
 export function ChangeRoleDialog({ person, onClose, onChanged }: ChangeRoleDialogProps) {
+  const { t } = useLingui();
+  const name = person.displayName;
   const user = useCurrentUser();
   const [role, setRole] = useState<OrganizationRole>(person.role);
   const change = useSetPersonRole();
@@ -39,6 +40,9 @@ export function ChangeRoleDialog({ person, onClose, onChanged }: ChangeRoleDialo
     label: ORGANIZATION_ROLE_LABELS[value],
     disabledReason: roleUnavailableReason(user, value),
   }));
+  // 不能選的原因不只寫在選項裡（選單沒打開時看不到）：不是擁有者的人打開時，下拉下面就先說明。
+  const ownerOnlyNote = t`擁有者與管理員只有擁有者能設定。`;
+  const roleDescription = ORGANIZATION_ROLE_DESCRIPTIONS[role];
   const close = change.isPending ? () => undefined : onClose;
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -49,19 +53,19 @@ export function ChangeRoleDialog({ person, onClose, onChanged }: ChangeRoleDialo
   }
 
   return (
-    <Dialog title={`變更「${person.displayName}」的角色`} onClose={close}>
+    <Dialog title={t`變更「${name}」的角色`} onClose={close}>
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <FormAlert message={change.isError ? errorMessage(change.error) : null} />
         <SelectField
-          label="組織角色"
-          hint={user.role === 'owner' ? ORGANIZATION_ROLE_DESCRIPTIONS[role] : `${ORGANIZATION_ROLE_DESCRIPTIONS[role]}${OWNER_ONLY_NOTE}`}
+          label={t`組織角色`}
+          hint={user.role === 'owner' ? roleDescription : joinFullSentences([roleDescription, ownerOnlyNote])}
           value={role}
           options={options}
           onChange={(next) => {
             if (isOrganizationRole(next)) setRole(next);
           }}
         />
-        <DialogFormActions submitLabel="儲存" pendingLabel="儲存中…" isPending={change.isPending} keepsFocusWhilePending onCancel={close} />
+        <DialogFormActions submitLabel={t`儲存`} pendingLabel={t`儲存中…`} isPending={change.isPending} keepsFocusWhilePending onCancel={close} />
       </form>
     </Dialog>
   );

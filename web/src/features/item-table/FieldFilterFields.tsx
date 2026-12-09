@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useCurrentUser } from '../../auth/CurrentUser';
 import type { FieldDefinition } from '../../api/blueprint';
 import type { Member } from '../../api/types';
@@ -19,20 +20,21 @@ interface FieldFilterContext {
  * 單選與多選：沒有填、再列各個選項；人員：我、沒有填、成員（和負責人篩選同一個長相）；勾選：已勾選、沒勾選。
  */
 export function fieldFilterOptions(definition: FieldDefinition, { members, me }: FieldFilterContext): SelectOption[] {
-  const all = { value: '', label: `所有${definition.name}` };
+  const name = definition.name;
+  const all = { value: '', label: t`所有${name}` };
   switch (definition.type) {
     case 'single_select':
     case 'multi_select':
-      return [all, { value: FIELD_NONE, label: '沒有填' }, ...(definition.options ?? []).map((option) => ({ value: option.key, label: option.name }))];
+      return [all, { value: FIELD_NONE, label: t`沒有填` }, ...(definition.options ?? []).map((option) => ({ value: option.key, label: option.name }))];
     case 'person':
       return [
         { ...all, leading: <EveryoneMark /> },
-        { value: 'me', label: '我', leading: <PersonMark name={me.displayName} /> },
-        { value: FIELD_NONE, label: '沒有填', leading: <NobodyMark /> },
+        { value: 'me', label: t({ message: '我', context: '篩選：目前登入的人' }), leading: <PersonMark name={me.displayName} /> },
+        { value: FIELD_NONE, label: t`沒有填`, leading: <NobodyMark /> },
         ...members.filter((member) => member.personId !== me.personId).map((member, index) => personOption({ personId: member.personId, displayName: memberDisplayName(member) }, index === 0)),
       ];
     case 'checkbox':
-      return [all, { value: 'true', label: '已勾選' }, { value: 'false', label: '沒勾選' }];
+      return [all, { value: 'true', label: t`已勾選` }, { value: 'false', label: t`沒勾選` }];
     default:
       return [all];
   }
@@ -50,7 +52,7 @@ function withCurrent(
   if (current === '' || options.some((option) => option.value === current)) return { options, value: current };
   const known = members.find((member) => member.personId === current);
   const memberName = known === undefined ? undefined : memberDisplayName(known);
-  const label = definition.type === 'person' ? (memberName ?? '已不在的人員') : current;
+  const label = definition.type === 'person' ? (memberName ?? t`已不在的人員`) : current;
   return { options: [...options, { value: current, label }], value: current };
 }
 

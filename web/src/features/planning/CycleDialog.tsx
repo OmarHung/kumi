@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef } from 'react';
 import type { CycleDraft } from '../../api/planning';
 import { DateField } from '../../components/DatePicker/DateField';
@@ -26,6 +27,7 @@ interface CycleDialogProps {
 
 /** 新增與編輯週期共用。送出中不讓 Esc 或「取消」關掉，結果才不會沒人看到。 */
 export function CycleDialog({ title, submitLabel, initial, isPending, error, onSubmit, onEdit, onClose }: CycleDialogProps) {
+  const { t } = useLingui();
   const nameRef = useRef<HTMLInputElement>(null);
   const form = usePlanningForm({
     nameRef,
@@ -43,7 +45,7 @@ export function CycleDialog({ title, submitLabel, initial, isPending, error, onS
       <form className={styles.form} noValidate onSubmit={form.handleSubmit}>
         <TextField
           ref={nameRef}
-          label="名稱"
+          label={t`名稱`}
           value={form.draft.name}
           error={form.errorOf('name')}
           onChange={(event) => {
@@ -51,11 +53,11 @@ export function CycleDialog({ title, submitLabel, initial, isPending, error, onS
           }}
         />
         <div className={styles.dateRow}>
-          <DateField label="開始日" value={form.draft.startDate} error={form.errorOf('startDate')} onChange={(startDate) => { form.change({ startDate }); }} />
-          <DateField label="結束日" value={form.draft.endDate} error={form.errorOf('endDate')} onChange={(endDate) => { form.change({ endDate }); }} />
+          <DateField label={t`開始日`} value={form.draft.startDate} error={form.errorOf('startDate')} onChange={(startDate) => { form.change({ startDate }); }} />
+          <DateField label={t`結束日`} value={form.draft.endDate} error={form.errorOf('endDate')} onChange={(endDate) => { form.change({ endDate }); }} />
         </div>
         <FormAlert message={form.formError} />
-        <DialogFormActions submitLabel={submitLabel} pendingLabel="送出中…" isPending={isPending} keepsFocusWhilePending onCancel={close} />
+        <DialogFormActions submitLabel={submitLabel} pendingLabel={t`送出中…`} isPending={isPending} keepsFocusWhilePending onCancel={close} />
       </form>
     </Dialog>
   );

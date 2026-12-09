@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useDescriptionTemplates } from '../../api/projectDescription';
@@ -19,14 +20,15 @@ import styles from './DescriptionTemplates.module.css';
 const SKELETON_ROWS = 3;
 
 function TemplatesContent({ admin }: { readonly admin: ReturnType<typeof useTemplateAdmin> }) {
+  const { t } = useLingui();
   const templates = useDescriptionTemplates();
   const isCompact = useIsCompact();
-  if (templates.isPending) return <Skeleton label="正在載入說明格式…" rows={SKELETON_ROWS} />;
+  if (templates.isPending) return <Skeleton label={t`正在載入說明格式…`} rows={SKELETON_ROWS} />;
   if (templates.isLoadingError) {
     return (
       <ErrorState
         error={templates.error}
-        title="說明格式載入失敗"
+        title={t`說明格式載入失敗`}
         onRetry={() => {
           void templates.refetch();
         }}
@@ -37,7 +39,7 @@ function TemplatesContent({ admin }: { readonly admin: ReturnType<typeof useTemp
   const View = isCompact ? DescriptionTemplateCompactList : DescriptionTemplateTable;
   return (
     <>
-      <RefetchErrorNotice query={templates} message="無法更新說明格式，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={templates} message={t`無法更新說明格式，畫面上可能是舊的。`} />
       <View templates={templates.data} handlers={handlers} />
     </>
   );
@@ -48,6 +50,7 @@ function TemplatesContent({ admin }: { readonly admin: ReturnType<typeof useTemp
  * 讀取誰都可以（資訊頁要用），但管理只有擁有者與管理員；不是管理員打了網址，照人員頁說沒有權限（真正的檢查在後端）。
  */
 export function DescriptionTemplatesPage() {
+  const { t } = useLingui();
   const user = useCurrentUser();
   const headingRef = useSettingsHubHeading();
   const arrival = useArrivalNotice(headingRef);
@@ -58,11 +61,11 @@ export function DescriptionTemplatesPage() {
     if (admin.focusRequest > 0) noticeRef.current?.focus();
   }, [admin.focusRequest]);
   if (!isOrganizationAdmin(user)) {
-    return <NoPermission message="只有組織的擁有者與管理員可以管理說明格式。" />;
+    return <NoPermission message={t`只有組織的擁有者與管理員可以管理說明格式。`} />;
   }
   const createLink = (
     <Link to={newTemplatePath()} className={buttonClassName('primary')}>
-      新增格式
+      {t`新增格式`}
     </Link>
   );
   return (
@@ -75,7 +78,7 @@ export function DescriptionTemplatesPage() {
           <FormAlert message={admin.failure} />
         </div>
       )}
-      <p className={styles.intro}>開始寫專案說明、開新專案時預先填進去的架構。改了不會影響已經寫好的說明。</p>
+      <p className={styles.intro}>{t`開始寫專案說明、開新專案時預先填進去的架構。改了不會影響已經寫好的說明。`}</p>
       <TemplatesContent admin={admin} />
       {admin.deleting !== null && (
         <DeleteTemplateDialog

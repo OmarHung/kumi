@@ -1,3 +1,4 @@
+import { ph, t } from '@lingui/core/macro';
 import type { ProjectBlueprint, WorkflowState, WorkflowTransition } from '../../api/blueprint';
 import { CORE_FIELD_LABELS } from '../../domain/fields';
 import type { SettingsDraft } from '../../domain/settingsDraft';
@@ -6,6 +7,7 @@ import { assignableRoles, canTransitionItems } from '../../domain/settingsRoles'
 import { REQUIRABLE_CORE_FIELDS } from '../../domain/settingsTransitions';
 import { CORE_FIELD_KEYS } from '../../domain/settingsValidation';
 import type { ChecklistOption } from './Checklist';
+import { clauseSeparator, listSeparator, parenthesizedSuffix } from '../../domain/listText';
 
 /**
  * 轉換在畫面上的說法。只列草稿裡還在的角色與欄位：被刪除的送出時會拿掉，畫面上也不顯示。
@@ -27,20 +29,26 @@ export function originalStateName(base: ProjectBlueprint, workflowKey: string, s
 /** 專案有兩個以上的流程時，操作的名稱後面帶「（流程名）」，才分得出是哪一張表格的。 */
 export function workflowNameSuffix(base: ProjectBlueprint, workflowKey: string): string {
   if (base.workflows.length < 2) return '';
-  return `（${base.workflows.find((workflow) => workflow.key === workflowKey)?.name ?? workflowKey}）`;
+  return parenthesizedSuffix(base.workflows.find((workflow) => workflow.key === workflowKey)?.name ?? workflowKey);
 }
 
 /** 「從「待辦」到「進行中」」，給勾選框；「設定」按鈕在中間另外加字，所以流程的名稱分開給。 */
 export function pairName(base: ProjectBlueprint, workflowKey: string, from: string, to: string): string {
-  return `從「${originalStateName(base, workflowKey, from)}」到「${originalStateName(base, workflowKey, to)}」`;
+  const fromName = originalStateName(base, workflowKey, from);
+  const toName = originalStateName(base, workflowKey, to);
+  return t`從「${fromName}」到「${toName}」`;
 }
 
 /** 限制對話框的角色：沒有「改變狀態」權限的在名稱後面標出來（只允許它們的話，沒有人走得了這條轉換）。 */
 export function roleOptions(draft: SettingsDraft, marksBlocked = false): readonly ChecklistOption[] {
   return assignableRoles(draft).map((role) => ({
     key: role.key,
-    label: marksBlocked && !canTransitionItems(draft, role.key) ? `${displayName(role)}（不能改變狀態）` : displayName(role),
+    label: marksBlocked && !canTransitionItems(draft, role.key) ? roleBlockedLabel(displayName(role)) : displayName(role),
   }));
+}
+
+function roleBlockedLabel(roleName: string): string {
+  return t`${roleName}（不能改變狀態）`;
 }
 
 /**
@@ -71,7 +79,8 @@ export function transitionLimits(draft: SettingsDraft, transition: WorkflowTrans
 
 /** 「限「專案經理」；要先填「客戶驗收日」」；沒有限制時是空字串。 */
 export function limitsText({ roles, fields }: TransitionLimits): string {
-  const quoted = (options: readonly ChecklistOption[]) => options.map((option) => `「${option.label}」`).join('、');
-  const parts = [roles.length > 0 ? `限${quoted(roles)}` : '', fields.length > 0 ? `要先填${quoted(fields)}` : ''];
-  return parts.filter((part) => part !== '').join('；');
+  const separator = listSeparator();
+  const quoted = (options: readonly ChecklistOption[]) => options.map((option) => t`「${ph({ name: option.label })}」`).join(separator);
+  const parts = [roles.length > 0 ? t`限${ph({ roles: quoted(roles) })}` : '', fields.length > 0 ? t`要先填${ph({ fields: quoted(fields) })}` : ''];
+  return parts.filter((part) => part !== '').join(clauseSeparator());
 }

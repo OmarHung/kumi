@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from 'react';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
 import { TextField } from '../../components/Field/Field';
@@ -30,6 +31,7 @@ function useNameFocus(inputRef: RefObject<HTMLInputElement | null>, hasServerErr
  * 送出中不讓 Esc 或「取消」關掉，結果才不會沒人看到。名稱沒變就直接關上，不送請求。
  */
 export function RenameProjectDialog({ projectKey, currentName, onClose }: RenameProjectDialogProps) {
+  const { t } = useLingui();
   const [name, setName] = useState(currentName);
   const [localError, setLocalError] = useState<string | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,11 +60,11 @@ export function RenameProjectDialog({ projectKey, currentName, onClose }: Rename
   }
 
   return (
-    <Dialog title="重新命名專案" description={`只改名稱；代號 ${projectKey} 不能改，它是項目編號的前綴。`} onClose={close}>
+    <Dialog title={t`重新命名專案`} description={t`只改名稱；代號 ${projectKey} 不能改，它是項目編號的前綴。`} onClose={close}>
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <TextField
           ref={inputRef}
-          label="名稱"
+          label={t`名稱`}
           value={name}
           autoComplete="off"
           error={fieldError}
@@ -73,7 +75,7 @@ export function RenameProjectDialog({ projectKey, currentName, onClose }: Rename
           }}
         />
         <FormAlert message={mapped?.formError ?? null} />
-        <DialogFormActions submitLabel="儲存" pendingLabel="儲存中…" isPending={rename.isPending} keepsFocusWhilePending onCancel={close} />
+        <DialogFormActions submitLabel={t`儲存`} pendingLabel={t`儲存中…`} isPending={rename.isPending} keepsFocusWhilePending onCancel={close} />
       </form>
     </Dialog>
   );

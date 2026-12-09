@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState, type ReactNode } from 'react';
 import { TextField } from '../../components/Field/Field';
 import { hexToHsv, hsvToHex, type Hsv } from '../../lib/hexColor';
@@ -56,7 +57,7 @@ export function CustomColorPicker({ value, onChange, preview }: CustomColorPicke
       <HueSlider hue={hsv.h} idPrefix={idPrefix} onChange={(h) => { changeFromSlider({ ...hsv, h }); }} />
       <div className={styles.hexRow}>
         <TextField
-          label="色碼"
+          label={t`色碼`}
           size="sm"
           maxLength={7}
           spellCheck={false}

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useImperativeHandle, useRef, type ReactNode, type Ref, type RefObject } from 'react';
 import type { CalendarDate, Item, ProjectDetail } from '../../api/types';
 import { useColumnWidths, type ColumnWidthStore } from '../../components/Table/columnWidths';
@@ -198,13 +199,14 @@ interface GroupsScrollProps {
  * 裡面的組是上一層畫好的元素，不跟著重畫。
  */
 function GroupsScroll({ widthStore, pinned, children }: GroupsScrollProps) {
+  const { t } = useLingui();
   const widths = useColumnWidths(widthStore);
   return (
     // 量表格寬度的容器（container-type）：拉寬的標題欄夾在它的寬度之內（myWorkVariables）。不放在捲動區塊自己身上：
     // 容器查詢的單位看的是祖先，捲動區塊自己的 scroll-padding-left 也要用到它。
     <div className={styles.gridFrame}>
       <TableScroll
-        label="我的工作"
+        label={t`我的工作`}
         layout="page"
         frame={false}
         isFocusable={false}

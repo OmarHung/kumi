@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Button } from '../../components/Button/Button';
 import { hasActiveFilters, type ItemFilters } from '../../domain/itemFilters';
 import { useLayoutTier } from '../../lib/useLayoutTier';
@@ -14,6 +15,7 @@ import type { ItemTableState } from './useItemTableState';
  * 按了之後它跟著不見，焦點到搜尋框（useItemTableState 的 clearFilters）。
  */
 function ItemFilterBar({ table }: { readonly table: ItemTableState }) {
+  const { t } = useLingui();
   const { filters, setFilters, clearFilters } = table;
   const { detail } = useProjectTable();
   // 搜尋一律在列上；其餘依序收進「更多條件」（inlineConditions.ts）。多於一種類型才有「類型」。週期與里程碑一律在「更多條件」裡。
@@ -23,13 +25,13 @@ function ItemFilterBar({ table }: { readonly table: ItemTableState }) {
     setFilters({ ...filters, ...patch });
   };
   return (
-    <FilterBar label="篩選項目" barRef={barRef}>
+    <FilterBar label={t`篩選項目`} barRef={barRef}>
       <SearchField isToolbar inputRef={table.searchRef} value={filters.q} onSearch={(q) => { setFilters({ ...filters, q }); }} />
       <ConditionFields isToolbar filters={filters} keys={inlineKeys} onChange={patchFilters} />
       {hasMore && <MoreConditions filters={filters} keys={moreKeys} onChange={patchFilters} />}
       {hasActiveFilters(filters) && (
         <Button variant="ghost" size="sm" onClick={clearFilters}>
-          清除條件
+          {t`清除條件`}
         </Button>
       )}
     </FilterBar>

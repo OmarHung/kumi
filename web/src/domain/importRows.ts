@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { ImportedItemRequest } from '../api/itemImport';
 import type { FieldValue } from '../api/types';
@@ -92,9 +93,9 @@ function convertCore(target: ImportTarget, raw: string, ctx: ImportContext, type
     case 'description':
       return toPatch(convertMultiLine(raw), (description) => ({ core: { description } }));
     case 'cycle':
-      return toPatch(convertNamed(raw, '週期', ctx.cycles), (cycleId) => ({ core: { cycleId } }));
+      return toPatch(convertNamed(raw, t`週期`, ctx.cycles), (cycleId) => ({ core: { cycleId } }));
     case 'milestone':
-      return toPatch(convertNamed(raw, '里程碑', ctx.milestones), (milestoneId) => ({ core: { milestoneId } }));
+      return toPatch(convertNamed(raw, t`里程碑`, ctx.milestones), (milestoneId) => ({ core: { milestoneId } }));
     default:
       return null;
   }
@@ -125,10 +126,11 @@ function convertFieldValue(field: FieldDefinition, raw: string, ctx: ImportConte
 
 function convertCustom(key: string, raw: string, ctx: ImportContext, typeKey: string): Converted<Patch> {
   const field = ctx.blueprint.fields.find((candidate) => candidate.key === key);
-  if (field === undefined) return { ok: false, message: '專案已經沒有這個欄位' };
+  if (field === undefined) return { ok: false, message: t`專案已經沒有這個欄位` };
   const type = findItemType(ctx.blueprint, typeKey);
   if (type !== undefined && !(type.fields ?? []).includes(key)) {
-    return { ok: false, message: `「${type.name}」這個類型沒有這個欄位` };
+    const typeName = type.name;
+    return { ok: false, message: t`「${typeName}」這個類型沒有這個欄位` };
   }
   return toPatch(convertFieldValue(field, raw, ctx), (value) => ({ field: [key, value] }));
 }
@@ -136,7 +138,7 @@ function convertCustom(key: string, raw: string, ctx: ImportContext, typeKey: st
 function convertCell(column: Column, raw: string, ctx: ImportContext, typeKey: string): Converted<Patch> {
   const custom = column.target.startsWith('field:') ? column.target.slice('field:'.length) : null;
   if (custom !== null) return convertCustom(custom, raw, ctx, typeKey);
-  return convertCore(column.target, raw, ctx, typeKey) ?? { ok: false, message: '不認得的欄位' };
+  return convertCore(column.target, raw, ctx, typeKey) ?? { ok: false, message: t`不認得的欄位` };
 }
 
 function issueOf(line: number, field: string | null, message: string): RowIssue {
@@ -146,7 +148,7 @@ function issueOf(line: number, field: string | null, message: string): RowIssue 
 function resolveType(record: CsvRecord, typeColumn: Column | undefined, ctx: ImportContext): Converted<string> {
   if (typeColumn === undefined) return { ok: true, value: ctx.defaultType, display: ctx.defaultType };
   const raw = record.cells[typeColumn.index] ?? '';
-  if (raw.trim() === '') return { ok: false, message: '類型是空白的' };
+  if (raw.trim() === '') return { ok: false, message: t`類型是空白的` };
   return convertType(raw, ctx.blueprint);
 }
 
@@ -177,7 +179,7 @@ function convertColumns(record: CsvRecord, columns: readonly Column[], type: Con
     if (column.target === 'type') {
       if (type.ok) preview.set('type', type.display);
     } else if (raw.trim() === '') {
-      if (column.target === 'title') issues.push(issueOf(record.line, column.label, '標題是空白的'));
+      if (column.target === 'title') issues.push(issueOf(record.line, column.label, t`標題是空白的`));
     } else if (type.ok || column.target === 'title') {
       const result = convertCell(column, raw, ctx, type.ok ? type.value : ctx.defaultType);
       if (result.ok) {
@@ -194,7 +196,7 @@ function convertColumns(record: CsvRecord, columns: readonly Column[], type: Con
 function convertRow(record: CsvRecord, columns: readonly Column[], ctx: ImportContext): { row: ConvertedRow | null; issues: readonly RowIssue[] } {
   const typeColumn = columns.find((column) => column.target === 'type');
   const type = resolveType(record, typeColumn, ctx);
-  const typeIssues = type.ok ? [] : [issueOf(record.line, typeColumn?.label ?? '類型', type.message)];
+  const typeIssues = type.ok ? [] : [issueOf(record.line, typeColumn?.label ?? t({ message: '類型', comment: '項目類型' }), type.message)];
   const { patches, preview, issues } = convertColumns(record, columns, type, ctx);
   const allIssues = [...typeIssues, ...issues];
   if (allIssues.length > 0 || !type.ok) return { row: null, issues: allIssues };

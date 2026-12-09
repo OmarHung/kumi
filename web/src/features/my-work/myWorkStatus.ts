@@ -1,9 +1,8 @@
+import { t } from '@lingui/core/macro';
 import type { Item } from '../../api/types';
 import { isTerminal } from '../../domain/dates';
 import type { StateAnnouncement } from '../item-table/cells/stateAnnouncement';
 import type { MyWorkRow } from './useMyWorkRows';
-
-const LEAVES_LIST = '重新整理後會離開清單。';
 
 function timeOf(item: Item): number {
   return Date.parse(item.updatedAt);
@@ -23,8 +22,8 @@ function latestSettled(rows: readonly MyWorkRow[], isLeaving: IsLeaving): Item |
 }
 
 function settledText(item: Item): string {
-  const outcome = item.stateCategory === 'done' ? '完成' : '取消';
-  return `${item.key} 已經${outcome}，${LEAVES_LIST}`;
+  const itemKey = item.key;
+  return item.stateCategory === 'done' ? t`${itemKey} 已經完成，重新整理後會離開清單。` : t`${itemKey} 已經取消，重新整理後會離開清單。`;
 }
 
 /**
@@ -49,7 +48,8 @@ export function myWorkStatus(rows: readonly MyWorkRow[], fill: StateAnnouncement
   const row = fill === null ? undefined : rows.find((candidate) => candidate.key === fill.item.key);
   if (fill !== null && isLatest(fill, row, settled)) {
     const leaves = row !== undefined && isLeaving(fill.item);
-    return leaves ? `${fill.message.replace(/。$/u, '')}，${LEAVES_LIST}` : fill.message;
+    const filled = fill.message.replace(/[。.]$/u, '');
+    return leaves ? t`${filled}，重新整理後會離開清單。` : fill.message;
   }
   return settled === undefined ? '' : settledText(settled);
 }

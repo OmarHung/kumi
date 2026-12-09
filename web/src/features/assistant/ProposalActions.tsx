@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useProposalClosedNotice } from '../../api/proposalDecision';
@@ -6,17 +7,15 @@ import { Button } from '../../components/Button/Button';
 import { Notice } from '../../components/Notice/Notice';
 import styles from './ProposalCard.module.css';
 
-const CLOSED_TEXT = '這份建議已經處理過了。';
-
 /** 別的分頁已經處理過時留在卡片層級（狀態區）的說明：待處理的區塊重讀後會卸載，訊息不能跟著消失。 */
 export function ClosedByOtherNotice({ proposalId }: { readonly proposalId: string }) {
   const isClosedByOther = useProposalClosedNotice(proposalId);
-  return isClosedByOther ? <p className={styles.status}>{CLOSED_TEXT}</p> : null;
+  return isClosedByOther ? <p className={styles.status}>{t`這份建議已經處理過了。`}</p> : null;
 }
 
 export function failureText(error: unknown, closedCode: string): string | null {
   if (error === null || error === undefined) return null;
-  if (isApiError(error) && error.code === closedCode) return CLOSED_TEXT;
+  if (isApiError(error) && error.code === closedCode) return t`這份建議已經處理過了。`;
   return errorMessage(error);
 }
 
@@ -71,7 +70,7 @@ export function ProposalActions({ apply, dismiss, applyLabel, busyLabel, closedC
             dismiss.mutate();
           }}
         >
-          不要
+          {t`不要`}
         </Button>
       </div>
       <Notice tone="danger">{failureText(apply.error ?? dismiss.error, closedCode)}</Notice>

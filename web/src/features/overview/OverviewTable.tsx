@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import type { ProjectOverview } from '../../api/overview';
 import { TableScroll, tableStyles } from '../../components/Table/Table';
@@ -5,12 +6,13 @@ import { cx } from '../../lib/cx';
 import { useProjectPageLink } from '../projects/projectViewPreference';
 import { StateBar } from './StateBar';
 import { NumberCell, OpenFootnote, PlanCell, UpdatedCell } from './OverviewCells';
-import { ATTENTION_LABEL, ATTENTION_NUMBERS, DONE_RECENTLY_NUMBER, type OverviewNumber } from './overviewColumns';
+import { attentionLabel, ATTENTION_NUMBERS, DONE_RECENTLY_NUMBER, type OverviewNumber } from './overviewColumns';
 import type { OverviewListProps } from './overviewTypes';
 import styles from './Overview.module.css';
 
 /** 專案的名稱列：代號、名稱（連到專案）；下面一行小字：更新於、只算你負責或建立的項目（只看得到自己項目的專案，數字只算那些）。 */
 export function ProjectName({ project, now }: { readonly project: ProjectOverview; readonly now?: number }) {
+  const { t } = useLingui();
   // 名稱照上次用的版面開（和側欄一樣）；數字的連結固定開表格。
   const to = useProjectPageLink(project.projectKey);
   const hasUpdated = now !== undefined && project.lastUpdatedAt !== null;
@@ -23,10 +25,12 @@ export function ProjectName({ project, now }: { readonly project: ProjectOvervie
         <span className={styles.projectMeta}>
           {hasUpdated && (
             <span>
-              更新於 <UpdatedCell at={project.lastUpdatedAt} now={now} />
+              <Trans>
+                更新於 <UpdatedCell at={project.lastUpdatedAt} now={now} />
+              </Trans>
             </span>
           )}
-          {project.ownItemsOnly && <span>只算你負責或建立的項目</span>}
+          {project.ownItemsOnly && <span>{t`只算你負責或建立的項目`}</span>}
         </span>
       )}
     </>
@@ -47,21 +51,22 @@ function NumberHead({ number, isSpanning = false }: { readonly number: OverviewN
 }
 
 function OverviewHead() {
+  const { t } = useLingui();
   return (
     <thead>
       <tr>
         <th scope="col" rowSpan={2}>
-          專案
+          {t`專案`}
         </th>
         <th scope="col" rowSpan={2}>
-          狀態
+          {t({ message: '狀態', comment: '表格欄名' })}
         </th>
         <th scope="colgroup" colSpan={ATTENTION_NUMBERS.length} className={styles.groupHead}>
-          {ATTENTION_LABEL}
+          {attentionLabel()}
         </th>
         <NumberHead number={DONE_RECENTLY_NUMBER} isSpanning />
         <th scope="col" rowSpan={2} className={styles.planCol}>
-          進度
+          {t`進度`}
         </th>
       </tr>
       <tr>
@@ -101,10 +106,11 @@ function OverviewRow({ project, now, isFirst }: { readonly project: ProjectOverv
  * 專案與狀態欄吃掉多出來的寬度，數字欄與進度欄固定寬。表頭的斷行是寫死的（overviewColumns 的 head）。
  */
 export function OverviewTable({ projects, now }: OverviewListProps) {
+  const { t } = useLingui();
   return (
-    <TableScroll label="專案總覽" layout="page">
+    <TableScroll label={t`專案總覽`} layout="page">
       <table className={cx(tableStyles.table, styles.table)}>
-        <caption className="visually-hidden">專案總覽</caption>
+        <caption className="visually-hidden">{t`專案總覽`}</caption>
         <OverviewHead />
         <tbody>
           {projects.map((project, index) => (

@@ -3,7 +3,7 @@ import type { PersonRef } from '../../api/types';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Icon } from '../../components/Icon/Icon';
 import type { SelectOption } from '../../components/Select/Select';
-import { NOT_A_MEMBER } from '../../domain/fields';
+import { notAMember } from '../../domain/fields';
 import { STATE_CATEGORY_LABELS } from '../../domain/labels';
 import { cx } from '../../lib/cx';
 import { CATEGORY_ICONS } from './ItemCells';
@@ -39,7 +39,10 @@ const CATEGORY_ORDER: readonly StateCategory[] = ['backlog', 'not_started', 'in_
 /** 狀態的類別：五個，照固定的順序，前面是各自的形狀。 */
 export const CATEGORY_OPTIONS: readonly SelectOption[] = CATEGORY_ORDER.map((category) => ({
   value: category,
-  label: STATE_CATEGORY_LABELS[category],
+  // 用到時才翻：模組載入時還不知道語系。
+  get label() {
+    return STATE_CATEGORY_LABELS[category];
+  },
   leading: <CategoryShape category={category} />,
 }));
 
@@ -48,9 +51,9 @@ export function AnyStateMark() {
   return <span className={styles.noState} data-mark="anyState" />;
 }
 
-/** 某一個人：頭像。名字查不到（已經不是成員，FieldCells 標成 NOT_A_MEMBER）時是沒有字的頭像，不畫「不」這個字。 */
+/** 某一個人：頭像。名字查不到（已經不是成員，FieldCells 標成 notAMember()）時是沒有字的頭像，不畫「不」這個字。 */
 export function PersonMark({ name }: { readonly name: string }) {
-  if (name === NOT_A_MEMBER) {
+  if (name === notAMember()) {
     return <span className={cx(styles.person, styles.unknownPerson)} data-mark="unknownPerson" />;
   }
   return <Avatar name={name} size="sm" decorative />;

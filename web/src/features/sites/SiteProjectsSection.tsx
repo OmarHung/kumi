@@ -1,4 +1,5 @@
 import { useId, useRef, type RefObject } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import { errorMessage } from '../../api/http';
 import { useProjects } from '../../api/queries';
@@ -21,6 +22,8 @@ interface Props {
 }
 
 function ProjectRow({ project, onUnlink, isBusy }: { readonly project: SiteProjectLink; readonly onUnlink: () => void; readonly isBusy: boolean }) {
+  const { t } = useLingui();
+  const projectKey = project.key;
   return (
     <ListRow
       title={
@@ -29,13 +32,13 @@ function ProjectRow({ project, onUnlink, isBusy }: { readonly project: SiteProje
         </Link>
       }
       titleText={`${project.key} ${project.name}`}
-      meta={project.isArchived ? [{ key: 'archived', content: <Badge>已封存</Badge> }] : undefined}
+      meta={project.isArchived ? [{ key: 'archived', content: <Badge>{t`已封存`}</Badge> }] : undefined}
       trailing={
         project.canUnlink ? (
           <IconButton
             icon="close"
             size="sm"
-            label={`取消連結專案 ${project.key}`}
+            label={t`取消連結專案 ${projectKey}`}
             aria-disabled={isBusy || undefined}
             {...{ [UNLINK_ATTRIBUTE]: project.key }}
             onClick={() => {
@@ -59,6 +62,7 @@ interface PickerProps {
 
 /** 「連結專案」：看得到、還沒連的專案；選了就連上（一步）。送出中用 aria-disabled 而不是 disabled（焦點才留得住）。 */
 function LinkProjectPicker({ site, onPick, isBusy, pickerRef, emptiedFocusRef }: PickerProps) {
+  const { t } = useLingui();
   const projects = useProjects();
   const linked = new Set(site.projects.map((project) => project.key));
   const options = (projects.data ?? [])
@@ -67,12 +71,12 @@ function LinkProjectPicker({ site, onPick, isBusy, pickerRef, emptiedFocusRef }:
   return (
     <Select
       ref={pickerRef}
-      aria-label="連結專案"
+      aria-label={t`連結專案`}
       size="sm"
       width="content"
       value=""
       options={options}
-      display={<span>連結專案</span>}
+      display={<span>{t`連結專案`}</span>}
       showChevron
       aria-busy={isBusy}
       aria-disabled={isBusy || undefined}
@@ -121,10 +125,11 @@ interface HeaderProps {
 
 /** 標題列：標題（取消連結之後焦點的最後去處，tabIndex -1）與「連結專案」。 */
 function ProjectsHeader({ site, canLink, isBusy, headingId, headingRef, pickerRef, onPick }: HeaderProps) {
+  const { t } = useLingui();
   return (
     <div className={styles.sectionHeader}>
       <h2 ref={headingRef} id={headingId} className={styles.sectionHeading} tabIndex={-1}>
-        專案
+        {t`專案`}
       </h2>
       {canLink && <LinkProjectPicker site={site} isBusy={isBusy} pickerRef={pickerRef} emptiedFocusRef={headingRef} onPick={onPick} />}
     </div>
@@ -133,6 +138,7 @@ function ProjectsHeader({ site, canLink, isBusy, headingId, headingRef, pickerRe
 
 /** 網站頁的「專案」區：連結的專案、取消連結、連結新的。 */
 export function SiteProjectsSection({ site, canLink }: Props) {
+  const { t } = useLingui();
   const headingId = useId();
   const link = useSiteWrite((projectKey: string) => linkSiteProject(site.number, projectKey));
   const unlink = useSiteWrite((projectKey: string) => unlinkSiteProject(site.number, projectKey));
@@ -157,9 +163,9 @@ export function SiteProjectsSection({ site, canLink }: Props) {
       />
       <WriteNotices linkError={link.isError ? linkProjectErrorMessage(link.error) : null} unlinkError={unlink.isError ? errorMessage(unlink.error) : null} onDismissLink={link.reset} onDismissUnlink={unlink.reset} />
       {site.projects.length === 0 ? (
-        <p className={styles.muted}>還沒有連結的專案。</p>
+        <p className={styles.muted}>{t`還沒有連結的專案。`}</p>
       ) : (
-        <List label="連結的專案">
+        <List label={t`連結的專案`}>
           {site.projects.map((project) => (
             <ProjectRow
               key={project.key}

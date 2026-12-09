@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { CalendarDate, Item, ProjectDetail } from '../../api/types';
@@ -77,6 +78,7 @@ interface CellProps {
 
 /** 一格，照欄畫（欄的順序是使用者調的）。 */
 function MyWorkCell({ id, item, project, todayDate, pinned }: CellProps) {
+  const { t } = useLingui();
   const pin = pinClass(id, pinned);
   switch (id) {
     case 'key':
@@ -112,7 +114,7 @@ function MyWorkCell({ id, item, project, todayDate, pinned }: CellProps) {
     case 'assignee':
       return (
         <td className={cx(styles.clip, pin)} title={item.assignee?.displayName}>
-          {item.assignee?.displayName ?? <EmptyValue label="沒有負責人" />}
+          {item.assignee?.displayName ?? <EmptyValue label={t`沒有負責人`} />}
         </td>
       );
     case 'project':

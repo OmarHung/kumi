@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { AiConnectionScope } from '../../api/aiTypes';
@@ -12,7 +14,6 @@ import { PRODUCT_NAME } from '../../config/product';
 import styles from './AiLogin.module.css';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
-const TITLE = 'OpenRouter 登入';
 const CALLBACK_PATH = '/ai/openrouter/callback';
 
 /** 成功之後去哪：組織的連線到 AI 設定頁、自己的到「我的 AI 助理」頁，帶著編號讓那一頁直接打開編輯對話框。 */
@@ -22,21 +23,22 @@ export function afterLoginPath(scope: AiConnectionScope, connectionId: string): 
 }
 
 function failureText(error: unknown): string {
-  return isApiError(error) && error.status === HTTP_TOO_MANY_REQUESTS ? '請求太頻繁，請稍後再試。' : errorMessage(error);
+  return isApiError(error) && error.status === HTTP_TOO_MANY_REQUESTS ? t`請求太頻繁，請稍後再試。` : errorMessage(error);
 }
 
 /** 失敗時回去的地方：管理員兩邊都可能是從那裡來的，成員只有「我的 AI 助理」頁。 */
 function BackLinks() {
+  const { t } = useLingui();
   const user = useCurrentUser();
   return (
     <div className={styles.actions}>
       {isOrganizationAdmin(user) && (
         <Link to="/ai-settings" className={buttonClassName('secondary')}>
-          回到 AI 助理設定
+          {t`回到 AI 助理設定`}
         </Link>
       )}
       <Link to="/account/ai" className={buttonClassName('secondary')}>
-        回到我的 AI 助理
+        {t`回到我的 AI 助理`}
       </Link>
     </div>
   );
@@ -63,6 +65,8 @@ function Failure({ headingId, title, children }: { readonly headingId: string; r
  * 這一頁不在 AppShell 底下：即時更新、新通知的提示、離開確認都不會打擾。
  */
 export function OpenRouterCallbackPage() {
+  const { t } = useLingui();
+  const title = t`OpenRouter 登入`;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const headingId = useId();
@@ -89,17 +93,17 @@ export function OpenRouterCallbackPage() {
 
   return (
     <main className={styles.page}>
-      <DocumentTitle title={TITLE} />
-      <section className={styles.panel} aria-labelledby={isDenied || complete.isError ? headingId : undefined} aria-label={isDenied || complete.isError ? undefined : TITLE}>
+      <DocumentTitle title={title} />
+      <section className={styles.panel} aria-labelledby={isDenied || complete.isError ? headingId : undefined} aria-label={isDenied || complete.isError ? undefined : title}>
         <p className={styles.brand}>{PRODUCT_NAME}</p>
         {isDenied && (
-          <Failure headingId={headingId} title="沒有完成 OpenRouter 的登入">
-            OpenRouter 沒有帶回登入的結果，可能是你取消了，或這個網址不是從 OpenRouter 回來的。可以回去再試一次。
+          <Failure headingId={headingId} title={t`沒有完成 OpenRouter 的登入`}>
+            {t`OpenRouter 沒有帶回登入的結果，可能是你取消了，或這個網址不是從 OpenRouter 回來的。可以回去再試一次。`}
           </Failure>
         )}
-        {!isDenied && !complete.isError && <LoadingState label="正在完成 OpenRouter 的登入…" />}
+        {!isDenied && !complete.isError && <LoadingState label={t`正在完成 OpenRouter 的登入…`} />}
         {!isDenied && complete.isError && (
-          <Failure headingId={headingId} title="無法完成登入">
+          <Failure headingId={headingId} title={t`無法完成登入`}>
             {failureText(complete.error)}
           </Failure>
         )}

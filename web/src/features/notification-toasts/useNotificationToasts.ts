@@ -7,6 +7,7 @@ import { isInboxPath, openItemKeysOf } from './openItem';
 import { currentToastMode, useToastMode, type ToastMode } from './toastMode';
 import { toastAnnouncement } from './toastText';
 import { createToastWatcher } from './toastWatcher';
+import { joinSentences } from '../../domain/listText';
 
 /** 讀最新的未讀：看提示的人只需要最新的幾則，一次一頁（合約的 limit 上限內）。 */
 const UNREAD_LIMIT = 10;
@@ -77,7 +78,7 @@ export function useNotificationToasts(): NotificationToasts {
       onFresh: (fresh) => {
         const shownMode = currentToastMode();
         setEntries((current) => [...current, ...fresh.filter((entry) => !current.some((known) => known.notificationId === entry.notificationId))]);
-        const text = fresh.map((entry) => toastAnnouncement(entry, shownMode)).join('。');
+        const text = joinSentences(fresh.map((entry) => toastAnnouncement(entry, shownMode)));
         setAnnouncement((current) => ({ text, seq: current.seq + 1 }));
       },
     }),

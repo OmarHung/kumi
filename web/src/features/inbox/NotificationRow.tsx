@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import type { To } from 'react-router';
 import type { AccountSecurityNotification, ItemNotification, Notification } from '../../api/notificationTypes';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -9,7 +10,7 @@ import { useIsCompact } from '../../lib/useMediaQuery';
 import { useItemPanelLink } from '../item-page/ItemPanelContext';
 import { useItemPageEntry } from '../work-items/itemLinks';
 import { CompactNotificationRow } from './CompactNotificationRow';
-import { ACCOUNT_NOTICE_LABEL } from './accountNoticeText';
+import { accountNoticeLabel } from './accountNoticeText';
 import { notificationLink } from './notificationLink';
 import { notificationExcerpt, notificationSentence } from './notificationText';
 import styles from './Inbox.module.css';
@@ -56,6 +57,7 @@ interface ItemRowViewProps {
 
 /** 項目通知的排法：窄螢幕照 CompactNotificationRow，寬螢幕是共用清單的一筆。 */
 function ItemRowView({ notification, now, link, isCurrent }: ItemRowViewProps) {
+  const { t } = useLingui();
   const isCompact = useIsCompact();
   const { actor, itemKey, itemTitle } = notification;
   const isUnread = notification.readAt === null;
@@ -85,7 +87,7 @@ function ItemRowView({ notification, now, link, isCurrent }: ItemRowViewProps) {
       titleText={`${actor.displayName} ${sentence}`}
       title={
         <span className={styles.text} data-unread={isUnread}>
-          {isUnread && <span className="visually-hidden">未讀：</span>}
+          {isUnread && <span className="visually-hidden">{t`未讀：`}</span>}
           <span className={styles.actor}>{actor.displayName}</span> {sentence}
         </span>
       }
@@ -147,6 +149,8 @@ interface AccountRowProps {
  * 整則連到「命令列與整合」（撤銷在那裡），不開項目面板，點了標成已讀。
  */
 function AccountNotificationRow({ notification, now, isFirst, onOpen }: AccountRowProps) {
+  const { t } = useLingui();
+  const noticeLabel = accountNoticeLabel();
   const isCompact = useIsCompact();
   const isUnread = notification.readAt === null;
   const sentence = notificationSentence(notification);
@@ -168,7 +172,7 @@ function AccountNotificationRow({ notification, now, isFirst, onOpen }: AccountR
     </span>
   );
   if (isCompact) {
-    return <CompactNotificationRow {...link} isUnread={isUnread} leading={leading} what={ACCOUNT_NOTICE_LABEL} time={time} title={sentence} />;
+    return <CompactNotificationRow {...link} isUnread={isUnread} leading={leading} what={noticeLabel} time={time} title={sentence} />;
   }
   return (
     <ListRow
@@ -177,11 +181,11 @@ function AccountNotificationRow({ notification, now, isFirst, onOpen }: AccountR
       titleText={sentence}
       title={
         <span className={styles.text} data-unread={isUnread}>
-          {isUnread && <span className="visually-hidden">未讀：</span>}
+          {isUnread && <span className="visually-hidden">{t`未讀：`}</span>}
           {sentence}
         </span>
       }
-      meta={[{ key: 'account', content: <span className={styles.clip}>{ACCOUNT_NOTICE_LABEL}</span> }]}
+      meta={[{ key: 'account', content: <span className={styles.clip}>{noticeLabel}</span> }]}
       trailing={time}
     />
   );

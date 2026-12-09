@@ -1,5 +1,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import { ph, t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { errorMessage } from '../../../api/http';
 import { listTrash, restorePage } from '../../../api/knowledge';
 import type { KnowledgePage, KnowledgeSpace, KnowledgeTrashCapacity, KnowledgeTrashEntry } from '../../../api/knowledgeTypes';
@@ -88,10 +90,14 @@ function useRestore(spaceKey: string) {
 }
 
 function metaOf(entry: KnowledgeTrashEntry, now: number): readonly ListMeta[] {
+  const belowCount = entry.pageCount - 1;
+  const formerParentTitle = entry.formerParent?.title ?? '';
+  const deletedByName = entry.deletedBy.displayName;
+  const deletedWhen = formatRelativeTime(entry.deletedAt, now);
   return [
-    ...(entry.pageCount > 1 ? [{ key: 'count', content: `連同底下 ${String(entry.pageCount - 1)} 頁` }] : []),
-    ...(entry.formerParent === null ? [] : [{ key: 'parent', content: `原本在「${entry.formerParent.title}」底下` }]),
-    { key: 'deleted', content: `${entry.deletedBy.displayName} · ${formatRelativeTime(entry.deletedAt, now)}刪除` },
+    ...(entry.pageCount > 1 ? [{ key: 'count', content: t`連同底下 ${belowCount} 頁` }] : []),
+    ...(entry.formerParent === null ? [] : [{ key: 'parent', content: t`原本在「${formerParentTitle}」底下` }]),
+    { key: 'deleted', content: t`${deletedByName} · ${deletedWhen}刪除` },
   ];
 }
 
@@ -106,30 +112,32 @@ interface RowActionsProps {
 
 /** 一列的動作：復原（canEdit），與永久刪除…（只有空間的管理者；不能復原，所以是 ghost、要再確認）。 */
 function RowActions({ space, entry, index, isPending, restore, purge }: RowActionsProps) {
+  const { t } = useLingui();
+  const pageTitle = entry.page.title;
   return (
     <>
       {space.myPermissions.canEdit && (
         <Button
           size="sm"
           disabled={isPending}
-          aria-label={`復原「${entry.page.title}」`}
+          aria-label={t`復原「${pageTitle}」`}
           onClick={() => {
             restore(entry, index);
           }}
         >
-          {isPending ? '復原中…' : '復原'}
+          {isPending ? t`復原中…` : t`復原`}
         </Button>
       )}
       {space.myPermissions.canManage && (
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`永久刪除「${entry.page.title}」…`}
+          aria-label={t`永久刪除「${pageTitle}」…`}
           onClick={() => {
             purge.open({ deletionId: entry.deletionId, title: entry.page.title, pageCount: entry.pageCount });
           }}
         >
-          永久刪除…
+          {t`永久刪除…`}
         </Button>
       )}
     </>
@@ -146,20 +154,22 @@ interface TrashListProps {
 }
 
 function TrashList({ space, entries, restoreState, purge, footer }: TrashListProps) {
+  const { t } = useLingui();
   const { outcomes, pendingIds, restore } = restoreState;
   const [now] = useState(() => Date.now());
   return (
-    <List label="垃圾桶" footer={footer}>
+    <List label={t`垃圾桶`} footer={footer}>
       {entries.map((entry, index) => {
         const outcome = outcomes.get(entry.deletionId);
         if (outcome?.status === 'restored') {
           const page = outcome.page;
+          const restoredTitle = page.title;
           return (
             <ListRow
               key={entry.deletionId}
               to={knowledgePageUrl(space.key, page.number)}
               isContentStart={index === 0}
-              title={`已復原「${page.title}」`}
+              title={t`已復原「${restoredTitle}」`}
             />
           );
         }
@@ -183,6 +193,7 @@ function TrashList({ space, entries, restoreState, purge, footer }: TrashListPro
 
 /** 「載入更多」：載入中用 aria-disabled 而不是 disabled，有焦點的按鈕一停用焦點就掉回頁面本體。 */
 function LoadMore({ trash }: { readonly trash: ReturnType<typeof useTrashQuery> }) {
+  const { t } = useLingui();
   if (!trash.hasNextPage && !trash.isFetchNextPageError) return null;
   const isFetching = trash.isFetchingNextPage;
   return (
@@ -195,10 +206,10 @@ function LoadMore({ trash }: { readonly trash: ReturnType<typeof useTrashQuery> 
             if (!isFetching) void trash.fetchNextPage();
           }}
         >
-          {isFetching ? '載入中…' : '載入更多'}
+          {isFetching ? t`載入中…` : t`載入更多`}
         </Button>
       )}
-      {trash.isFetchNextPageError && <span role="alert">載入更多失敗，請再試一次。</span>}
+      {trash.isFetchNextPageError && <span role="alert">{t`載入更多失敗，請再試一次。`}</span>}
     </div>
   );
 }
@@ -214,12 +225,15 @@ function useTrashQuery(spaceKey: string) {
 
 /** 容量（只有空間的管理者）與「清掉 30 天以上的…」；滿了就說明，結果寫在下面。 */
 function TrashToolbar({ capacity, purge }: { readonly capacity: KnowledgeTrashCapacity; readonly purge: TrashPurge }) {
+  const { t } = useLingui();
+  const batches = formatNumber(capacity.batches);
+  const maxBatches = formatNumber(capacity.maxBatches);
   const isFull = capacity.batches >= capacity.maxBatches;
   return (
     <div className={styles.trashBar}>
       <p className={styles.trashCapacity}>
-        <span>{`垃圾桶 ${formatNumber(capacity.batches)}／${formatNumber(capacity.maxBatches)} 批`}</span>
-        {isFull && <span>{'。已經滿了，先清掉或永久刪除不要的，才能再刪頁面。'}</span>}
+        <span>{t`垃圾桶 ${batches}／${maxBatches} 批`}</span>
+        {isFull && <span>{t`。已經滿了，先清掉或永久刪除不要的，才能再刪頁面。`}</span>}
       </p>
       <Button
         size="sm"
@@ -227,41 +241,46 @@ function TrashToolbar({ capacity, purge }: { readonly capacity: KnowledgeTrashCa
           purge.open({ deletionId: null, title: null, pageCount: null });
         }}
       >
-        清掉 30 天以上的…
+        {t`清掉 30 天以上的…`}
       </Button>
     </div>
   );
 }
 
 function PurgeResult({ result }: { readonly result: PurgeOutcome | null }) {
+  const { t } = useLingui();
   if (result === null) return null;
   const { purged, isSingleBatch } = result;
   if (purged.purgedBatches === 0) {
     // 伺服器回 200 但什麼都沒刪：不能用成功的樣式，使用者會以為刪掉了。
     return isSingleBatch ? (
       <Notice tone="warning" role="status">
-        這一批現在不能永久刪除：它底下還有留著的頁面（還在用的，或垃圾桶裡別的批）。垃圾桶裡的先永久刪除或復原，再試一次。什麼都沒有刪。
+        {t`這一批現在不能永久刪除：它底下還有留著的頁面（還在用的，或垃圾桶裡別的批）。垃圾桶裡的先永久刪除或復原，再試一次。什麼都沒有刪。`}
       </Notice>
     ) : (
       <Notice tone="info" role="status">
-        沒有刪除超過 30 天、而且可以清掉的批。
+        {t`沒有刪除超過 30 天、而且可以清掉的批。`}
       </Notice>
     );
   }
   const hasMore = !isSingleBatch && purged.hasMoreExpired;
+  const { purgedBatches, purgedPages, purgedAttachments } = purged;
   return (
     <Notice tone="success" role="status">
-      {`已永久刪除 ${String(purged.purgedBatches)} 批、${String(purged.purgedPages)} 頁、${String(purged.purgedAttachments)} 個附件。${hasMore ? '還有更多，可以再清一次。' : ''}`}
+      {hasMore
+        ? t`已永久刪除 ${purgedBatches} 批、${purgedPages} 頁、${purgedAttachments} 個附件。還有更多，可以再清一次。`
+        : t`已永久刪除 ${purgedBatches} 批、${purgedPages} 頁、${purgedAttachments} 個附件。`}
     </Notice>
   );
 }
 
 function TrashContent({ space }: { readonly space: KnowledgeSpace }) {
+  const { t } = useLingui();
   const trash = useTrashQuery(space.key);
   const purge = useTrashPurge(space.key);
   const restoreState = useRestore(space.key);
   if (trash.isPending) {
-    return <Skeleton label="正在載入垃圾桶…" rows={SKELETON_ROWS} />;
+    return <Skeleton label={t`正在載入垃圾桶…`} rows={SKELETON_ROWS} />;
   }
   if (trash.isLoadingError) {
     return (
@@ -273,7 +292,7 @@ function TrashContent({ space }: { readonly space: KnowledgeSpace }) {
       />
     );
   }
-  const notice = <RefetchErrorNotice query={trash} message="無法更新垃圾桶，畫面上可能是舊的。" />;
+  const notice = <RefetchErrorNotice query={trash} message={t`無法更新垃圾桶，畫面上可能是舊的。`} />;
   // 最後一批復原之後清單重抓成空的，已復原的那一列還是要留著。
   const entries = withRestoredRows(trash.data.pages.flatMap((page) => page.items), restoreState.outcomes);
   const capacity = trash.data.pages[0]?.capacity ?? null;
@@ -283,7 +302,7 @@ function TrashContent({ space }: { readonly space: KnowledgeSpace }) {
       {capacity !== null && <TrashToolbar capacity={capacity} purge={purge} />}
       <PurgeResult result={purge.result} />
       {entries.length === 0 ? (
-        <EmptyState title="垃圾桶是空的">刪除的頁面會連同底下的頁面放在這裡，可以從這裡復原。</EmptyState>
+        <EmptyState title={t`垃圾桶是空的`}>{t`刪除的頁面會連同底下的頁面放在這裡，可以從這裡復原。`}</EmptyState>
       ) : (
         <TrashList space={space} entries={entries} restoreState={restoreState} purge={purge} footer={<LoadMore trash={trash} />} />
       )}
@@ -294,17 +313,18 @@ function TrashContent({ space }: { readonly space: KnowledgeSpace }) {
 
 /** 垃圾桶（/knowledge/:spaceKey/trash）：每一批刪除一列；看得到空間的人都看得到，復原要 canEdit。 */
 export function KnowledgeTrashPage() {
+  const { t } = useLingui();
   return (
-    <SpaceGate title="垃圾桶" loadingLabel="正在載入垃圾桶…">
+    <SpaceGate title={t`垃圾桶`} loadingLabel={t`正在載入垃圾桶…`}>
       {(space, notice) => (
         <PageLayout
           variant="list"
           bar={
             <PageBar
-              title="垃圾桶"
-              documentTitle={`垃圾桶 · ${space.name}`}
+              title={t`垃圾桶`}
+              documentTitle={t`垃圾桶 · ${ph({ spaceName: space.name })}`}
               crumbs={[
-                { label: '知識庫', to: KNOWLEDGE_HOME },
+                { label: t`知識庫`, to: KNOWLEDGE_HOME },
                 { label: space.name, to: knowledgeSpaceUrl(space.key) },
               ]}
             />

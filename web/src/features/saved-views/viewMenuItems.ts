@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { MenuItem } from '../../components/Menu/Menu';
 import type { SavedView, SavedViewLayout } from '../../api/types';
 import { LAYOUT_NAMES } from '../../domain/savedViews';
@@ -25,11 +26,11 @@ interface ViewMenuItemsInput {
 }
 
 function layoutNote(saved: SavedViewLayout, current: SavedViewLayout): string {
-  return saved === current ? '' : `（${LAYOUT_NAMES[current]}）`;
+  if (saved === current) return '';
+  const layoutName = LAYOUT_NAMES[current];
+  return t`（${layoutName}）`;
 }
 
-const PRESET_GROUP = '專案的檢視';
-const OWN_GROUP = '我的檢視';
 
 /** 一組檢視：有專案的檢視時兩組各有名字（第一項帶 groupLabel），分得出哪些是大家共用、哪些是自己的。 */
 function applyItems(views: readonly AppliableView[], matchedId: string | undefined, groupLabel: string | undefined, onApply: (view: AppliableView) => void): MenuItem[] {
@@ -51,28 +52,31 @@ function applyItems(views: readonly AppliableView[], matchedId: string | undefin
 export function viewMenuItems(input: ViewMenuItemsInput): MenuItem[] {
   const { presets, views, matched, stale } = input;
   const hasPresets = presets.length > 0;
-  const presetItems = applyItems(presets, input.matchedPreset?.id, PRESET_GROUP, input.onApply);
-  const ownItems = applyItems(views, matched?.id, hasPresets ? OWN_GROUP : undefined, input.onApply);
+  const presetItems = applyItems(presets, input.matchedPreset?.id, t`專案的檢視`, input.onApply);
+  const ownItems = applyItems(views, matched?.id, hasPresets ? t`我的檢視` : undefined, input.onApply);
+  const staleName = stale?.name ?? '';
+  const note = stale === undefined ? '' : layoutNote(stale.layout, input.currentLayout);
   const update: MenuItem[] =
     stale === undefined || !input.hasConditions
       ? []
       : [
           {
             key: 'update',
-            label: `更新「${stale.name}」成目前的條件${layoutNote(stale.layout, input.currentLayout)}`,
+            label: t`更新「${staleName}」成目前的條件${note}`,
             startsGroup: true,
             onSelect: () => {
               input.onUpdate(stale);
             },
           },
         ];
-  const save: MenuItem = { key: 'save', label: '另存成檢視…', icon: 'add', startsGroup: update.length === 0, onSelect: input.onSave };
+  const save: MenuItem = { key: 'save', label: t`另存成檢視…`, icon: 'add', startsGroup: update.length === 0, onSelect: input.onSave };
+  const matchedName = matched?.name ?? '';
   const manage: MenuItem[] =
     matched === undefined
       ? []
       : [
-          { key: 'rename', label: '重新命名…', icon: 'edit', onSelect: () => { input.onRename(matched); } },
-          { key: 'delete', label: `刪除「${matched.name}」`, icon: 'delete', tone: 'danger', startsGroup: true, onSelect: () => { input.onDelete(matched); } },
+          { key: 'rename', label: t`重新命名…`, icon: 'edit', onSelect: () => { input.onRename(matched); } },
+          { key: 'delete', label: t`刪除「${matchedName}」`, icon: 'delete', tone: 'danger', startsGroup: true, onSelect: () => { input.onDelete(matched); } },
         ];
   return [...presetItems, ...ownItems, ...update, save, ...manage];
 }

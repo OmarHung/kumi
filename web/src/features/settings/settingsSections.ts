@@ -1,3 +1,4 @@
+import { msg, t } from '@lingui/core/macro';
 import type { ProjectBlueprint } from '../../api/blueprint';
 import { removedFields } from '../../domain/settingsChangeSet';
 import type { SettingsDraft } from '../../domain/settingsDraft';
@@ -8,16 +9,18 @@ import { transitionChangeCount } from '../../domain/settingsTransitions';
 import { removedItemTypes } from '../../domain/settingsTypeRemoval';
 import { itemTypeStatus } from '../../domain/settingsTypes';
 import { viewChangeCount } from '../../domain/settingsViews';
+import { lazyLabels } from '../../i18n/lazyLabels';
 import { SETTINGS_SECTIONS, type SettingsSection } from '../work-items/itemLinks';
+import { listSeparator } from '../../domain/listText';
 
 /** 分頁上的名稱，也是送出列「流程 2 個」的說法。 */
-export const SECTION_LABELS: Readonly<Record<SettingsSection, string>> = {
-  workflows: '流程',
-  types: '類型',
-  fields: '欄位',
-  views: '檢視',
-  roles: '角色',
-};
+export const SECTION_LABELS = lazyLabels<SettingsSection>({
+  workflows: msg({ message: '流程', context: '設定頁的區塊名稱' }),
+  types: msg({ message: '類型', context: '設定頁的區塊名稱' }),
+  fields: msg({ message: '欄位', context: '設定頁的區塊名稱' }),
+  views: msg({ message: '檢視', context: '設定頁的區塊名稱（名詞）' }),
+  roles: msg({ message: '角色', context: '設定頁的區塊名稱' }),
+});
 
 export type SectionCounts = Readonly<Record<SettingsSection, number>>;
 
@@ -79,11 +82,15 @@ export function issueBreakdown(issues: readonly SettingsIssue[], hasSummaryProbl
   const counts = sectionIssueCounts(issues);
   const unplaced = issues.filter((issue) => issue.target === null).length;
   const parts = [
-    ...SETTINGS_SECTIONS.filter((section) => counts[section] > 0).map((section) => `${SECTION_LABELS[section]} ${String(counts[section])} 個`),
-    ...(hasSummaryProblem ? ['摘要 1 個'] : []),
-    ...(unplaced > 0 ? [`其他問題 ${String(unplaced)} 個`] : []),
+    ...SETTINGS_SECTIONS.filter((section) => counts[section] > 0).map((section) => {
+      const label = SECTION_LABELS[section];
+      const count = counts[section];
+      return t`${label} ${count} 個`;
+    }),
+    ...(hasSummaryProblem ? [t`摘要 1 個`] : []),
+    ...(unplaced > 0 ? [t`其他問題 ${unplaced} 個`] : []),
   ];
-  return parts.join('、');
+  return parts.join(listSeparator());
 }
 
 /** 每個區塊要修正的問題有幾個。對不到任何一列的（送出列的「其他問題」）不算在任何區塊。 */

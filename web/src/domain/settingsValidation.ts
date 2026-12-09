@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FieldDraft, SettingsDraft, WorkflowDraft } from './settingsDraft';
 import type { ProjectBlueprint } from '../api/blueprint';
 import { itemTypeIssues, reachabilityIssues, requiredFieldIssues, roleIssues, transitionRoleIssues } from './settingsChecks';
@@ -9,7 +10,7 @@ import { removedStates } from './settingsStatus';
  * 設定頁在送出前能先擋的檢查，和伺服器的語意規則相同。前端先擋只是為了早一點說明，最後以伺服器的 changeset.invalid 為準。
  */
 
-export { BLUEPRINT_KEY_PATTERN, KEY_HINT, NAME_MAX_LENGTH, nameError } from './settingsNames';
+export { BLUEPRINT_KEY_PATTERN, keyHint, NAME_MAX_LENGTH, nameError } from './settingsNames';
 
 const KEY_MAX_LENGTH = 40;
 /** 建議的 key 後面還要接編號，前面那段先留一點空間。 */
@@ -45,29 +46,32 @@ function stateKeysOf(base: ProjectBlueprint, draft: SettingsDraft, workflowKey: 
 export function stateKeyError(base: ProjectBlueprint, draft: SettingsDraft, workflowKey: string, key: string): string | undefined {
   const format = keyFormatError(key);
   if (format !== undefined) return format;
-  return stateKeysOf(base, draft, workflowKey).has(key) ? `這個流程已經有 key 是 ${key} 的狀態。` : undefined;
+  return stateKeysOf(base, draft, workflowKey).has(key) ? t`這個流程已經有 key 是 ${key} 的狀態。` : undefined;
 }
 
 export function fieldKeyError(base: ProjectBlueprint, draft: SettingsDraft, key: string): string | undefined {
   const format = keyFormatError(key);
   if (format !== undefined) return format;
-  if (CORE_FIELD_KEYS.has(key)) return `「${key}」是內建欄位的名字，自訂欄位不能用。`;
+  if (CORE_FIELD_KEYS.has(key)) return t`「${key}」是內建欄位的名字，自訂欄位不能用。`;
   const taken = [...base.fields, ...draft.fields].some((field) => field.key === key);
-  return taken ? `已經有 key 是 ${key} 的欄位。` : undefined;
+  return taken ? t`已經有 key 是 ${key} 的欄位。` : undefined;
 }
 
 export function optionKeyError(draft: SettingsDraft, fieldKey: string, key: string): string | undefined {
   const format = keyFormatError(key);
   if (format !== undefined) return format;
   const options = draft.fields.find((field) => field.key === fieldKey)?.options ?? [];
-  return options.some((option) => option.key === key) ? `這個欄位已經有 key 是 ${key} 的選項。` : undefined;
+  return options.some((option) => option.key === key) ? t`這個欄位已經有 key 是 ${key} 的選項。` : undefined;
 }
 
 /** 摘要可以不填；填了就和名稱一樣不能有控制字元。 */
 export function summaryError(summary: string): string | undefined {
   const trimmed = summary.trim();
-  if (trimmed.length > SUMMARY_MAX_LENGTH) return `摘要最多 ${String(SUMMARY_MAX_LENGTH)} 個字。`;
-  return hasControlCharacter(trimmed) ? '摘要不能有控制字元。' : undefined;
+  if (trimmed.length > SUMMARY_MAX_LENGTH) {
+    const max = SUMMARY_MAX_LENGTH;
+    return t`摘要最多 ${max} 個字。`;
+  }
+  return hasControlCharacter(trimmed) ? t`摘要不能有控制字元。` : undefined;
 }
 
 /**
@@ -91,14 +95,18 @@ export function suggestKey(name: string, prefix: string, taken: ReadonlySet<stri
   return `${prefix}_${String(number)}`;
 }
 
+function movePrompt(stateName: string): string {
+  return t`請選擇停在「${stateName}」的項目要搬到哪個狀態。`;
+}
+
 function workflowIssues(base: ProjectBlueprint, draft: SettingsDraft, workflow: WorkflowDraft): readonly SettingsIssue[] {
   const name = base.workflows.find((candidate) => candidate.key === workflow.key)?.name ?? workflow.key;
   const target = { kind: 'workflow', workflow: workflow.key } as const;
   const structural: SettingsIssue[] = [];
   if (workflow.states.length === 0) {
-    structural.push({ target, message: `流程「${name}」至少要留一個狀態。` });
+    structural.push({ target, message: t`流程「${name}」至少要留一個狀態。` });
   } else if (!workflow.states.some((state) => state.category === 'done')) {
-    structural.push({ target, message: `流程「${name}」至少要有一個類別是「完成」的狀態。` });
+    structural.push({ target, message: t`流程「${name}」至少要有一個類別是「完成」的狀態。` });
   }
   const names = workflow.states.flatMap((state) => {
     const message = nameError(state.name);
@@ -106,7 +114,7 @@ function workflowIssues(base: ProjectBlueprint, draft: SettingsDraft, workflow: 
   });
   const moves = removedStates(base, draft, workflow.key).flatMap(({ state, to }) =>
     to === ''
-      ? [{ target: { kind: 'state', workflow: workflow.key, state: state.key } as const, message: `請選擇停在「${state.name}」的項目要搬到哪個狀態。` }]
+      ? [{ target: { kind: 'state', workflow: workflow.key, state: state.key } as const, message: movePrompt(state.name) }]
       : [],
   );
   return [
@@ -127,7 +135,7 @@ function fieldIssues(field: FieldDraft): readonly SettingsIssue[] {
     return message === undefined ? [] : [{ target: { kind: 'option', field: field.key, option: option.key } as const, message }];
   });
   const isSelect = field.type === 'single_select' || field.type === 'multi_select';
-  const empty = isSelect && (field.options ?? []).length === 0 ? [{ target, message: '選項型的欄位至少要有一個選項。' }] : [];
+  const empty = isSelect && (field.options ?? []).length === 0 ? [{ target, message: t`選項型的欄位至少要有一個選項。` }] : [];
   return [...(name === undefined ? [] : [{ target, message: name }]), ...options, ...empty];
 }
 

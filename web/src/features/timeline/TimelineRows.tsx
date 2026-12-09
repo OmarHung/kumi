@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { memo, useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../../components/Icon/Icon';
@@ -125,7 +126,7 @@ export function RowLabels({ rows, activeKey, onActive }: RowsProps) {
     listRef,
   );
   return (
-    <ul ref={listRef} className={styles.labelList} aria-label="項目">
+    <ul ref={listRef} className={styles.labelList} aria-label={t`項目`}>
       {rows.map((row, index) => (
         <RowLabel key={row.item.key} row={row} isFirst={index === 0} isActive={activeKey === row.item.key} onActive={onActive} />
       ))}

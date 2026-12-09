@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ItemTypeDraft } from '../../domain/settingsDraft';
 import { Checklist, checkedNames, type ChecklistOption } from './Checklist';
 
@@ -23,5 +24,5 @@ export function TypeChecklist({ types, legend, value, onChange, describedBy }: T
 
 /** 唯讀時的寫法：「套用到：任務、需求」。 */
 export function typeNames(types: readonly ItemTypeDraft[], keys: readonly string[]): string {
-  return checkedNames(typeOptions(types), keys, '沒有套用到任何類型');
+  return checkedNames(typeOptions(types), keys, t`沒有套用到任何類型`);
 }

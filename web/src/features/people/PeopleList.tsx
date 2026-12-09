@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Person } from '../../api/types';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { List, ListRow, type ListMeta } from '../../components/List/List';
@@ -16,10 +17,10 @@ interface PeopleListProps {
 }
 
 /** 第二行：Email，有職稱或負責範圍時前面多一段「職稱 · 負責範圍」。 */
-function metaOf(person: Person): ListMeta[] {
+function metaOf(person: Person, profileLabel: string): ListMeta[] {
   const profile = profileText(person);
   return [
-    ...(profile === null ? [] : [{ key: 'profile', label: '職稱與負責範圍', content: profile }]),
+    ...(profile === null ? [] : [{ key: 'profile', label: profileLabel, content: profile }]),
     ...(person.email === null ? [] : [{ key: 'email', content: person.email }]),
   ];
 }
@@ -30,19 +31,20 @@ function metaOf(person: Person): ListMeta[] {
  * 每一筆是靜態的（沒有 to），動作的選單才放得進來。
  */
 export function PeopleList({ people, renderActions, enablingIds }: PeopleListProps) {
+  const { t } = useLingui();
   return (
-    <List label="人員">
+    <List label={t`人員`}>
       {people.map((person, index) => (
         <ListRow
           key={person.personId}
           leading={<Avatar name={person.displayName} decorative />}
           title={<PersonName person={person} isEnabling={enablingIds?.has(person.personId) === true} />}
           titleText={person.displayName}
-          meta={metaOf(person)}
+          meta={metaOf(person, t`職稱與負責範圍`)}
           trailing={
             <>
               <span>
-                <span className="visually-hidden">組織角色：</span>
+                <span className="visually-hidden">{t`組織角色：`}</span>
                 {ORGANIZATION_ROLE_LABELS[person.role]}
               </span>
               {renderActions !== undefined && <span className={styles.listAction}>{renderActions(person)}</span>}

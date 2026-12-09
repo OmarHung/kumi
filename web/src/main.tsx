@@ -19,7 +19,7 @@ installErrorReporting(window, pageErrorReporter());
 
 const container = document.getElementById('root');
 if (container === null) {
-  throw new Error('index.html 裡少了 id 是 root 的元素。');
+  throw new Error('index.html 裡少了 id 是 root 的元素。'); // i18n-ignore：開發者看的程式錯誤，不會出現在畫面上
 }
 
 const queryClient = createQueryClient();

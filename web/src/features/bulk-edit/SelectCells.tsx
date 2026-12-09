@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ChangeEvent } from 'react';
 import type { Item } from '../../api/types';
 import { useSelection } from './SelectionContext';
 import styles from './BulkEdit.module.css';
+import { t } from '@lingui/core/macro';
 
 /** Shift＋點：native event 是 click（勾選框的 change 由 click 觸發）。 */
 function isShiftClick(event: ChangeEvent<HTMLInputElement>): boolean {
@@ -16,11 +17,12 @@ function isShiftClick(event: ChangeEvent<HTMLInputElement>): boolean {
 export function SelectCell({ item }: { readonly item: Item }) {
   const selection = useSelection();
   if (selection === null) return null;
+  const itemKey = item.key;
   return (
     <label className={styles.selectLabel}>
       <input
         type="checkbox"
-        aria-label={`選取 ${item.key}`}
+        aria-label={t({ message: `選取 ${itemKey}`, context: '表格勾選框' })}
         checked={selection.isSelected(item.key)}
         onChange={(event) => {
           selection.toggle(item.key, isShiftClick(event));
@@ -46,7 +48,7 @@ export function SelectAllCheckbox() {
         ref={inputRef}
         id={selection.headerId}
         type="checkbox"
-        aria-label="選取全部已載入的項目"
+        aria-label={t`選取全部已載入的項目`}
         checked={level === 'all'}
         onChange={selection.toggleAll}
       />

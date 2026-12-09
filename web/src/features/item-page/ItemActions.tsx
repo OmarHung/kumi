@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import type { ItemDetail } from '../../api/types';
 import { IconButton } from '../../components/IconButton/IconButton';
@@ -19,10 +21,10 @@ interface Abilities {
 
 /** 選單的項目：危險的刪除放最後、自成一組（docs/DESIGN.md 第 7 節的 Menu）。 */
 function actionItems({ canChangeType, canDelete }: Abilities, open: (dialog: ItemDialog) => void): MenuItem[] {
-  const changeType: MenuItem = { key: 'changeType', label: '改類型', icon: 'edit', onSelect: () => { open('changeType'); } };
+  const changeType: MenuItem = { key: 'changeType', label: t`改類型`, icon: 'edit', onSelect: () => { open('changeType'); } };
   const remove: MenuItem = {
     key: 'delete',
-    label: '刪除',
+    label: t`刪除`,
     icon: 'delete',
     tone: 'danger',
     startsGroup: true,
@@ -39,6 +41,7 @@ function actionItems({ canChangeType, canDelete }: Abilities, open: (dialog: Ite
  * 成功後離開、提示上有「復原」（useDeleteItem），伺服器擋下（還有下層、權限）時才開對話框說明。
  */
 export function ItemActions({ item }: { readonly item: ItemDetail }) {
+  const { t } = useLingui();
   const { detail, can } = useProjectTable();
   const [openDialog, setOpenDialog] = useState<ItemDialog | null>(null);
   const remove = useDeleteItem(item);
@@ -53,7 +56,8 @@ export function ItemActions({ item }: { readonly item: ItemDetail }) {
   if (items.length === 0) {
     return null;
   }
-  const label = `${item.key} 的更多動作`;
+  const itemKey = item.key;
+  const label = t`${itemKey} 的更多動作`;
   const close = () => {
     setOpenDialog(null);
     remove.reset();

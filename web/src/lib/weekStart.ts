@@ -1,3 +1,5 @@
+import { lazyLabels } from '../i18n/lazyLabels';
+import { msg } from '@lingui/core/macro';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -9,7 +11,7 @@ export type WeekStart = 'monday' | 'sunday';
 export const WEEK_STARTS: readonly WeekStart[] = ['monday', 'sunday'];
 
 /** 選項上的字（行事曆的下拉）。 */
-export const WEEK_START_LABELS: Readonly<Record<WeekStart, string>> = { monday: '週一開始', sunday: '週日開始' };
+export const WEEK_START_LABELS = lazyLabels<WeekStart>({ monday: msg`週一開始`, sunday: msg`週日開始` });
 
 export const DEFAULT_WEEK_START: WeekStart = 'monday';
 

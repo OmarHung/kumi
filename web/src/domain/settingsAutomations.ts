@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { listSeparator } from './listText';
 import type { Automation, ProjectBlueprint } from '../api/blueprint';
 import type { SettingsDraft } from './settingsDraft';
 
@@ -32,22 +34,26 @@ export function isStateKeyInDraft(draft: SettingsDraft, stateKey: string): boole
   return draft.workflows.some((workflow) => workflow.states.some((state) => state.key === stateKey));
 }
 
+function quotedName(name: string): string {
+  return t`「${name}」`;
+}
+
 function reminder(automations: readonly Automation[], subject: string): string {
   if (automations.length === 0) {
     return '';
   }
-  const names = automations.map((automation) => `「${automation.name}」`).join('、');
-  return `自動化${names}用到這個${subject}：刪除之後，送出會被伺服器擋下。自動化目前只能用變更集文件修改。`;
+  const names = automations.map((automation) => quotedName(automation.name)).join(listSeparator());
+  return t`自動化${names}用到這個${subject}：刪除之後，送出會被伺服器擋下。自動化目前只能用變更集文件修改。`;
 }
 
 /** 要刪除的狀態的提醒；沒有就是空字串。 */
 export function stateAutomationReminder(base: ProjectBlueprint, draft: SettingsDraft, stateKey: string): string {
-  return isStateKeyInDraft(draft, stateKey) ? '' : reminder(automationsUsingState(base, stateKey), '狀態');
+  return isStateKeyInDraft(draft, stateKey) ? '' : reminder(automationsUsingState(base, stateKey), t({ message: '狀態', comment: '藍圖的狀態' }));
 }
 
 /** 要刪除的欄位的提醒；沒有就是空字串。 */
 export function fieldAutomationReminder(base: ProjectBlueprint, fieldKey: string): string {
-  return reminder(automationsUsingField(base, fieldKey), '欄位');
+  return reminder(automationsUsingField(base, fieldKey), t`欄位`);
 }
 
 /** 用到這個類型的自動化：條件看的類型（field 是 item_type 的 in）。 */
@@ -59,5 +65,5 @@ export function automationsUsingItemType(base: ProjectBlueprint, typeKey: string
 
 /** 要刪除的類型的提醒；沒有就是空字串。伺服器會擋 automation.unknown_item_type。 */
 export function itemTypeAutomationReminder(base: ProjectBlueprint, typeKey: string): string {
-  return reminder(automationsUsingItemType(base, typeKey), '類型');
+  return reminder(automationsUsingItemType(base, typeKey), t({ message: '類型', comment: '藍圖的項目類型' }));
 }

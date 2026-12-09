@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Instant } from '../api/types';
 import { relativeTimeFormat } from '../i18n/format';
 import { toCalendarDate, formatDate } from './dates';
@@ -49,7 +50,7 @@ export function formatRelativeTime(at: Instant, now: number): string {
   }
   const elapsed = now - date.getTime();
   if (elapsed < MINUTE_MS) {
-    return '剛剛';
+    return t`剛剛`;
   }
   if (elapsed < HOUR_MS) {
     return relativeTimeFormat(RELATIVE_OPTIONS).format(-Math.floor(elapsed / MINUTE_MS), 'minute');

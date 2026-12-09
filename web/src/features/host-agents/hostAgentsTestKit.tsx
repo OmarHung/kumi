@@ -12,7 +12,7 @@ import { server } from '../../test/server';
 export { exampleMember };
 
 export const HOST_PATH = '/ai-settings/host';
-export const exampleAdmin: SessionUser = { ...exampleOwner, personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例管理員', email: 'admin@example.com', role: 'admin' };
+export const exampleAdmin: SessionUser = { ...exampleOwner, personId: '0190a000-0000-7000-8000-000000000003', displayName: '範例管理員' /* i18n-ignore：測試資料 */, email: 'admin@example.com', role: 'admin' };
 
 /** 擁有者打開「主機 AI 代理」頁，等到載入完（有「新增主機代理」鈕）。 */
 export async function openHostSection(initial: Partial<HostAgentOverview> = {}) {
@@ -20,6 +20,7 @@ export async function openHostSection(initial: Partial<HostAgentOverview> = {}) 
   serveAiSettings();
   const backend = serveHostAgents(initial);
   const view = renderApp(HOST_PATH);
+  // i18n-ignore：測試固定繁中，比對畫面上的按鈕名稱
   const add = await screen.findByRole('button', { name: '新增主機代理' });
   return { ...view, backend, add };
 }
@@ -33,7 +34,9 @@ export async function openAs(user: SessionUser) {
   serveAiSettings();
   const reads = serveHostReads();
   const view = renderApp(HOST_PATH);
+  // i18n-ignore：測試固定繁中，比對畫面上的文字
   if (user.role === 'owner') await screen.findByRole('button', { name: '新增主機代理' });
+  // i18n-ignore：測試固定繁中，比對畫面上的文字
   else await screen.findByText('只有組織的擁有者可以設定主機 AI 代理。');
   await settle();
   return { ...view, reads };

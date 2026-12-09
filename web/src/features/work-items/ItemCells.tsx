@@ -6,6 +6,7 @@ import { formatDate, isOverdue } from '../../domain/dates';
 import { PRIORITY_LABELS } from '../../domain/labels';
 import { cx } from '../../lib/cx';
 import styles from './ItemCells.module.css';
+import { t } from '@lingui/core/macro';
 
 /** 項目欄位的顯示方式。我的工作、專案的表格與清單、項目頁、看板共用，同一個值在每個畫面長得一樣。 */
 
@@ -79,7 +80,7 @@ interface DueDateTextProps {
 
 export function DueDateText({ dueDate, category, today }: DueDateTextProps) {
   if (dueDate === null) {
-    return <EmptyValue label="沒有到期日" />;
+    return <EmptyValue label={t`沒有到期日`} />;
   }
   const overdue = isOverdue(dueDate, category, today);
   return (
@@ -87,7 +88,7 @@ export function DueDateText({ dueDate, category, today }: DueDateTextProps) {
       <time dateTime={dueDate} className={cx(overdue && styles.overdue)}>
         {formatDate(dueDate)}
       </time>
-      {overdue && <Badge tone="danger">已過期</Badge>}
+      {overdue && <Badge tone="danger">{t`已過期`}</Badge>}
     </span>
   );
 }

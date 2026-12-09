@@ -40,6 +40,23 @@ describe('找出含中文的字串', () => {
     expect(found).toEqual([]);
   });
 
+  it('只有全形分隔符號（、；。／）的字串也算：該用 listText 的分隔函式', () => {
+    // Arrange
+    const source = [
+      "const a = names.join('、');",
+      "const b = parts.join('；');",
+      "const c = ['。', '／'];",
+      "const d = '「」';",
+      "const e = '、 ';",
+    ].join('\n');
+
+    // Act
+    const lines = linesOf(source);
+
+    // Assert
+    expect(lines).toEqual([1, 2, 3, 3, 5]);
+  });
+
   it('樣板字串只算一處，不管有幾段中文', () => {
     // Arrange
     const source = 'const a = `共 ${n} 個，其中 ${m} 個完成`;';
@@ -82,6 +99,7 @@ describe('找出含中文的字串', () => {
   it('Trans、Plural、Select 底下的文字與屬性都不算，旁邊的照算', () => {
     // Arrange
     const source = [
+      "import { Plural, Trans } from '@lingui/react/macro';",
       'const a = (',
       '  <div>',
       '    <Trans>你好 <b>世界</b></Trans>',
@@ -95,7 +113,27 @@ describe('找出含中文的字串', () => {
     const lines = linesOf(source);
 
     // Assert
-    expect(lines).toEqual([5]);
+    expect(lines).toEqual([6]);
+  });
+
+  it('同名但不是從 Lingui 匯入的元件（專案自己的 Select）底下的中文照算', () => {
+    // Arrange
+    const source = [
+      "import { Select } from '../../components/Select/Select';",
+      "import { Select as PickOne } from '@lingui/react/macro';",
+      'const a = (',
+      '  <div>',
+      '    <Select aria-label="連結網站" display={<span>連結網站</span>} />',
+      '    <PickOne value={kind} a="甲" other="乙" />',
+      '  </div>',
+      ');',
+    ].join('\n');
+
+    // Act
+    const lines = linesOf(source);
+
+    // Assert
+    expect(lines).toEqual([5, 5]);
   });
 
   it('macro 外面的中文照算，就算同一行也有 macro', () => {

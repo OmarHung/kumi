@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { ClientErrorCodes, errorMessage, isApiError } from '../../api/http';
 
 const HTTP_PAYLOAD_TOO_LARGE = 413;
@@ -8,6 +9,6 @@ const HTTP_PAYLOAD_TOO_LARGE = 413;
  */
 export function importErrorMessage(error: unknown): string {
   if (!isApiError(error) || error.status !== HTTP_PAYLOAD_TOO_LARGE) return errorMessage(error);
-  const message = error.code === ClientErrorCodes.invalidResponse ? '匯入的資料太大，伺服器收不下。' : error.message;
-  return `${message}請把檔案分成幾次匯入。`;
+  const message = error.code === ClientErrorCodes.invalidResponse ? t`匯入的資料太大，伺服器收不下。` : error.message;
+  return t`${message}請把檔案分成幾次匯入。`;
 }

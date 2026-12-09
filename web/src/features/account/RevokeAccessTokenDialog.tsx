@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { errorMessage } from '../../api/http';
 import type { AccessToken } from '../../api/types';
 import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog';
@@ -17,13 +18,16 @@ interface RevokeAccessTokenDialogProps {
  * 送出中 Esc 與「取消」都不作用；確認鈕只標 aria-disabled，焦點留在它身上（keepsFocusWhilePending）。
  */
 export function RevokeAccessTokenDialog({ token, onClose, onRevoked }: RevokeAccessTokenDialogProps) {
+  const { t } = useLingui();
+  const tokenName = token.name;
+  const prefix = prefixText(token);
   const revoke = useRevokeAccessToken();
   return (
     <ConfirmDialog
-      title={`撤銷「${token.name}」？`}
-      description={`開頭 ${prefixText(token)}。撤銷之後，用這把權杖的 CLI 與腳本會立刻失效，無法復原。需要的話再建立一把新的。`}
-      confirmLabel="撤銷權杖"
-      pendingLabel="撤銷中…"
+      title={t`撤銷「${tokenName}」？`}
+      description={t`開頭 ${prefix}。撤銷之後，用這把權杖的 CLI 與腳本會立刻失效，無法復原。需要的話再建立一把新的。`}
+      confirmLabel={t`撤銷權杖`}
+      pendingLabel={t`撤銷中…`}
       tone="danger"
       isPending={revoke.isPending}
       keepsFocusWhilePending

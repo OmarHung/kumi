@@ -19,7 +19,10 @@ export interface BuiltInRole {
 
 export const BUILT_IN_ROLES: readonly BuiltInRole[] = BUILT_IN_PROJECT_ROLES.map((key) => ({
   key,
-  name: BUILT_IN_PROJECT_ROLE_LABELS[key],
+  // 用到時才翻：模組載入時還不知道語系。
+  get name() {
+    return BUILT_IN_PROJECT_ROLE_LABELS[key];
+  },
   permissions: BUILT_IN_ROLE_PERMISSIONS[key],
 }));
 

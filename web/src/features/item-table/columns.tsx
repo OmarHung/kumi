@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { columnVisibilityFeature, createColumnHelper, tableFeatures } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 import type { FieldType, ProjectBlueprint } from '../../api/blueprint';
@@ -70,22 +71,22 @@ function column(id: string, meta: ItemColumnMeta, render: (item: Item) => ReactN
 
 function coreColumns(blueprint: ProjectBlueprint): ItemColumn[] {
   const hasTypes = blueprint.itemTypes.length > 1;
-  const typeColumn = column('type', { label: '類型' }, (item) => <TypeCell item={item} />);
+  const typeColumn = column('type', { label: t`類型` }, (item) => <TypeCell item={item} />);
   return [
-    column('key', { label: '編號', sortField: 'number', pin: 'key' }, (item) => <KeyCell item={item} />),
-    column('title', { label: '標題', sortField: 'title', pin: 'title' }, (item) => <ItemTitleCell item={item} />),
+    column('key', { label: t`編號`, sortField: 'number', pin: 'key' }, (item) => <KeyCell item={item} />),
+    column('title', { label: t`標題`, sortField: 'title', pin: 'title' }, (item) => <ItemTitleCell item={item} />),
     ...(hasTypes ? [typeColumn] : []),
-    column('state', { label: '狀態', sortField: 'state' }, (item) => <StateCell item={item} />),
-    column('assignee', { label: '負責人' }, (item) => <AssigneeCell item={item} />),
-    column('createdBy', { label: '建立者' }, (item) => <CreatedByCell item={item} />),
-    column('priority', { label: '優先度', sortField: 'priority', width: 'short' }, (item) => <PriorityCell item={item} />),
-    column('start_date', { label: '開始日', sortField: 'start_date', width: 'date' }, (item) => (
+    column('state', { label: t`狀態`, sortField: 'state' }, (item) => <StateCell item={item} />),
+    column('assignee', { label: t`負責人` }, (item) => <AssigneeCell item={item} />),
+    column('createdBy', { label: t`建立者` }, (item) => <CreatedByCell item={item} />),
+    column('priority', { label: t`優先度`, sortField: 'priority', width: 'short' }, (item) => <PriorityCell item={item} />),
+    column('start_date', { label: t`開始日`, sortField: 'start_date', width: 'date' }, (item) => (
       <DateCell item={item} field="startDate" />
     )),
-    column('due_date', { label: '到期日', sortField: 'due_date', width: 'due' }, (item) => (
+    column('due_date', { label: t`到期日`, sortField: 'due_date', width: 'due' }, (item) => (
       <DateCell item={item} field="dueDate" />
     )),
-    column('estimate', { label: '估計', sortField: 'estimate', isNumeric: true, width: 'short' }, (item) => (
+    column('estimate', { label: t`估計`, sortField: 'estimate', isNumeric: true, width: 'short' }, (item) => (
       <EstimateCell item={item} />
     )),
   ];
@@ -95,7 +96,7 @@ function parentColumn(blueprint: ProjectBlueprint): ItemColumn[] {
   if (!anyTypeHasParents(blueprint)) {
     return [];
   }
-  const meta = { label: '上層項目', appliesTo: (item: Item) => typeAllowsParent(blueprint, item.type) };
+  const meta = { label: t`上層項目`, appliesTo: (item: Item) => typeAllowsParent(blueprint, item.type) };
   return [column('parent', meta, (item) => <ParentCell item={item} />)];
 }
 
@@ -110,14 +111,14 @@ const NO_PLANNING_COLUMNS: PlanningColumns = { hasCycles: false, hasMilestones: 
 /** 預設不顯示（columnVisibility.ts 的 DEFAULT_HIDDEN；建立者也是），從「顯示的欄位」打開。 */
 function planningColumns({ hasCycles, hasMilestones }: PlanningColumns): ItemColumn[] {
   return [
-    ...(hasCycles ? [column('cycle', { label: '週期' }, (item) => <CycleCell item={item} />)] : []),
-    ...(hasMilestones ? [column('milestone', { label: '里程碑' }, (item) => <MilestoneCell item={item} />)] : []),
+    ...(hasCycles ? [column('cycle', { label: t`週期` }, (item) => <CycleCell item={item} />)] : []),
+    ...(hasMilestones ? [column('milestone', { label: t`里程碑` }, (item) => <MilestoneCell item={item} />)] : []),
   ];
 }
 
 /** 預設不顯示（columnVisibility.ts 的 DEFAULT_HIDDEN），從「顯示的欄位」打開；訪客看不到網站，沒有這一欄。 */
 function siteColumn(hasSites: boolean): ItemColumn[] {
-  return hasSites ? [column('sites', { label: '網站', width: 'text', isMeasured: false }, (item) => <SiteCell item={item} />)] : [];
+  return hasSites ? [column('sites', { label: t`網站`, width: 'text', isMeasured: false }, (item) => <SiteCell item={item} />)] : [];
 }
 
 const FIELD_WIDTHS: Readonly<Record<FieldType, ColumnWidthKind>> = {
@@ -152,7 +153,7 @@ function fieldColumns(blueprint: ProjectBlueprint): ItemColumn[] {
 
 /** 多選的勾選框欄：只有能改、能改狀態或能刪除的人才有（沒有動作可做的人勾了也沒用）。 */
 function selectColumn(): ItemColumn[] {
-  return [column('select', { label: '選取', pin: 'select' }, (item) => <SelectCell item={item} />)];
+  return [column('select', { label: t({ message: '選取', context: '表格：勾選列的欄' }), pin: 'select' }, (item) => <SelectCell item={item} />)];
 }
 
 /**

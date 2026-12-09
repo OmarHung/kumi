@@ -1,5 +1,7 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectBlueprint, Workflow, WorkflowTransition } from '../api/blueprint';
 import type { Change } from '../api/types';
+import { listSeparator } from './listText';
 import { nameIn, roleName, type ChangeSetBlueprints } from './changeSetNames';
 import { CORE_FIELD_LABELS } from './fields';
 
@@ -13,7 +15,7 @@ import { CORE_FIELD_LABELS } from './fields';
 const INLINE_TRANSITION_LIMIT = 4;
 
 export function quotedList(names: readonly string[]): string {
-  return names.map((name) => `「${name}」`).join('、');
+  return names.map((name) => t`「${name}」`).join(listSeparator());
 }
 
 export function transitionIn(blueprint: ProjectBlueprint, change: Change): WorkflowTransition | undefined {
@@ -31,15 +33,18 @@ export function fieldName(context: ChangeSetBlueprints, key: string): string {
 export function transitionLimitsText(transition: WorkflowTransition, context: ChangeSetBlueprints): string {
   const roles = (transition.allowedRoles ?? []).map((role) => roleName(context, role));
   const fields = (transition.requireFields ?? []).map((field) => fieldName(context, field));
-  const parts = [roles.length > 0 ? `限${quotedList(roles)}` : '', fields.length > 0 ? `要先填${quotedList(fields)}` : ''];
-  return parts.filter((part) => part !== '').join('；');
+  const roleList = quotedList(roles);
+  const fieldList = quotedList(fields);
+  if (roles.length > 0 && fields.length > 0) return t`限${roleList}；要先填${fieldList}`;
+  if (roles.length > 0) return t`限${roleList}`;
+  return fields.length > 0 ? t`要先填${fieldList}` : '';
 }
 
 /** 新增的轉換後面接的限制：「，限「專案經理」；要先填「說明」」；沒有限制時是空字串。 */
 export function addedTransitionSuffix(change: Change, context: ChangeSetBlueprints): string {
   const transition = transitionIn(context.after, change);
   const limits = transition === undefined ? '' : transitionLimitsText(transition, context);
-  return limits === '' ? '' : `，${limits}`;
+  return limits === '' ? '' : t`，${limits}`;
 }
 
 function workflowIn(blueprint: ProjectBlueprint, key: string): Workflow | undefined {
@@ -50,8 +55,10 @@ function workflowIn(blueprint: ProjectBlueprint, key: string): Workflow | undefi
 function transitionLine(transition: WorkflowTransition, workflowKey: string, context: ChangeSetBlueprints): string {
   const state = (key: string) => nameIn(context.after, context.before, 'state', key, workflowKey);
   const limits = transitionLimitsText(transition, context);
-  const pair = `「${state(transition.from)}」→「${state(transition.to)}」`;
-  return limits === '' ? pair : `${pair}（${limits}）`;
+  const fromName = state(transition.from);
+  const toName = state(transition.to);
+  const pair = t`「${fromName}」→「${toName}」`;
+  return limits === '' ? pair : t`${pair}（${limits}）`;
 }
 
 /** 流程從不限制切成限制時，改之後能走的每一條；不是這種修改時是 undefined。 */
@@ -68,13 +75,13 @@ function restrictionLines(change: Change, context: ChangeSetBlueprints): readonl
 export function workflowTransitionsText(change: Change, context: ChangeSetBlueprints): string {
   const had = workflowIn(context.before, change.key)?.transitions !== undefined;
   const has = workflowIn(context.after, change.key)?.transitions !== undefined;
-  if (had === has) return '調整了轉換的順序';
+  if (had === has) return t`調整了轉換的順序`;
   const lines = restrictionLines(change, context);
-  if (lines === undefined) return '不再限制轉換';
-  if (lines.length === 0) return '開始限制轉換，一條轉換都沒有';
-  return lines.length > INLINE_TRANSITION_LIMIT
-    ? `開始限制轉換，只能走下面這 ${String(lines.length)} 條`
-    : `開始限制轉換，只能走${lines.join('、')}`;
+  if (lines === undefined) return t`不再限制轉換`;
+  if (lines.length === 0) return t`開始限制轉換，一條轉換都沒有`;
+  const count = lines.length;
+  const list = lines.join(listSeparator());
+  return count > INLINE_TRANSITION_LIMIT ? t`開始限制轉換，只能走下面這 ${count} 條` : t`開始限制轉換，只能走${list}`;
 }
 
 /** 句子底下另外一行一條的內容：切成限制的轉換太多、寫在同一句裡讀不下去時。其他的修改沒有。 */

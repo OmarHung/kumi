@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { RefObject } from 'react';
 import type { Item } from '../../api/types';
 import { IconButton } from '../../components/IconButton/IconButton';
@@ -28,6 +29,9 @@ export function GroupMoveMenu({ item, isBusy, buttonRef }: GroupMoveMenuProps) {
   if (targets.length === 0) {
     return null;
   }
+  const itemKey = item.key;
+  const menuLabel = t`把 ${itemKey} 移到`;
+  const moveLabel = t`${itemKey} 移到…`;
   const items: MenuItem[] = targets.map((target) => ({
     key: target.key,
     label: target.key === NO_VALUE_KEY ? emptyColumnName(group) : target.name,
@@ -38,13 +42,13 @@ export function GroupMoveMenu({ item, isBusy, buttonRef }: GroupMoveMenuProps) {
   }));
   return (
     <Menu
-      menuLabel={`把 ${item.key} 移到`}
+      menuLabel={menuLabel}
       items={items}
       align="end"
       triggerRef={buttonRef}
       isDisabled={isBusy}
       renderTrigger={(trigger) => (
-        <IconButton {...trigger} icon="move" label={`${item.key} 移到…`} size="sm" className={cardStyles.moveButton} />
+        <IconButton {...trigger} icon="move" label={moveLabel} size="sm" className={cardStyles.moveButton} />
       )}
     />
   );

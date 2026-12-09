@@ -1,9 +1,10 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { FieldDefinition, OptionColor } from '../../../api/blueprint';
 import type { FieldValue, Item, Member } from '../../../api/types';
 import { Badge, type BadgeTone } from '../../../components/Badge/Badge';
 import { Icon } from '../../../components/Icon/Icon';
-import { formatFieldValue, isOptionList, NOT_A_MEMBER, optionKeys, safeHttpUrl } from '../../../domain/fields';
+import { formatFieldValue, isOptionList, notAMember, optionKeys, safeHttpUrl } from '../../../domain/fields';
 import { EmptyValue } from '../../work-items/ItemCells';
 import { useProjectTable } from '../ProjectTableContext';
 import { memberOptions } from './CoreCells';
@@ -59,7 +60,7 @@ function OptionBadges({ definition, value }: { readonly definition: FieldDefinit
 
 function FieldDisplay({ definition, value, text }: FieldCellProps & { readonly value: FieldValue | undefined; readonly text: string }) {
   if (value === undefined) {
-    return <EmptyValue label="未填" />;
+    return <EmptyValue label={t`未填`} />;
   }
   if (definition.type === 'single_select' || definition.type === 'multi_select') {
     return <OptionBadges definition={definition} value={value} />;
@@ -170,8 +171,8 @@ function UrlLink({ value, label }: { readonly value: FieldValue | undefined; rea
     return null;
   }
   return (
-    <a className={styles.open} href={href} target="_blank" rel="noopener noreferrer" aria-label={`開啟${label}`}>
-      開啟
+    <a className={styles.open} href={href} target="_blank" rel="noopener noreferrer" aria-label={t`開啟${label}`}>
+      {t({ message: '開啟', context: '連結：開啟網址' })}
     </a>
   );
 }
@@ -182,10 +183,10 @@ function UrlLink({ value, label }: { readonly value: FieldValue | undefined; rea
  */
 function selectOptions(definition: FieldDefinition, value: FieldValue | undefined, members: readonly Member[]): SelectOption[] {
   if (definition.type !== 'person') {
-    return [{ value: '', label: '未選' }, ...optionsOf(definition)];
+    return [{ value: '', label: t`未選` }, ...optionsOf(definition)];
   }
-  const current = value === undefined ? null : { personId: String(value), displayName: NOT_A_MEMBER };
-  return memberOptions(members, '沒有人', current);
+  const current = value === undefined ? null : { personId: String(value), displayName: notAMember() };
+  return memberOptions(members, t`沒有人`, current);
 }
 
 /** 值是一個字串的自訂欄位（勾選、多選以外的型別）：依型別選編輯器。 */

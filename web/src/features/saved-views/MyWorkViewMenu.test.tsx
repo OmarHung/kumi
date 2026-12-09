@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -43,11 +45,13 @@ async function openMyWork(path: string, views = [savedViewOf('本週要交', { d
   const user = userEvent.setup();
   const queryClient = createQueryClient({ queries: { retry: false } });
   render(
-    <QueryClientProvider client={queryClient}>
-      <CurrentUserProvider user={exampleOwner}>
-        <RouterProvider router={router} />
-      </CurrentUserProvider>
-    </QueryClientProvider>,
+    <I18nProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <CurrentUserProvider user={exampleOwner}>
+          <RouterProvider router={router} />
+        </CurrentUserProvider>
+      </QueryClientProvider>
+    </I18nProvider>,
   );
   await screen.findByRole('button', { name: /^檢視/ });
   return { router, user, backend, queryClient };

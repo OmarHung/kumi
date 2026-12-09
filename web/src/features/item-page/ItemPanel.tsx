@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { isApiError } from '../../api/http';
@@ -17,8 +18,8 @@ import { ItemActions } from './ItemActions';
 import {
   HTTP_FORBIDDEN,
   HTTP_NOT_FOUND,
-  ITEM_FORBIDDEN,
-  ITEM_NOT_FOUND,
+  itemForbiddenText,
+  itemNotFoundText,
   ItemArticle,
   useItemContent,
   useItemScope,
@@ -104,8 +105,8 @@ function ModeToggle({ mode }: { readonly mode: ItemPanelMode }) {
   return (
     <IconButton
       icon="panelFloating"
-      label="浮動視窗"
-      description={isFloating ? '改回側邊面板' : '改用置中的浮動視窗'}
+      label={t`浮動視窗`}
+      description={isFloating ? t`改回側邊面板` : t`改用置中的浮動視窗`}
       aria-pressed={isFloating}
       className={styles.modeToggle}
       onClick={() => {
@@ -133,7 +134,7 @@ function PanelActions({ mode, steps, scope, content, itemKey, projectKey }: Pane
     <>
       <IconButton
         icon="arrowUp"
-        label="上一個項目"
+        label={t`上一個項目`}
         aria-keyshortcuts={ariaKeyShortcuts(SHORTCUTS.itemPrev)}
         aria-disabled={steps.prev === undefined || undefined}
         onClick={() => {
@@ -142,7 +143,7 @@ function PanelActions({ mode, steps, scope, content, itemKey, projectKey }: Pane
       />
       <IconButton
         icon="arrowDown"
-        label="下一個項目"
+        label={t`下一個項目`}
         aria-keyshortcuts={ariaKeyShortcuts(SHORTCUTS.itemNext)}
         aria-disabled={steps.next === undefined || undefined}
         onClick={() => {
@@ -162,7 +163,7 @@ function PanelActions({ mode, steps, scope, content, itemKey, projectKey }: Pane
         </ProjectTableProvider>
       )}
       <ModeToggle mode={mode} />
-      <IconLink to={itemPagePath(projectKey, itemKey)} state={entry} icon="expand" label="展開成整頁" />
+      <IconLink to={itemPagePath(projectKey, itemKey)} state={entry} icon="expand" label={t`展開成整頁`} />
     </>
   );
 }
@@ -170,12 +171,14 @@ function PanelActions({ mode, steps, scope, content, itemKey, projectKey }: Pane
 function PanelLoadError({ itemKey, error, onRetry }: { readonly itemKey: string; readonly error: unknown; readonly onRetry: () => void }) {
   const status = isApiError(error) ? error.status : 0;
   if (status === HTTP_NOT_FOUND) {
-    return <EmptyState title={ITEM_NOT_FOUND.title}>{ITEM_NOT_FOUND.message(itemKey)}</EmptyState>;
+    const text = itemNotFoundText(itemKey);
+    return <EmptyState title={text.title}>{text.message}</EmptyState>;
   }
   if (status === HTTP_FORBIDDEN) {
-    return <EmptyState title={ITEM_FORBIDDEN.title}>{ITEM_FORBIDDEN.message}</EmptyState>;
+    const text = itemForbiddenText();
+    return <EmptyState title={text.title}>{text.message}</EmptyState>;
   }
-  return <ErrorState error={error} title="項目載入失敗" onRetry={onRetry} />;
+  return <ErrorState error={error} title={t`項目載入失敗`} onRetry={onRetry} />;
 }
 
 function PanelBody({ itemKey, content, scope }: { readonly itemKey: string; readonly content: ItemContentState; readonly scope: ItemScope }) {
@@ -183,11 +186,11 @@ function PanelBody({ itemKey, content, scope }: { readonly itemKey: string; read
   const entryState: unknown = location.state;
   switch (content.status) {
     case 'loading':
-      return <LoadingState label="正在載入項目…" />;
+      return <LoadingState label={t`正在載入項目…`} />;
     case 'itemError':
       return <PanelLoadError itemKey={itemKey} error={content.error} onRetry={content.retry} />;
     case 'projectError':
-      return <ErrorState error={content.error} title="專案載入失敗" onRetry={content.retry} />;
+      return <ErrorState error={content.error} title={t`專案載入失敗`} onRetry={content.retry} />;
     case 'misplaced': {
       // 編號的寫法不是正規的（smk-7）：換成正規的，清單上那一筆才標得到、修改寫進的快取才是同一份。
       const search = searchWithPanelItem(location.search, content.item.key);
@@ -237,7 +240,7 @@ export function ItemPanel({ panel, itemKey, projectKey }: ItemPanelProps) {
     <InItemPanel>
       <OpenItemProvider value={panel.show}>
         <Shell
-          label={`項目 ${itemKey}`}
+          label={t({ message: `項目 ${itemKey}`, comment: '面板的名稱，後面接項目編號' })}
           title={<PanelTitle itemKey={itemKey} content={content} />}
           headerActions={actions}
           onClose={panel.close}

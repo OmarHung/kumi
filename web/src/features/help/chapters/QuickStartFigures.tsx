@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon, type IconName } from '../../../components/Icon/Icon';
@@ -16,15 +18,17 @@ interface MockNavItem {
   readonly marker?: number;
 }
 
-const MOCK_NAV: readonly MockNavItem[] = [
-  { icon: 'myWork', label: '我的工作', marker: 2 },
-  { icon: 'overview', label: '專案總覽' },
-  { icon: 'notifications', label: '收件匣', marker: 3 },
-  { icon: 'knowledge', label: '知識庫' },
-  { icon: 'sites', label: '網站' },
-  { icon: 'projects', label: '專案', marker: 4 },
-  { icon: 'settings', label: '設定' },
-];
+function mockNav(): readonly MockNavItem[] {
+  return [
+    { icon: 'myWork', label: t`我的工作`, marker: 2 },
+    { icon: 'overview', label: t`專案總覽` },
+    { icon: 'notifications', label: t`收件匣`, marker: 3 },
+    { icon: 'knowledge', label: t`知識庫` },
+    { icon: 'sites', label: t`網站` },
+    { icon: 'projects', label: t`專案`, marker: 4 },
+    { icon: 'settings', label: t({ message: '設定', comment: '側欄的「設定」' }) },
+  ];
+}
 
 function MockSidebar() {
   return (
@@ -32,10 +36,10 @@ function MockSidebar() {
       <span className={styles.mockBrand}>{PRODUCT_NAME}</span>
       <span className={styles.mockSearch}>
         <Icon name="search" />
-        <span className={styles.mockLabel}>搜尋</span>
+        <span className={styles.mockLabel}>{t`搜尋`}</span>
         <Marker n={1} />
       </span>
-      {MOCK_NAV.map((item) => (
+      {mockNav().map((item) => (
         <span key={item.label} className={styles.mockNavItem}>
           <Icon name={item.icon} />
           <span className={styles.mockLabel}>{item.label}</span>
@@ -74,25 +78,35 @@ interface LegendItem {
   readonly text: ReactNode;
 }
 
-const LEGEND: readonly LegendItem[] = [
-  { n: 1, title: '搜尋或跳到…', text: <>打編號或標題直接過去，<kbd>⌘K</kbd>／<kbd>Ctrl+K</kbd></> },
-  { n: 2, title: <Link to="/my-work">我的工作</Link>, text: '所有專案裡你負責的' },
-  { n: 3, title: <Link to="/inbox">收件匣</Link>, text: '指派、提及、回覆' },
-  { n: 4, title: <Link to="/projects">專案</Link>, text: '點一個進去' },
-  { n: 5, title: 'AI 助理', text: '幫你建任務、查進度' },
-];
+function legendItems(): readonly LegendItem[] {
+  return [
+    {
+      n: 1,
+      title: t`搜尋或跳到…`,
+      text: (
+        <Trans>
+          打編號或標題直接過去，<kbd>⌘K</kbd>／<kbd>Ctrl+K</kbd>
+        </Trans>
+      ),
+    },
+    { n: 2, title: <Link to="/my-work">{t`我的工作`}</Link>, text: t`所有專案裡你負責的` },
+    { n: 3, title: <Link to="/inbox">{t`收件匣`}</Link>, text: t`指派、提及、回覆` },
+    { n: 4, title: <Link to="/projects">{t`專案`}</Link>, text: t`點一個進去` },
+    { n: 5, title: t`AI 助理`, text: t`幫你建任務、查進度` },
+  ];
+}
 
 /** 「認識畫面」：側欄、內容、右下角的 AI 助理，加編號的圖例。 */
 export function ScreenMap() {
   return (
-    <figure className={styles.figure} aria-label="畫面的示意圖">
+    <figure className={styles.figure} aria-label={t`畫面的示意圖`}>
       <div className={styles.frame} aria-hidden="true">
         <MockSidebar />
         <MockMain />
       </div>
       <figcaption>
         <ol className={styles.legend}>
-          {LEGEND.map((item) => (
+          {legendItems().map((item) => (
             <li key={item.n}>
               <Marker n={item.n} />
               <span>
@@ -107,25 +121,27 @@ export function ScreenMap() {
   );
 }
 
-const PROJECT_ACTIONS: readonly { readonly icon: IconName; readonly label: string }[] = [
-  { icon: 'sparkles', label: 'AI 助理' },
-  { icon: 'info', label: '資訊' },
-  { icon: 'knowledge', label: '知識庫' },
-  { icon: 'settings', label: '設定' },
-  { icon: 'calendar', label: '規劃' },
-  { icon: 'members', label: '成員' },
-];
+function projectActions(): readonly { readonly icon: IconName; readonly label: string }[] {
+  return [
+    { icon: 'sparkles', label: t`AI 助理` },
+    { icon: 'info', label: t`資訊` },
+    { icon: 'knowledge', label: t`知識庫` },
+    { icon: 'settings', label: t({ message: '設定', comment: '專案頁上方的「設定」按鈕' }) },
+    { icon: 'calendar', label: t`規劃` },
+    { icon: 'members', label: t`成員` },
+  ];
+}
 
 /** 「進入專案」：專案頁的頁列與版面分頁長什麼樣子。 */
 export function ProjectBarMock() {
   return (
-    <figure className={styles.figure} aria-label="專案頁上方的示意圖">
+    <figure className={styles.figure} aria-label={t`專案頁上方的示意圖`}>
       <div className={styles.projectFrame} aria-hidden="true">
         <span className={styles.projectTitle}>
-          <span className={styles.projectKey}>WEB</span>官網改版
+          <span className={styles.projectKey}>WEB</span>{t`官網改版`}
         </span>
         <span className={styles.projectActions}>
-          {PROJECT_ACTIONS.map((action) => (
+          {projectActions().map((action) => (
             <span key={action.label} className={styles.projectAction}>
               <Icon name={action.icon} />
               {action.label}
@@ -136,19 +152,19 @@ export function ProjectBarMock() {
         <span className={styles.projectTabs}>
           <span className={styles.projectTab} data-current="true">
             <Icon name="table" />
-            表格
+            {t`表格`}
           </span>
           <span className={styles.projectTab}>
             <Icon name="board" />
-            看板
+            {t`看板`}
           </span>
           <span className={styles.projectTab}>
             <Icon name="calendar" />
-            行事曆
+            {t`行事曆`}
           </span>
           <span className={styles.projectTab}>
             <Icon name="timeline" />
-            時間軸
+            {t`時間軸`}
           </span>
         </span>
       </div>
@@ -159,25 +175,25 @@ export function ProjectBarMock() {
 /** 「AI 助理」：建議卡的樣子——列出要改什麼，按「套用」才會改。 */
 export function ProposalMock() {
   return (
-    <figure className={styles.figure} aria-label="AI 助理的建議卡示意圖：列出要改什麼，下面是「套用」與「不要」">
+    <figure className={styles.figure} aria-label={t`AI 助理的建議卡示意圖：列出要改什麼，下面是「套用」與「不要」`}>
       <div className={styles.proposal} aria-hidden="true">
         <span className={styles.proposalHead}>
           <Icon name="sparkles" />
-          修改建議 · <span className={styles.projectKey}>WEB-12</span> 首頁改版
+          {t`修改建議`} · <span className={styles.projectKey}>WEB-12</span> {t`首頁改版`}
         </span>
         <span className={styles.proposalRow}>
-          <span className={styles.proposalField}>狀態</span>
-          <span className={styles.proposalOld}>待處理</span>
+          <span className={styles.proposalField}>{t({ message: '狀態', comment: '建議卡上的欄位名稱' })}</span>
+          <span className={styles.proposalOld}>{t`待處理`}</span>
           <Icon name="chevronRight" />
-          <span>進行中</span>
+          <span>{t`進行中`}</span>
         </span>
         <span className={styles.proposalRow}>
-          <span className={styles.proposalField}>留言</span>
-          <span>我明天開始做</span>
+          <span className={styles.proposalField}>{t`留言`}</span>
+          <span>{t`我明天開始做`}</span>
         </span>
         <span className={styles.proposalActions}>
-          <UiButton tone="primary">套用</UiButton>
-          <UiButton>不要</UiButton>
+          <UiButton tone="primary">{t`套用`}</UiButton>
+          <UiButton>{t`不要`}</UiButton>
         </span>
       </div>
     </figure>

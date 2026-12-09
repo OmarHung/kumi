@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { useEffect, useEffectEvent } from 'react';
 import { isComposingNativeKey } from './keyboard';
 
@@ -13,17 +15,17 @@ export interface ShortcutSpec {
   /** 要剛好按著這幾個修飾鍵：多按了別的（例如 Ctrl+Shift+K）就不算。 */
   readonly modifiers?: readonly ShortcutModifier[];
   /** 這個快捷鍵做什麼，給說明（listShortcuts）用。 */
-  readonly description: string;
+  readonly description: string | MessageDescriptor;
   /** 沒帶 ⌘／Ctrl 的快捷鍵，在輸入框、文字框、下拉選單、contenteditable 裡也作用。 */
   readonly allowInInputs?: boolean;
 }
 
 /** 唯一的登記表：新的快捷鍵先加在這裡，畫面上的說明與 aria-keyshortcuts 都從這裡來。 */
 export const SHORTCUTS = {
-  openJump: { key: 'k', modifiers: ['mod'], description: '搜尋或跳到…' },
-  itemPrev: { key: 'ArrowUp', modifiers: ['alt'], description: '上一個項目' },
-  itemNext: { key: 'ArrowDown', modifiers: ['alt'], description: '下一個項目' },
-  closePanel: { key: 'Escape', description: '關閉面板' },
+  openJump: { key: 'k', modifiers: ['mod'], description: msg`搜尋或跳到…` },
+  itemPrev: { key: 'ArrowUp', modifiers: ['alt'], description: msg`上一個項目` },
+  itemNext: { key: 'ArrowDown', modifiers: ['alt'], description: msg`下一個項目` },
+  closePanel: { key: 'Escape', description: msg({ message: '關閉面板', comment: '快捷鍵說明' }) },
 } as const satisfies Record<string, ShortcutSpec>;
 
 export type ShortcutId = keyof typeof SHORTCUTS;
@@ -155,10 +157,15 @@ export function ariaKeyShortcuts(spec: ShortcutSpec, mac: boolean = isMac()): st
   return [...orderedModifiers(spec, mac).map((modifier) => ARIA_NAMES[modifier]), key].join('+');
 }
 
+/** 快捷鍵的說明文字（登記的是翻譯用的描述，用到時才翻成目前語系）。 */
+export function shortcutDescription(spec: ShortcutSpec): string {
+  return typeof spec.description === 'string' ? spec.description : i18n._(spec.description);
+}
+
 /** 登記表裡的每一個快捷鍵，照登記的順序：給之後的說明用。 */
 export function listShortcuts(mac: boolean = isMac()): readonly ShortcutEntry[] {
   const ids = Object.keys(SHORTCUTS) as readonly ShortcutId[];
-  return ids.map((id) => ({ id, description: SHORTCUTS[id].description, keys: formatShortcut(SHORTCUTS[id], mac) }));
+  return ids.map((id) => ({ id, description: shortcutDescription(SHORTCUTS[id]), keys: formatShortcut(SHORTCUTS[id], mac) }));
 }
 
 export interface ShortcutOptions {

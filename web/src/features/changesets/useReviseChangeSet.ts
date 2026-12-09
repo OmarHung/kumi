@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useNavigate } from 'react-router';
@@ -14,14 +15,11 @@ import type { useChangeSetActions } from './useChangeSetActions';
 
 type Actions = ReturnType<typeof useChangeSetActions>;
 
-const REVISE_FAILED = '放棄這份變更集失敗了，還不能回去修改；你的修改都還在。';
-
 /** 設定頁的換頁提示。草稿的基準版本已經不是最新的時候，設定頁上方會說送不出去：這裡不能同時說「可以繼續改」。 */
 function arrivalNotice(number: number, hasDraft: boolean, isOutdated: boolean): SettingsLocationState {
-  const rejected = `已放棄變更集 #${String(number)}`;
-  if (!hasDraft) return { notice: `${rejected}，設定沒有改變。` };
-  if (isOutdated) return { notice: `${rejected}。修改還在，但別人已經套用了新版本，要先以最新版本重新開始才送得出去。` };
-  return { notice: `${rejected}，修改還在，可以繼續改。` };
+  if (!hasDraft) return { notice: t`已放棄變更集 #${number}，設定沒有改變。` };
+  if (isOutdated) return { notice: t`已放棄變更集 #${number}。修改還在，但別人已經套用了新版本，要先以最新版本重新開始才送得出去。` };
+  return { notice: t`已放棄變更集 #${number}，修改還在，可以繼續改。` };
 }
 
 /**
@@ -72,7 +70,7 @@ export function useReviseChangeSet(projectKey: string, changeSet: ChangeSet, act
     onError: (error) => {
       if (actions.refreshAfterProblem(error)) return;
       const reason = actions.dialogError(error) ?? errorMessage(error);
-      actions.showProblem({ message: `${REVISE_FAILED}${reason}`, reasons: [], suggestsEditing: false });
+      actions.showProblem({ message: t`放棄這份變更集失敗了，還不能回去修改；你的修改都還在。${reason}`, reasons: [], suggestsEditing: false });
     },
   });
   return {

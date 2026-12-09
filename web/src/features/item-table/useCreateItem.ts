@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
 import { createItem } from '../../api/items';
@@ -56,6 +57,7 @@ function requestOf(draft: CreateItemDraft, title: string, assigneeId: string | u
 
 /** 快速新增（表格上方、看板、項目頁的下層項目）共用：檢查標題、送出、把新的項目放進清單、錯誤對到欄位。 */
 export function useCreateItem({ listKey, position, fields, titleRef, assigneeId, defaults = NO_DEFAULTS, matches }: CreateItemOptions) {
+  const { t } = useLingui();
   const { detail } = useProjectTable();
   const queryClient = useQueryClient();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<CreateItemField>>({});
@@ -80,7 +82,7 @@ export function useCreateItem({ listKey, position, fields, titleRef, assigneeId,
     setFormError(null);
     const title = draft.title.trim();
     if (title === '') {
-      setFieldErrors({ title: '請輸入標題。' });
+      setFieldErrors({ title: t`請輸入標題。` });
       titleRef.current?.focus();
       return;
     }

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
 import type { AiOptions, AiSelection } from '../../api/aiTypes';
 import { useConversation, type AssistantScope } from '../../api/assistant';
@@ -56,14 +57,15 @@ interface BodyProps {
 }
 
 function ConversationBody({ projectKey, conversationId, conversation, options, activeMessageId, phase, onPick, hasItem, answer }: BodyProps) {
+  const { t } = useLingui();
   const messages = conversation.data?.messages;
-  if (conversationId !== undefined && conversation.isPending) return <Skeleton label="正在載入對話…" rows={SKELETON_ROWS} />;
+  if (conversationId !== undefined && conversation.isPending) return <Skeleton label={t`正在載入對話…`} rows={SKELETON_ROWS} />;
   if (conversation.isLoadingError) {
     const isMissing = isApiError(conversation.error) && conversation.error.status === HTTP_NOT_FOUND;
     return (
       <ErrorState
         error={conversation.error}
-        title={isMissing ? '找不到這則對話' : '對話載入失敗'}
+        title={isMissing ? t`找不到這則對話` : t`對話載入失敗`}
         onRetry={
           isMissing
             ? undefined
@@ -103,6 +105,7 @@ function composerSend(reply: ConversationViewProps['reply'], itemKey: string | n
 
 /** 右邊的對話：訊息（自己捲，人在最下面時跟著長）與最下面的輸入框。沒有對話或還沒有訊息時是說明與例子。 */
 export function ConversationView({ projectKey, conversationId, options, selection, onSelectionChange, reply, itemKey, variant = 'page' }: ConversationViewProps) {
+  const { t } = useLingui();
   const isStreamingHere = reply.active !== null && reply.active.conversationId === conversationId;
   const conversation = useConversation(projectKey, conversationId, isStreamingHere);
   const { scrollerRef, onScroll, pin } = useStickToBottom(conversation.data?.messages, conversationId ?? '');
@@ -110,9 +113,9 @@ export function ConversationView({ projectKey, conversationId, options, selectio
   const [fill, setFill] = useState<FillState | null>(null);
   return (
     <QuestionDraftProvider>
-      <section className={styles.conversation} aria-label="對話" data-variant={variant}>
+      <section className={styles.conversation} aria-label={t({ message: '對話', context: '對話的區塊' })} data-variant={variant}>
         <div ref={scrollerRef} className={styles.scroller} onScroll={onScroll}>
-          <RefetchErrorNotice query={conversation} message="無法更新這則對話，畫面上可能是舊的。" />
+          <RefetchErrorNotice query={conversation} message={t`無法更新這則對話，畫面上可能是舊的。`} />
           <ConversationBody
             projectKey={projectKey}
             conversationId={conversationId}
@@ -134,8 +137,7 @@ export function ConversationView({ projectKey, conversationId, options, selectio
           options={options}
           selection={selection}
           onSelectionChange={onSelectionChange}
-          isStreaming={reply.active !== null}
-          isSending={reply.isSending}
+          isStreaming={reply.active !== null} isSending={reply.isSending}
           createdConversationId={reply.createdConversationId}
           isLoading={conversationId !== undefined && conversation.isPending}
           conversationId={conversationId}

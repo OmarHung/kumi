@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../components/Icon/Icon';
@@ -49,6 +50,7 @@ function useLauncherEffects(
  * 觸控裝置一直顯示；叫回來在左下角的帳號選單（「顯示 AI 助理按鈕」）。掛在 host 底下（項目的浮動視窗開著時在視窗裡）。
  */
 export function AssistantLauncher({ isShown, onOpen, buttonRef, host }: LauncherProps) {
+  const { t } = useLingui();
   const isHidden = useLauncherHidden();
   const stored = useLauncherPosition();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -63,8 +65,8 @@ export function AssistantLauncher({ isShown, onOpen, buttonRef, host }: Launcher
         ref={buttonRef}
         type="button"
         className={styles.launcher}
-        aria-label="AI 助理"
-        title="AI 助理"
+        aria-label={t`AI 助理`}
+        title={t`AI 助理`}
         aria-haspopup="dialog"
         aria-expanded={isShown}
         data-dragging={drag.isDragging}
@@ -77,7 +79,7 @@ export function AssistantLauncher({ isShown, onOpen, buttonRef, host }: Launcher
       </button>
       <IconButton
         icon="close"
-        label="隱藏 AI 助理按鈕"
+        label={t`隱藏 AI 助理按鈕`}
         size="sm"
         variant="secondary"
         className={styles.hideLauncher}

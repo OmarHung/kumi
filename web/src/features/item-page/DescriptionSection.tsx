@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useRef, useState, type RefObject, type SubmitEvent } from 'react';
 import type { ItemDetail } from '../../api/types';
 import { Button } from '../../components/Button/Button';
@@ -10,7 +11,7 @@ import { MAX_DESCRIPTION_LENGTH } from '../item-table/cells/drafts';
 import { useProjectTable } from '../item-table/ProjectTableContext';
 import { CollapsibleText } from './CollapsibleText';
 import { SectionHeading } from './ItemPanelContext';
-import { RichTextEditor, SUBMIT_SHORTCUT } from '../rich-text/RichTextEditor';
+import { RichTextEditor, submitShortcut } from '../rich-text/RichTextEditor';
 import type { RichTextEditorHandle } from '../rich-text/types';
 import { DescriptionConflictNotice } from './DescriptionConflictNotice';
 import { useDescriptionEditor, type DescriptionEditor } from './useDescriptionEditor';
@@ -37,7 +38,17 @@ function useDescriptionSubmit(editor: DescriptionEditor, uploads: EditorUploads,
   return { save, handleSubmit };
 }
 
+/** 按下去的按鈕跟著提示或說明一起不見：焦點先放到編輯器（儲存中是唯讀，焦點留得住）。 */
+function useFocusFirst(editorRef: RefObject<RichTextEditorHandle | null>) {
+  return (action: () => unknown) => () => {
+    editorRef.current?.focus();
+    void action();
+  };
+}
+
 function DescriptionForm({ editor, draft, itemKey }: { readonly editor: DescriptionEditor; readonly draft: string; readonly itemKey: string }) {
+  const { t } = useLingui();
+  const shortcut = submitShortcut();
   const candidates = useMentionCandidates();
   const editorRef = useRef<RichTextEditorHandle>(null);
   const uploads = useItemEditorUploads({ itemKey, value: draft, onChange: editor.change, maxLength: MAX_DESCRIPTION_LENGTH, isReadOnly: editor.isSaving });
@@ -45,11 +56,7 @@ function DescriptionForm({ editor, draft, itemKey }: { readonly editor: Descript
   const [shouldAutoFocus] = useState(!editor.isRestored);
   const { save, handleSubmit } = useDescriptionSubmit(editor, uploads, editorRef);
 
-  // 按下去的按鈕跟著提示或說明一起不見：焦點先放到編輯器（儲存中是唯讀，焦點留得住）。
-  const thenFocus = (action: () => unknown) => () => {
-    editorRef.current?.focus();
-    void action();
-  };
+  const thenFocus = useFocusFirst(editorRef);
 
   const conflictActions = {
     onReload: thenFocus(editor.reload),
@@ -59,18 +66,18 @@ function DescriptionForm({ editor, draft, itemKey }: { readonly editor: Descript
 
   return (
     <form className={styles.form} aria-busy={editor.isSaving} onSubmit={handleSubmit}>
-      {editor.isRestored && <RestoredDraftNotice target="還沒儲存的說明" outdated={editor.outdated} onDiscard={thenFocus(editor.discard)} />}
+      {editor.isRestored && <RestoredDraftNotice target={t`還沒儲存的說明`} outdated={editor.outdated} onDiscard={thenFocus(editor.discard)} />}
       {editor.conflict !== null && <DescriptionConflictNotice conflict={editor.conflict} isBusy={editor.isSaving || editor.isResolving} {...conflictActions} />}
       <RichTextEditor
         ref={editorRef}
-        label="說明"
+        label={t`說明`}
         isLabelHidden
         value={draft}
         onChange={editor.change}
         maxLength={MAX_DESCRIPTION_LENGTH}
         rows={DESCRIPTION_ROWS}
-        placeholder="背景、目標、驗收條件…"
-        hint={`${SUBMIT_SHORTCUT} 儲存，Esc 取消`}
+        placeholder={t`背景、目標、驗收條件…`}
+        hint={t`${shortcut} 儲存，Esc 取消`}
         onSubmit={save}
         onCancel={editor.cancel}
         isBusy={editor.isSaving}
@@ -82,17 +89,15 @@ function DescriptionForm({ editor, draft, itemKey }: { readonly editor: Descript
       <EditorUploadNotes uploads={uploads} />
       <div className={styles.actions}>
         <Button size="sm" disabled={editor.isSaving} onClick={editor.cancel}>
-          取消
+          {t`取消`}
         </Button>
         <UploadAwareSubmit isUploading={uploads.isUploading} disabled={editor.isSaving}>
-          {editor.isSaving ? '儲存中…' : '儲存'}
+          {editor.isSaving ? t`儲存中…` : t`儲存`}
         </UploadAwareSubmit>
       </div>
     </form>
   );
 }
-
-const ADD_HINT = '寫下背景、目標或驗收條件，接手的人比較好懂。';
 
 interface DescriptionViewProps {
   readonly description: string | null;
@@ -107,20 +112,21 @@ interface DescriptionViewProps {
  * 不能編輯的人：沒有說明時是虛線的提示。
  */
 function DescriptionView({ description, canEdit, entryRef, onStart }: DescriptionViewProps) {
+  const { t } = useLingui();
   const hintId = useId();
   if (description === null && !canEdit) {
-    return <p className={styles.empty}>還沒有說明。</p>;
+    return <p className={styles.empty}>{t`還沒有說明。`}</p>;
   }
   if (description === null) {
     return (
       // 名稱固定是「新增說明」，下面那行灰字是它的說明（aria-describedby）。
-      <button ref={entryRef} type="button" className={styles.add} aria-label="新增說明" aria-describedby={hintId} onClick={onStart}>
+      <button ref={entryRef} type="button" className={styles.add} aria-label={t`新增說明`} aria-describedby={hintId} onClick={onStart}>
         <span className={styles.addLabel}>
           <Icon name="add" />
-          新增說明
+          {t`新增說明`}
         </span>
         <span id={hintId} className={styles.addHint}>
-          {ADD_HINT}
+          {t`寫下背景、目標或驗收條件，接手的人比較好懂。`}
         </span>
       </button>
     );
@@ -131,6 +137,7 @@ function DescriptionView({ description, canEdit, entryRef, onStart }: Descriptio
 
 /** 說明（Markdown）。有 item.update 才能新增或修改（標題列的鉛筆或「新增說明」）。 */
 function DescriptionContent({ item }: { readonly item: ItemDetail }) {
+  const { t } = useLingui();
   const { can } = useProjectTable();
   const headingId = useId();
   const entryRef = useRef<HTMLButtonElement>(null);
@@ -140,13 +147,13 @@ function DescriptionContent({ item }: { readonly item: ItemDetail }) {
   const isEditing = can.update && editor.draft !== null;
   // 沒有說明時入口是下面那一塊，標題列不再放「新增說明」。
   const editButton = can.update && editor.draft === null && description !== null && (
-    <IconButton ref={entryRef} icon="edit" label="編輯說明" size="sm" variant="ghost" onClick={editor.start} />
+    <IconButton ref={entryRef} icon="edit" label={t`編輯說明`} size="sm" variant="ghost" onClick={editor.start} />
   );
   return (
     <section className={styles.section} aria-labelledby={headingId}>
       <div className={styles.header}>
         <SectionHeading id={headingId} className={styles.heading}>
-          說明
+          {t`說明`}
         </SectionHeading>
         {editButton}
       </div>

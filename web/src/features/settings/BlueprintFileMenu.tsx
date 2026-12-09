@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { blueprintExportUrl } from '../../api/projects';
@@ -17,11 +18,11 @@ function menuItems(detail: ProjectDetail, onImport: () => void): readonly MenuIt
   return [
     ...(has('blueprint.read')
       ? [
-          { key: 'yaml', label: '匯出 YAML', icon: 'fileDocument', onSelect: () => { downloadFromUrl(blueprintExportUrl(key, 'yaml')); } },
-          { key: 'json', label: '匯出 JSON', icon: 'fileDocument', onSelect: () => { downloadFromUrl(blueprintExportUrl(key, 'json')); } },
+          { key: 'yaml', label: t`匯出 YAML`, icon: 'fileDocument', onSelect: () => { downloadFromUrl(blueprintExportUrl(key, 'yaml')); } },
+          { key: 'json', label: t`匯出 JSON`, icon: 'fileDocument', onSelect: () => { downloadFromUrl(blueprintExportUrl(key, 'json')); } },
         ] satisfies readonly MenuItem[]
       : []),
-    ...(canImport ? [{ key: 'import', label: '從藍圖檔匯入…', icon: 'upload', startsGroup: true, onSelect: onImport } satisfies MenuItem] : []),
+    ...(canImport ? [{ key: 'import', label: t`從藍圖檔匯入…`, icon: 'upload', startsGroup: true, onSelect: onImport } satisfies MenuItem] : []),
   ];
 }
 
@@ -49,24 +50,24 @@ export function BlueprintFileMenu({ detail, changeSetsLink, unsentChangeCount, o
     changeSetsLink === undefined
       ? fileItems
       : [
-          { key: 'changesets', label: '所有變更集', icon: 'table', onSelect: () => { void navigate(changeSetsLink); } },
+          { key: 'changesets', label: t`所有變更集`, icon: 'table', onSelect: () => { void navigate(changeSetsLink); } },
           ...fileItems.map((item, index) => (index === 0 ? { ...item, startsGroup: true } : item)),
         ];
   if (items.length === 0) return null;
   return (
     <>
       <Menu
-        menuLabel={changeSetsLink === undefined ? '藍圖檔' : '設定的更多動作'}
+        menuLabel={changeSetsLink === undefined ? t`藍圖檔` : t`設定的更多動作`}
         align="end"
         items={items}
         renderTrigger={(trigger) =>
           changeSetsLink === undefined ? (
             <Button {...trigger}>
-              藍圖檔
+              {t`藍圖檔`}
               <Icon name="chevronDown" />
             </Button>
           ) : (
-            <IconButton {...trigger} icon="more" label="設定的更多動作" />
+            <IconButton {...trigger} icon="more" label={t`設定的更多動作`} />
           )
         }
       />

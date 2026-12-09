@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import type { Item } from '../../api/types';
 import { assigneeNote } from '../../domain/assigneeNote';
@@ -37,7 +38,7 @@ export function CalendarItem({ item, isTitleOnly = false, range = null, segment 
   const entry = useItemPageEntry();
   const overdue = isOverdue(item.dueDate, item.stateCategory, todayDate);
   const baseName = `${item.key} ${item.title}${range === null ? '' : `，${range}`}${isAssigneeShown ? `，${assigneeNote(item.assignee)}` : ''}`;
-  const name = overdue ? `${baseName}（已過期）` : baseName;
+  const name = overdue ? t`${baseName}（已過期）` : baseName;
   return (
     <Link
       to={itemPagePath(item.projectKey, item.key)}
@@ -73,7 +74,7 @@ export function CalendarItem({ item, isTitleOnly = false, range = null, segment 
           ›
         </span>
       )}
-      {overdue && <span className="visually-hidden">（已過期）</span>}
+      {overdue && <span className="visually-hidden">{t`（已過期）`}</span>}
     </Link>
   );
 }

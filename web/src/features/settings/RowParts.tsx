@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import type { MessageDescriptor } from '@lingui/core';
 import { Badge, type BadgeTone } from '../../components/Badge/Badge';
 import { Icon } from '../../components/Icon/Icon';
 import type { DraftStatus } from '../../domain/settingsStatus';
@@ -6,11 +9,11 @@ import styles from './Settings.module.css';
 
 export type RowStatus = DraftStatus | 'removed';
 
-const STATUS_BADGES: Readonly<Record<Exclude<RowStatus, 'unchanged'>, { readonly label: string; readonly tone: BadgeTone }>> = {
-  added: { label: '新增', tone: 'accent' },
-  modified: { label: '已修改', tone: 'warning' },
-  moved: { label: '已移動', tone: 'neutral' },
-  removed: { label: '要刪除', tone: 'danger' },
+const STATUS_BADGES: Readonly<Record<Exclude<RowStatus, 'unchanged'>, { readonly label: MessageDescriptor; readonly tone: BadgeTone }>> = {
+  added: { label: msg({ message: '新增', comment: '設定頁一列的狀態標籤', context: '設定頁的列狀態' }), tone: 'accent' },
+  modified: { label: msg({ message: '已修改', comment: '設定頁一列的狀態標籤' }), tone: 'warning' },
+  moved: { label: msg({ message: '已移動', comment: '設定頁一列的狀態標籤' }), tone: 'neutral' },
+  removed: { label: msg({ message: '要刪除', comment: '設定頁一列的狀態標籤' }), tone: 'danger' },
 };
 
 /**
@@ -30,7 +33,7 @@ export function StatusBadge({ status }: { readonly status: RowStatus }) {
     return null;
   }
   const badge = STATUS_BADGES[status];
-  return <Badge tone={badge.tone}>{badge.label}</Badge>;
+  return <Badge tone={badge.tone}>{i18n._(badge.label)}</Badge>;
 }
 
 /** 一個問題：錯誤的圖示加文字（不只靠紅色，也不用「!」這種文字符號當圖示）。圖示 aria-hidden，說明只有文字。 */

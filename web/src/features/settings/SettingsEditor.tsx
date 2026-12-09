@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useLingui, Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import type { ProjectDetail } from '../../api/types';
 import { buttonClassName } from '../../components/Button/Button';
@@ -25,8 +26,6 @@ import { SubmitBar } from './SubmitBar';
 import { useSettingsForm } from './useSettingsForm';
 import styles from './Settings.module.css';
 
-const READ_ONLY = '你可以看這個專案的設定，但你的角色不能修改設定。需要的話，請專案的管理員調整你的角色。';
-
 interface SettingsBarProps {
   readonly detail: ProjectDetail;
   readonly section: SettingsSection;
@@ -40,6 +39,8 @@ interface SettingsBarProps {
  * 頁面的標題（h1）是「設定」；分頁標題帶上區塊（documentTitle），瀏覽紀錄與好幾個分頁才分得出是哪一區（docs/DESIGN.md 8.3）。
  */
 function SettingsBar({ detail, section, headingRef, unsentChangeCount, onImported }: SettingsBarProps) {
+  const { t } = useLingui();
+  const sectionLabel = SECTION_LABELS[section];
   const isCompact = useIsCompact();
   const changeSets = changeSetsPath(detail.project.key);
   // 窄螢幕兩個收成一顆「更多」，頁列的標題才放得下（見 BlueprintFileMenu 的 changeSetsLink）。
@@ -49,7 +50,7 @@ function SettingsBar({ detail, section, headingRef, unsentChangeCount, onImporte
     <>
       <BlueprintFileMenu detail={detail} unsentChangeCount={unsentChangeCount} onImported={onImported} />
       <Link to={changeSets} className={buttonClassName('secondary')}>
-        所有變更集
+        <Trans>所有變更集</Trans>
       </Link>
     </>
   );
@@ -57,8 +58,8 @@ function SettingsBar({ detail, section, headingRef, unsentChangeCount, onImporte
   return (
     <PageBar
       headingRef={headingRef}
-      title="設定"
-      documentTitle={`設定 · ${SECTION_LABELS[section]}`}
+      title={t`設定`}
+      documentTitle={t`設定 · ${sectionLabel}`}
       crumbs={crumbs}
       actions={actions}
     />
@@ -67,8 +68,9 @@ function SettingsBar({ detail, section, headingRef, unsentChangeCount, onImporte
 
 /** 閱讀頁的說明放在標題下面、跟著內容捲走（docs/DESIGN.md 6.2），不放頁列。 */
 function SettingsIntro({ baseVersion }: { readonly baseVersion: number }) {
+  const { t } = useLingui();
   return (
-    <p className={styles.intro}>{`藍圖第 ${String(baseVersion)} 版。修改會先送出成一份變更集，預覽差異與影響之後再套用。`}</p>
+    <p className={styles.intro}>{t`藍圖第 ${baseVersion} 版。修改會先送出成一份變更集，預覽差異與影響之後再套用。`}</p>
   );
 }
 
@@ -124,12 +126,13 @@ interface EditorNoticesProps {
 
 /** 說明與內容之間的提示：套用後導回的結果、等待核准的變更集、唯讀、別人先改了設定。 */
 function EditorNotices({ form, detail, arrival, outdatedRef }: EditorNoticesProps) {
+  const { t } = useLingui();
   const { editing } = form;
   return (
     <>
       <AppliedNotice message={arrival} />
       <PendingNotice projectKey={detail.project.key} />
-      {!form.canEdit && detail.project.archivedAt === null && <Notice tone="info" role="none">{READ_ONLY}</Notice>}
+      {!form.canEdit && detail.project.archivedAt === null && <Notice tone="info" role="none">{t`你可以看這個專案的設定，但你的角色不能修改設定。需要的話，請專案的管理員調整你的角色。`}</Notice>}
       {form.isOutdated && (
         <OutdatedNotice
           ref={outdatedRef}

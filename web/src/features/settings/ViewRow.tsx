@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { StateCategory, ViewDefinition } from '../../api/blueprint';
 import { IconButton } from '../../components/IconButton/IconButton';
 import { Select } from '../../components/Select/Select';
@@ -36,7 +37,8 @@ interface ViewProps {
 }
 
 function labelOf(base: readonly ViewDefinition[], view: ViewDefinition): string {
-  return `檢視「${base.find((candidate) => candidate.key === view.key)?.name ?? view.key}」`;
+  const name = base.find((candidate) => candidate.key === view.key)?.name ?? view.key;
+  return t`檢視「${name}」`;
 }
 
 function ViewName({ view, label }: ViewProps) {
@@ -48,7 +50,7 @@ function ViewName({ view, label }: ViewProps) {
   return (
     <input
       className={controls.input}
-      aria-label={`${label}的名稱`}
+      aria-label={t`${label}的名稱`}
       value={view.name}
       aria-invalid={binding.isInvalid || undefined}
       aria-describedby={binding.describedBy}
@@ -61,6 +63,14 @@ function nameOf(options: readonly { readonly value: string; readonly label: stri
   return options.find((option) => option.value === value)?.label ?? value;
 }
 
+function boardDetail(groupName: string): string {
+  return t`依${groupName}分欄`;
+}
+
+function sortDetail(fieldName: string, directionName: string): string {
+  return t`依${fieldName}${directionName}`;
+}
+
 /** 版面，以及跟著版面走的那一項：表格是排序（只用第一個），看板是依什麼分欄。 */
 function ViewLayout({ view, label }: ViewProps) {
   const editor = useSettingsEditor();
@@ -69,21 +79,22 @@ function ViewLayout({ view, label }: ViewProps) {
   const groups = groupOptions(editor.draft, view);
   const group = view.groupBy ?? STATE_GROUP_VALUE;
   if (!editor.canEdit) {
-    const detail = view.type === 'board' ? `依${nameOf(groups, group)}分欄` : sort === undefined ? '不排序' : `依${nameOf(sorts, sort.field)}${nameOf(DIRECTION_OPTIONS, sort.direction)}`;
-    return <span className={styles.category}>{`${nameOf(LAYOUT_OPTIONS, view.type)}，${detail}`}</span>;
+    const detail = view.type === 'board' ? boardDetail(nameOf(groups, group)) : sort === undefined ? t`不排序` : sortDetail(nameOf(sorts, sort.field), nameOf(DIRECTION_OPTIONS, sort.direction));
+    const layoutName = nameOf(LAYOUT_OPTIONS, view.type);
+    return <span className={styles.category}>{t`${layoutName}，${detail}`}</span>;
   }
   const update = (patch: Parameters<typeof updateView>[2]) => { editor.update((draft) => updateView(draft, view.key, patch)); };
   return (
     <>
-      <Select size="sm" width="content" aria-label={`${label}的版面`} value={view.type} options={LAYOUT_OPTIONS} onChange={(type) => { update({ type: type === 'board' ? 'board' : 'table' }); }} />
+      <Select size="sm" width="content" aria-label={t`${label}的版面`} value={view.type} options={LAYOUT_OPTIONS} onChange={(type) => { update({ type: type === 'board' ? 'board' : 'table' }); }} />
       {view.type === 'board' ? (
-        <Select size="sm" width="content" aria-label={`${label}依什麼分欄`} value={group} options={groups} onChange={(groupBy) => { update({ groupBy }); }} />
+        <Select size="sm" width="content" aria-label={t`${label}依什麼分欄`} value={group} options={groups} onChange={(groupBy) => { update({ groupBy }); }} />
       ) : (
         <>
           <Select
             size="sm"
             width="content"
-            aria-label={`${label}的排序`}
+            aria-label={t`${label}的排序`}
             value={sort?.field ?? NO_SORT}
             options={sorts}
             onChange={(field) => { update({ sort: field === NO_SORT ? [] : [{ field, direction: sort?.direction ?? 'asc' }] }); }}
@@ -92,7 +103,7 @@ function ViewLayout({ view, label }: ViewProps) {
             <Select
               size="sm"
               width="content"
-              aria-label={`${label}排序的方向`}
+              aria-label={t`${label}排序的方向`}
               value={sort.direction}
               options={DIRECTION_OPTIONS}
               onChange={(direction) => { update({ sort: [{ field: sort.field, direction: direction === 'desc' ? 'desc' : 'asc' }] }); }}
@@ -111,29 +122,33 @@ function ViewFilters({ view, label }: ViewProps) {
   const states = stateOptions(editor.draft, view);
   const filter = view.filter ?? {};
   if (!editor.canEdit) {
+    const typesText = checkedNames(types, filter.itemTypes ?? [], t`所有類型`);
+    const statesText = checkedNames(states, filter.states ?? [], t`所有狀態`);
+    const categoriesText = checkedNames(CATEGORY_OPTIONS, filter.stateCategories ?? [], t`不限`);
+    const assigneeText = nameOf(ASSIGNEE_OPTIONS, filter.assignee ?? ANY_ASSIGNEE);
     return (
       <p className={styles.note}>
-        {`類型：${checkedNames(types, filter.itemTypes ?? [], '所有類型')}；狀態：${checkedNames(states, filter.states ?? [], '所有狀態')}；狀態類別：${checkedNames(CATEGORY_OPTIONS, filter.stateCategories ?? [], '不限')}；負責人：${nameOf(ASSIGNEE_OPTIONS, filter.assignee ?? ANY_ASSIGNEE)}`}
+        {t`類型：${typesText}；狀態：${statesText}；狀態類別：${categoriesText}；負責人：${assigneeText}`}
       </p>
     );
   }
   const update = (patch: Parameters<typeof updateViewFilter>[2]) => { editor.update((draft) => updateViewFilter(draft, view.key, patch)); };
   return (
     <>
-      <Checklist legend={`${label}的類型（都沒勾是全部）`} options={types} value={filter.itemTypes ?? []} onChange={(itemTypes) => { update({ itemTypes }); }} />
-      <Checklist legend={`${label}的狀態（都沒勾是全部）`} options={states} value={filter.states ?? []} onChange={(next) => { update({ states: next }); }} />
+      <Checklist legend={t`${label}的類型（都沒勾是全部）`} options={types} value={filter.itemTypes ?? []} onChange={(itemTypes) => { update({ itemTypes }); }} />
+      <Checklist legend={t`${label}的狀態（都沒勾是全部）`} options={states} value={filter.states ?? []} onChange={(next) => { update({ states: next }); }} />
       <Checklist
-        legend={`${label}的狀態類別（都沒勾是不限）`}
+        legend={t`${label}的狀態類別（都沒勾是不限）`}
         options={CATEGORY_OPTIONS}
         value={filter.stateCategories ?? []}
         onChange={(next) => { update({ stateCategories: STATE_CATEGORY_ORDER.filter((category: StateCategory) => next.includes(category)) }); }}
       />
       <div className={styles.inlineField}>
-        <span className={styles.category}>負責人</span>
+        <span className={styles.category}>{t`負責人`}</span>
         <Select
           size="sm"
           width="content"
-          aria-label={`${label}的負責人條件`}
+          aria-label={t`${label}的負責人條件`}
           value={filter.assignee ?? ANY_ASSIGNEE}
           options={ASSIGNEE_OPTIONS}
           onChange={(assignee) => { update({ assignee: assignee === 'me' || assignee === 'unassigned' ? assignee : undefined }); }}
@@ -149,11 +164,12 @@ function ViewColumns({ view, label }: ViewProps) {
   const options = columnOptions(editor.draft);
   if (view.type !== 'table') return null;
   if (!editor.canEdit) {
-    return <p className={styles.note}>顯示的欄位：{checkedNames(options, view.columns ?? [], '不指定')}</p>;
+    const columnsText = checkedNames(options, view.columns ?? [], t`不指定`);
+    return <p className={styles.note}>{t`顯示的欄位：${columnsText}`}</p>;
   }
   return (
     <Checklist
-      legend={`${label}顯示的欄位（都沒勾是不指定）`}
+      legend={t`${label}顯示的欄位（都沒勾是不指定）`}
       options={options}
       value={view.columns ?? []}
       onChange={(columns) => { editor.update((draft) => updateView(draft, view.key, { columns })); }}
@@ -166,11 +182,12 @@ function ViewAudience({ view, label }: ViewProps) {
   const editor = useSettingsEditor();
   const roles = roleOptions(editor.draft);
   if (!editor.canEdit) {
-    return <p className={styles.note}>列給：{checkedNames(roles, view.visibleTo ?? [], '所有成員')}</p>;
+    const audienceText = checkedNames(roles, view.visibleTo ?? [], t`所有成員`);
+    return <p className={styles.note}>{t`列給：${audienceText}`}</p>;
   }
   return (
     <Checklist
-      legend={`${label}列給這些角色（都沒勾是所有成員）`}
+      legend={t`${label}列給這些角色（都沒勾是所有成員）`}
       options={roles}
       value={view.visibleTo ?? []}
       onChange={(next) => { editor.update((draft) => updateView(draft, view.key, { visibleTo: next.length === 0 ? undefined : next })); }}
@@ -208,13 +225,13 @@ export function ViewRow({ view, addButtonId, isUnlisted }: ViewRowProps) {
       </div>
       {editor.canEdit && (
         <div className={styles.actions}>
-          <IconButton id={elementId(editor.idPrefix, target, 'delete')} icon="delete" size="sm" label={`刪除${label}`} onClick={remove} />
+          <IconButton id={elementId(editor.idPrefix, target, 'delete')} icon="delete" size="sm" label={t`刪除${label}`} onClick={remove} />
         </div>
       )}
       <ViewFilters view={view} label={label} />
       <ViewColumns view={view} label={label} />
       <ViewAudience view={view} label={label} />
-      {isUnlisted && <p className={styles.note}>這個檢視的條件專案頁表達不出來，不會列在「檢視」選單裡：看板不能篩狀態，類型只能是全部或預設流程的那幾種；條件也不能一個狀態都對不到。</p>}
+      {isUnlisted && <p className={styles.note}>{t`這個檢視的條件專案頁表達不出來，不會列在「檢視」選單裡：看板不能篩狀態，類型只能是全部或預設流程的那幾種；條件也不能一個狀態都對不到。`}</p>}
       <IssueMessages binding={issueBinding(editor, target)} />
     </li>
   );
@@ -223,6 +240,7 @@ export function ViewRow({ view, addButtonId, isUnlisted }: ViewRowProps) {
 /** 要刪除的檢視：可以復原。 */
 export function RemovedViewRow({ view }: { readonly view: ViewDefinition }) {
   const editor = useSettingsEditor();
+  const viewName = view.name;
   const target = viewTarget(view.key);
   const restore = () => {
     updateThenFocus(() => { editor.update((draft) => restoreView(editor.base, draft, view.key)); }, [elementId(editor.idPrefix, target, 'delete')]);
@@ -237,9 +255,9 @@ export function RemovedViewRow({ view }: { readonly view: ViewDefinition }) {
         </span>
       </div>
       <div className={styles.actions}>
-        <IconButton id={elementId(editor.idPrefix, target, 'restore')} icon="restore" size="sm" label={`復原檢視「${view.name}」`} onClick={restore} />
+        <IconButton id={elementId(editor.idPrefix, target, 'restore')} icon="restore" size="sm" label={t`復原檢視「${viewName}」`} onClick={restore} />
       </div>
-      <p className={styles.note}>送出後這個檢視會從專案頁的「檢視」選單拿掉；項目不受影響，每個人自己存的檢視也不受影響。</p>
+      <p className={styles.note}>{t`送出後這個檢視會從專案頁的「檢視」選單拿掉；項目不受影響，每個人自己存的檢視也不受影響。`}</p>
       <IssueMessages binding={issueBinding(editor, target)} />
     </li>
   );

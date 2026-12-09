@@ -1,4 +1,5 @@
 import { useState, type RefObject } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import type { KnowledgePageNode, KnowledgeSpace } from '../../../api/knowledgeTypes';
 import { Button } from '../../../components/Button/Button';
@@ -24,10 +25,11 @@ interface SpaceHomeProps {
 }
 
 function TopPages({ spaceKey, model }: { readonly spaceKey: string; readonly model: TreeModel }) {
+  const { t } = useLingui();
   return (
     <section className={styles.group} aria-labelledby="space-home-top">
       <h2 id="space-home-top" className={styles.heading}>
-        最上層的頁面
+        {t`最上層的頁面`}
       </h2>
       <ul className={styles.list}>
         {model.roots.map((page) => (
@@ -41,11 +43,12 @@ function TopPages({ spaceKey, model }: { readonly spaceKey: string; readonly mod
 }
 
 function RecentPages({ spaceKey, pages }: { readonly spaceKey: string; readonly pages: readonly KnowledgePageNode[] }) {
+  const { t } = useLingui();
   const [now] = useState(() => Date.now());
   return (
     <section className={styles.group} aria-labelledby="space-home-recent">
       <h2 id="space-home-recent" className={styles.heading}>
-        最近更新
+        {t`最近更新`}
       </h2>
       <ul className={styles.list}>
         {recentPagesOf(pages).map((page) => (
@@ -65,14 +68,15 @@ function RecentPages({ spaceKey, pages }: { readonly spaceKey: string; readonly 
 }
 
 function EmptySpace({ canEdit, onNewPage }: { readonly canEdit: boolean; readonly onNewPage: () => void }) {
+  const { t } = useLingui();
   const action = canEdit && (
     <Button variant="primary" onClick={onNewPage}>
-      新增第一頁
+      {t`新增第一頁`}
     </Button>
   );
   return (
-    <EmptyState title="還沒有頁面" action={action}>
-      在這裡寫下操作手冊、會議記錄與決策紀錄，同事找得到、也改得動。
+    <EmptyState title={t`還沒有頁面`} action={action}>
+      {t`在這裡寫下操作手冊、會議記錄與決策紀錄，同事找得到、也改得動。`}
     </EmptyState>
   );
 }
@@ -82,6 +86,7 @@ function EmptySpace({ canEdit, onNewPage }: { readonly canEdit: boolean; readonl
  * 沒有頁面時是空白狀態，能寫的人給「新增第一頁」（那一頁就是這裡唯一的主要動作，標題列的「新增頁面」先不出現）。
  */
 export function SpaceHome({ space, model, headingRef, onNewPage }: SpaceHomeProps) {
+  const { t } = useLingui();
   const canEdit = space.myPermissions.canEdit;
   const hasPages = model.pages.length > 0;
   return (
@@ -93,7 +98,7 @@ export function SpaceHome({ space, model, headingRef, onNewPage }: SpaceHomeProp
         {canEdit && hasPages && (
           <Button size="sm" onClick={onNewPage}>
             <Icon name="add" />
-            新增頁面
+            {t`新增頁面`}
           </Button>
         )}
       </div>

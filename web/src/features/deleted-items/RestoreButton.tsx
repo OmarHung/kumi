@@ -1,6 +1,7 @@
 import type { DeletedItemSummary } from '../../api/itemRecovery';
 import { Button } from '../../components/Button/Button';
 import { restoreLabel } from './deletedItemRows';
+import { t } from '@lingui/core/macro';
 
 interface RestoreButtonProps {
   readonly item: DeletedItemSummary;
@@ -27,7 +28,7 @@ export function RestoreButton({ item, isPending, onRestore }: RestoreButtonProps
         if (!isPending) onRestore(item);
       }}
     >
-      {isPending ? '復原中…' : '復原'}
+      {isPending ? t`復原中…` : t({ message: '復原', context: '按鈕' })}
     </Button>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useCallback, useId, useRef, type FocusEvent, type KeyboardEventHandler, type Ref } from 'react';
 import { cx } from '../../lib/cx';
 import { fieldControlClassName } from '../Field/Field';
@@ -88,7 +89,7 @@ function DateInput({ picker, setInput, dialogId, className, attributes }: DateIn
         data-variant={variant}
         autoComplete="off"
         spellCheck={false}
-        placeholder="年/月/日"
+        placeholder={t({ message: '年/月/日', comment: '日期輸入框的提示：年、月、日的順序' })}
         inputMode={picker.inputMode}
         value={picker.text}
         onChange={(event) => {

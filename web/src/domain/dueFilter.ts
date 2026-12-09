@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { lazyLabels } from '../i18n/lazyLabels';
 import type { StateCategory } from '../api/blueprint';
 import type { CalendarDate, ItemQuery, Priority } from '../api/types';
 import { addDays, endOfWeek, isOverdue, isTerminal } from './dates';
@@ -13,13 +15,15 @@ export type DueFilter = 'overdue' | 'today' | 'week' | 'soon' | 'none';
 
 export const DUE_FILTERS: readonly DueFilter[] = ['overdue', 'today', 'week', 'soon', 'none'];
 
-export const DUE_FILTER_LABELS: Readonly<Record<DueFilter, string>> = {
-  overdue: '已過期',
-  today: '今天到期',
-  week: '本週到期',
-  soon: `${String(DUE_SOON_DAYS)} 天內到期`,
-  none: '沒有到期日',
-};
+const soonDays = DUE_SOON_DAYS;
+
+export const DUE_FILTER_LABELS = lazyLabels<DueFilter>({
+  overdue: msg`已過期`,
+  today: msg`今天到期`,
+  week: msg`本週到期`,
+  soon: msg`${soonDays} 天內到期`,
+  none: msg`沒有到期日`,
+});
 
 export const PRIORITIES: readonly Priority[] = ['urgent', 'high', 'medium', 'low', 'none'];
 

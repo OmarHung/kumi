@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { KeyboardEvent } from 'react';
 import { resizeKeyTarget } from '../../lib/resizeKeys';
 import { useDragResize, type DragTarget } from '../../lib/useDragResize';
@@ -30,6 +31,8 @@ interface ListResizerProps {
  * 拖曳與 Esc 取消在 lib/useDragResize.ts，鍵盤在 lib/resizeKeys.ts）。點兩下或 Enter 回到預設 16rem。
  */
 export function ListResizer({ api, controls }: ListResizerProps) {
+  const { t } = useLingui();
+  const width = api.width;
   const { isDragging, ...pointerHandlers } = useDragResize(dragTargetOf(api));
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = resizeKeyTarget(event, { width: api.width, min: api.min, max: api.max, edge: 'end' });
@@ -42,10 +45,10 @@ export function ListResizer({ api, controls }: ListResizerProps) {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="調整對話列表寬度"
+      aria-label={t`調整對話列表寬度`}
       aria-controls={controls}
       aria-valuenow={api.width}
-      aria-valuetext={`${String(api.width)} 像素`}
+      aria-valuetext={t`${width} 像素`}
       aria-valuemin={api.min}
       aria-valuemax={api.max}
       tabIndex={0}

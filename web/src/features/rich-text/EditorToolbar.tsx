@@ -1,6 +1,9 @@
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import { useRef, useState, type KeyboardEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
+import { msg } from '@lingui/core/macro';
+import type { MessageDescriptor } from '@lingui/core';
 import { IconButton } from '../../components/IconButton/IconButton';
 import type { IconName } from '../../components/Icon/Icon';
 import { cx } from '../../lib/cx';
@@ -13,9 +16,9 @@ type FormatId = 'bold' | 'italic' | 'strike' | 'code' | 'heading' | 'bulletList'
 
 interface FormatAction {
   readonly id: FormatId;
-  readonly label: string;
+  readonly label: MessageDescriptor;
   /** 滑鼠滑過時的說明（含快速鍵）。 */
-  readonly description: string;
+  readonly description: MessageDescriptor;
   readonly icon: IconName;
   readonly isActive: (editor: Editor) => boolean;
   readonly run: (editor: Editor) => void;
@@ -23,18 +26,18 @@ interface FormatAction {
 
 const ACTIONS: readonly (readonly FormatAction[])[] = [
   [
-    { id: 'bold', label: '粗體', description: '粗體（Ctrl+B 或 ⌘+B）', icon: 'bold', isActive: (e) => e.isActive('bold'), run: (e) => e.chain().focus().toggleBold().run() },
-    { id: 'italic', label: '斜體', description: '斜體（Ctrl+I 或 ⌘+I）', icon: 'italic', isActive: (e) => e.isActive('italic'), run: (e) => e.chain().focus().toggleItalic().run() },
-    { id: 'strike', label: '刪除線', description: '刪除線', icon: 'strike', isActive: (e) => e.isActive('strike'), run: (e) => e.chain().focus().toggleStrike().run() },
-    { id: 'code', label: '行內程式碼', description: '行內程式碼', icon: 'inlineCode', isActive: (e) => e.isActive('code'), run: (e) => e.chain().focus().toggleCode().run() },
+    { id: 'bold', label: msg`粗體`, description: msg`粗體（Ctrl+B 或 ⌘+B）`, icon: 'bold', isActive: (e) => e.isActive('bold'), run: (e) => e.chain().focus().toggleBold().run() },
+    { id: 'italic', label: msg`斜體`, description: msg`斜體（Ctrl+I 或 ⌘+I）`, icon: 'italic', isActive: (e) => e.isActive('italic'), run: (e) => e.chain().focus().toggleItalic().run() },
+    { id: 'strike', label: msg`刪除線`, description: msg`刪除線`, icon: 'strike', isActive: (e) => e.isActive('strike'), run: (e) => e.chain().focus().toggleStrike().run() },
+    { id: 'code', label: msg`行內程式碼`, description: msg`行內程式碼`, icon: 'inlineCode', isActive: (e) => e.isActive('code'), run: (e) => e.chain().focus().toggleCode().run() },
   ],
   [
-    { id: 'heading', label: '標題', description: '標題（再按一次改回段落）', icon: 'heading', isActive: (e) => e.isActive('heading', { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
-    { id: 'bulletList', label: '項目清單', description: '項目清單', icon: 'bulletList', isActive: (e) => e.isActive('bulletList'), run: (e) => e.chain().focus().toggleBulletList().run() },
-    { id: 'orderedList', label: '編號清單', description: '編號清單', icon: 'orderedList', isActive: (e) => e.isActive('orderedList'), run: (e) => e.chain().focus().toggleOrderedList().run() },
-    { id: 'taskList', label: '待辦清單', description: '待辦清單', icon: 'taskList', isActive: (e) => e.isActive('taskList'), run: (e) => e.chain().focus().toggleTaskList().run() },
-    { id: 'blockquote', label: '引用', description: '引用', icon: 'quote', isActive: (e) => e.isActive('blockquote'), run: (e) => e.chain().focus().toggleBlockquote().run() },
-    { id: 'codeBlock', label: '程式碼區塊', description: '程式碼區塊', icon: 'codeBlock', isActive: (e) => e.isActive('codeBlock'), run: (e) => e.chain().focus().toggleCodeBlock().run() },
+    { id: 'heading', label: msg({ message: '標題', context: '編輯器工具列的標題格式' }), description: msg({ message: '標題（再按一次改回段落）', context: '編輯器工具列的標題格式' }), icon: 'heading', isActive: (e) => e.isActive('heading', { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
+    { id: 'bulletList', label: msg`項目清單`, description: msg`項目清單`, icon: 'bulletList', isActive: (e) => e.isActive('bulletList'), run: (e) => e.chain().focus().toggleBulletList().run() },
+    { id: 'orderedList', label: msg`編號清單`, description: msg`編號清單`, icon: 'orderedList', isActive: (e) => e.isActive('orderedList'), run: (e) => e.chain().focus().toggleOrderedList().run() },
+    { id: 'taskList', label: msg`待辦清單`, description: msg`待辦清單`, icon: 'taskList', isActive: (e) => e.isActive('taskList'), run: (e) => e.chain().focus().toggleTaskList().run() },
+    { id: 'blockquote', label: msg({ message: '引用', context: '編輯器工具列的引用區塊' }), description: msg({ message: '引用', context: '編輯器工具列的引用區塊' }), icon: 'quote', isActive: (e) => e.isActive('blockquote'), run: (e) => e.chain().focus().toggleBlockquote().run() },
+    { id: 'codeBlock', label: msg`程式碼區塊`, description: msg`程式碼區塊`, icon: 'codeBlock', isActive: (e) => e.isActive('codeBlock'), run: (e) => e.chain().focus().toggleCodeBlock().run() },
   ],
 ];
 
@@ -87,6 +90,7 @@ interface EditorToolbarProps {
  * （onMouseDown 擋預設），切換類的有 aria-pressed。分組只用間距。能上傳時最後一組是「插入圖片或檔案」。
  */
 export function EditorToolbar({ editor, isBusy, isLinkOpen, onLinkOpenChange, onShortcutKey, uploads }: EditorToolbarProps) {
+  const { t, i18n } = useLingui();
   const [stop, setStop] = useState<string>(ITEM_IDS[0] ?? 'bold');
   const toolbarRef = useRef<HTMLDivElement>(null);
   const active = useEditorState({ editor, selector: ({ editor: current }) => activeFormatsOf(current) });
@@ -96,11 +100,8 @@ export function EditorToolbar({ editor, isBusy, isLinkOpen, onLinkOpenChange, on
       setStop(id);
     },
   });
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    handleToolbarKeys(event, toolbarRef.current, onShortcutKey);
-  };
   return (
-    <div ref={toolbarRef} role="toolbar" aria-label="格式" aria-orientation="horizontal" className={styles.toolbar} onKeyDown={handleKeyDown}>
+    <div ref={toolbarRef} role="toolbar" aria-label={t`格式`} aria-orientation="horizontal" className={styles.toolbar} onKeyDown={(event) => { handleToolbarKeys(event, toolbarRef.current, onShortcutKey); }}>
       {ACTIONS.map((group, index) => (
         <div key={index} className={styles.group}>
           {group.map((action) => (
@@ -108,8 +109,8 @@ export function EditorToolbar({ editor, isBusy, isLinkOpen, onLinkOpenChange, on
               key={action.id}
               icon={action.icon}
               size="sm"
-              label={action.label}
-              description={action.description}
+              label={i18n._(action.label)}
+              description={i18n._(action.description)}
               variant={active[action.id] === true ? 'secondary' : 'ghost'}
               data-toolbar-item=""
               aria-pressed={active[action.id] === true}

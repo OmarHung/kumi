@@ -6,6 +6,7 @@ import { DeletedItemsCompactList } from './DeletedItemsCompactList';
 import { DeletedItemsFooter } from './DeletedItemsFooter';
 import { DeletedItemsTable } from './DeletedItemsTable';
 import type { useDeletedItemPages } from './useDeletedItemPages';
+import { t } from '@lingui/core/macro';
 
 interface DeletedItemsBodyProps {
   readonly result: ReturnType<typeof useDeletedItemPages>;
@@ -20,12 +21,12 @@ interface DeletedItemsBodyProps {
 /** 載入中、讀取失敗、空的、表格（窄螢幕是清單）加「載入更多」。 */
 export function DeletedItemsBody({ result, items, ...listProps }: DeletedItemsBodyProps) {
   const isCompact = useIsCompact();
-  if (result.isPending) return <LoadingState label="正在載入已刪除的項目…" />;
+  if (result.isPending) return <LoadingState label={t`正在載入已刪除的項目…`} />;
   if (result.isLoadingError) {
     return (
       <ErrorState
         error={result.error}
-        title="已刪除的項目載入失敗"
+        title={t`已刪除的項目載入失敗`}
         onRetry={() => {
           void result.refetch();
         }}
@@ -33,7 +34,7 @@ export function DeletedItemsBody({ result, items, ...listProps }: DeletedItemsBo
     );
   }
   if (items.length === 0) {
-    return <EmptyState title="沒有已刪除的項目">刪除的項目不會出現在清單、看板與我的工作，會先放在這裡，需要時可以復原。</EmptyState>;
+    return <EmptyState title={t`沒有已刪除的項目`}>{t`刪除的項目不會出現在清單、看板與我的工作，會先放在這裡，需要時可以復原。`}</EmptyState>;
   }
   return (
     <>

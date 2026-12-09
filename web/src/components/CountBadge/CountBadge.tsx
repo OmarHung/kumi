@@ -1,5 +1,6 @@
 import { Icon } from '../Icon/Icon';
 import styles from './CountBadge.module.css';
+import { joinNames } from '../../domain/listText';
 
 export type CountTone = 'neutral' | 'danger';
 
@@ -35,7 +36,7 @@ interface CountDescriptionProps {
 export function CountDescription({ id, labels }: CountDescriptionProps) {
   return (
     <span id={id} hidden>
-      {labels.join('、')}
+      {joinNames(labels)}
     </span>
   );
 }

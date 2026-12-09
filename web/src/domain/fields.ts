@@ -1,24 +1,27 @@
+import { msg, t } from '@lingui/core/macro';
+import { lazyLabels } from '../i18n/lazyLabels';
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { FieldValue, Member } from '../api/types';
+import { listSeparator } from './listText';
 import { findItemType } from './blueprint';
 import { formatDate } from './dates';
 import { formatNumber as formatLocaleNumber } from '../i18n/format';
 
 /** 核心欄位在錯誤的 path 與轉換的 requireFields 裡用的名字。 */
-export const CORE_FIELD_LABELS: Readonly<Record<string, string>> = {
-  title: '標題',
-  type: '類型',
-  state: '狀態',
-  assignee: '負責人',
-  priority: '優先度',
-  start_date: '開始日',
-  due_date: '到期日',
-  estimate: '估計',
-  parent: '上層項目',
-  cycle: '週期',
-  milestone: '里程碑',
-  description: '說明',
-};
+export const CORE_FIELD_LABELS = lazyLabels<string>({
+  title: msg`標題`,
+  type: msg({ message: '類型', context: '核心欄位' }),
+  state: msg({ message: '狀態', context: '核心欄位' }),
+  assignee: msg`負責人`,
+  priority: msg`優先度`,
+  start_date: msg`開始日`,
+  due_date: msg`到期日`,
+  estimate: msg`估計`,
+  parent: msg`上層項目`,
+  cycle: msg`週期`,
+  milestone: msg`里程碑`,
+  description: msg`說明`,
+});
 
 export function fieldDefinition(
   blueprint: ProjectBlueprint,
@@ -85,17 +88,19 @@ export function optionKeys(value: FieldValue): readonly string[] {
 function formatList(definition: FieldDefinition, value: FieldValue): string {
   return optionKeys(value)
     .map((key) => optionName(definition, key))
-    .join('、');
+    .join(listSeparator());
 }
 
 /**
  * 成員欄位的值是人員編號，名字從成員清單找；被移出專案的人已經不在清單裡、找不到名字，就這樣稱呼他。
  * 負責人不一樣：伺服器回的就帶名字。
  */
-export const NOT_A_MEMBER = '不是成員的人';
+export function notAMember(): string {
+  return t`不是成員的人`;
+}
 
 function formatPerson(value: FieldValue, members: readonly Member[]): string {
-  return members.find((member) => member.personId === value)?.displayName ?? NOT_A_MEMBER;
+  return members.find((member) => member.personId === value)?.displayName ?? notAMember();
 }
 
 /** 自訂欄位的值轉成文字，給畫面與輔助科技用。沒有值是空字串（勾選是「否」）。 */
@@ -105,7 +110,7 @@ export function formatFieldValue(
   members: readonly Member[],
 ): string {
   if (definition.type === 'checkbox') {
-    return value === true ? '是' : '否';
+    return value === true ? t({ message: '是', comment: '勾選欄位的值' }) : t({ message: '否', comment: '勾選欄位的值' });
   }
   if (value === undefined) {
     return '';

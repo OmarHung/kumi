@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
 import { deleteComment } from '../../api/activity';
@@ -5,20 +7,24 @@ import { errorMessage } from '../../api/http';
 import type { Activity } from '../../api/types';
 import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog';
 import { IconButton } from '../../components/IconButton/IconButton';
+import { listFormat } from '../../i18n/format';
 import { Menu, type MenuItem } from '../../components/Menu/Menu';
 import { replaceActivity } from './activityCache';
 import { useCommentAnnouncer } from './commentAnnouncer';
 import styles from './CommentEntry.module.css';
 import type { CommentEntryControl } from './useCommentEntry';
 
-const BASE_TEXT = '刪除之後可以復原。這則留言的通知會一起刪掉，復原也不會回來；已經寄出的通知信收不回來。';
-const ATTACHMENT_TEXT = '貼在留言裡的圖片與檔案是項目的附件，不會一起刪掉。';
-
 /** 刪除確認框的內文：基本的兩句，視情況加上附件與「別人的留言」的提醒。 */
 export function deleteConfirmText(activity: Activity, isAuthor: boolean): string {
   const hasAttachment = (activity.comment ?? '').includes('attachment:');
-  const others = isAuthor ? '' : `這是 ${activity.actor.displayName} 的留言，刪除之後只有管理專案的人能復原。`;
-  return [BASE_TEXT, hasAttachment ? ATTACHMENT_TEXT : '', others].filter((part) => part !== '').join('');
+  const authorName = activity.actor.displayName;
+  const sentences = [
+    t`刪除之後可以復原。這則留言的通知會一起刪掉，復原也不會回來；已經寄出的通知信收不回來。`,
+    ...(hasAttachment ? [t`貼在留言裡的圖片與檔案是項目的附件，不會一起刪掉。`] : []),
+    ...(isAuthor ? [] : [t`這是 ${authorName} 的留言，刪除之後只有管理專案的人能復原。`]),
+  ];
+  // 句子之間的空白依語言：中日文不加、其他語言加一個空白。
+  return listFormat({ type: 'unit', style: 'narrow' }).format(sentences);
 }
 
 interface ActionsProps {
@@ -29,6 +35,7 @@ interface ActionsProps {
 }
 
 function useDeleteComment(itemKey: string, activity: Activity, control: CommentEntryControl, onDone: () => void) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const announce = useCommentAnnouncer();
   return useMutation({
@@ -39,7 +46,7 @@ function useDeleteComment(itemKey: string, activity: Activity, control: CommentE
       control.requestBodyFocus();
       await replaceActivity(queryClient, itemKey, deleted);
       control.discardEdit();
-      announce('已刪除留言');
+      announce(t`已刪除留言`);
       onDone();
     },
   });
@@ -49,9 +56,9 @@ function menuItems(control: CommentEntryControl, onEdit: () => void, onDelete: (
   // 編輯中不再給「編輯」（已經在編輯了）；刪除照舊。
   const canEdit = control.abilities.canEdit && control.mode === 'view';
   const { canDelete } = control.abilities;
-  const edit: MenuItem = { key: 'edit', label: '編輯', icon: 'edit', onSelect: onEdit };
+  const edit: MenuItem = { key: 'edit', label: t`編輯`, icon: 'edit', onSelect: onEdit };
   // 危險的刪除放最後、自成一組（docs/DESIGN.md 第 7 節的 Menu）。
-  const remove: MenuItem = { key: 'delete', label: '刪除', icon: 'delete', tone: 'danger', startsGroup: true, onSelect: onDelete };
+  const remove: MenuItem = { key: 'delete', label: t`刪除`, icon: 'delete', tone: 'danger', startsGroup: true, onSelect: onDelete };
   return [...(canEdit ? [edit] : []), ...(canDelete ? [remove] : [])];
 }
 
@@ -60,6 +67,7 @@ function menuItems(control: CommentEntryControl, onEdit: () => void, onDelete: (
  * 選了之後選單先關上、焦點回到按鈕，才開對話框（和 ItemActions 一樣），對話框放在選單外面。
  */
 export function CommentActions({ itemKey, activity, control, triggerRef }: ActionsProps) {
+  const { t } = useLingui();
   const [isConfirming, setIsConfirming] = useState(false);
   const remove = useDeleteComment(itemKey, activity, control, () => {
     setIsConfirming(false);
@@ -73,7 +81,8 @@ export function CommentActions({ itemKey, activity, control, triggerRef }: Actio
   // 狀態也要放掉，不然復原之後框會自己再開。
   if (!hasItems && isConfirming) setIsConfirming(false);
   if (!hasItems) return null;
-  const label = `${activity.actor.displayName} 的留言的更多動作`;
+  const authorName = activity.actor.displayName;
+  const label = t`${authorName} 的留言的更多動作`;
   return (
     <>
       <span className={styles.menuSlot}>
@@ -87,10 +96,10 @@ export function CommentActions({ itemKey, activity, control, triggerRef }: Actio
       </span>
       {isConfirming && (
         <ConfirmDialog
-          title="刪除這則留言？"
+          title={t`刪除這則留言？`}
           description={deleteConfirmText(activity, control.abilities.isAuthor)}
-          confirmLabel="刪除"
-          pendingLabel="刪除中…"
+          confirmLabel={t`刪除`}
+          pendingLabel={t`刪除中…`}
           tone="danger"
           isPending={remove.isPending}
           keepsFocusWhilePending

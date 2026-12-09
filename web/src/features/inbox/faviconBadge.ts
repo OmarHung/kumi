@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import type { MessageDescriptor } from '@lingui/core';
 import { normalizeHex } from '../../lib/hexColor';
 
 /**
@@ -31,13 +34,18 @@ export const TAB_BADGE_SIZES: readonly TabBadgeSize[] = ['small', 'medium', 'lar
  * 圖示的顏色是固定的（和標誌一樣不跟著主題換），所以寫死色碼；每一種在淺色與深色的分頁列上都看得到，
  * 也和標誌的紫藍分得開（所以沒有紫色）。
  */
+/** 名稱用 getter：讀的時候才翻譯（模組載入時還不知道語系）。 */
+function badgeColor(label: MessageDescriptor, hex: string): { readonly label: string; readonly hex: string } {
+  return { get label() { return i18n._(label); }, hex };
+}
+
 export const TAB_BADGE_COLORS: Readonly<Record<TabBadgeColor, { readonly label: string; readonly hex: string }>> = {
-  red: { label: '紅色', hex: '#e5322b' },
-  orange: { label: '橘色', hex: '#f2780c' },
-  yellow: { label: '黃色', hex: '#f5b800' },
-  green: { label: '綠色', hex: '#1f9d55' },
-  blue: { label: '藍色', hex: '#2f7ff5' },
-  pink: { label: '粉紅色', hex: '#e8459a' },
+  red: badgeColor(msg({ message: '紅色', context: '分頁圖示圓點的顏色' }), '#e5322b'),
+  orange: badgeColor(msg({ message: '橘色', context: '分頁圖示圓點的顏色' }), '#f2780c'),
+  yellow: badgeColor(msg({ message: '黃色', context: '分頁圖示圓點的顏色' }), '#f5b800'),
+  green: badgeColor(msg({ message: '綠色', context: '分頁圖示圓點的顏色' }), '#1f9d55'),
+  blue: badgeColor(msg({ message: '藍色', context: '分頁圖示圓點的顏色' }), '#2f7ff5'),
+  pink: badgeColor(msg({ message: '粉紅色', context: '分頁圖示圓點的顏色' }), '#e8459a'),
 };
 
 export const TAB_BADGE_COLOR_KEYS = Object.keys(TAB_BADGE_COLORS) as readonly TabBadgeColor[];

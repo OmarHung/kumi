@@ -1,3 +1,5 @@
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import type { MemberAddition, NewItemProposal } from '../../api/aiTypes';
@@ -11,23 +13,30 @@ import { itemPagePath } from '../work-items/itemLinks';
 import { newItemRows, type NewItemRow, type ProjectLoadState } from './newItemRows';
 import { DescriptionBox } from './ProposalCard';
 import { cx } from '../../lib/cx';
+import { closedText, dismissedText } from './proposalText';
 import styles from './ProposalCard.module.css';
+import { joinNames, listSeparator } from '../../domain/listText';
 
 const DEPTH_CLASSES = [undefined, styles.depth1, styles.depth2, styles.depth3] as const;
 
 const CLOSED_CODE = 'ai.new_item_proposal_closed';
-const CLOSED_TEXT = '這份建議已經處理過了。';
 
 function failureText(error: unknown): string | null {
   if (error === null || error === undefined) return null;
-  if (isApiError(error) && error.code === CLOSED_CODE) return CLOSED_TEXT;
+  if (isApiError(error) && error.code === CLOSED_CODE) return closedText();
   return errorMessage(error);
 }
 
 /** 「會先把 甲（執行者）、乙（編輯者）加入專案」；角色名稱是建立建議時的，沒有就用角色的 key。 */
 function addMembersText(additions: readonly MemberAddition[]): string {
-  const names = additions.map((addition) => `${addition.displayName ?? '（未知）'}（${addition.roleName ?? addition.role}）`);
-  return `會先把 ${names.join('、')} 加入專案`;
+  const unknownName = t`（未知）`;
+  const entries = additions.map((addition) => {
+    const name = addition.displayName ?? unknownName;
+    const role = addition.roleName ?? addition.role;
+    return t`${name}（${role}）`;
+  });
+  const names = joinNames(entries);
+  return t`會先把 ${names} 加入專案`;
 }
 
 function AddMembersNote({ additions }: { readonly additions: readonly MemberAddition[] }) {
@@ -38,16 +47,20 @@ function ParentNote({ row, projectKey }: { readonly row: NewItemRow; readonly pr
   if (row.parentKey !== null) {
     return (
       <>
-        在 <Link to={itemPagePath(projectKey, row.parentKey)}>{row.parentKey}</Link> 底下
+        <Trans>
+          在 <Link to={itemPagePath(projectKey, row.parentKey)}>{ph({ parentKey: row.parentKey })}</Link> 底下
+        </Trans>
       </>
     );
   }
-  return row.parentTitle === null ? null : <>{`在「${row.parentTitle}」底下`}</>;
+  const parentTitle = row.parentTitle;
+  return parentTitle === null ? null : <>{t`在「${parentTitle}」底下`}</>;
 }
 
 function ItemRow({ row, projectKey }: { readonly row: NewItemRow; readonly projectKey: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const descriptionId = useId();
+  const rowTitle = row.title;
   const hasParent = row.parentKey !== null || row.parentTitle !== null;
   return (
     <li className={cx(styles.draft, DEPTH_CLASSES[row.depth])}>
@@ -67,18 +80,18 @@ function ItemRow({ row, projectKey }: { readonly row: NewItemRow; readonly proje
             variant="ghost"
             size="sm"
             className={styles.draftToggle}
-            aria-label={`說明：${row.title}`}
+            aria-label={t`說明：${rowTitle}`}
             aria-expanded={isOpen}
             aria-controls={isOpen ? descriptionId : undefined}
             onClick={() => {
               setIsOpen((open) => !open);
             }}
           >
-            {isOpen ? '收起說明' : '展開說明'}
+            {isOpen ? t`收起說明` : t`展開說明`}
           </Button>
           {isOpen && (
             <div id={descriptionId}>
-              <DescriptionBox label={`說明內容：${row.title}`} text={row.description} linkHosts="always" />
+              <DescriptionBox label={t`說明內容：${rowTitle}`} text={row.description} linkHosts="always" />
             </div>
           )}
         </>
@@ -107,7 +120,7 @@ function PendingBody({
           <ItemRow key={index} row={row} projectKey={proposal.projectKey} />
         ))}
       </ol>
-      {projectState === 'loading' && <p className={styles.loading}>正在載入專案的成員與欄位…</p>}
+      {projectState === 'loading' && <p className={styles.loading}>{t`正在載入專案的成員與欄位…`}</p>}
       <div className={styles.actions}>
         <Button
           variant="primary"
@@ -119,7 +132,7 @@ function PendingBody({
             apply.mutate();
           }}
         >
-          {apply.isPending ? '建立中…' : rows.length === 1 ? '建立' : '全部建立'}
+          {apply.isPending ? t`建立中…` : rows.length === 1 ? t`建立` : t`全部建立`}
         </Button>
         <Button
           size="sm"
@@ -130,7 +143,7 @@ function PendingBody({
             dismiss.mutate();
           }}
         >
-          不要
+          {t`不要`}
         </Button>
       </div>
       <Notice tone="danger">{failureText(apply.error ?? dismiss.error)}</Notice>
@@ -140,20 +153,20 @@ function PendingBody({
 
 function CreatedKeys({ proposal }: { readonly proposal: NewItemProposal }) {
   const keys = proposal.createdKeys.filter((key): key is string => key !== null);
-  const when = proposal.decidedAt === null ? '' : ` · ${formatInstant(proposal.decidedAt)}`;
-  if (keys.length === 0) return <p className={styles.summary}>{`沒有建立任何項目${when}`}</p>;
+  const when = proposal.decidedAt === null ? '' : formatInstant(proposal.decidedAt);
+  if (keys.length === 0) return <p className={styles.summary}>{when === '' ? t`沒有建立任何項目` : t`沒有建立任何項目 · ${when}`}</p>;
   return (
     <p className={styles.summary}>
-      已建立{' '}
+      {t`已建立`}{' '}
       {keys.map((key, index) => (
         <span key={key}>
-          {index > 0 && '、'}
+          {index > 0 && listSeparator()}
           <Link to={itemPagePath(proposal.projectKey, key)} className={styles.code}>
             {key}
           </Link>
         </span>
       ))}
-      {when}
+      {when !== '' && ` · ${when}`}
     </p>
   );
 }
@@ -167,8 +180,7 @@ function ClosedBody({ proposal }: { readonly proposal: NewItemProposal }) {
       </>
     );
   }
-  const when = proposal.decidedAt === null ? '' : ` · ${formatInstant(proposal.decidedAt)}`;
-  return <p className={styles.status}>{`已略過${when}`}</p>;
+  return <p className={styles.status}>{dismissedText(proposal.decidedAt)}</p>;
 }
 
 function LoadedCard({ proposal }: { readonly proposal: NewItemProposal }) {
@@ -179,13 +191,15 @@ function LoadedCard({ proposal }: { readonly proposal: NewItemProposal }) {
     proposal.items.some((item) => item.cycleId !== null),
     proposal.items.some((item) => item.milestoneId !== null),
   );
+  const projectKey = proposal.projectKey;
+  const count = proposal.items.length;
   const rows = newItemRows(proposal.items, project.data, projectState, planning, proposal.addMembers);
   return (
-    <section className={styles.card} aria-label={`新增項目建議 ${proposal.projectKey}`}>
-      <p className={styles.title}>{`建議新增 ${proposal.items.length} 個項目（${proposal.projectKey}）`}</p>
+    <section className={styles.card} aria-label={t`新增項目建議 ${projectKey}`}>
+      <p className={styles.title}>{t`建議新增 ${count} 個項目（${projectKey}）`}</p>
       {proposal.status === 'pending' && <PendingBody proposal={proposal} rows={rows} projectState={projectState} />}
       <div role="status">
-        {proposal.status === 'applying' && <p className={styles.status}>建立中…</p>}
+        {proposal.status === 'applying' && <p className={styles.status}>{t`建立中…`}</p>}
         {(proposal.status === 'applied' || proposal.status === 'dismissed') && <ClosedBody proposal={proposal} />}
       </div>
     </section>
@@ -201,6 +215,6 @@ export function NewItemsProposalCard({ proposalId }: { readonly proposalId: stri
   // 背景重讀失敗時 data 還在、status 卻是 error：有資料就照舊顯示，只有完全沒資料才換成讀不到。
   const data: NewItemProposal | undefined = query.data;
   if (data !== undefined) return <LoadedCard proposal={data} />;
-  if (query.isError) return <Notice tone="warning">{`讀不到這份新增項目建議：${errorMessage(query.error)}`}</Notice>;
-  return <p className={styles.loading}>正在載入新增項目建議…</p>;
+  if (query.isError) return <Notice tone="warning">{t`讀不到這份新增項目建議：${ph({ error: errorMessage(query.error) })}`}</Notice>;
+  return <p className={styles.loading}>{t`正在載入新增項目建議…`}</p>;
 }

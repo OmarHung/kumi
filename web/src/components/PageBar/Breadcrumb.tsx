@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link, type To } from 'react-router';
 import { cx } from '../../lib/cx';
 import { Icon } from '../Icon/Icon';
@@ -40,7 +41,7 @@ function CrumbLabel({ crumb, isCurrent }: { readonly crumb: Crumb; readonly isCu
  */
 export function Breadcrumb({ crumbs, hasTrailingSeparator = false }: BreadcrumbProps) {
   return (
-    <nav aria-label="位置" className={styles.breadcrumb}>
+    <nav aria-label={t({ message: '位置', comment: '導覽列：目前頁面所在的位置（麵包屑）' })} className={styles.breadcrumb}>
       <ol className={styles.trail} data-has-title={hasTrailingSeparator}>
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;

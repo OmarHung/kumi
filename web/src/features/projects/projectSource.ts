@@ -1,13 +1,16 @@
+import { t } from '@lingui/core/macro';
 import type { BlueprintFile, BlueprintPreviewRequest, NewProjectRequest } from '../../api/types';
 
 /** 新專案的藍圖來源（對話框的「起點」）：三選一，送出時只送選到的那一種。 */
 export type ProjectSource = 'template' | 'blueprint' | 'copy';
 
-export const SOURCE_OPTIONS: readonly { readonly value: ProjectSource; readonly label: string }[] = [
-  { value: 'template', label: '模板' },
-  { value: 'blueprint', label: '藍圖檔' },
-  { value: 'copy', label: '複製專案' },
-];
+export function sourceOptions(): readonly { readonly value: ProjectSource; readonly label: string }[] {
+  return [
+    { value: 'template', label: t`模板` },
+    { value: 'blueprint', label: t`藍圖檔` },
+    { value: 'copy', label: t`複製專案` },
+  ];
+}
 
 export interface SourceChoice {
   readonly kind: ProjectSource;

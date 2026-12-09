@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { use, useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
@@ -53,7 +54,7 @@ function ToastShell({ ids, onDismiss, children }: ToastShellProps) {
       <IconButton
         icon="close"
         size="sm"
-        label="關閉這則通知"
+        label={t`關閉這則通知`}
         className={styles.close}
         onClick={() => {
           onDismiss(ids);
@@ -113,6 +114,7 @@ interface FoldedToastProps {
 
 /** 放不下的併成一則：連到收件匣，點了整堆都收掉（它們都在收件匣裡）。 */
 function FoldedToast({ folded, allIds, onDismiss, onLeave }: FoldedToastProps) {
+  const foldedCount = folded.length;
   return (
     <ToastShell ids={folded.map((entry) => entry.notificationId)} onDismiss={onDismiss}>
       <Link
@@ -124,7 +126,7 @@ function FoldedToast({ folded, allIds, onDismiss, onLeave }: FoldedToastProps) {
       >
         <Icon name="notifications" className={styles.icon} />
         <span className={styles.body}>
-          <span className={styles.headline}>還有 {folded.length} 則新通知</span>
+          <span className={styles.headline}>{t`還有 ${foldedCount} 則新通知`}</span>
         </span>
       </Link>
     </ToastShell>
@@ -147,7 +149,7 @@ function ToastStack({ regionRef, entries, mode, onOpen, onDismiss, onLeave }: St
   return (
     <section
       ref={regionRef}
-      aria-label="新通知"
+      aria-label={t`新通知`}
       popover={SUPPORTS_TOP_LAYER ? 'manual' : undefined}
       className={styles.region}
     >

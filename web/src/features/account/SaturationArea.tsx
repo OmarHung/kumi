@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { KeyboardEvent } from 'react';
 import { hsvToHex, type Hsv } from '../../lib/hexColor';
 import { PickerThumb } from './PickerThumb';
@@ -55,6 +56,9 @@ interface SaturationAreaProps {
  * 整塊用 SVG 畫、位置用百分比：不用 style 屬性（內容安全政策與樣式檢查），也不必量寬度。
  */
 export function SaturationArea({ hsv, idPrefix, onChange }: SaturationAreaProps) {
+  const saturation = percent(hsv.s);
+  const brightness = percent(hsv.v);
+  const hex = hsvToHex(hsv);
   const pointer = usePointerRatio(({ x, y }) => {
     onChange({ ...hsv, s: level(x), v: level(1 - y) });
   });
@@ -70,11 +74,11 @@ export function SaturationArea({ hsv, idPrefix, onChange }: SaturationAreaProps)
     <div
       role="slider"
       tabIndex={0}
-      aria-label="飽和度與亮度"
+      aria-label={t`飽和度與亮度`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent(hsv.s)}
-      aria-valuetext={`飽和度 ${String(percent(hsv.s))}%、亮度 ${String(percent(hsv.v))}%，${hsvToHex(hsv)}`}
+      aria-valuetext={t`飽和度 ${saturation}%、亮度 ${brightness}%，${hex}`}
       className={styles.area}
       onKeyDown={handleKeyDown}
       {...pointer}

@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
 import type { FieldType, ProjectBlueprint } from '../../api/blueprint';
 import type { FieldDraft, SettingsDraft } from '../../domain/settingsDraft';
 import { BLUEPRINT_KEY_PATTERN, fieldKeyError, nameError, suggestKey } from '../../domain/settingsValidation';
@@ -40,17 +42,27 @@ export const FIELD_TYPE_ORDER: readonly FieldType[] = [
 ];
 
 /** 常用的幣別（ISO 4217）。藍圖接受任何三個大寫字母的代碼，這裡先列常見的。 */
+function currency(code: string, descriptor: MessageDescriptor): { readonly code: string; readonly name: string } {
+  // name 做成 getter：模組載入時還不知道語系，讀的時候才翻譯。
+  return {
+    code,
+    get name() {
+      return i18n._(descriptor);
+    },
+  };
+}
+
 export const CURRENCIES: readonly { readonly code: string; readonly name: string }[] = [
-  { code: 'TWD', name: '新臺幣' },
-  { code: 'USD', name: '美元' },
-  { code: 'EUR', name: '歐元' },
-  { code: 'JPY', name: '日圓' },
-  { code: 'CNY', name: '人民幣' },
-  { code: 'HKD', name: '港幣' },
-  { code: 'GBP', name: '英鎊' },
-  { code: 'KRW', name: '韓元' },
-  { code: 'SGD', name: '新加坡幣' },
-  { code: 'AUD', name: '澳幣' },
+  currency('TWD', msg`新臺幣`),
+  currency('USD', msg`美元`),
+  currency('EUR', msg`歐元`),
+  currency('JPY', msg`日圓`),
+  currency('CNY', msg`人民幣`),
+  currency('HKD', msg`港幣`),
+  currency('GBP', msg`英鎊`),
+  currency('KRW', msg`韓元`),
+  currency('SGD', msg`新加坡幣`),
+  currency('AUD', msg`澳幣`),
 ];
 
 export function isSelectType(type: FieldType): boolean {
@@ -87,9 +99,9 @@ function optionErrorsOf(options: readonly OptionInput[]): FieldFormErrors['optio
   const entries = options.flatMap((option, index) => {
     const key = keys[index] ?? '';
     const keyError = !BLUEPRINT_KEY_PATTERN.test(key)
-      ? 'key 要用小寫英文字母開頭，只能有小寫字母、數字與底線，2 到 40 個字元。'
+      ? t`key 要用小寫英文字母開頭，只能有小寫字母、數字與底線，2 到 40 個字元。`
       : keys.indexOf(key) !== index
-        ? '和前面的選項 key 重複了。'
+        ? t`和前面的選項 key 重複了。`
         : undefined;
     const errors = { name: nameError(option.name), key: keyError };
     return errors.name === undefined && errors.key === undefined ? [] : [[option.id, errors] as const];
@@ -102,7 +114,7 @@ export function validateFieldForm(form: FieldForm, base: ProjectBlueprint, draft
   return {
     name: nameError(form.name),
     key: fieldKeyError(base, draft, suggestedFieldKey(form, base, draft)),
-    options: isSelect && form.options.length === 0 ? '選項型的欄位至少要有一個選項。' : undefined,
+    options: isSelect && form.options.length === 0 ? t`選項型的欄位至少要有一個選項。` : undefined,
     optionErrors: isSelect ? optionErrorsOf(form.options) : new Map(),
   };
 }

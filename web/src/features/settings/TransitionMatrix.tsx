@@ -1,18 +1,21 @@
+import { msg } from '@lingui/core/macro';
+import { useLingui, Trans } from '@lingui/react/macro';
 import type { WorkflowState } from '../../api/blueprint';
 import { Button } from '../../components/Button/Button';
 import type { WorkflowDraft } from '../../domain/settingsDraft';
 import { findTransition, setTransition, transitionStatus, type TransitionStatus } from '../../domain/settingsTransitions';
+import { lazyLabels } from '../../i18n/lazyLabels';
 import { cx } from '../../lib/cx';
 import { elementId, issueBinding, useSettingsEditor } from './SettingsContext';
 import { limitsText, pairName, stateLabel, transitionLimits, workflowNameSuffix, type TransitionLimits } from './transitionLabels';
 import styles from './Transitions.module.css';
 
 /** 格子上還沒送出的修改：顏色之外一定有文字。 */
-const STATUS_TEXT: Readonly<Record<Exclude<TransitionStatus, 'unchanged'>, string>> = {
-  added: '新增',
-  modified: '已修改',
-  removed: '要刪除',
-};
+const STATUS_TEXT = lazyLabels<Exclude<TransitionStatus, 'unchanged'>>({
+  added: msg({ message: '新增', context: '轉換格子的修改狀態' }),
+  modified: msg({ message: '已修改', context: '轉換格子的修改狀態' }),
+  removed: msg({ message: '要刪除', context: '轉換格子的修改狀態' }),
+});
 
 const CELL_CLASSES: Readonly<Record<TransitionStatus, string | undefined>> = {
   unchanged: undefined,
@@ -44,11 +47,11 @@ function CellTags({ limits, status, statusId, limitsId, isInvalid }: CellTagsPro
     <div className={styles.cellTags}>
       {isInvalid && (
         <span aria-hidden="true" className={styles.cellIssue}>
-          有問題
+          <Trans>有問題</Trans>
         </span>
       )}
-      {limits.roles.length > 0 && <span aria-hidden="true">角色</span>}
-      {limits.fields.length > 0 && <span aria-hidden="true">必填</span>}
+      {limits.roles.length > 0 && <span aria-hidden="true"><Trans context="轉換格子上的標記">角色</Trans></span>}
+      {limits.fields.length > 0 && <span aria-hidden="true"><Trans>必填</Trans></span>}
       {status !== 'unchanged' && (
         <span id={statusId} className={styles.cellStatus}>
           {STATUS_TEXT[status]}
@@ -71,6 +74,7 @@ interface CellProps {
 }
 
 function TransitionCell({ workflow, from, to, onEdit }: CellProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   const target = { kind: 'transition', workflow: workflow.key, from: from.key, to: to.key } as const;
   const transition = findTransition(workflow.transitions, from.key, to.key);
@@ -103,8 +107,8 @@ function TransitionCell({ workflow, from, to, onEdit }: CellProps) {
           />
         </label>
         {transition !== undefined && (
-          <Button size="sm" variant="ghost" className={styles.cellButton} aria-label={`設定${pair}的限制${suffix}`} onClick={() => { onEdit({ from, to }); }}>
-            設定
+          <Button size="sm" variant="ghost" className={styles.cellButton} aria-label={t`設定${pair}的限制${suffix}`} onClick={() => { onEdit({ from, to }); }}>
+            <Trans context="按鈕：設定一條轉換的限制">設定</Trans>
           </Button>
         )}
       </div>
@@ -124,16 +128,17 @@ interface TransitionMatrixProps {
  * 狀態多時表格自己橫向捲動（第一欄固定），整頁不會被撐寬。
  */
 export function TransitionMatrix({ workflow, name, onEdit }: TransitionMatrixProps) {
+  const { t } = useLingui();
   return (
     // 捲動的區域要能用鍵盤停下來捲動，所以給 tabIndex 與名稱。
-    <div className={styles.scroll} role="region" aria-label={`「${name}」的轉換`} tabIndex={0}>
+    <div className={styles.scroll} role="region" aria-label={t`「${name}」的轉換`} tabIndex={0}>
       <table className={styles.matrix}>
-        <caption className="visually-hidden">{`「${name}」的轉換：列是起點，欄是終點`}</caption>
+        <caption className="visually-hidden">{t`「${name}」的轉換：列是起點，欄是終點`}</caption>
         <thead>
           <tr>
             <th scope="col" className={styles.corner}>
-              <span aria-hidden="true">從 ＼ 到</span>
-              <span className="visually-hidden">起點（列）到終點（欄）</span>
+              <span aria-hidden="true"><Trans>從 ＼ 到</Trans></span>
+              <span className="visually-hidden"><Trans>起點（列）到終點（欄）</Trans></span>
             </th>
             {workflow.states.map((state) => (
               <th key={state.key} scope="col" className={styles.columnHeader}>
@@ -152,7 +157,7 @@ export function TransitionMatrix({ workflow, name, onEdit }: TransitionMatrixPro
                 to.key === from.key ? (
                   // 自己到自己：淡底就看得出來，不畫符號；說法只給報讀軟體。
                   <td key={to.key} className={styles.diagonal}>
-                    <span className="visually-hidden">不能轉到自己</span>
+                    <span className="visually-hidden"><Trans>不能轉到自己</Trans></span>
                   </td>
                 ) : (
                   <TransitionCell key={to.key} workflow={workflow} from={from} to={to} onEdit={onEdit} />

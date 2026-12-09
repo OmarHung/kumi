@@ -1,5 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import type { Item } from '../../api/types';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -34,14 +35,14 @@ function AssigneeFact({ item }: { readonly item: Item }) {
   const name = item.assignee?.displayName;
   return (
     <div className={cx(styles.cardFact, styles.assignee)}>
-      <dt className="visually-hidden">負責人</dt>
+      <dt className="visually-hidden">{t`負責人`}</dt>
       <dd>
         {name === undefined ? (
           <>
-            <span className={styles.avatar} aria-hidden="true" title="沒有負責人">
+            <span className={styles.avatar} aria-hidden="true" title={t`沒有負責人`}>
               <NobodyMark />
             </span>
-            <span className="visually-hidden">沒有負責人</span>
+            <span className="visually-hidden">{t`沒有負責人`}</span>
           </>
         ) : (
           <>
@@ -63,7 +64,7 @@ function CardMeta({ item }: { readonly item: Item }) {
     <dl className={styles.cardMeta}>
       {item.priority !== 'none' && (
         <div className={styles.cardFact}>
-          <dt className="visually-hidden">優先度</dt>
+          <dt className="visually-hidden">{t`優先度`}</dt>
           <dd>
             <PriorityText priority={item.priority} />
           </dd>
@@ -71,7 +72,7 @@ function CardMeta({ item }: { readonly item: Item }) {
       )}
       {item.dueDate !== null && (
         <div className={styles.cardFact}>
-          <dt className="visually-hidden">到期日</dt>
+          <dt className="visually-hidden">{t`到期日`}</dt>
           <dd>
             <DueDateText dueDate={item.dueDate} category={item.stateCategory} today={todayDate} />
           </dd>
@@ -102,7 +103,7 @@ export function CardContent({ item, titleId, isPreview = false, actions }: CardC
         {/* 依狀態分欄時狀態就是欄；依負責人、欄位分欄時卡片自己說。 */}
         {group.kind !== 'state' && (
           <span className={styles.cardState}>
-            <span className="visually-hidden">狀態：</span>
+            <span className="visually-hidden">{t({ message: `狀態：`, context: '看板卡片上狀態標籤前的唸讀文字' })}</span>
             <StateBadge label={stateLabel(detail.blueprint, item.type, item.state, item.stateCategory)} category={item.stateCategory} />
           </span>
         )}
@@ -180,7 +181,7 @@ export function BoardCard({ item, isPending }: BoardCardProps) {
       aria-busy={isPending || undefined}
     >
       <CardContent item={item} titleId={titleId} actions={menu} />
-      {isPending && <p className={styles.sending}>送出中…</p>}
+      {isPending && <p className={styles.sending}>{t`送出中…`}</p>}
     </article>
   );
 }

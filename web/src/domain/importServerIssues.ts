@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { lazyLabels } from '../i18n/lazyLabels';
 import type { ApiErrorDetail } from '../api/envelope';
 import type { ProjectBlueprint } from '../api/blueprint';
 import type { RowIssue } from './importRows';
@@ -12,25 +14,25 @@ export interface ServerIssues {
   readonly general: readonly string[];
 }
 
-const CORE_FIELD_LABELS: Readonly<Record<string, string>> = {
-  title: '標題',
-  type: '類型',
-  state: '狀態',
-  assignee: '負責人',
-  assignee_id: '負責人',
-  priority: '優先度',
-  start_date: '開始日',
-  due_date: '到期日',
-  estimate: '估計',
-  parent: '上層項目',
-  parent_key: '上層項目',
-  parent_id: '上層項目',
-  description: '說明',
-  cycle: '週期',
-  cycle_id: '週期',
-  milestone: '里程碑',
-  milestone_id: '里程碑',
-};
+const CORE_FIELD_LABELS = lazyLabels<string>({
+  title: msg`標題`,
+  type: msg({ message: '類型', context: '核心欄位' }),
+  state: msg({ message: '狀態', context: '核心欄位' }),
+  assignee: msg`負責人`,
+  assignee_id: msg`負責人`,
+  priority: msg`優先度`,
+  start_date: msg`開始日`,
+  due_date: msg`到期日`,
+  estimate: msg`估計`,
+  parent: msg`上層項目`,
+  parent_key: msg`上層項目`,
+  parent_id: msg`上層項目`,
+  description: msg`說明`,
+  cycle: msg`週期`,
+  cycle_id: msg`週期`,
+  milestone: msg`里程碑`,
+  milestone_id: msg`里程碑`,
+});
 
 const ROW_PATH = /^rows\/(\d+)(?:\/(.+))?$/;
 const FIELDS_PREFIX = /^fields[/.]/;

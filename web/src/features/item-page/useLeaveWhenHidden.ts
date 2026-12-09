@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '../../api/http';
 import { getItem } from '../../api/items';
@@ -23,14 +24,14 @@ export function useLeaveWhenHidden(): (saved: Item) => void {
   const leave = useLeaveAfterDelete(detail.project.key);
   return (saved) => {
     if (readsAllItems(detail.myPermissions) || saved.assignee === null || saved.assignee.personId === personId) return;
-    const { assignee } = saved;
+    const assigneeName = saved.assignee.displayName;
     void (async () => {
       try {
         await queryClient.query({ queryKey: queryKeys.item(saved.key), queryFn: ({ signal }) => getItem(saved.key, signal), staleTime: 0 });
       } catch (error) {
         if (!isApiError(error) || error.status !== HTTP_NOT_FOUND) return;
         removeItemFromCache(queryClient, saved.projectKey, saved.key);
-        await leave({ notice: `已經改給「${assignee.displayName}」負責，你看不到這個項目了。` });
+        await leave({ notice: t`已經改給「${assigneeName}」負責，你看不到這個項目了。` });
         forgetItem(queryClient, saved.key);
       }
     })();

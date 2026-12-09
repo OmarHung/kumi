@@ -46,7 +46,7 @@ export function renderPicker(overrides: Overrides = {}) {
     const [value, setValue] = useState(overrides.value ?? '');
     return (
       <DatePicker
-        aria-label="到期日"
+        aria-label="到期日" // i18n-ignore：測試用的畫面文字與查詢名稱
         onPick={onPick}
         onDismiss={onDismiss}
         onBlur={onBlur}
@@ -62,17 +62,19 @@ export function renderPicker(overrides: Overrides = {}) {
   }
   render(
     <div onKeyDown={onOuterKeyDown}>
+      {/* i18n-ignore：測試用的畫面文字與查詢名稱 */}
       <button type="button">前一個</button>
       <Harness />
+      {/* i18n-ignore：測試用的畫面文字與查詢名稱 */}
       <button type="button">下一個</button>
     </div>,
   );
-  const input = screen.getByRole('combobox', { name: '到期日' });
+  const input = screen.getByRole('combobox', { name: '到期日' }); // i18n-ignore：測試用的畫面文字與查詢名稱
   return { user, input, calls, onChange, onPick, onDismiss, onBlur, onKeyDown, onOuterKeyDown };
 }
 
 export function findCalendar() {
-  return screen.findByRole('dialog', { name: '選擇日期' });
+  return screen.findByRole('dialog', { name: '選擇日期' }); // i18n-ignore：測試用的畫面文字與查詢名稱
 }
 
 export function cell(name: string) {

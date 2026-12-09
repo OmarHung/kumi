@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { KeyboardEvent } from 'react';
 import { hsvToHex } from '../../lib/hexColor';
 import { PickerThumb } from './PickerThumb';
@@ -67,11 +68,11 @@ export function HueSlider({ hue, idPrefix, onChange }: HueSliderProps) {
     <div
       role="slider"
       tabIndex={0}
-      aria-label="色相"
+      aria-label={t`色相`}
       aria-valuemin={0}
       aria-valuemax={MAX_HUE}
       aria-valuenow={shown}
-      aria-valuetext={`${String(shown)} 度`}
+      aria-valuetext={t`${shown} 度`}
       className={styles.hue}
       onKeyDown={handleKeyDown}
       {...pointer}

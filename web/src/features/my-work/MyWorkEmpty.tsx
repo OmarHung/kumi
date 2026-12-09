@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { isOrganizationAdmin, useCurrentUser } from '../../auth/CurrentUser';
@@ -12,12 +13,13 @@ import { NewProjectDialog } from '../projects/NewProjectDialog';
  * 對話框關上後焦點回到「新增專案」（Dialog 自己做）。
  */
 export function MyWorkEmpty({ mine }: { readonly mine: MyWorkMine }) {
+  const { t } = useLingui();
   const canCreate = isOrganizationAdmin(useCurrentUser());
   const [isCreating, setIsCreating] = useState(false);
   const actions = (
     <>
       <Link to="/projects" className={buttonClassName('secondary')}>
-        到專案看看
+        {t`到專案看看`}
       </Link>
       {canCreate && (
         <Button
@@ -25,7 +27,7 @@ export function MyWorkEmpty({ mine }: { readonly mine: MyWorkMine }) {
             setIsCreating(true);
           }}
         >
-          新增專案
+          {t`新增專案`}
         </Button>
       )}
     </>
@@ -33,12 +35,12 @@ export function MyWorkEmpty({ mine }: { readonly mine: MyWorkMine }) {
   return (
     <>
       {mine === 'created' ? (
-        <EmptyState title="你還沒有建立任何還沒結束的項目" action={actions}>
-          你建立的項目還沒結束時，會出現在這裡。
+        <EmptyState title={t`你還沒有建立任何還沒結束的項目`} action={actions}>
+          {t`你建立的項目還沒結束時，會出現在這裡。`}
         </EmptyState>
       ) : (
-        <EmptyState title="目前沒有你負責的工作" action={actions}>
-          有項目指派給你、而且還沒結束時，會出現在這裡。
+        <EmptyState title={t`目前沒有你負責的工作`} action={actions}>
+          {t`有項目指派給你、而且還沒結束時，會出現在這裡。`}
         </EmptyState>
       )}
       {isCreating && (

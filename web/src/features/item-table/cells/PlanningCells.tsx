@@ -1,12 +1,13 @@
+import { t } from '@lingui/core/macro';
 import type { Cycle, Milestone } from '../../../api/planning';
 import type { Item } from '../../../api/types';
 import {
-  DELETED_CYCLE_TEXT,
-  DELETED_MILESTONE_TEXT,
+  deletedCycleText,
+  deletedMilestoneText,
   displayCycleName,
   displayMilestoneName,
-  UNKNOWN_CYCLE_TEXT,
-  UNKNOWN_MILESTONE_TEXT,
+  unknownCycleText,
+  unknownMilestoneText,
 } from '../../../domain/planningFilter';
 import { EmptyValue } from '../../work-items/ItemCells';
 import { useProjectTable } from '../ProjectTableContext';
@@ -34,26 +35,26 @@ function planningOptions(
 }
 
 /** missingLabel：項目指著清單裡沒有的週期時選單最後那一項；清單讀不到時是中性的說法，不說已刪除。 */
-export function cycleSpec(item: Item, cycles: readonly Cycle[], missingLabel = DELETED_CYCLE_TEXT): FieldEditSpec<string> {
+export function cycleSpec(item: Item, cycles: readonly Cycle[], missingLabel = deletedCycleText()): FieldEditSpec<string> {
   const current = item.cycleId ?? '';
   return {
-    label: '週期',
+    label: t`週期`,
     errorPaths: ['cycle', 'cycleId'],
     initialDraft: () => current,
     toCommand: (draft) => (draft === current ? UNCHANGED : patchCommand({ cycleId: draft || null })),
-    renderEditor: (api) => <SelectEditor api={api} options={planningOptions(cycles, '沒有週期', item.cycleId, missingLabel)} />,
+    renderEditor: (api) => <SelectEditor api={api} options={planningOptions(cycles, t`沒有週期`, item.cycleId, missingLabel)} />,
   };
 }
 
-export function milestoneSpec(item: Item, milestones: readonly Milestone[], missingLabel = DELETED_MILESTONE_TEXT): FieldEditSpec<string> {
+export function milestoneSpec(item: Item, milestones: readonly Milestone[], missingLabel = deletedMilestoneText()): FieldEditSpec<string> {
   const current = item.milestoneId ?? '';
   return {
-    label: '里程碑',
+    label: t`里程碑`,
     errorPaths: ['milestone', 'milestoneId'],
     initialDraft: () => current,
     toCommand: (draft) => (draft === current ? UNCHANGED : patchCommand({ milestoneId: draft || null })),
     renderEditor: (api) => (
-      <SelectEditor api={api} options={planningOptions(milestones, '沒有里程碑', item.milestoneId, missingLabel)} />
+      <SelectEditor api={api} options={planningOptions(milestones, t`沒有里程碑`, item.milestoneId, missingLabel)} />
     ),
   };
 }
@@ -63,8 +64,8 @@ export function CycleCell({ item }: { readonly item: Item }) {
   const { cycles, isCyclesPending, isCyclesFailed } = usePlanning(item.projectKey);
   const text = item.cycleId === null ? '' : isCyclesPending ? LOADING_TEXT : displayCycleName(item.cycleId, isCyclesFailed ? null : cycles);
   return (
-    <EditableCell item={item} text={text} canEdit={can.update} {...cycleSpec(item, cycles, isCyclesFailed ? UNKNOWN_CYCLE_TEXT : DELETED_CYCLE_TEXT)}>
-      {text === '' ? <EmptyValue label="沒有週期" /> : text}
+    <EditableCell item={item} text={text} canEdit={can.update} {...cycleSpec(item, cycles, isCyclesFailed ? unknownCycleText() : deletedCycleText())}>
+      {text === '' ? <EmptyValue label={t`沒有週期`} /> : text}
     </EditableCell>
   );
 }
@@ -79,9 +80,9 @@ export function MilestoneCell({ item }: { readonly item: Item }) {
       item={item}
       text={text}
       canEdit={can.update}
-      {...milestoneSpec(item, milestones, isMilestonesFailed ? UNKNOWN_MILESTONE_TEXT : DELETED_MILESTONE_TEXT)}
+      {...milestoneSpec(item, milestones, isMilestonesFailed ? unknownMilestoneText() : deletedMilestoneText())}
     >
-      {text === '' ? <EmptyValue label="沒有里程碑" /> : text}
+      {text === '' ? <EmptyValue label={t`沒有里程碑`} /> : text}
     </EditableCell>
   );
 }

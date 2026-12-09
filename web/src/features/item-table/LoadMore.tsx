@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffectEvent, useLayoutEffect, useRef, type MouseEvent, type RefObject } from 'react';
 import { errorMessage } from '../../api/http';
 import type { useProjectItems } from '../../api/queries';
@@ -67,8 +68,10 @@ function useLoadMoreFocus({ result, onButtonGone }: LoadMoreProps) {
  */
 export function LoadMore(props: LoadMoreProps) {
   const { result, count } = props;
+  const { t } = useLingui();
   const markPending = useLoadMoreFocus(props);
-  const summary = result.isPlaceholderData ? '正在更新結果…' : `已載入 ${String(count)} 個項目`;
+  const errorDetail = errorMessage(result.error);
+  const summary = result.isPlaceholderData ? t`正在更新結果…` : t`已載入 ${count} 個項目`;
   return (
     <div className={styles.footer}>
       <p role="status" className={styles.count}>
@@ -85,12 +88,12 @@ export function LoadMore(props: LoadMoreProps) {
             void result.fetchNextPage();
           }}
         >
-          {result.isFetchingNextPage ? '載入中…' : '載入更多'}
+          {result.isFetchingNextPage ? t`載入中…` : t`載入更多`}
         </Button>
       )}
       {result.isFetchNextPageError && (
         <p role="alert" className={styles.loadError}>
-          載入更多失敗：{errorMessage(result.error)}
+          {t`載入更多失敗：${errorDetail}`}
         </p>
       )}
     </div>

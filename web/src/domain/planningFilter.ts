@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Cycle, Milestone } from '../api/planning';
 import type { CalendarDate, Item, ItemQuery } from '../api/types';
 
@@ -5,12 +6,20 @@ import type { CalendarDate, Item, ItemQuery } from '../api/types';
 export const CURRENT_CYCLE = 'current';
 export const NO_PLANNING = 'none';
 
-export const DELETED_CYCLE_TEXT = '已刪除的週期';
-export const DELETED_MILESTONE_TEXT = '已刪除的里程碑';
+export function deletedCycleText(): string {
+  return t`已刪除的週期`;
+}
+export function deletedMilestoneText(): string {
+  return t`已刪除的里程碑`;
+}
 
 /** 清單讀不到時的說法：不知道它還在不在，不能說成「已刪除」。 */
-export const UNKNOWN_CYCLE_TEXT = '某個週期';
-export const UNKNOWN_MILESTONE_TEXT = '某個里程碑';
+export function unknownCycleText(): string {
+  return t`某個週期`;
+}
+export function unknownMilestoneText(): string {
+  return t`某個里程碑`;
+}
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -91,11 +100,11 @@ export function matchesMilestone(item: Pick<Item, 'milestoneId'>, milestone: str
 
 /** 目前的名稱（週期改名之後用新的）；查不到是刪掉的；清單讀不到（null）時不知道，用中性的說法。 */
 export function displayCycleName(cycleId: string, cycles: readonly Cycle[] | null): string {
-  if (cycles === null) return UNKNOWN_CYCLE_TEXT;
-  return cycles.find((cycle) => cycle.id === cycleId)?.name ?? DELETED_CYCLE_TEXT;
+  if (cycles === null) return unknownCycleText();
+  return cycles.find((cycle) => cycle.id === cycleId)?.name ?? deletedCycleText();
 }
 
 export function displayMilestoneName(milestoneId: string, milestones: readonly Milestone[] | null): string {
-  if (milestones === null) return UNKNOWN_MILESTONE_TEXT;
-  return milestones.find((milestone) => milestone.id === milestoneId)?.name ?? DELETED_MILESTONE_TEXT;
+  if (milestones === null) return unknownMilestoneText();
+  return milestones.find((milestone) => milestone.id === milestoneId)?.name ?? deletedMilestoneText();
 }

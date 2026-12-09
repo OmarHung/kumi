@@ -40,6 +40,7 @@ export function MyWorkBoardProvider({ value, children }: { readonly value: MyWor
 export function useMyWorkBoard(): MyWorkBoardContextValue {
   const value = use(MyWorkBoardContext);
   if (value === null) {
+    // i18n-ignore：開發時的錯誤訊息，不會顯示在畫面上
     throw new Error('useMyWorkBoard 只能用在「我的工作」的看板裡。');
   }
   return value;

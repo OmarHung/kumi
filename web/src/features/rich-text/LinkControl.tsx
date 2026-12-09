@@ -1,5 +1,6 @@
 import type { Editor } from '@tiptap/core';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useLingui } from '@lingui/react/macro';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { Button } from '../../components/Button/Button';
 import { TextField } from '../../components/Field/Field';
 import { Floating } from '../../components/Floating/Floating';
@@ -9,8 +10,6 @@ import { isExternalUrl } from '../../components/Markdown/markdownUrls';
 import { isComposingKey } from '../../lib/keyboard';
 import styles from './EditorToolbar.module.css';
 
-const LINK_SCHEME_HINT = '只能連到 http、https 或 mailto 的網址';
-const LINK_EMPTY = '請輸入網址';
 
 /** 套用連結：選了字就把選取的字變成連結；游標已經在連結裡就改那個連結；什麼都沒選就插入網址本身當連結文字。 */
 function applyLink(editor: Editor, href: string): void {
@@ -26,15 +25,16 @@ interface LinkPanelProps {
 }
 
 function LinkActions({ isRemovable, onRemove, onSubmit }: { readonly isRemovable: boolean; readonly onRemove: () => void; readonly onSubmit: () => void }) {
+  const { t } = useLingui();
   return (
     <div className={styles.actions}>
       {isRemovable && (
         <Button variant="ghost" size="sm" onClick={onRemove}>
-          移除連結
+          {t`移除連結`}
         </Button>
       )}
       <Button variant="primary" size="sm" onClick={onSubmit}>
-        套用
+        {t`套用`}
       </Button>
     </div>
   );
@@ -45,6 +45,7 @@ function LinkActions({ isRemovable, onRemove, onSubmit }: { readonly isRemovable
  * 按 Enter 或「套用」會讓整頁照原生方式送出、重新載入。
  */
 function LinkPanel({ editor, onClose }: LinkPanelProps) {
+  const { t } = useLingui();
   const current = editor.getAttributes('link').href as string | undefined;
   const [href, setHref] = useState(current ?? '');
   const [error, setError] = useState<string | undefined>(undefined);
@@ -56,7 +57,7 @@ function LinkPanel({ editor, onClose }: LinkPanelProps) {
   }, []);
   const submit = () => {
     const trimmed = href.trim();
-    const problem = trimmed === '' ? LINK_EMPTY : isExternalUrl(trimmed) ? undefined : LINK_SCHEME_HINT;
+    const problem = trimmed === '' ? t`請輸入網址` : isExternalUrl(trimmed) ? undefined : t`只能連到 http、https 或 mailto 的網址`;
     setError(problem);
     if (problem !== undefined) return;
     applyLink(editor, trimmed);
@@ -76,7 +77,7 @@ function LinkPanel({ editor, onClose }: LinkPanelProps) {
     <div className={styles.form}>
       <TextField
         ref={fieldRef}
-        label="網址"
+        label={t`網址`}
         size="sm"
         value={href}
         inputMode="url"
@@ -107,6 +108,11 @@ function ScrollAnchorIntoView({ anchorRef }: { readonly anchorRef: RefObject<HTM
   return null;
 }
 
+/** 按下去不搶走編輯器的焦點與選取。 */
+function keepEditorFocus(event: MouseEvent): void {
+  event.preventDefault();
+}
+
 interface LinkControlProps {
   readonly editor: Editor;
   readonly isOpen: boolean;
@@ -124,6 +130,7 @@ interface LinkControlProps {
  * 按鈕與小框在同一個外層裡（點按鈕不算點在外面）：Esc 關上、焦點回編輯器；點外面或焦點走掉只關上。
  */
 export function LinkControl({ editor, isOpen, onOpenChange, isBusy, isActive, isDisabled, itemProps }: LinkControlProps) {
+  const { t } = useLingui();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const close = useCallback(() => {
@@ -145,8 +152,8 @@ export function LinkControl({ editor, isOpen, onOpenChange, isBusy, isActive, is
         ref={triggerRef}
         icon="link"
         size="sm"
-        label="連結"
-        description="連結（Ctrl+K 或 ⌘+K）"
+        label={t`連結`}
+        description={t`連結（Ctrl+K 或 ⌘+K）`}
         variant={isActive || isOpen ? 'secondary' : 'ghost'}
         data-toolbar-item=""
         aria-haspopup="dialog"
@@ -155,9 +162,7 @@ export function LinkControl({ editor, isOpen, onOpenChange, isBusy, isActive, is
         aria-pressed={isActive}
         aria-disabled={isBusy || isDisabled || undefined}
         {...itemProps}
-        onMouseDown={(event) => {
-          event.preventDefault();
-        }}
+        onMouseDown={keepEditorFocus}
         onClick={() => {
           if (!isBusy && !isDisabled) onOpenChange(!isOpen);
         }}
@@ -165,7 +170,7 @@ export function LinkControl({ editor, isOpen, onOpenChange, isBusy, isActive, is
       {isOpen && <ScrollAnchorIntoView anchorRef={triggerRef} />}
       {isOpen && (
         <Floating anchorRef={triggerRef} align="start" onAnchorHidden={closeWhenAnchorHidden} className={styles.surface}>
-          <div id={panelId} role="dialog" aria-label="連結">
+          <div id={panelId} role="dialog" aria-label={t`連結`}>
             <LinkPanel editor={editor} onClose={closeAndFocus} />
           </div>
         </Floating>

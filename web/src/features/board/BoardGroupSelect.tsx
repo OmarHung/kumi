@@ -1,3 +1,4 @@
+import { ph, t } from '@lingui/core/macro';
 import { SelectField } from '../../components/Field/Field';
 import { boardGroupParam, parseBoardGroup } from '../../domain/boardGroup';
 import { useProjectTable } from '../item-table/ProjectTableContext';
@@ -21,12 +22,12 @@ export function BoardGroupSelect({ board, isToolbar }: { readonly board: BoardFi
   return (
     <SelectField
       {...toolbarFieldProps(isToolbar)}
-      label="分組"
+      label={t({ message: `分組`, context: '看板的分欄方式' })}
       value={boardGroupParam(filters.group) ?? STATE_VALUE}
       options={[
-        { value: STATE_VALUE, label: '依狀態分組' },
-        { value: 'assignee', label: '依負責人分組' },
-        ...fields.map((field) => ({ value: `field.${field.key}`, label: `依「${field.name}」分組` })),
+        { value: STATE_VALUE, label: t`依狀態分組` },
+        { value: 'assignee', label: t`依負責人分組` },
+        ...fields.map((field) => ({ value: `field.${field.key}`, label: t`依「${ph({ fieldName: field.name })}」分組` })),
       ]}
       onChange={(value) => {
         setFilters({ ...filters, group: parseBoardGroup(value === STATE_VALUE ? null : value) });

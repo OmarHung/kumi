@@ -18,11 +18,13 @@ import {
   publishAssistantPanelShown,
   type CloseAssistantPanelDetail,
 } from './panelControl';
+import { PROJECT_SELECT_ID } from './PanelHeader';
 import { usePanelSession, type PanelSession } from './usePanelSession';
 import styles from './AssistantPanel.module.css';
 
-const INPUT_SELECTOR = 'textarea[aria-label="訊息"]';
-const PROJECT_SELECT_SELECTOR = '[role="combobox"][aria-label="專案"]';
+// 用屬性與 id 找，不用 aria-label：名稱會跟著語系變。
+const INPUT_SELECTOR = 'textarea[data-assistant-input]';
+const PROJECT_SELECT_SELECTOR = `#${PROJECT_SELECT_ID}`;
 const TITLE_ID = 'assistant-panel-title';
 
 /** 打開時焦點先給輸入框；沒有輸入框（還沒選專案、沒有能用的模型）給專案選單，再沒有給標題。調整大小的把手不算。 */

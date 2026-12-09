@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type {
   AiConnection,
   AiConnectionInput,
@@ -119,7 +120,7 @@ export type AddCustomResult = { readonly draft: ConnectionDraft; readonly error:
 /** 手動加模型：加進來就開放；代號已經在清單裡只是把它打開。 */
 export function withCustomModel(draft: ConnectionDraft, rawId: string): AddCustomResult {
   const id = rawId.trim();
-  if (id === '') return { draft, error: '請輸入模型代號。' };
+  if (id === '') return { draft, error: t`請輸入模型代號。` };
   const exists = [...draft.listed, ...draft.custom].some((model) => model.id === id);
   const enabled = draft.enabled.includes(id) ? draft.enabled : [...draft.enabled, id];
   if (exists) return { draft: { ...draft, enabled }, error: null };

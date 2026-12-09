@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import {
   pointerWithin,
   PointerSensor,
@@ -107,28 +108,46 @@ export function dropTarget(active: Pick<Active, 'data'>, over: Pick<Over, 'data'
 
 function cardName(active: Pick<Active, 'data'>): string {
   const item = cardOf(active);
-  return item === undefined ? '卡片' : `${item.key}「${item.title}」`;
+  if (item === undefined) return t({ message: `卡片`, context: '拖曳時唸出的卡片名稱' });
+  const itemKey = item.key;
+  const itemTitle = item.title;
+  return t`${itemKey}「${itemTitle}」`;
 }
 
 /** 拖曳時唸給螢幕閱讀器聽的話（dnd-kit 預設是英文）。 */
 export const BOARD_ANNOUNCEMENTS: Announcements = {
-  onDragStart: ({ active }) => `開始拖曳 ${cardName(active)}。`,
+  onDragStart: ({ active }) => {
+    const name = cardName(active);
+    return t`開始拖曳 ${name}。`;
+  },
   onDragOver: ({ active, over }) => {
     const column = columnOf(over);
+    const name = cardName(active);
     if (column === undefined) {
-      return `${cardName(active)} 不在任何一欄上。`;
+      return t`${name} 不在任何一欄上。`;
     }
-    const note = column.blockedReason === null ? '' : `，看起來走不到：${column.blockedReason}`;
-    return `${cardName(active)} 在「${column.state.name}」欄上${note}。`;
+    const stateName = column.state.name;
+    const reason = column.blockedReason;
+    return reason === null ? t`${name} 在「${stateName}」欄上。` : t`${name} 在「${stateName}」欄上，看起來走不到：${reason}。`;
   },
   // 真的要送出時回空字串：dnd-kit 只略過 null，空字串才會清掉它唸的區域。送出中、成功、被擋下來
   // 都由看板自己的 status 與 alert 唸，不會和「在哪一欄上」同時留著或重複唸。
-  onDragEnd: ({ active, over }) => (dropTarget(active, over) === null ? `${cardName(active)} 放回原處，狀態沒有改。` : ''),
-  onDragCancel: ({ active }) => `取消拖曳，${cardName(active)} 放回原處。`,
+  onDragEnd: ({ active, over }) => {
+    if (dropTarget(active, over) !== null) return '';
+    const name = cardName(active);
+    return t`${name} 放回原處，狀態沒有改。`;
+  },
+  onDragCancel: ({ active }) => {
+    const name = cardName(active);
+    return t`取消拖曳，${name} 放回原處。`;
+  },
 };
 
 export const BOARD_INSTRUCTIONS: ScreenReaderInstructions = {
-  draggable: '用滑鼠拖曳卡片，或用手指按住卡片一下再拖，放到別的狀態欄就會改狀態。用鍵盤時，請用卡片上的「移到…」選單。',
+  // getter：載入時還不知道語系；別的檔案（我的工作的看板）也拿這個物件用。
+  get draggable() {
+    return t`用滑鼠拖曳卡片，或用手指按住卡片一下再拖，放到別的狀態欄就會改狀態。用鍵盤時，請用卡片上的「移到…」選單。`;
+  },
 };
 
 /**

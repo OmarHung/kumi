@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Children, createContext, isValidElement, memo, useContext, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import { attachmentContentUrl } from '../../api/attachments';
@@ -80,20 +81,28 @@ const LinkHostsContext = createContext<LinkHostsMode>('auto');
  * 連結後面的網域提示：不一致時是警告樣式的「（實際連到 …）」；實際的主機是國際化網域（punycode）時，
  * 不論文字與連結一不一致都標出來；'always' 時一致的也列出網域，'auto' 時文字看不出主機才列；其他是 null。
  */
+function hostMismatchText(host: string, isPunycode: boolean): string {
+  return isPunycode ? t`（實際連到 ${host}，網域含非英文字母）` : t`（實際連到 ${host}）`;
+}
+
+function punycodeHostText(host: string): string {
+  return t`（網域含非英文字母：${host}）`;
+}
+
 function HostNote({ href, children }: { readonly href: string; readonly children: ReactNode }) {
   const mode = useContext(LinkHostsContext);
   const note = linkHostNote(visibleText(children), href);
   if (note?.kind === 'mismatch') {
     return (
       <span className={styles.hostWarning} title={href}>
-        {note.isPunycode ? `（實際連到 ${note.host}，網域含非英文字母）` : `（實際連到 ${note.host}）`}
+        {hostMismatchText(note.host, note.isPunycode)}
       </span>
     );
   }
   if (note?.kind === 'punycode') {
     return (
       <span className={styles.hostWarning} title={href}>
-        {`（網域含非英文字母：${note.host}）`}
+        {punycodeHostText(note.host)}
       </span>
     );
   }
@@ -170,14 +179,18 @@ function Link({ href, children }: { readonly href?: string; readonly children?: 
  * 自己項目的附件圖片：同網域的下載端點（內容安全政策允許），點了在新分頁開原圖。載入失敗（附件被刪、不是圖片）
  * 換成一行字，名稱沿用寫在文字裡的檔名；不跳版面的意思是：換成的是同一行的行內文字，不會多出一塊空白的方框。
  */
+function imageGoneText(name: string): string {
+  return t`圖片已刪除或無法顯示：${name}`;
+}
+
 function AttachmentImage({ attachmentId, alt }: { readonly attachmentId: string; readonly alt: string }) {
   const [hasFailed, setHasFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const isInsideLink = useContext(InsideLinkContext);
   const { urlOf } = useContext(AttachmentsContext);
   // 沒寫說明文字的圖片（![](…)）：名稱退回「圖片」，不留空的名稱。
-  const name = alt.trim() === '' ? '圖片' : alt;
-  if (hasFailed) return <span className={styles.imageGone}>圖片已刪除或無法顯示：{name}</span>;
+  const name = alt.trim() === '' ? t`圖片` : alt;
+  if (hasFailed) return <span className={styles.imageGone}>{imageGoneText(name)}</span>;
   const url = urlOf(attachmentId);
   const image = (
     <img
@@ -225,7 +238,7 @@ function TaskBox({ type, checked }: ComponentProps<'input'>) {
   if (type !== 'checkbox') return null;
   const isChecked = checked === true;
   return (
-    <span className={styles.taskBox} role="img" aria-label={isChecked ? '已完成' : '未完成'} data-checked={isChecked}>
+    <span className={styles.taskBox} role="img" aria-label={isChecked ? t`已完成` : t`未完成`} data-checked={isChecked}>
       {isChecked && <Icon name="check" />}
     </span>
   );
@@ -246,12 +259,12 @@ const COMPONENTS: Components = {
     ),
     // 寬的表格與程式碼在自己的方塊裡橫向捲動（不撐開頁面）；鍵盤也要捲得動，所以停得到。
     table: ({ children }) => (
-      <div className={styles.scroll} role="region" aria-label="表格" tabIndex={0}>
+      <div className={styles.scroll} role="region" aria-label={t({ message: '表格', comment: '捲動區域的名稱：Markdown 裡的表格' })} tabIndex={0}>
         <table>{children}</table>
       </div>
     ),
     pre: ({ children }) => (
-      <pre className={styles.scroll} role="region" aria-label="程式碼" tabIndex={0}>
+      <pre className={styles.scroll} role="region" aria-label={t({ message: '程式碼', comment: '捲動區域的名稱：Markdown 裡的程式碼區塊' })} tabIndex={0}>
         {children}
       </pre>
     ),

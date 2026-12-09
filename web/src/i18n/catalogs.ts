@@ -14,7 +14,11 @@ const LOADERS: Readonly<Record<CatalogLocale, () => Promise<{ messages: Messages
   fr: () => import('../locales/fr/messages.po'),
   de: () => import('../locales/de/messages.po'),
   es: () => import('../locales/es/messages.po'),
-  pseudo: () => import('../locales/pseudo/messages.po'),
+  // 擬語系只給開發時找漏包的字串：正式建置時 DEV 是 false，這個 import 是死碼，語系檔不會打包進去。
+  pseudo: () =>
+    import.meta.env.DEV
+      ? import('../locales/pseudo/messages.po')
+      : Promise.reject(new Error('The pseudo locale is only available in development builds.')),
 };
 
 /** 載入語系檔並切換；畫面上用 useLingui 的元件會跟著重畫。 */

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { preventComposingSubmit } from '../../lib/keyboard';
@@ -19,7 +20,7 @@ type PasswordFieldProps = Omit<ComponentPropsWithRef<'input'>, 'id' | 'type' | '
  */
 export function PasswordField({ label, hint, error, disabled, onKeyDown, ...inputProps }: PasswordFieldProps) {
   const [isShown, setIsShown] = useState(false);
-  const toggleLabel = `顯示${label}`;
+  const toggleLabel = t`顯示${label}`;
   return (
     <FieldShell label={label} hint={hint} error={error} describedBy={inputProps['aria-describedby']}>
       {({ id, describedBy }) => (

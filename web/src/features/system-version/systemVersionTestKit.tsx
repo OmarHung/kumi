@@ -14,6 +14,7 @@ export async function openSystemVersion(state: SystemVersion = systemVersionOf()
   setSystemVersionPollForTests(FAST_POLL_MS);
   const backend = serveSystemVersion(state);
   const view = renderApp(SYSTEM_PATH);
+  // i18n-ignore：測試固定繁中，比對畫面上的區塊名稱
   await screen.findByRole('region', { name: '目前的版本' });
   return { ...view, backend };
 }

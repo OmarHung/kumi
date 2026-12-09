@@ -3,6 +3,7 @@
 //   node scripts/i18n/catalog-batch.mjs status
 //   node scripts/i18n/catalog-batch.mjs export --locale ja [--limit 300] [--all] [--out 檔案]
 //   node scripts/i18n/catalog-batch.mjs import --locale ja 檔案
+//   node scripts/i18n/catalog-batch.mjs check --locale ja 檔案（只檢查不寫：同一種語言分給幾個人同時翻時，各自檢查、最後才一份一份 import）
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
@@ -62,6 +63,13 @@ export function applyTranslations(catalog, records, locale) {
   return { catalog: next, applied, issues };
 }
 
+/** 只檢查不寫：{ ready, untranslated, issues }。ready 是 import 時會寫進去的句數。 */
+export function reviewTranslations(catalog, records, locale) {
+  const { applied, issues } = applyTranslations(catalog, records, locale);
+  const untranslated = records.filter(({ translation }) => typeof translation !== 'string' || translation.trim() === '').map(({ id }) => id);
+  return { ready: applied, untranslated, issues };
+}
+
 function argumentOf(args, name) {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
@@ -114,12 +122,17 @@ async function exportBatch(root, args) {
   process.stderr.write(`匯出 ${String(batch.length)} 句（${locale}）。\n`);
 }
 
-async function importBatch(root, args) {
-  const locale = requireTranslatableLocale(argumentOf(args, '--locale'));
+function readRecords(args) {
   const file = args.filter((arg, index) => !arg.startsWith('--') && args[index - 1] !== '--locale').at(-1);
   if (file === undefined) throw new Error('要給翻好的 JSON 檔。');
   const records = JSON.parse(readFileSync(file, 'utf8'));
   if (!Array.isArray(records)) throw new Error('JSON 要是陣列（export 匯出的形狀）。');
+  return records;
+}
+
+async function importBatch(root, args) {
+  const locale = requireTranslatableLocale(argumentOf(args, '--locale'));
+  const records = readRecords(args);
   const { text, catalog } = await readCatalog(root, locale);
   const { catalog: next, applied, issues } = applyTranslations(catalog, records, locale);
   const serialized = await (await poFormatter()).serialize(next, { locale, sourceLocale: SOURCE_LOCALE, filename: catalogPath(root, locale), existing: text });
@@ -129,13 +142,24 @@ async function importBatch(root, args) {
   if (issues.length > 0) process.exitCode = 1;
 }
 
+async function checkBatch(root, args) {
+  const locale = requireTranslatableLocale(argumentOf(args, '--locale'));
+  const records = readRecords(args);
+  const { catalog } = await readCatalog(root, locale);
+  const { ready, untranslated, issues } = reviewTranslations(catalog, records, locale);
+  for (const { id, reason } of issues) process.stderr.write(`${id}：${reason}\n`);
+  for (const id of untranslated) process.stderr.write(`${id}：沒有翻譯\n`);
+  process.stdout.write(`可以寫的 ${String(ready)} 句，有問題 ${String(issues.length)} 句，沒翻 ${String(untranslated.length)} 句（${locale}，沒有寫入）。\n`);
+  if (issues.length > 0 || untranslated.length > 0) process.exitCode = 1;
+}
+
 async function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const [command, ...args] = process.argv.slice(2);
-  const commands = { status: () => status(root), export: () => exportBatch(root, args), import: () => importBatch(root, args) };
+  const commands = { status: () => status(root), export: () => exportBatch(root, args), import: () => importBatch(root, args), check: () => checkBatch(root, args) };
   const run = commands[command];
   if (run === undefined) {
-    process.stderr.write('用法：catalog-batch.mjs status | export --locale <語言> [--limit N] [--all] [--out 檔案] | import --locale <語言> <檔案>\n');
+    process.stderr.write('用法：catalog-batch.mjs status | export --locale <語言> [--limit N] [--all] [--out 檔案] | import --locale <語言> <檔案> | check --locale <語言> <檔案>\n');
     process.exitCode = 1;
     return;
   }

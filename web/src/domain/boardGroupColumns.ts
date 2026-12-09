@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FieldDefinition, ProjectBlueprint, StateCategory } from '../api/blueprint';
 import type { Cycle } from '../api/planning';
 import type { CalendarDate, Item, ItemPatch, ItemQuery, Member } from '../api/types';
@@ -64,14 +65,14 @@ function fieldOf(blueprint: ProjectBlueprint, key: string): FieldDefinition | un
 
 /** 分組的名稱：「負責人」或欄位的名稱（給選單、說明與報讀用）。 */
 export function groupName(group: BoardGroup, blueprint: ProjectBlueprint): string {
-  if (group.kind === 'assignee') return '負責人';
+  if (group.kind === 'assignee') return t`負責人`;
   if (group.kind === 'field') return fieldOf(blueprint, group.key)?.name ?? group.key;
-  return '狀態';
+  return t({ message: '狀態', comment: '項目的狀態' });
 }
 
 /** 「沒有負責人」「沒有填」那一欄的名稱。 */
 export function emptyColumnName(group: BoardGroup): string {
-  return group.kind === 'assignee' ? '沒有負責人' : '沒有填';
+  return group.kind === 'assignee' ? t`沒有負責人` : t`沒有填`;
 }
 
 /** 這張卡片在哪一欄（依狀態分組時不用這個）。欄位的值不是字串（資料壞了）當成沒有填。 */
@@ -88,7 +89,9 @@ function emptyColumn(group: BoardGroup): GroupColumn {
   return { key: NO_VALUE_KEY, name: emptyColumnName(group), isEmpty: true, isTarget: true };
 }
 
-const DISABLED_MEMBER_REASON = '這個人的帳號已停用';
+function disabledMemberReason(): string {
+  return t`這個人的帳號已停用`;
+}
 
 function assigneeColumns(members: readonly Member[], items: readonly Item[]): readonly GroupColumn[] {
   const memberIds = new Set(members.map((member) => member.personId));
@@ -96,7 +99,7 @@ function assigneeColumns(members: readonly Member[], items: readonly Item[]): re
   // 帳號停用的人：欄只在還有他的項目時出現，卡片可以拖出去、但不能拖進來（不能再把項目指給他）。
   const disabled = members
     .filter((member) => member.disabled && assigned.has(member.personId))
-    .map((member) => ({ key: member.personId, name: memberDisplayName(member), isEmpty: false, isTarget: false, notTargetReason: DISABLED_MEMBER_REASON }));
+    .map((member) => ({ key: member.personId, name: memberDisplayName(member), isEmpty: false, isTarget: false, notTargetReason: disabledMemberReason() }));
   // 已經不是成員、但還有項目的人：欄留著，項目才有地方放；它不是拖得過去的落點（沒有成員資格）。
   const former = new Map(
     items.flatMap((item) => (item.assignee !== null && !memberIds.has(item.assignee.personId) ? [[item.assignee.personId, item.assignee.displayName] as const] : [])),
@@ -131,13 +134,14 @@ export function groupColumns(group: BoardGroup, blueprint: ProjectBlueprint, mem
 
 /** 不能當落點的欄（不是成員的負責人、藍圖裡已經沒有的選項）放不進去的原因。 */
 export function notTargetReason(group: BoardGroup): string {
-  return group.kind === 'assignee' ? '不是這個專案的成員' : '這個選項已經不在欄位裡';
+  return group.kind === 'assignee' ? t`不是這個專案的成員` : t`這個選項已經不在欄位裡`;
 }
 
 /** 這張卡片放不進這一欄的原因；放得進去是 null。類型沒有這個欄位的項目，只能在「沒有填」。 */
 export function dropBlockedReason(item: Item, group: BoardGroup, columnKey: string, blueprint: ProjectBlueprint): string | null {
   if (group.kind !== 'field' || columnKey === NO_VALUE_KEY || typeHasField(blueprint, item.type, group.key)) return null;
-  return `這個類型沒有「${groupName(group, blueprint)}」`;
+  const name = groupName(group, blueprint);
+  return t`這個類型沒有「${name}」`;
 }
 
 /** 移到這一欄要送的修改：負責人是 `assigneeId`，欄位是 `fields`；「沒有…」那一欄是 null（清掉）。 */

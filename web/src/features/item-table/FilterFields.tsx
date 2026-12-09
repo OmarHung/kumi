@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { filterKeys, knownFilterKeys, toggleFilterKey } from '../../domain/filterKeys';
 import { useEffect, useEffectEvent, useId, useState, type ReactNode, type Ref, type SubmitEvent } from 'react';
 import { useCurrentUser } from '../../auth/CurrentUser';
@@ -57,7 +58,9 @@ interface FilterPopoverProps {
  * 窄螢幕的「篩選」（表格與看板共用）：工具列上只留一顆按鈕，打開是標籤看得到的欄位。
  * 條件一改就套用（記在網址），浮層留著，可以接著改。
  */
-export function FilterPopover({ count, buttonId, groupLabel, label = '篩選', hasIcon = true, children }: FilterPopoverProps) {
+export function FilterPopover({ count, buttonId, groupLabel, label: labelProp, hasIcon = true, children }: FilterPopoverProps) {
+  const { t } = useLingui();
+  const label = labelProp ?? t`篩選`;
   const countId = useId();
   return (
     <>
@@ -81,7 +84,7 @@ export function FilterPopover({ count, buttonId, groupLabel, label = '篩選', h
       </Popover>
       {count > 0 && (
         <span id={countId} hidden>
-          {`目前有 ${String(count)} 個條件`}
+          {t`目前有 ${count} 個條件`}
         </span>
       )}
     </>
@@ -101,7 +104,10 @@ interface SearchFieldProps extends ToolbarFieldProps {
 }
 
 /** 表格與看板（專案清單頁也用）共用的搜尋框：停下來或按 Enter 才搜尋；網址的條件從外面變了，輸入框跟著換。 */
-export function SearchField({ value, onSearch, inputRef, isToolbar, label = '搜尋', placeholder = '標題或編號，例如 WEB-12', maxLength }: SearchFieldProps) {
+export function SearchField({ value, onSearch, inputRef, isToolbar, label: labelProp, placeholder: placeholderProp, maxLength }: SearchFieldProps) {
+  const { t } = useLingui();
+  const label = labelProp ?? t`搜尋`;
+  const placeholder = placeholderProp ?? t`標題或編號，例如 WEB-12`;
   const [text, setText] = useState(value);
   const [syncedValue, setSyncedValue] = useState(value);
   // 網址的條件從外面變了（清除條件、上一頁），輸入框跟著換。
@@ -161,7 +167,8 @@ interface AssigneeFieldProps extends ToolbarFieldProps {
  * 每一個選項前面都有頭像大小的小圖，字才對齊：「我」與成員是頭像，「所有人」「沒有負責人」是佔位的小圖。
  */
 export function AssigneeField({ value, onChange, isToolbar }: AssigneeFieldProps) {
-  return <PersonFilterField isToolbar={isToolbar} label="負責人" hasNobody value={value} onChange={onChange} />;
+  const { t } = useLingui();
+  return <PersonFilterField isToolbar={isToolbar} label={t`負責人`} hasNobody value={value} onChange={onChange} />;
 }
 
 interface CreatedByFieldProps extends ToolbarFieldProps {
@@ -172,7 +179,8 @@ interface CreatedByFieldProps extends ToolbarFieldProps {
 
 /** 建立者篩選：和負責人同一種選人的下拉（所有人、我，再來是其他成員），沒有「沒有建立者」：建立者一定有。 */
 export function CreatedByField({ value, onChange, isToolbar }: CreatedByFieldProps) {
-  return <PersonFilterField isToolbar={isToolbar} label="建立者" value={value} onChange={onChange} />;
+  const { t } = useLingui();
+  return <PersonFilterField isToolbar={isToolbar} label={t`建立者`} value={value} onChange={onChange} />;
 }
 
 interface PersonFilterFieldProps extends CreatedByFieldProps {
@@ -182,13 +190,14 @@ interface PersonFilterFieldProps extends CreatedByFieldProps {
 }
 
 function PersonFilterField({ value, onChange, isToolbar, label, hasNobody = false }: PersonFilterFieldProps) {
+  const { t } = useLingui();
   const { detail } = useProjectTable();
   const user = useCurrentUser();
   const others = detail.members.filter((member) => member.personId !== user.personId);
   const options: SelectOption[] = [
-    { value: '', label: '所有人', leading: <EveryoneMark /> },
-    { value: 'me', label: '我', leading: <PersonMark name={user.displayName} /> },
-    ...(hasNobody ? [{ value: 'unassigned', label: '沒有負責人', leading: <NobodyMark /> }] : []),
+    { value: '', label: t`所有人`, leading: <EveryoneMark /> },
+    { value: 'me', label: t({ message: '我', context: '篩選：目前登入的人' }), leading: <PersonMark name={user.displayName} /> },
+    ...(hasNobody ? [{ value: 'unassigned', label: t`沒有負責人`, leading: <NobodyMark /> }] : []),
     ...others.map((member, index) => personOption({ personId: member.personId, displayName: memberDisplayName(member) }, index === 0)),
   ];
   return (
@@ -217,6 +226,7 @@ interface TypeStateFieldsProps extends ToolbarFieldProps {
 
 /** 類型（多於一種才有）與狀態。表格、行事曆與時間軸共用；選項的文字帶出意思（「所有類型」），名稱另外寫在下拉上方。 */
 export function TypeStateFields({ filters, onChange, isToolbar, hasType = true, hasState = true }: TypeStateFieldsProps) {
+  const { t } = useLingui();
   const { detail } = useProjectTable();
   const fieldProps = toolbarFilterProps(isToolbar);
   const { itemTypes } = detail.blueprint;
@@ -243,15 +253,15 @@ export function TypeStateFields({ filters, onChange, isToolbar, hasType = true, 
 
   // 「所有類型」「所有狀態」本身就是一個選擇（不篩選），是真的選項，不是 placeholder（規範 7.3）。
   // 狀態的選項前面是類別的形狀；「所有狀態」不是一個狀態，用一樣大的短線，字才對齊。類型不放小圖。
-  const typeOptions = [{ value: '', label: '所有類型' }, ...itemTypes.map((itemType) => ({ value: itemType.key, label: itemType.name }))];
+  const typeOptions = [{ value: '', label: t`所有類型` }, ...itemTypes.map((itemType) => ({ value: itemType.key, label: itemType.name }))];
   // 沒選類型而專案有不只一個流程時，狀態依流程分組、組名是用它的類型（stateChoices.ts）。
-  const stateChoices = [{ value: '', label: '所有狀態', leading: <AnyStateMark /> }, ...states.options];
+  const stateChoices = [{ value: '', label: t`所有狀態`, leading: <AnyStateMark /> }, ...states.options];
   return (
     <>
       {hasType && itemTypes.length > 1 && (
         <SelectField
           {...fieldProps}
-          label="類型"
+          label={t`類型`}
           value=""
           multiple={{ values: chosenTypes, noneValue: ALL_VALUE, onToggle: (key) => { changeType(toggleFilterKey(filters.type, key, typeKeys)); } }}
           options={typeOptions}
@@ -261,7 +271,7 @@ export function TypeStateFields({ filters, onChange, isToolbar, hasType = true, 
       {hasState && (
         <SelectField
           {...fieldProps}
-          label="狀態"
+          label={t({ message: '狀態', context: '篩選：項目的狀態' })}
           value=""
           multiple={{
             // 同 key 不同名稱的兩個選項一起打勾。
@@ -348,9 +358,10 @@ function moreConditionCount(filters: ConditionValues, keys: ReadonlySet<Conditio
  * 打開是標籤看得到的同樣幾個下拉，選了就換、浮層留著。按鈕上的數字是這裡面有值的條件，和「篩選」同一套（完整的說法在 aria-describedby）。
  */
 export function MoreConditions({ filters, onChange, keys, leading }: MoreConditionsProps) {
+  const { t } = useLingui();
   const count = moreConditionCount(filters, keys);
   return (
-    <FilterPopover label="更多條件" hasIcon={false} count={count} groupLabel="更多條件">
+    <FilterPopover label={t`更多條件`} hasIcon={false} count={count} groupLabel={t`更多條件`}>
       {leading}
       <ConditionFields filters={filters} onChange={onChange} keys={keys} />
     </FilterPopover>

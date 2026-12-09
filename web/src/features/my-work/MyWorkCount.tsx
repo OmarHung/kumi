@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { getMyWork } from '../../api/myWork';
 import { queryKeys } from '../../api/queryKeys';
@@ -5,6 +6,7 @@ import type { Item } from '../../api/types';
 import { CountBadge, CountDescription } from '../../components/CountBadge/CountBadge';
 import { isOverdue, isTerminal } from '../../domain/dates';
 import { latestItems, useRecordedCopies } from './useMyWorkRows';
+import { listFormat } from '../../i18n/format';
 import { useToday } from '../../lib/useToday';
 import styles from './MyWorkCount.module.css';
 
@@ -36,7 +38,8 @@ function useMyWorkSummary(): MyWorkSummary | null {
 /** 給報讀軟體的完整說法（「3 項」「1 項已過期」），和 NavTabs 的計數一樣由 CountDescription 用「、」接起來。 */
 function describe(summary: MyWorkSummary | null): readonly string[] {
   if (summary === null || summary.total === 0) return [];
-  return [`${String(summary.total)} 項`, ...(summary.overdue > 0 ? [`${String(summary.overdue)} 項已過期`] : [])];
+  const { total, overdue } = summary;
+  return [t`${total} 項`, ...(overdue > 0 ? [t`${overdue} 項已過期`] : [])];
 }
 
 /**
@@ -52,7 +55,7 @@ export function MyWorkCount({ id }: { readonly id: string }) {
     <>
       {summary !== null && summary.total > 0 && (
         // aria-hidden 也包住 title：不然沒有文字的這一層會把 title 當成名稱的一部分。
-        <span className={styles.counts} aria-hidden="true" title={labels.join('、')}>
+        <span className={styles.counts} aria-hidden="true" title={listFormat({ type: 'unit', style: 'narrow' }).format(labels)}>
           <CountBadge value={summary.total} />
           {summary.overdue > 0 && <CountBadge value={summary.overdue} tone="danger" />}
         </span>

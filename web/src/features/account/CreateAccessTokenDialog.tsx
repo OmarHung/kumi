@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
 import { CreateTokenFields } from './CreateTokenFields';
@@ -11,21 +12,22 @@ import styles from './AccessTokens.module.css';
  * 焦點留在上面；失敗時對話框留著，欄位的問題標在欄位上、其他的寫在表單上方。
  */
 export function CreateAccessTokenDialog({ onClose }: { readonly onClose: () => void }) {
+  const { t } = useLingui();
   const [secret, setSecret] = useState<string | null>(null);
   const form = useCreateTokenForm(setSecret);
   const close = form.isPending ? () => undefined : onClose;
   if (secret !== null) {
     return (
-      <Dialog title="存取權杖已建立" description="複製之後再關上這個視窗。" onClose={onClose}>
+      <Dialog title={t`存取權杖已建立`} description={t`複製之後再關上這個視窗。`} onClose={onClose}>
         <TokenSecretView secret={secret} onDone={onClose} />
       </Dialog>
     );
   }
   return (
-    <Dialog title="建立存取權杖" description="給 CLI 與腳本用，不必用你的密碼登入。" onClose={close}>
+    <Dialog title={t`建立存取權杖`} description={t`給 CLI 與腳本用，不必用你的密碼登入。`} onClose={close}>
       <form className={styles.form} noValidate onSubmit={form.handleSubmit}>
         <CreateTokenFields form={form} />
-        <DialogFormActions submitLabel="建立" pendingLabel="建立中…" isPending={form.isPending} keepsFocusWhilePending onCancel={close} />
+        <DialogFormActions submitLabel={t`建立`} pendingLabel={t`建立中…`} isPending={form.isPending} keepsFocusWhilePending onCancel={close} />
       </form>
     </Dialog>
   );

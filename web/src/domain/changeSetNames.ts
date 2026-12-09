@@ -1,6 +1,7 @@
 import type { ProjectBlueprint } from '../api/blueprint';
 import type { ChangeResource } from '../api/types';
 import { projectRoleLabel } from './labels';
+import { parenthesizedSuffix } from './listText';
 
 /**
  * 變更集的差異與影響只給 key；名稱要從藍圖找。新增的看變更集想要的藍圖（after），刪除的看基準版本的藍圖（before，
@@ -52,7 +53,7 @@ export function nameIn(
   return lookup(first, resource, key, parentKey) ?? lookup(second, resource, key, parentKey) ?? key;
 }
 
-/** 角色：內建的用中文，自訂的先看基準版本的藍圖、再看變更集的。 */
+/** 角色：內建的用各語言的名稱，自訂的先看基準版本的藍圖、再看變更集的。 */
 export function roleName({ before, after }: ChangeSetBlueprints, role: string): string {
   const label = projectRoleLabel(role, before.roles);
   return label === role ? projectRoleLabel(role, after.roles) : label;
@@ -63,5 +64,5 @@ export function workflowSuffix({ before, after }: ChangeSetBlueprints, workflowK
   if (workflowKey === null || Math.max(before.workflows.length, after.workflows.length) < 2) {
     return '';
   }
-  return `（${nameIn(after, before, 'workflow', workflowKey)}）`;
+  return parenthesizedSuffix(nameIn(after, before, 'workflow', workflowKey));
 }

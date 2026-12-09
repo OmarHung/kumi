@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useAssistantItemChoices } from '../../api/assistant';
 import { useItem } from '../../api/queries';
@@ -11,7 +12,6 @@ import { isComposingKey } from '../../lib/keyboard';
 import { useSettledText } from '../jump/useSettledText';
 import styles from './ItemPicker.module.css';
 
-const NONE_LABEL = '不指定項目';
 const NONE_KEY = '';
 
 interface ChoiceListProps {
@@ -93,7 +93,7 @@ function ChoiceOption({ id, choice, isActive, isCurrent, onPoint, onPick }: Opti
   return (
     <li id={id} role="option" aria-selected={isActive} className={styles.option} onPointerMove={onPoint} onClick={onPick}>
       {choice.key === NONE_KEY ? (
-        <span className={styles.title}>{NONE_LABEL}</span>
+        <span className={styles.title}>{t`不指定項目`}</span>
       ) : (
         <>
           <span className={styles.code}>{choice.key}</span> <span className={styles.title}>{choice.title}</span>
@@ -101,7 +101,7 @@ function ChoiceOption({ id, choice, isActive, isCurrent, onPoint, onPick }: Opti
       )}
       {isCurrent && (
         <>
-          <span className="visually-hidden">（目前）</span>
+          <span className="visually-hidden">{t`（目前）`}</span>
           <Icon name="check" className={styles.check} />
         </>
       )}
@@ -117,9 +117,9 @@ interface Found {
 }
 
 function statusText(found: Found, hasText: boolean, isSettled: boolean): string | null {
-  if (found.isError) return '搜尋失敗，請再試一次。';
-  if (found.isPending || (hasText && (!isSettled || found.isPlaceholderData))) return '正在搜尋…';
-  return hasText && found.resultCount === 0 ? '找不到符合的項目。' : null;
+  if (found.isError) return t`搜尋失敗，請再試一次。`;
+  if (found.isPending || (hasText && (!isSettled || found.isPlaceholderData))) return t`正在搜尋…`;
+  return hasText && found.resultCount === 0 ? t`找不到符合的項目。` : null;
 }
 
 /** 目前的項目放在清單最上面要有標題：讀不到（還在讀、沒權限）只寫編號。 */
@@ -163,11 +163,11 @@ function ChoiceList({ projectKey, currentKey, onChoose }: ChoiceListProps) {
   return (
     <div className={styles.picker}>
       <TextField
-        label="搜尋項目"
+        label={t`搜尋項目`}
         isLabelHidden
         size="sm"
         leadingIcon="search"
-        placeholder="編號或標題"
+        placeholder={t`編號或標題`}
         role="combobox"
         aria-expanded="true"
         aria-controls={listId}
@@ -181,7 +181,7 @@ function ChoiceList({ projectKey, currentKey, onChoose }: ChoiceListProps) {
         }}
         onKeyDown={handleKeyDown}
       />
-      <ul id={listId} role="listbox" aria-label="項目" className={styles.list}>
+      <ul id={listId} role="listbox" aria-label={t({ message: '項目', context: '項目的清單' })} className={styles.list}>
         {choices.map((choice) => (
           <ChoiceOption
             key={choice.key}
@@ -231,11 +231,11 @@ function TriggerText({ itemKey }: { readonly itemKey: string }) {
 export function ItemPicker({ projectKey, itemKey, onChange, size = 'fill' }: ItemPickerProps) {
   return (
     <Popover
-      label="選擇項目"
+      label={t`選擇項目`}
       renderTrigger={(trigger) => (
-        <Button {...trigger} size="sm" className={styles.trigger} data-size={size} aria-label={itemKey === null ? '項目：不指定' : `項目：${itemKey}`}>
+        <Button {...trigger} size="sm" className={styles.trigger} data-size={size} aria-label={itemKey === null ? t`項目：不指定` : t`項目：${itemKey}`}>
           <Icon name="link" />
-          {itemKey === null ? <span className={styles.triggerTitle}>{NONE_LABEL}</span> : <TriggerText itemKey={itemKey} />}
+          {itemKey === null ? <span className={styles.triggerTitle}>{t`不指定項目`}</span> : <TriggerText itemKey={itemKey} />}
         </Button>
       )}
     >

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, useId, type ReactNode } from 'react';
 import type { Item } from '../../../api/types';
 import { Dialog, DialogFormActions } from '../../../components/Dialog/Dialog';
@@ -21,8 +22,8 @@ interface ProblemNoticeProps {
 
 function problemTitle(problem: FillProblem | null, target: string, hasSaved: boolean): string | undefined {
   if (problem === null) return undefined;
-  if (problem.kind === 'patch') return `欄位沒有存好，還沒有移到「${target}」。`;
-  return hasSaved ? `欄位已經存好，但還沒有移到「${target}」。` : `還沒有移到「${target}」。`;
+  if (problem.kind === 'patch') return t`欄位沒有存好，還沒有移到「${target}」。`;
+  return hasSaved ? t`欄位已經存好，但還沒有移到「${target}」。` : t`還沒有移到「${target}」。`;
 }
 
 /**
@@ -39,7 +40,7 @@ function ProblemNotice({ problem, target, hasSaved, item, to, onOpenMembers }: P
       <div className={styles.problemBody}>
         <TransitionProblem error={problem.error} item={item} to={to} onOpenMembers={onOpenMembers} />
         {hasSaved && missingFieldPaths(problem.error) === null && (
-          <p>{`不用重填，再按「填好並移到『${target}』」只會重送改狀態。`}</p>
+          <p>{t`不用重填，再按「填好並移到『${target}』」只會重送改狀態。`}</p>
         )}
       </div>
     );
@@ -49,6 +50,12 @@ function ProblemNotice({ problem, target, hasSaved, item, to, onOpenMembers }: P
       {body}
     </Notice>
   );
+}
+
+function fillDescription(item: Item, target: string): string {
+  const itemKey = item.key;
+  const itemTitle = item.title;
+  return t`填好之後接著把 ${itemKey}「${itemTitle}」移到「${target}」。`;
 }
 
 type FillSubmit = ReturnType<typeof useFillSubmit>;
@@ -102,8 +109,8 @@ export function FillFieldsDialog({ request, onClose, onMoved, transition }: Fill
   };
   return (
     <Dialog
-      title={`移到「${target}」之前要先填`}
-      description={`填好之後接著把 ${item.key}「${item.title}」移到「${target}」。`}
+      title={t`移到「${target}」之前要先填`}
+      description={fillDescription(item, target)}
       onClose={close}
     >
       <form
@@ -130,8 +137,8 @@ export function FillFieldsDialog({ request, onClose, onMoved, transition }: Fill
         <FillFieldList fill={fill} idOf={idOf} />
         {/* 送出中主要按鈕不停用（焦點在它身上），標 aria-disabled，再按也不會重送（useFillSubmit 自己擋）。 */}
         <DialogFormActions
-          submitLabel={`填好並移到「${target}」`}
-          pendingLabel="送出中…"
+          submitLabel={t`填好並移到「${target}」`}
+          pendingLabel={t`送出中…`}
           isPending={fill.isSending}
           keepsFocusWhilePending
           onCancel={close}

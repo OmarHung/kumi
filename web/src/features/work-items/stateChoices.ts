@@ -4,6 +4,7 @@ import type { SelectOption } from '../../components/Select/Select';
 import { workflowForType } from '../../domain/blueprint';
 import { boardWorkflows, workflowTypes } from '../../domain/workflow';
 import { stateOption } from './selectOptionMarks';
+import { joinNames } from '../../domain/listText';
 
 /** 狀態選項與選項對應的狀態 key（同一個 key 在不同流程名稱不同時，選項的值要分得開）。 */
 export interface StateChoices {
@@ -63,7 +64,7 @@ export function groupedStateChoices(groups: readonly StateGroup[]): StateChoices
 /** 組名是用這個流程的類型（「任務、子任務」）：清單上看得到的是類型，對得起來。沒有類型在用時用流程的名稱。 */
 function typeNamesOf(blueprint: ProjectBlueprint, workflow: Workflow): string {
   const names = workflowTypes(blueprint, workflow.key).map((itemType) => itemType.name);
-  return names.length === 0 ? workflow.name : names.join('、');
+  return names.length === 0 ? workflow.name : joinNames(names);
 }
 
 /**

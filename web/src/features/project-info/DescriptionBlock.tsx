@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type RefObject } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import type { DescriptionTemplate, Instant } from '../../api/types';
 import { useDescriptionTemplates } from '../../api/projectDescription';
 import { Button } from '../../components/Button/Button';
@@ -15,9 +16,11 @@ const NO_MENTIONS: ReadonlyMap<string, string> = new Map();
 const BLANK_FORMAT = '__blank__';
 
 function UpdatedLine({ description }: { readonly description: DescriptionContent }) {
+  const { t } = useLingui();
   if (description.updatedAt === null) return null;
   const when = formatInstant(description.updatedAt);
-  const text = description.updatedByName === null ? `更新於 ${when}` : `最後由 ${description.updatedByName} 於 ${when} 更新`;
+  const { updatedByName } = description;
+  const text = updatedByName === null ? t`更新於 ${when}` : t`最後由 ${updatedByName} 於 ${when} 更新`;
   return <p className={styles.updated}>{text}</p>;
 }
 
@@ -32,11 +35,12 @@ interface StartWritingProps {
 
 /** 讀不到說明格式：說一聲、給「重試」；下拉只剩「空白」，照樣能從空白開始寫。 */
 function TemplatesFailed({ onRetry }: { readonly onRetry: () => void }) {
+  const { t } = useLingui();
   return (
     <p className={styles.templatesFailed}>
-      說明格式讀不到。
+      {t`說明格式讀不到。`}
       <Button size="sm" variant="ghost" onClick={onRetry}>
-        重試
+        {t`重試`}
       </Button>
     </p>
   );
@@ -47,22 +51,23 @@ function TemplatesFailed({ onRetry }: { readonly onRetry: () => void }) {
  * 載入中下拉只有「載入中…」、不能開始寫（不先顯示「空白」再跳成預設的格式）；讀不到時只剩「空白」。
  */
 function StartWriting({ entryRef, onStart }: StartWritingProps) {
+  const { t } = useLingui();
   const templates = useDescriptionTemplates();
   const [choice, setChoice] = useState<string | null>(null);
   const list = templates.data ?? [];
   const defaultId = list.find((template) => template.isDefault)?.id ?? BLANK_FORMAT;
   const formatId = choice ?? defaultId;
-  const blank = { value: BLANK_FORMAT, label: '空白', startsGroup: list.length > 0 };
+  const blank = { value: BLANK_FORMAT, label: t`空白`, startsGroup: list.length > 0 };
   const options = templates.isPending ? [] : [...list.map((template) => ({ value: template.id, label: template.name })), blank];
   return (
     <>
       <div className={styles.start}>
         <SelectField
           className={styles.format}
-          label="說明格式"
+          label={t`說明格式`}
           value={templates.isPending ? '' : formatId}
           options={options}
-          placeholder={templates.isPending ? '載入中…' : undefined}
+          placeholder={templates.isPending ? t`載入中…` : undefined}
           disabled={templates.isPending}
           onChange={setChoice}
         />
@@ -74,7 +79,7 @@ function StartWriting({ entryRef, onStart }: StartWritingProps) {
             onStart(bodyOf(list, formatId));
           }}
         >
-          開始寫
+          {t`開始寫`}
         </Button>
       </div>
       {templates.isError && (

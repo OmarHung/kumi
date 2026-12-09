@@ -1,3 +1,4 @@
+import { ph, t } from '@lingui/core/macro';
 import { useDroppable } from '@dnd-kit/core';
 import { useId, useRef } from 'react';
 import type { StateCategory } from '../../../api/blueprint';
@@ -27,8 +28,10 @@ function useDropBlock(category: StateCategory): { readonly isTarget: boolean; re
   switch (plan.kind) {
     case 'blocked':
       return { isTarget: true, reason: blockedReason(plan.availability, detail.blueprint) };
-    case 'empty':
-      return { isTarget: true, reason: `流程沒有「${STATE_CATEGORY_LABELS[category]}」的狀態` };
+    case 'empty': {
+      const categoryLabel = STATE_CATEGORY_LABELS[category];
+      return { isTarget: true, reason: t`流程沒有「${categoryLabel}」的狀態` };
+    }
     case 'ignore':
       return { isTarget: false, reason: null };
     default:
@@ -53,6 +56,8 @@ interface MyWorkColumnProps {
 export function MyWorkColumn({ category, items, isLoading, hasMore, emptyText }: MyWorkColumnProps) {
   const { pending, activeItem } = useMyWorkBoard();
   const block = useDropBlock(category);
+  const loaded = items.length;
+  const loadedText = hasMore ? t`已載入 ${loaded} 個項目，還有更多` : t`已載入 ${loaded} 個項目`;
   const data: CategoryColumnData = { kind: 'category-column', category, blockedReason: block.reason };
   const { setNodeRef, isOver } = useDroppable({ id: `category:${category}`, data });
   const headingId = useId();
@@ -77,11 +82,11 @@ export function MyWorkColumn({ category, items, isLoading, hasMore, emptyText }:
               {!isLoading && (
                 <p className={boardStyles.count}>
                   <span aria-hidden="true">{hasMore ? `${String(items.length)}+` : String(items.length)}</span>
-                  <span className="visually-hidden">{`已載入 ${String(items.length)} 個項目${hasMore ? '，還有更多' : ''}`}</span>
+                  <span className="visually-hidden">{loadedText}</span>
                 </p>
               )}
             </div>
-            {block.reason !== null && <p className={boardStyles.blockedNote}>{`走不到：${block.reason}`}</p>}
+            {block.reason !== null && <p className={boardStyles.blockedNote}>{t`走不到：${ph({ reason: block.reason })}`}</p>}
           </header>
           {isLoading && <CardSkeleton />}
           {!isLoading && items.length === 0 && <p className={boardStyles.empty}>{emptyText}</p>}

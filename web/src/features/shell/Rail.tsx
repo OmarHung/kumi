@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, type ReactNode, type RefObject } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useUnreadCount } from '../../api/notificationQueries';
@@ -11,6 +12,15 @@ import { isSettingsHubPath } from '../settings-hub/settingsHubPages';
 import { RailAccountMenu } from './AccountMenu';
 import { badgeText } from './unreadBadge';
 import { useNavState } from './useNavState';
+import {
+  assistantNavLabel,
+  inboxNavLabel,
+  knowledgeNavLabel,
+  myWorkNavLabel,
+  projectsNavLabel,
+  searchNavLabel,
+  settingsNavLabel,
+} from './navLabels';
 import styles from './Rail.module.css';
 
 interface CellContentProps {
@@ -65,13 +75,13 @@ function InboxCell({ isCurrent }: { readonly isCurrent: boolean }) {
   const descriptionId = useId();
   const hasUnread = count !== undefined && count > 0;
   return (
-    <LinkCell to="/inbox" icon="notifications" label="收件匣" isCurrent={isCurrent} describedBy={descriptionId}>
+    <LinkCell to="/inbox" icon="notifications" label={inboxNavLabel()} isCurrent={isCurrent} describedBy={descriptionId}>
       {hasUnread && (
         <span className={styles.badge} aria-hidden="true">
           {badgeText(count)}
         </span>
       )}
-      <CountDescription id={descriptionId} labels={hasUnread ? [`${String(count)} 則未讀`] : []} />
+      <CountDescription id={descriptionId} labels={hasUnread ? [t`${count} 則未讀`] : []} />
     </LinkCell>
   );
 }
@@ -89,13 +99,13 @@ function SearchCell() {
         jump.open();
       }}
     >
-      <CellContent icon="search" label="搜尋" />
+      <CellContent icon="search" label={searchNavLabel()} />
     </button>
   );
 }
 
 function SettingsCell({ isCurrent }: { readonly isCurrent: boolean }) {
-  return <LinkCell to="/account" icon="settings" label="設定" isCurrent={isCurrent} />;
+  return <LinkCell to="/account" icon="settings" label={settingsNavLabel()} isCurrent={isCurrent} />;
 }
 
 interface AssistantCellProps {
@@ -108,7 +118,7 @@ interface AssistantCellProps {
 function AssistantCell({ isFullPage, isShown, onOpen }: AssistantCellProps) {
   const { pathname, search } = useLocation();
   if (isFullPage) {
-    return <LinkCell to={`${pathname}${search}`} icon="sparkles" label="AI 助理" isCurrent />;
+    return <LinkCell to={`${pathname}${search}`} icon="sparkles" label={assistantNavLabel()} isCurrent />;
   }
   return (
     <button
@@ -122,7 +132,7 @@ function AssistantCell({ isFullPage, isShown, onOpen }: AssistantCellProps) {
         toggleAssistantPanel();
       }}
     >
-      <CellContent icon="sparkles" label="AI 助理" />
+      <CellContent icon="sparkles" label={assistantNavLabel()} />
     </button>
   );
 }
@@ -147,15 +157,15 @@ export function Rail({ isDrawerOpen, onToggleDrawer, onCloseDrawer, projectsButt
   const nav = useNavState();
   const { pathname, noneActive } = nav;
   return (
-    <nav className={styles.rail} aria-label="主要導覽">
+    <nav className={styles.rail} aria-label={t({ message: '主要導覽', comment: '側欄導覽的名稱' })}>
       <Link to="/" className={styles.brand} aria-label={PRODUCT_NAME}>
         <img className={styles.brandMark} src={BRAND_MARK_SRC} alt="" aria-hidden="true" />
       </Link>
       <SearchCell />
-      <LinkCell to="/my-work" icon="myWork" label="我的工作" isCurrent={!noneActive && nav.isUnder('/my-work')} />
-      <LinkCell to="/overview" icon="overview" label="總覽" name="專案總覽" isCurrent={!noneActive && nav.isUnder('/overview')} />
+      <LinkCell to="/my-work" icon="myWork" label={myWorkNavLabel()} isCurrent={!noneActive && nav.isUnder('/my-work')} />
+      <LinkCell to="/overview" icon="overview" label={t({ message: '總覽', comment: '圖示列的短名稱' })} name={t`專案總覽`} isCurrent={!noneActive && nav.isUnder('/overview')} />
       <InboxCell isCurrent={!noneActive && nav.isUnder('/inbox')} />
-      <LinkCell to="/knowledge" icon="knowledge" label="知識庫" isCurrent={!noneActive && nav.isUnder('/knowledge')} />
+      <LinkCell to="/knowledge" icon="knowledge" label={knowledgeNavLabel()} isCurrent={!noneActive && nav.isUnder('/knowledge')} />
       <button
         ref={projectsButtonRef}
         type="button"
@@ -168,7 +178,7 @@ export function Rail({ isDrawerOpen, onToggleDrawer, onCloseDrawer, projectsButt
           onToggleDrawer();
         }}
       >
-        <CellContent icon="projects" label="專案" />
+        <CellContent icon="projects" label={projectsNavLabel()} />
       </button>
       {nav.hasAssistant && <AssistantCell isFullPage={nav.isFullPageAssistant} isShown={nav.isPanelShown} onOpen={onCloseDrawer} />}
       <span className={styles.spacer} />

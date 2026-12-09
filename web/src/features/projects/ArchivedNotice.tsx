@@ -1,11 +1,10 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ProjectDetail } from '../../api/types';
 import { errorMessage } from '../../api/http';
 import { Button } from '../../components/Button/Button';
 import { Notice } from '../../components/Notice/Notice';
 import { useUnarchiveProject } from './useProjectLifecycle';
 import { focusPageHeading } from '../../lib/pageTop';
-
-const ARCHIVED_MESSAGE = '這個專案已封存：只能看，不能新增或修改。';
 
 interface ArchivedNoticeProps {
   readonly detail: ProjectDetail;
@@ -18,7 +17,8 @@ interface ArchivedNoticeProps {
  * 有 project.manage 的人旁邊多一顆「取消封存」。專案沒封存時什麼都不畫。
  * 一開始就在的說明，不必唸出來（role="none"）；取消封存失敗時才是 alert。
  */
-export function ArchivedNotice({ detail, message = ARCHIVED_MESSAGE }: ArchivedNoticeProps) {
+export function ArchivedNotice({ detail, message }: ArchivedNoticeProps) {
+  const { t } = useLingui();
   const unarchive = useUnarchiveProject(detail.project.key);
   if (detail.project.archivedAt === null) return null;
   const canUnarchive = detail.myPermissions.includes('project.manage');
@@ -36,13 +36,13 @@ export function ArchivedNotice({ detail, message = ARCHIVED_MESSAGE }: ArchivedN
         });
       }}
     >
-      {unarchive.isPending ? '取消封存中…' : '取消封存'}
+      {unarchive.isPending ? t`取消封存中…` : t`取消封存`}
     </Button>
   ) : undefined;
   return (
     <>
       <Notice tone="info" role="none" actions={action}>
-        {message}
+        {message ?? t`這個專案已封存：只能看，不能新增或修改。`}
       </Notice>
       {unarchive.isError && (
         <Notice tone="danger" onDismiss={unarchive.reset}>

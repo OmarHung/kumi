@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { SavedView, SavedViewLayout } from '../../api/types';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
@@ -25,6 +26,7 @@ interface ViewMenuShellProps {
  * 在選單裡打勾（menuitemradio），報讀軟體在按鈕上也聽得到。
  */
 export function ViewMenuShell({ presets = [], views, currentLayout, matches, hasConditions, suggestedName, actions }: ViewMenuShellProps) {
+  const { t } = useLingui();
   const matched = views.find(matches);
   // 自己的檢視和專案的檢視條件一樣時算自己的：那一個才有「重新命名」「刪除」可以做。
   const matchedPreset = matched === undefined ? presets.find(matches) : undefined;
@@ -47,11 +49,11 @@ export function ViewMenuShell({ presets = [], views, currentLayout, matches, has
   return (
     <>
       <Menu
-        menuLabel="檢視"
+        menuLabel={t({ message: '檢視', context: '選單與按鈕的名稱（名詞）' })}
         renderTrigger={(trigger) => (
           <Button {...trigger} size="sm">
-            <span>檢視</span>
-            {currentName !== undefined && <span className="visually-hidden">{`，目前是「${currentName}」`}</span>}
+            <span>{t({ message: '檢視', context: '選單與按鈕的名稱（名詞）' })}</span>
+            {currentName !== undefined && <span className="visually-hidden">{t`，目前是「${currentName}」`}</span>}
             <Icon name="chevronDown" />
           </Button>
         )}

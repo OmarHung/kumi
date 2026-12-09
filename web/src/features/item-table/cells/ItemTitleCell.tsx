@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Item } from '../../../api/types';
 import { Icon } from '../../../components/Icon/Icon';
 import { useRowNesting } from '../NestingContext';
@@ -22,9 +23,9 @@ function NestToggle({ itemKey, count, isExpanded, onToggle }: NestToggleProps) {
     <button
       type="button"
       className={styles.nestToggle}
-      aria-label={`${String(count)} 個下層項目`}
+      aria-label={t`${count} 個下層項目`}
       aria-expanded={isExpanded}
-      title={isExpanded ? '收起下層項目' : `展開 ${String(count)} 個下層項目`}
+      title={isExpanded ? t`收起下層項目` : t`展開 ${count} 個下層項目`}
       data-grid-action=""
       data-grid-disclosure=""
       onClick={() => {

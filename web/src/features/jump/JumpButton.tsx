@@ -1,5 +1,5 @@
 import { Icon } from '../../components/Icon/Icon';
-import { ariaKeyShortcuts, formatShortcut, SHORTCUTS } from '../../lib/shortcuts';
+import { ariaKeyShortcuts, formatShortcut, SHORTCUTS, shortcutDescription } from '../../lib/shortcuts';
 import { useJump } from './JumpProvider';
 import styles from './JumpButton.module.css';
 
@@ -22,7 +22,7 @@ export function JumpButton() {
       }}
     >
       <Icon name="search" className={styles.icon} />
-      <span className={styles.label}>{spec.description}</span>
+      <span className={styles.label}>{shortcutDescription(spec)}</span>
       <kbd className={styles.keys} aria-hidden="true">
         {formatShortcut(spec)}
       </kbd>

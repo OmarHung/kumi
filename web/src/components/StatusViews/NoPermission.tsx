@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import { buttonClassName } from '../Button/Button';
 import { EmptyState } from './StatusViews';
@@ -6,11 +7,11 @@ import { EmptyState } from './StatusViews';
 export function NoPermission({ message }: { readonly message: string }) {
   const back = (
     <Link to="/my-work" className={buttonClassName('secondary')}>
-      回到我的工作
+      {t`回到我的工作`}
     </Link>
   );
   return (
-    <EmptyState title="沒有權限" action={back}>
+    <EmptyState title={t`沒有權限`} action={back}>
       {message}
     </EmptyState>
   );

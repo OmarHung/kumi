@@ -183,6 +183,16 @@ describe('translationProblem', () => {
     ['de', '儲存', '儲存', '翻譯裡有漢字（可能是貼上原文）'],
     ['ja', '儲存', '保存', null],
     ['en', '儲存', ' ', '沒有翻譯'],
+    [
+      'en',
+      '{count} 個檔案',
+      '{count, plural, one {# file} other {# files}}',
+      '分支裡用了 #：傳進來的數量常是格式化過的字串，# 會再格式化一次變成 NaN，改寫成 {變數}',
+    ],
+    ['es', '{month} 月', '{month, select, 1 {enero} other {#}}', '分支裡用了 #：傳進來的數量常是格式化過的字串，# 會再格式化一次變成 NaN，改寫成 {變數}'],
+    ['en', '{count} 個檔案', '{count, plural, one {{count} file} other {{count} files}}', null],
+    ['en', '第 {number} 號', 'Issue #{number}', null],
+    ['en', '{count} 個', "{count, plural, one {'#'{count}} other {'#'{count}}}", null],
   ])('%s：「%s」→「%s」', (locale, message, translation, expected) => {
     // Arrange & Act
     const result = translationProblem(locale, message, translation);

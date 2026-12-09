@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import {
   KNOWLEDGE_SPACE_DESCRIPTION_MAX,
   KNOWLEDGE_SPACE_KEY_PATTERN,
@@ -19,7 +20,9 @@ export const SPACE_ERROR_MAPPING: FieldMapping<SpaceField> = {
 };
 
 export const SPACE_KEY_MAX_LENGTH = 10;
-export const SPACE_KEY_HINT = '大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。會出現在網址裡（例如 /knowledge/HR），建立後不能改。';
+export function spaceKeyHint(): string {
+  return t`大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。會出現在網址裡（例如 /knowledge/HR），建立後不能改。`;
+}
 
 /**
  * 組織空間的代號從名稱推：名稱本身就是一個英文字（HR、Handbook）時直接拿來用，
@@ -32,19 +35,19 @@ export function suggestSpaceKey(name: string): string {
 
 export function validateSpaceName(name: string): string | undefined {
   const trimmed = name.trim();
-  if (trimmed === '') return '請輸入空間名稱。';
-  return trimmed.length > KNOWLEDGE_SPACE_NAME_MAX ? `名稱最多 ${String(KNOWLEDGE_SPACE_NAME_MAX)} 個字。` : undefined;
+  if (trimmed === '') return t`請輸入空間名稱。`;
+  const max = KNOWLEDGE_SPACE_NAME_MAX;
+  return trimmed.length > max ? t`名稱最多 ${max} 個字。` : undefined;
 }
 
 export function validateSpaceKey(key: string): string | undefined {
-  if (key === '') return '請輸入空間代號。';
-  return KNOWLEDGE_SPACE_KEY_PATTERN.test(key) ? undefined : '代號要用大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。';
+  if (key === '') return t`請輸入空間代號。`;
+  return KNOWLEDGE_SPACE_KEY_PATTERN.test(key) ? undefined : t`代號要用大寫英文字母開頭，只能有大寫字母與數字，2 到 10 個字元。`;
 }
 
 export function validateSpaceDescription(description: string): string | undefined {
-  return description.trim().length > KNOWLEDGE_SPACE_DESCRIPTION_MAX
-    ? `簡介最多 ${String(KNOWLEDGE_SPACE_DESCRIPTION_MAX)} 個字。`
-    : undefined;
+  const max = KNOWLEDGE_SPACE_DESCRIPTION_MAX;
+  return description.trim().length > max ? t`簡介最多 ${max} 個字。` : undefined;
 }
 
 export function withoutErrorOf(errors: FieldErrors<SpaceField>, field: SpaceField): FieldErrors<SpaceField> {

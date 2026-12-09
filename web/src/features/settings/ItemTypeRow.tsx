@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { IconButton } from '../../components/IconButton/IconButton';
 import { Select } from '../../components/Select/Select';
 import type { ItemTypeDraft } from '../../domain/settingsDraft';
@@ -19,7 +20,8 @@ function typeTarget(itemType: string) {
 
 /** 列上的名稱用目前藍圖裡的（正在改的名字一直變，操作的名稱跟著變會讓人搞不清楚）；新的類型用 key。 */
 function typeLabel(editor: SettingsEditorValue, type: ItemTypeDraft): string {
-  return `類型「${editor.base.itemTypes.find((candidate) => candidate.key === type.key)?.name ?? type.key}」`;
+  const typeName = editor.base.itemTypes.find((candidate) => candidate.key === type.key)?.name ?? type.key;
+  return t`類型「${typeName}」`;
 }
 
 function parentOptions(editor: SettingsEditorValue, type: ItemTypeDraft) {
@@ -40,7 +42,7 @@ function TypeName({ type, label }: TypeProps) {
   return (
     <input
       className={controls.input}
-      aria-label={`${label}的名稱`}
+      aria-label={t`${label}的名稱`}
       value={type.name}
       aria-invalid={binding.isInvalid || undefined}
       aria-describedby={binding.describedBy}
@@ -52,14 +54,15 @@ function TypeName({ type, label }: TypeProps) {
 function TypeWorkflow({ type, label }: TypeProps) {
   const editor = useSettingsEditor();
   if (!editor.canEdit) {
-    return <span className={styles.category}>{`流程：${workflowName(editor, type.workflow)}`}</span>;
+    const workflowLabel = workflowName(editor, type.workflow);
+    return <span className={styles.category}>{t({ message: `流程：${workflowLabel}`, context: `專案的狀態流程` })}</span>;
   }
   const options = editor.draft.workflows.map((workflow) => ({ value: workflow.key, label: workflowName(editor, workflow.key) }));
   return (
     <Select
       size="sm"
       width="content"
-      aria-label={`${label}的流程`}
+      aria-label={t({ message: `${label}的流程`, context: `專案的狀態流程` })}
       value={type.workflow}
       options={options}
       onChange={(workflow) => { editor.update((draft) => updateItemType(draft, type.key, { workflow })); }}
@@ -71,19 +74,18 @@ function TypeParents({ type, label }: TypeProps) {
   const editor = useSettingsEditor();
   const options = parentOptions(editor, type);
   if (!editor.canEdit) {
-    return <p className={styles.note}>上層：{checkedNames(options, type.parents, '不能掛在任何類型底下')}</p>;
+    const parentNames = checkedNames(options, type.parents, t`不能掛在任何類型底下`);
+    return <p className={styles.note}>{t`上層：${parentNames}`}</p>;
   }
   return (
     <Checklist
-      legend={`${label}可以掛在哪些類型底下`}
+      legend={t`${label}可以掛在哪些類型底下`}
       options={options}
       value={type.parents}
       onChange={(parents) => { editor.update((draft) => updateItemType(draft, type.key, { parents })); }}
     />
   );
 }
-
-const LAST_TYPE_REASON = '最後一個類型：要先新增另一個類型，才能刪除它。';
 
 /**
  * 「刪除」：原本就有的類型換到「要刪除」那一列、焦點到它的「復原」；剛新增的直接不見，焦點到「新增類型」。
@@ -107,7 +109,7 @@ function DeleteTypeButton({ type, label, addButtonId }: TypeProps & { readonly a
           id={elementId(editor.idPrefix, target, 'delete')}
           icon="delete"
           size="sm"
-          label={`刪除${label}`}
+          label={t`刪除${label}`}
           aria-disabled={isLast || undefined}
           aria-describedby={isLast ? reasonId : undefined}
           onClick={remove}
@@ -115,7 +117,7 @@ function DeleteTypeButton({ type, label, addButtonId }: TypeProps & { readonly a
       </div>
       {isLast && (
         <p id={reasonId} className={styles.note}>
-          {LAST_TYPE_REASON}
+          {t`最後一個類型：要先新增另一個類型，才能刪除它。`}
         </p>
       )}
     </>

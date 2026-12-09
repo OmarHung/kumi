@@ -1,6 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { unreadableShortNote, type EngineSource } from './attachmentRules';
 import type { AttachmentEntry } from './useComposerAttachments';
+import { joinSentences } from '../../domain/listText';
 
 function nameOf(entry: AttachmentEntry): string {
   return entry.attachment?.fileName ?? entry.file.name;
@@ -10,9 +12,11 @@ function nameOf(entry: AttachmentEntry): string {
 function changes(entries: readonly AttachmentEntry[], seen: ReadonlyMap<string, string>): readonly string[] {
   return entries.flatMap((entry) => {
     if (seen.get(entry.id) === entry.status) return [];
-    if (entry.status === 'ready') return [`已上傳 ${nameOf(entry)}`];
-    if (entry.status === 'failed') return [`${nameOf(entry)} 上傳失敗：${entry.message ?? ''}`];
-    if (entry.status === 'rejected') return [`${nameOf(entry)} 沒有上傳：${entry.message ?? ''}`];
+    const name = nameOf(entry);
+    const message = entry.message ?? '';
+    if (entry.status === 'ready') return [t`已上傳 ${name}`];
+    if (entry.status === 'failed') return [t`${name} 上傳失敗：${message}`];
+    if (entry.status === 'rejected') return [t`${name} 沒有上傳：${message}`];
     return [];
   });
 }
@@ -36,7 +40,7 @@ export function useAttachmentAnnouncement(entries: readonly AttachmentEntry[], u
     setSeen({
       statuses: new Map(entries.map((entry) => [entry.id, entry.status])),
       wasUnsupported: hasUnsupported,
-      message: lines.length > 0 ? lines.join('。') : seen.message,
+      message: lines.length > 0 ? joinSentences(lines) : seen.message,
     });
   }
   return seen.message;

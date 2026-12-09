@@ -1,4 +1,6 @@
 import { useId, useRef, useState, type RefObject } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { errorMessage, isApiError } from '../../api/http';
@@ -17,7 +19,6 @@ import { UNLINK_ATTRIBUTE, useUnlinkFocus } from './useUnlinkFocus';
 import styles from './ProjectSitesSection.module.css';
 
 const FORBIDDEN = 'knowledge.forbidden';
-const FORBIDDEN_TEXT = '要有這個專案的管理權限才能連結，請專案管理者連。';
 
 interface ProjectSitesSectionProps {
   readonly projectKey: string;
@@ -47,18 +48,20 @@ export function useProjectSitesData(projectKey: string, canManage: boolean): Pro
 }
 
 function SiteRow({ site, onUnlink, isBusy }: { readonly site: SiteRef; readonly onUnlink?: () => void; readonly isBusy: boolean }) {
+  const { t } = useLingui();
+  const siteName = site.name;
   return (
     <li className={styles.row}>
       <Link to={sitePagePath(site.number)} className={styles.name}>
         {site.name}
       </Link>
-      {site.archivedAt !== null && <Badge>已封存</Badge>}
+      {site.archivedAt !== null && <Badge>{t`已封存`}</Badge>}
       {site.url !== null && <SiteUrl url={site.url} className={styles.url} textClassName={styles.urlText} showsIcon />}
       {onUnlink !== undefined && (
         <IconButton
           icon="close"
           size="sm"
-          label={`取消連結 ${site.name}`}
+          label={t`取消連結 ${siteName}`}
           className={styles.unlink}
           aria-disabled={isBusy || undefined}
           {...{ [UNLINK_ATTRIBUTE]: String(site.number) }}
@@ -70,7 +73,7 @@ function SiteRow({ site, onUnlink, isBusy }: { readonly site: SiteRef; readonly 
 }
 
 function writeError(error: unknown): string {
-  return isApiError(error) && error.code === FORBIDDEN ? FORBIDDEN_TEXT : errorMessage(error);
+  return isApiError(error) && error.code === FORBIDDEN ? t`要有這個專案的管理權限才能連結，請專案管理者連。` : errorMessage(error);
 }
 
 interface ContentProps {
@@ -107,7 +110,8 @@ function useSiteLinking(projectKey: string, focus: ReturnType<typeof useUnlinkFo
 
 /** 連結的網站，一個一列；能管理的人每列多一個取消連結。 */
 function LinkedSites({ linked, canManage, linking }: { readonly linked: readonly SiteRef[]; readonly canManage: boolean; readonly linking: ReturnType<typeof useSiteLinking> }) {
-  if (linked.length === 0) return <p className={styles.empty}>還沒有連結的網站。</p>;
+  const { t } = useLingui();
+  if (linked.length === 0) return <p className={styles.empty}>{t`還沒有連結的網站。`}</p>;
   return (
     <ul className={styles.list}>
       {linked.map((site) => (
@@ -129,6 +133,7 @@ function LinkedSites({ linked, canManage, linking }: { readonly linked: readonly
 }
 
 function SitesContent({ projectKey, projectName, canManage, linked, all, focus, headingRef }: ContentProps) {
+  const { t } = useLingui();
   const description = useProjectDescription(projectKey);
   const [isCreating, setIsCreating] = useState(false);
   const pickerRef = useRef<HTMLButtonElement>(null);
@@ -149,7 +154,7 @@ function SitesContent({ projectKey, projectName, canManage, linked, all, focus, 
               setIsCreating(true);
             }}
           >
-            建立網站
+            {t`建立網站`}
           </Button>
         </div>
       )}
@@ -173,6 +178,7 @@ function SitesContent({ projectKey, projectName, canManage, linked, all, focus, 
  * 查詢由資訊頁先查好（useProjectSitesData）、和專案說明一起載入完才畫，這一區不會事後長出來。
  */
 export function ProjectSitesSection({ data, ...props }: ProjectSitesSectionProps) {
+  const { t } = useLingui();
   const headingId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isGuest = useCurrentUser().role === 'guest';
@@ -185,11 +191,11 @@ export function ProjectSitesSection({ data, ...props }: ProjectSitesSectionProps
   return (
     <section ref={containerRef} className={styles.section} aria-labelledby={headingId}>
       <h2 ref={headingRef} id={headingId} className={styles.heading} tabIndex={-1}>
-        網站
+        {t`網站`}
       </h2>
       {sites.isLoadingError ? (
         <p className={styles.empty}>
-          網站讀不到。
+          {t`網站讀不到。`}
           <Button
             size="sm"
             variant="ghost"
@@ -197,7 +203,7 @@ export function ProjectSitesSection({ data, ...props }: ProjectSitesSectionProps
               void sites.refetch();
             }}
           >
-            重試
+            {t`重試`}
           </Button>
         </p>
       ) : (

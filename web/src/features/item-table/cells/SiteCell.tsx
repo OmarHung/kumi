@@ -1,10 +1,12 @@
+import { t } from '@lingui/core/macro';
 import { Fragment } from 'react';
 import { Link } from 'react-router';
 import { sitePagePath, useProjectItemSites } from '../../../api/sites';
 import type { Item } from '../../../api/types';
-import { ARCHIVED_SITE_SUFFIX } from '../../../domain/siteFilter';
+import { archivedSiteSuffix } from '../../../domain/siteFilter';
 import { EmptyValue } from '../../work-items/ItemCells';
 import styles from './Cells.module.css';
+import { listSeparator } from '../../../domain/listText';
 
 /**
  * 「網站」欄：這個項目連到的網站，名稱連到網站頁，好幾個用頓號接起來，封存的標「已封存」。唯讀（連結在項目頁改）。
@@ -16,22 +18,23 @@ export function SiteCell({ item }: { readonly item: Item }) {
   const links = useProjectItemSites(item.projectKey);
   if (links.data === undefined) return <span className={styles.static} />;
   const sites = links.data.find((entry) => entry.itemKey === item.key)?.sites ?? [];
+  const separator = listSeparator();
   const fullText = sites
-    .map((site) => (site.archivedAt === null ? site.name : `${site.name}${ARCHIVED_SITE_SUFFIX}`))
-    .join('、');
+    .map((site) => (site.archivedAt === null ? site.name : `${site.name}${archivedSiteSuffix()}`))
+    .join(separator);
   return (
     <span className={styles.static}>
       {sites.length === 0 ? (
-        <EmptyValue label="沒有網站" />
+        <EmptyValue label={t`沒有網站`} />
       ) : (
         <span title={fullText}>
           {sites.map((site, index) => (
             <Fragment key={site.number}>
-              {index > 0 && '、'}
+              {index > 0 && separator}
               <Link to={sitePagePath(site.number)} className={styles.siteLink}>
                 {site.name}
               </Link>
-              {site.archivedAt !== null && ARCHIVED_SITE_SUFFIX}
+              {site.archivedAt !== null && archivedSiteSuffix()}
             </Fragment>
           ))}
         </span>

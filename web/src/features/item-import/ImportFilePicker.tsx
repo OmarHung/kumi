@@ -1,10 +1,11 @@
 import { useRef, useState, type DragEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import type { ProjectBlueprint } from '../../api/blueprint';
 import { IMPORT_MAX_ROWS } from '../../api/itemImport';
 import { Button } from '../../components/Button/Button';
 import { Notice } from '../../components/Notice/Notice';
 import { formatFileSize } from '../../domain/importSummary';
-import { TEMPLATE_FILE_NAME, templateCsv } from '../../domain/importTemplate';
+import { templateCsv, templateFileName } from '../../domain/importTemplate';
 import { downloadTextFile } from './downloadTextFile';
 import { IMPORT_MAX_BYTES, readImportFile, type LoadedImportFile } from './readImportFile';
 import { formatNumber } from '../../i18n/format';
@@ -53,10 +54,11 @@ interface DropZoneProps {
 }
 
 function DropActions({ blueprint, canManage, isLoaded, isReading, onFile }: DropZoneProps) {
+  const { t } = useLingui();
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <>
-      <p className={styles.dropText}>把 CSV 或 TSV 檔拖到這裡，或</p>
+      <p className={styles.dropText}>{t`把 CSV 或 TSV 檔拖到這裡，或`}</p>
       <div className={styles.dropActions}>
         <Button
           variant="primary"
@@ -66,15 +68,15 @@ function DropActions({ blueprint, canManage, isLoaded, isReading, onFile }: Drop
             inputRef.current?.click();
           }}
         >
-          {isReading ? '讀取中…' : isLoaded ? '換一個檔案' : '選擇檔案'}
+          {isReading ? t`讀取中…` : isLoaded ? t`換一個檔案` : t`選擇檔案`}
         </Button>
         <Button
           variant="ghost"
           onClick={() => {
-            downloadTextFile(TEMPLATE_FILE_NAME, templateCsv(blueprint, canManage));
+            downloadTextFile(templateFileName(), templateCsv(blueprint, canManage));
           }}
         >
-          下載範本
+          {t`下載範本`}
         </Button>
       </div>
       <input
@@ -82,7 +84,7 @@ function DropActions({ blueprint, canManage, isLoaded, isReading, onFile }: Drop
         type="file"
         hidden
         accept={ACCEPT}
-        aria-label="匯入的檔案"
+        aria-label={t`匯入的檔案`}
         onChange={(event) => {
           onFile(event.target.files?.[0]);
           event.target.value = '';
@@ -93,6 +95,9 @@ function DropActions({ blueprint, canManage, isLoaded, isReading, onFile }: Drop
 }
 
 function DropZone({ blueprint, canManage, isLoaded, isReading, onFile }: DropZoneProps) {
+  const { t } = useLingui();
+  const maxMb = MAX_MB;
+  const maxRows = formatNumber(IMPORT_MAX_ROWS);
   const [isDragging, setIsDragging] = useState(false);
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -117,7 +122,7 @@ function DropZone({ blueprint, canManage, isLoaded, isReading, onFile }: DropZon
     >
       <DropActions blueprint={blueprint} canManage={canManage} isLoaded={isLoaded} isReading={isReading} onFile={onFile} />
       <p className={styles.hint}>
-        最大 {MAX_MB} MB、{formatNumber(IMPORT_MAX_ROWS)} 列；第一列是標題。Excel 檔請先另存成 CSV。
+        {t`最大 ${maxMb} MB、${maxRows} 列；第一列是標題。Excel 檔請先另存成 CSV。`}
       </p>
     </div>
   );
@@ -125,10 +130,11 @@ function DropZone({ blueprint, canManage, isLoaded, isReading, onFile }: DropZon
 
 /** 選檔案：按鈕或拖進來，旁邊可以下載範本。讀不了的檔案在這裡說明原因。 */
 export function ImportFilePicker({ blueprint, canManage, loaded, onLoaded }: ImportFilePickerProps) {
+  const { t } = useLingui();
   const { error, isReading, accept } = useAcceptFile(onLoaded);
   return (
     <section aria-labelledby="import-file-heading" className={styles.section}>
-      <h2 id="import-file-heading" className={styles.heading}>選擇檔案</h2>
+      <h2 id="import-file-heading" className={styles.heading}>{t`選擇檔案`}</h2>
       <DropZone
         blueprint={blueprint}
         canManage={canManage}
@@ -145,19 +151,22 @@ export function ImportFilePicker({ blueprint, canManage, loaded, onLoaded }: Imp
 }
 
 function LoadedSummary({ file }: { readonly file: LoadedImportFile }) {
+  const { t } = useLingui();
+  const fileSize = formatFileSize(file.size);
+  const rowCount = formatNumber(file.rows.length);
   return (
     <>
       <p className={styles.fileLine}>
         <span className={styles.fileName}>{file.name}</span>
         <span className={styles.muted}>
-          {formatFileSize(file.size)}・{formatNumber(file.rows.length)} 列資料
+          {t`${fileSize}・${rowCount} 列資料`}
         </span>
       </p>
       {file.encoding === 'big5' && (
-        <Notice tone="info">以 Big5 讀取。如果文字有亂碼，請在 Excel 另存成「CSV UTF-8」再選一次。</Notice>
+        <Notice tone="info">{t`以 Big5 讀取。如果文字有亂碼，請在 Excel 另存成「CSV UTF-8」再選一次。`}</Notice>
       )}
       {file.encoding.startsWith('utf-16') && (
-        <Notice tone="info">以 UTF-16 讀取（Excel 的「Unicode 文字」）。如果文字有亂碼，請在 Excel 另存成「CSV UTF-8」再選一次。</Notice>
+        <Notice tone="info">{t`以 UTF-16 讀取（Excel 的「Unicode 文字」）。如果文字有亂碼，請在 Excel 另存成「CSV UTF-8」再選一次。`}</Notice>
       )}
     </>
   );

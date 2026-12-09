@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useRef } from 'react';
 import { SHORTCUTS, useShortcut } from '../../lib/shortcuts';
 import { ModalFrame } from '../Dialog/ModalFrame';
@@ -21,7 +22,7 @@ export type FloatingPanelProps = SidePanelProps;
  * （useFloatingPanelWidth、FloatingPanelResizer），兩邊照樣留著遮罩，看得到、點得到後面的清單。
  * 右下角的 AI 助理（按鈕、「×」與面板）開著時放進這個視窗裡（hostsAssistant），浮在視窗內容之上、可以操作；關掉回到 body。
  */
-export function FloatingPanel({ title, headerActions, onClose, closeLabel = '關閉', headingRef, children }: FloatingPanelProps) {
+export function FloatingPanel({ title, headerActions, onClose, closeLabel = t({ message: '關閉', comment: '按鈕：關閉面板' }), headingRef, children }: FloatingPanelProps) {
   const setHeading = useHeadingFocus(headingRef);
   const headingId = useId();
   const regionRef = useRef<HTMLDivElement>(null);

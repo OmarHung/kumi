@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
+import { t } from '@lingui/core/macro';
 import { getPage, PAGE_CONFLICT, updatePage } from '../../../api/knowledge';
 import { errorMessage, isApiError } from '../../../api/http';
 import type { KnowledgePage, KnowledgePagePatch } from '../../../api/knowledgeTypes';
@@ -8,11 +9,12 @@ import type { OutdatedDraft } from '../../item-page/RestoredDraftNotice';
 import { useRefocusAfterClose, useServerBasedDraft } from '../../item-page/descriptionDraft';
 import { pageDraftKey, pageDraftOf, parsePageDraft, patchOf, serializePageDraft, type PageDraft } from './pageDraft';
 
-const OUTDATED_DRAFT: OutdatedDraft = {
-  message: '這一頁在你離開之後被別人改過；這是你上次沒送出的內容，儲存會蓋掉新的內容。',
-  discardText: '看伺服器上的內容',
-};
-const EMPTY_TITLE_MESSAGE = '標題不能是空的。';
+function outdatedDraft(): OutdatedDraft {
+  return {
+    message: t`這一頁在你離開之後被別人改過；這是你上次沒送出的內容，儲存會蓋掉新的內容。`,
+    discardText: t`看伺服器上的內容`,
+  };
+}
 
 function isPageConflict(error: unknown): boolean {
   return isApiError(error) && error.status === 409 && error.code === PAGE_CONFLICT;
@@ -196,7 +198,7 @@ function useEditActions({ current, context, flow, resolution }: EditActionsConte
     save: () => {
       if (draft === null || mutation.isPending || resolution.isResolving) return;
       if (draft.title.trim() === '') {
-        flow.setTitleError(EMPTY_TITLE_MESSAGE);
+        flow.setTitleError(t`標題不能是空的。`);
         return;
       }
       flow.send(draft, current, state.expectedRevision);
@@ -231,7 +233,7 @@ export function usePageEditor(page: KnowledgePage, entryRef: RefObject<HTMLButto
     isSaving: flow.mutation.isPending,
     isResolving: resolution.isResolving,
     isRestored: stored.isRestored,
-    outdated: stored.outdated === null ? null : OUTDATED_DRAFT,
+    outdated: stored.outdated === null ? null : outdatedDraft(),
     conflict: state.conflict,
     ...errorsOf(saveError, flow.titleError, resolution.refreshError),
     hasChanges: draft !== null && serializePageDraft(draft) !== serializePageDraft(current),

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { isApiError } from '../../api/http';
 import { usePeople } from '../../api/queries';
@@ -53,18 +55,19 @@ function PersonProfileLine({ person }: { readonly person: Person }) {
 }
 
 function PeopleTable({ people, renderActions, enablingIds }: PeopleViewProps) {
+  const { t } = useLingui();
   return (
-    <TableScroll label="人員" layout="page">
+    <TableScroll label={t`人員`} layout="page">
       <table className={tableStyles.table}>
-        <caption className="visually-hidden">人員</caption>
+        <caption className="visually-hidden">{t`人員`}</caption>
         <thead>
           <tr>
-            <th scope="col">名稱</th>
+            <th scope="col">{t`名稱`}</th>
             <th scope="col">Email</th>
-            <th scope="col">組織角色</th>
+            <th scope="col">{t`組織角色`}</th>
             {renderActions !== undefined && (
               <th scope="col">
-                <span className="visually-hidden">動作</span>
+                <span className="visually-hidden">{t`動作`}</span>
               </th>
             )}
           </tr>
@@ -84,7 +87,7 @@ function PeopleTable({ people, renderActions, enablingIds }: PeopleViewProps) {
                   </span>
                 </span>
               </td>
-              <td className={tableStyles.muted}>{person.email ?? <EmptyValue label="沒有 Email" />}</td>
+              <td className={tableStyles.muted}>{person.email ?? <EmptyValue label={t`沒有 Email`} />}</td>
               <td className={tableStyles.nowrap}>{ORGANIZATION_ROLE_LABELS[person.role]}</td>
               {renderActions !== undefined && <td className={styles.actionCell}>{renderActions(person)}</td>}
             </tr>
@@ -96,10 +99,11 @@ function PeopleTable({ people, renderActions, enablingIds }: PeopleViewProps) {
 }
 
 function PeopleContent({ renderActions, enablingIds }: Omit<PeopleViewProps, 'people'>) {
+  const { t } = useLingui();
   const people = usePeople();
   const isCompact = useIsCompact();
   if (people.isPending) {
-    return <Skeleton label="正在載入人員…" rows={SKELETON_ROWS} />;
+    return <Skeleton label={t`正在載入人員…`} rows={SKELETON_ROWS} />;
   }
   // 只有第一次就讀不到才換成錯誤；已經有清單時重抓失敗，留著清單、多一行提示。
   if (people.isLoadingError) {
@@ -119,7 +123,7 @@ function PeopleContent({ renderActions, enablingIds }: Omit<PeopleViewProps, 'pe
   );
   return (
     <>
-      <RefetchErrorNotice query={people} message="無法更新人員清單，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={people} message={t`無法更新人員清單，畫面上可能是舊的。`} />
       {view}
     </>
   );
@@ -128,26 +132,28 @@ function PeopleContent({ renderActions, enablingIds }: Omit<PeopleViewProps, 'pe
 /** 變更角色的結果：已經是那個角色時照實說，不寫成「改成」。 */
 function roleChangedMessage(before: Person, after: Person): string {
   const role = ORGANIZATION_ROLE_LABELS[after.role];
+  const name = after.displayName;
   return before.role === after.role
-    ? `「${after.displayName}」的組織角色已經是「${role}」。`
-    : `已把「${after.displayName}」的組織角色改成「${role}」。`;
+    ? t`「${name}」的組織角色已經是「${role}」。`
+    : t`已把「${name}」的組織角色改成「${role}」。`;
 }
 
 /** 編輯職稱、變更角色、停用的確認與重設密碼的對話框：成功時關上，結果寫在頁面上方。 */
 function PersonDialogs({ admin }: { readonly admin: PeopleAdmin }) {
+  const { t } = useLingui();
   const { dialog, closeDialog, finish } = admin;
   if (dialog === null) return null;
   const { person } = dialog;
   if (dialog.kind === 'editProfile') {
-    return <EditProfileDialog person={person} onClose={closeDialog} onSaved={(saved) => { finish(`已更新「${saved.displayName}」的職稱與負責範圍。`); }} />;
+    return <EditProfileDialog person={person} onClose={closeDialog} onSaved={(saved) => { const name = saved.displayName; finish(t`已更新「${name}」的職稱與負責範圍。`); }} />;
   }
   if (dialog.kind === 'changeRole') {
     return <ChangeRoleDialog person={person} onClose={closeDialog} onChanged={(changed) => { finish(roleChangedMessage(person, changed)); }} />;
   }
   return dialog.kind === 'disable' ? (
-    <DisablePersonDialog person={person} onClose={closeDialog} onDisabled={() => { finish(`已停用「${person.displayName}」的帳號。`); }} />
+    <DisablePersonDialog person={person} onClose={closeDialog} onDisabled={() => { const name = person.displayName; finish(t`已停用「${name}」的帳號。`); }} />
   ) : (
-    <ResetPasswordDialog person={person} onClose={closeDialog} onReset={() => { finish(`已重設「${person.displayName}」的密碼，他的所有登入都登出了。`); }} />
+    <ResetPasswordDialog person={person} onClose={closeDialog} onReset={() => { const name = person.displayName; finish(t`已重設「${name}」的密碼，他的所有登入都登出了。`); }} />
   );
 }
 
@@ -156,6 +162,7 @@ function PersonDialogs({ admin }: { readonly admin: PeopleAdmin }) {
  * （internal/HANDOFF-security-local-ops.md 第 7 節第 2 點）；真正的權限由後端檢查。
  */
 export function PeoplePage() {
+  const { t } = useLingui();
   const user = useCurrentUser();
   const canAdminister = isOrganizationAdmin(user);
   const [isCreating, setIsCreating] = useState(false);
@@ -173,12 +180,12 @@ export function PeoplePage() {
         setIsCreating(true);
       }}
     >
-      新增人員
+      {t`新增人員`}
     </Button>
   ) : undefined;
 
   return (
-    <PageLayout variant="list" bar={<PageBar title="人員" actions={createButton} />}>
+    <PageLayout variant="list" bar={<PageBar title={t`人員`} actions={createButton} />}>
       {/* 一直掛著（沒有訊息時看不見、不佔位置）：之後才填進來的訊息，報讀軟體才唸得到。 */}
       <Notice tone="success" role="status" className={styles.status}>
         {admin.message}
@@ -198,7 +205,8 @@ export function PeoplePage() {
           }}
           onCreated={(person) => {
             setIsCreating(false);
-            admin.finish(`已新增「${person.displayName}」。`);
+            const name = person.displayName;
+            admin.finish(t`已新增「${name}」。`);
           }}
         />
       )}

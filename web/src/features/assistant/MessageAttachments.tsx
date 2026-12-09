@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { AssistantAttachment } from '../../api/aiTypes';
 import type { AssistantScope } from '../../api/assistant';
 import { assistantAttachmentUrl } from '../../api/assistantAttachments';
@@ -37,9 +38,10 @@ function FileAttachment({ attachment, projectKey }: AttachmentProps) {
 
 /** 使用者訊息帶的附件：圖片縮圖與檔案小卡排成一列（太多時換行）。 */
 export function MessageAttachments({ attachments, projectKey }: { readonly attachments: readonly AssistantAttachment[]; readonly projectKey: AssistantScope }) {
+  const { t } = useLingui();
   if (attachments.length === 0) return null;
   return (
-    <ul className={styles.attachedList} aria-label="附件">
+    <ul className={styles.attachedList} aria-label={t`附件`}>
       {attachments.map((attachment) => (
         <li key={attachment.id}>
           {attachment.kind === 'image' && isInlineImage(attachment.contentType) ? (

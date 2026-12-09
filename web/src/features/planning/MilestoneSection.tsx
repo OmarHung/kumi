@@ -1,3 +1,5 @@
+import { ph } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useMilestones, usePlanningMutations, type Milestone } from '../../api/planning';
 import { Badge } from '../../components/Badge/Badge';
 import { formatDate } from '../../domain/dates';
@@ -17,6 +19,7 @@ interface MilestoneSectionProps {
 
 /** 里程碑一節：依到期日列出；過了到期日還沒做完的標「已過期」（顏色之外，意思寫在文字裡）。 */
 export function MilestoneSection({ projectKey, canEdit }: MilestoneSectionProps) {
+  const { t } = useLingui();
   const query = useMilestones(projectKey);
   const mutations = usePlanningMutations(projectKey);
   const { dialog, openCreate, openEdit, openDelete, close } = useRowDialog<Milestone>();
@@ -24,16 +27,22 @@ export function MilestoneSection({ projectKey, canEdit }: MilestoneSectionProps)
 
   return (
     <>
-      <PlanningSection title="里程碑" query={query} canEdit={canEdit} emptyHint="里程碑是有到期日的目標，例如「v1.0 上線」。項目歸到里程碑之後，這裡看得到離目標還差多少。" onAdd={openCreate}>
+      <PlanningSection
+        kind="milestone"
+        query={query}
+        canEdit={canEdit}
+        emptyHint={t`里程碑是有到期日的目標，例如「v1.0 上線」。項目歸到里程碑之後，這裡看得到離目標還差多少。`}
+        onAdd={openCreate}
+      >
         {(rows) => (
-          <ul className={styles.list} aria-label="里程碑">
+          <ul className={styles.list} aria-label={t`里程碑`}>
             {rows.map((milestone) => (
               <PlanningRow
                 key={milestone.id}
                 name={milestone.name}
                 to={`${projectPagePath(projectKey)}?milestone=${encodeURIComponent(milestone.id)}`}
-                badges={isMilestoneOverdue(milestone, today) ? <Badge tone="danger">已過期</Badge> : undefined}
-                dates={`到期 ${formatDate(milestone.dueDate)}`}
+                badges={isMilestoneOverdue(milestone, today) ? <Badge tone="danger">{t`已過期`}</Badge> : undefined}
+                dates={t`到期 ${ph({ dueDate: formatDate(milestone.dueDate) })}`}
                 description={milestone.description}
                 progress={milestone.progress}
                 menu={canEdit ? { onEdit: () => { openEdit(milestone); }, onDelete: () => { openDelete(milestone); } } : undefined}

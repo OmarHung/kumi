@@ -10,6 +10,7 @@ import { undoOf, type ArrivalUndo } from '../../lib/useArrivalNotice';
 import { useItemPanelLink } from '../item-page/ItemPanelContext';
 import { refreshAfterRestore } from '../item-table/itemCache';
 import { itemPagePath } from '../work-items/itemLinks';
+import { t } from '@lingui/core/macro';
 
 /** 按了「復原」之後的結果：同一個位置換成這個。 */
 type Outcome =
@@ -28,7 +29,7 @@ function OpenLink({ projectKey, itemKey }: { readonly projectKey: string; readon
   const panelLink = useItemPanelLink(itemKey);
   return (
     <Link to={itemPagePath(projectKey, itemKey)} {...panelLink}>
-      {`開啟 ${itemKey}`}
+      {t({ message: `開啟 ${itemKey}`, context: '連結' })}
     </Link>
   );
 }
@@ -39,16 +40,19 @@ async function restore(undo: ArrivalUndo, afterRestore: () => void): Promise<Out
   afterRestore();
   const [first] = result.restored;
   if (first === undefined) {
-    return { kind: 'failed', text: result.failed[0]?.error.message ?? '沒有復原任何項目。' };
+    return { kind: 'failed', text: result.failed[0]?.error.message ?? t`沒有復原任何項目。` };
   }
-  const text = result.restored.length === 1 ? `已復原 ${first.key}「${first.title}」。` : `已復原 ${String(result.restored.length)} 個項目。`;
+  const restoredCount = result.restored.length;
+  const restoredKey = first.key;
+  const restoredTitle = first.title;
+  const text = restoredCount === 1 ? t`已復原 ${restoredKey}「${restoredTitle}」。` : t`已復原 ${restoredCount} 個項目。`;
   return { kind: 'done', text, openKey: result.restored.length === 1 ? first.key : null };
 }
 
 function UndoButton({ isPending, onClick }: { readonly isPending: boolean; readonly onClick: () => void }) {
   return (
     <Button size="sm" aria-disabled={isPending || undefined} onClick={isPending ? undefined : onClick}>
-      {isPending ? '復原中…' : '復原'}
+      {isPending ? t`復原中…` : t({ message: '復原', context: '按鈕' })}
     </Button>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { lazy, Suspense } from 'react';
 import type { RouteObject } from 'react-router';
 import { LoadingState } from '../components/StatusViews/StatusViews';
@@ -10,6 +11,11 @@ const DesignPage = import.meta.env.DEV
   ? lazy(() => import('../features/design/DesignPage').then((module) => ({ default: module.DesignPage })))
   : null;
 
+/** 只在開發模式的展示頁，也照一般的寫法包起來。 */
+function DesignLoading() {
+  return <LoadingState label={t`正在載入元件…`} />;
+}
+
 export const devRoutes: RouteObject[] =
   DesignPage === null
     ? []
@@ -18,7 +24,7 @@ export const devRoutes: RouteObject[] =
           path: '/design',
           errorElement: <RouteErrorPage />,
           element: (
-            <Suspense fallback={<LoadingState label="正在載入元件…" />}>
+            <Suspense fallback={<DesignLoading />}>
               <DesignPage />
             </Suspense>
           ),

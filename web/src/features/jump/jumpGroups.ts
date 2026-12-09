@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { sitePagePath } from '../../api/sites';
 import type { SiteListEntry } from '../../api/siteTypes';
 import type { Item, Project, ProjectSearchHit } from '../../api/types';
@@ -59,7 +60,9 @@ export interface JumpSources {
 }
 
 /** 封存的專案在快速跳轉裡的標籤。 */
-const ARCHIVED_TAG = '已封存';
+function archivedTag(): string {
+  return t({ message: '已封存', comment: '專案或網站已封存的標籤' });
+}
 
 /** 專案一次最多列這麼多個：再多就要再打幾個字縮小。 */
 export const PROJECT_LIMIT = 8;
@@ -98,10 +101,14 @@ function searchOption(item: Item, sources: JumpSources): JumpOption {
   return { ...option, hint: project?.name ?? item.projectKey };
 }
 
+function gotoLabel(itemKey: string): string {
+  return t`前往 ${itemKey}`;
+}
+
 function gotoOption(target: ItemKeyTarget, knownTitle: string | undefined): JumpOption {
   const base = {
     key: `item:${target.itemKey}`,
-    label: `前往 ${target.itemKey}`,
+    label: gotoLabel(target.itemKey),
     icon: 'chevronRight' as const,
     action: { kind: 'navigate' as const, to: itemPagePath(target.projectKey, target.itemKey) },
   };
@@ -118,7 +125,7 @@ function projectOption(project: Project, snippet: string | null = null): JumpOpt
     key: `project:${project.key}`,
     code: project.key,
     label: project.name,
-    ...(project.archivedAt === null ? {} : { tag: ARCHIVED_TAG }),
+    ...(project.archivedAt === null ? {} : { tag: archivedTag() }),
     ...(snippet === null ? {} : { hint: snippet }),
     action: { kind: 'navigate', to: projectPageLink(project.key) },
   };
@@ -147,7 +154,7 @@ function siteOption(site: SiteListEntry): JumpOption {
     key: `site:${String(site.number)}`,
     label: site.name,
     icon: 'sites',
-    ...(site.archivedAt === null ? {} : { tag: ARCHIVED_TAG }),
+    ...(site.archivedAt === null ? {} : { tag: archivedTag() }),
     ...(site.snippet === null && site.url === null ? {} : { hint: site.snippet ?? site.url ?? '' }),
     action: { kind: 'navigate', to: sitePagePath(site.number) },
   };
@@ -168,12 +175,12 @@ function candidateGroups(sources: JumpSources): readonly JumpGroup[] {
   const pages = sources.pages.filter((page) => includesText(needle, page.label));
   const search = sources.searchResults.map((item) => searchOption(item, sources));
   return [
-    { key: 'goto', label: '編號', options: goto },
-    { key: 'recent', label: '最近看過', options: recent },
-    { key: 'projects', label: '專案', options: projectOptions(needle, sources) },
-    { key: 'pages', label: '頁面', options: pages },
-    { key: 'sites', label: '網站', options: (sources.siteResults ?? []).map(siteOption) },
-    { key: 'search', label: '項目', options: search },
+    { key: 'goto', label: t({ message: '編號', comment: '快速跳轉的結果分組：輸入項目編號直接前往' }), options: goto },
+    { key: 'recent', label: t`最近看過`, options: recent },
+    { key: 'projects', label: t({ message: '專案', comment: '快速跳轉的結果分組' }), options: projectOptions(needle, sources) },
+    { key: 'pages', label: t({ message: '頁面', comment: '快速跳轉的結果分組：站內的頁面' }), options: pages },
+    { key: 'sites', label: t({ message: '網站', comment: '快速跳轉的結果分組' }), options: (sources.siteResults ?? []).map(siteOption) },
+    { key: 'search', label: t({ message: '項目', comment: '快速跳轉的結果分組：工作項目' }), options: search },
   ];
 }
 

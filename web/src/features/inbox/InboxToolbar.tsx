@@ -1,3 +1,6 @@
+import { useLingui } from '@lingui/react/macro';
+import { msg } from '@lingui/core/macro';
+import type { MessageDescriptor } from '@lingui/core';
 import { useNavigate, useSearchParams } from 'react-router';
 import { NOTIFICATION_SEARCH_MAX_LENGTH } from '../../api/notificationTypes';
 import { Button } from '../../components/Button/Button';
@@ -7,24 +10,25 @@ import { SearchField } from '../item-table/FilterFields';
 import { inboxFilterSearch, type InboxCategory, type InboxFilter } from './inboxFilter';
 import styles from './Inbox.module.css';
 
-const CATEGORIES: readonly { readonly category: InboxCategory; readonly label: string }[] = [
-  { category: 'all', label: '全部' },
-  { category: 'mentions', label: '提及與回覆' },
-  { category: 'assigned', label: '指派給我' },
+const CATEGORIES: readonly { readonly category: InboxCategory; readonly label: MessageDescriptor }[] = [
+  { category: 'all', label: msg({ message: '全部', context: '收件匣的分類' }) },
+  { category: 'mentions', label: msg`提及與回覆` },
+  { category: 'assigned', label: msg`指派給我` },
 ];
 
 /** 分類分頁：換分頁時搜尋字、只看未讀與開著的面板 item 都留著。 */
 export function InboxCategoryTabs({ filter }: { readonly filter: InboxFilter }) {
+  const { t, i18n } = useLingui();
   const [searchParams] = useSearchParams();
   const tabs = CATEGORIES.map((entry) => ({
     key: entry.category,
-    label: entry.label,
+    label: i18n._(entry.label),
     to: { search: inboxFilterSearch(searchParams, { category: entry.category }) },
     isCurrent: entry.category === filter.category,
   }));
   return (
     <div className={styles.categories}>
-      <NavTabs label="通知的分類" tabs={tabs} />
+      <NavTabs label={t`通知的分類`} tabs={tabs} />
     </div>
   );
 }
@@ -34,6 +38,7 @@ export function InboxCategoryTabs({ filter }: { readonly filter: InboxFilter }) 
  * 切換是一個明確的動作，留一筆，上一頁回得去。
  */
 export function InboxFilterControls({ filter }: { readonly filter: InboxFilter }) {
+  const { t } = useLingui();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   return (
@@ -41,8 +46,8 @@ export function InboxFilterControls({ filter }: { readonly filter: InboxFilter }
       <div className={styles.search}>
         <SearchField
           isToolbar
-          label="搜尋通知"
-          placeholder="人員、項目、專案或內容"
+          label={t`搜尋通知`}
+          placeholder={t`人員、項目、專案或內容`}
           maxLength={NOTIFICATION_SEARCH_MAX_LENGTH}
           value={filter.q}
           onSearch={(q) => {
@@ -61,7 +66,7 @@ export function InboxFilterControls({ filter }: { readonly filter: InboxFilter }
       >
         {/* 勾只在按下時出現（篩選晶片的做法）：一直都在的勾讓沒按下的樣子看起來也像開著。 */}
         {filter.unreadOnly && <Icon name="check" />}
-        只看未讀
+        {t`只看未讀`}
       </Button>
     </>
   );

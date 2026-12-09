@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Milestone, MilestoneDraft, PlanningMutations } from '../../api/planning';
 import type { CalendarDate } from '../../api/types';
 import { DeletePlanningDialog } from './DeletePlanningDialog';
@@ -30,11 +31,12 @@ interface FormDialogProps {
 
 /** 到期日預設今天。 */
 function CreateMilestoneDialog({ today, mutations, onClose }: FormDialogProps & { readonly today: CalendarDate }) {
+  const { t } = useLingui();
   const { createMilestone } = mutations;
   return (
     <MilestoneDialog
-      title="新增里程碑"
-      submitLabel="新增"
+      title={t`新增里程碑`}
+      submitLabel={t`新增`}
       initial={{ name: '', dueDate: today, description: null }}
       isPending={createMilestone.isPending}
       error={createMilestone.error}
@@ -48,11 +50,12 @@ function CreateMilestoneDialog({ today, mutations, onClose }: FormDialogProps & 
 }
 
 function EditMilestoneDialog({ milestone, mutations, onClose }: FormDialogProps & { readonly milestone: Milestone }) {
+  const { t } = useLingui();
   const { replaceMilestone } = mutations;
   return (
     <MilestoneDialog
-      title="編輯里程碑"
-      submitLabel="儲存"
+      title={t`編輯里程碑`}
+      submitLabel={t`儲存`}
       initial={milestoneDraftOf(milestone)}
       isPending={replaceMilestone.isPending}
       error={replaceMilestone.error}
@@ -74,7 +77,7 @@ export function MilestoneDialogs({ dialog, today, mutations, onClose }: Mileston
   return (
     <DeletePlanningDialog
       name={dialog.row.name}
-      kind="里程碑"
+      kind="milestone"
       itemCount={dialog.row.progress.total}
       isPending={deleteMilestone.isPending}
       error={deleteMilestone.error}

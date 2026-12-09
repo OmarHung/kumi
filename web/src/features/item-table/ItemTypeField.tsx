@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ItemTypeDefinition } from '../../api/blueprint';
 import { SelectField } from '../../components/Field/Field';
 import { toolbarFieldProps, type ToolbarFieldProps } from './toolbarField';
@@ -12,6 +13,7 @@ interface ItemTypeFieldProps extends ToolbarFieldProps {
 
 /** 快速新增的類型選單（表格上方、下層項目、看板的第一欄）。 */
 export function ItemTypeField({ types, value, error, onChange, isToolbar }: ItemTypeFieldProps) {
+  const { t } = useLingui();
   const options = types.map((itemType) => ({ value: itemType.key, label: itemType.name }));
-  return <SelectField {...toolbarFieldProps(isToolbar)} label="類型" value={value} error={error} options={options} onChange={onChange} />;
+  return <SelectField {...toolbarFieldProps(isToolbar)} label={t`類型`} value={value} error={error} options={options} onChange={onChange} />;
 }

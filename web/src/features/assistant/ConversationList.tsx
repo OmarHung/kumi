@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { AssistantConversationSummary } from '../../api/aiTypes';
@@ -15,7 +16,6 @@ import { assistantPagePath } from '../work-items/itemLinks';
 import styles from './Assistant.module.css';
 import { plainTitle } from './composer/userMentionText';
 
-const NEW_CONVERSATION = '新的對話';
 const SKELETON_ROWS = 4;
 
 interface ConversationListProps {
@@ -33,7 +33,7 @@ interface RowProps extends ConversationListProps {
 
 function titleOf(conversation: AssistantConversationSummary): string {
   // 早期的標題可能是提及的原始語法（伺服器之後才改成 @名稱）。
-  return conversation.title === null ? NEW_CONVERSATION : plainTitle(conversation.title);
+  return conversation.title === null ? t`新的對話` : plainTitle(conversation.title);
 }
 
 function ConversationRow({ projectKey, currentId, conversation, now, onDelete, onNavigate }: RowProps) {
@@ -48,17 +48,17 @@ function ConversationRow({ projectKey, currentId, conversation, now, onDelete, o
       >
         <span className={styles.conversationTitle}>{title}</span>
         <span className={styles.conversationMeta}>
-          {conversation.isRunning && <span className={styles.running}>回覆中</span>}
+          {conversation.isRunning && <span className={styles.running}>{t`回覆中`}</span>}
           <time dateTime={conversation.updatedAt}>{formatRelativeTime(conversation.updatedAt, now)}</time>
         </span>
       </Link>
       <Menu
-        menuLabel={`「${title}」的動作`}
+        menuLabel={t`「${title}」的動作`}
         align="end"
         items={[
           {
             key: 'delete',
-            label: '刪除',
+            label: t({ message: '刪除', context: '按鈕' }),
             icon: 'delete',
             tone: 'danger',
             onSelect: () => {
@@ -66,7 +66,7 @@ function ConversationRow({ projectKey, currentId, conversation, now, onDelete, o
             },
           },
         ]}
-        renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={`「${title}」的更多動作`} size="sm" />}
+        renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`「${title}」的更多動作`} size="sm" />}
       />
     </li>
   );
@@ -85,12 +85,13 @@ function DeleteDialog({
 }) {
   const remove = useDeleteConversation(projectKey);
   const navigate = useNavigate();
+  const title = titleOf(conversation);
   return (
     <ConfirmDialog
-      title="刪除這則對話？"
-      description={`「${titleOf(conversation)}」會永久刪除，不能復原。`}
-      confirmLabel="刪除"
-      pendingLabel="刪除中…"
+      title={t`刪除這則對話？`}
+      description={t`「${title}」會永久刪除，不能復原。`}
+      confirmLabel={t({ message: '刪除', context: '按鈕' })}
+      pendingLabel={t`刪除中…`}
       tone="danger"
       isPending={remove.isPending}
       error={remove.isError ? errorMessage(remove.error) : null}
@@ -117,21 +118,21 @@ interface ItemsProps extends ConversationListProps {
 }
 
 function ConversationItems({ projectKey, currentId, conversations, now, onDelete, onNavigate }: ItemsProps) {
-  if (conversations.isPending) return <Skeleton label="正在載入對話…" rows={SKELETON_ROWS} />;
+  if (conversations.isPending) return <Skeleton label={t`正在載入對話…`} rows={SKELETON_ROWS} />;
   if (conversations.isLoadingError) {
     return (
       <ErrorState
         error={conversations.error}
-        title="對話載入失敗"
+        title={t`對話載入失敗`}
         onRetry={() => {
           void conversations.refetch();
         }}
       />
     );
   }
-  if (conversations.data.length === 0) return <p className={styles.listMessage}>還沒有對話。</p>;
+  if (conversations.data.length === 0) return <p className={styles.listMessage}>{t`還沒有對話。`}</p>;
   return (
-    <ul className={styles.conversationList} aria-label="對話">
+    <ul className={styles.conversationList} aria-label={t({ message: '對話', context: '對話的清單' })}>
       {conversations.data.map((conversation) => (
         <ConversationRow
           key={conversation.id}
@@ -156,7 +157,7 @@ export function ConversationList({ projectKey, currentId, onNavigate }: Conversa
     <>
       <Link to={assistantPagePath(projectKey)} className={buttonClassName('secondary')} onClick={onNavigate}>
         <Icon name="add" />
-        {NEW_CONVERSATION}
+        {t`新的對話`}
       </Link>
       <ConversationItems
         projectKey={projectKey}

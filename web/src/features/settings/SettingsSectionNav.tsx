@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Fragment, type MouseEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { NavTabs, type NavTab, type NavTabCount } from '../../components/NavTabs/NavTabs';
@@ -5,6 +7,7 @@ import { Toolbar } from '../../components/Toolbar/Toolbar';
 import { SETTINGS_SECTIONS, settingsSectionPath, type SettingsSection } from '../work-items/itemLinks';
 import { SECTION_LABELS, type SectionCounts } from './settingsSections';
 import styles from './Settings.module.css';
+import { listSeparator, sentenceSeparator } from '../../domain/listText';
 
 /** 每個區塊的兩個數字：還沒送出的修改、要修正的問題。 */
 export interface SectionTallies {
@@ -23,10 +26,20 @@ function useSectionPath(): (section: SettingsSection) => string {
 
 /** 是 0 的不顯示：每個分頁都掛著「0」只是雜訊。完整的說法給報讀軟體（NavTabs 用 aria-describedby 連到分頁）。 */
 function tabCounts(changes: number, issues: number): readonly NavTabCount[] {
-  const pending: readonly NavTabCount[] = changes > 0 ? [{ value: changes, label: `${String(changes)} 項還沒送出的修改`, tone: 'neutral' }] : [];
-  const problems: readonly NavTabCount[] = issues > 0 ? [{ value: issues, label: `${String(issues)} 個要修正的問題`, tone: 'danger' }] : [];
+  const pending: readonly NavTabCount[] = changes > 0 ? [{ value: changes, label: t`${changes} 項還沒送出的修改`, tone: 'neutral' }] : [];
+  const problems: readonly NavTabCount[] = issues > 0 ? [{ value: issues, label: t`${issues} 個要修正的問題`, tone: 'danger' }] : [];
   return [...pending, ...problems];
 }
+
+function sectionsNavLabel(): string {
+  return t`設定的區塊`;
+}
+
+function countText(key: SettingsSection, count: number): string {
+  const label = SECTION_LABELS[key];
+  return t`${label} ${count} 個`;
+}
+
 
 interface SettingsTabsProps {
   readonly section: SettingsSection;
@@ -49,7 +62,7 @@ export function SettingsTabs({ section, tallies }: SettingsTabsProps) {
   return (
     <Toolbar>
       <div className={styles.sectionNav}>
-        <NavTabs label="設定的區塊" tabs={tabs} />
+        <NavTabs label={sectionsNavLabel()} tabs={tabs} />
       </div>
     </Toolbar>
   );
@@ -79,21 +92,21 @@ export function ElsewhereIssues({ section, issues, onGo }: ElsewhereIssuesProps)
   }
   return (
     <p className={styles.elsewhere}>
-      別的區塊也有要修正的地方：
+      <Trans>別的區塊也有要修正的地方：</Trans>
       {others.map((key, index) => (
         <Fragment key={key}>
-          {index > 0 && '、'}
+          {index > 0 && listSeparator()}
           <Link
             to={pathOf(key)}
             onClick={(event) => {
               if (isPlainClick(event)) onGo(key);
             }}
           >
-            {`${SECTION_LABELS[key]} ${String(issues[key])} 個`}
+            {countText(key, issues[key])}
           </Link>
         </Fragment>
       ))}
-      。
+      {sentenceSeparator()}
     </p>
   );
 }

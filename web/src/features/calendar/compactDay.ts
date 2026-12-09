@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CalendarDate, Item } from '../../api/types';
 import { addDays, isOverdue, isTerminal } from '../../domain/dates';
 import type { MonthKey } from './calendarMonth';
@@ -35,9 +36,14 @@ export function dotsOfDay(items: readonly Item[], markerCount: number, todayDate
 
 /** 每一格自己的名稱：「11 月 17 日（今天），2 個項目」；點的顏色不是唯一的線索，數字在名稱裡。 */
 export function dayButtonName(date: CalendarDate, todayDate: CalendarDate, itemCount: number, markerCount: number): string {
-  const day = `${String(Number(date.slice(5, 7)))} 月 ${String(Number(date.slice(8)))} 日${date === todayDate ? '（今天）' : ''}`;
-  const items = itemCount === 0 ? '沒有項目' : `${String(itemCount)} 個項目`;
-  return `${day}，${items}${markerCount > 0 ? `，${String(markerCount)} 個里程碑或週期標示` : ''}`;
+  const monthText = String(Number(date.slice(5, 7)));
+  const dayText = String(Number(date.slice(8)));
+  const day = date === todayDate ? t`${monthText} 月 ${dayText} 日（今天）` : t`${monthText} 月 ${dayText} 日`;
+  const count = String(itemCount);
+  const markers = String(markerCount);
+  const items = itemCount === 0 ? t`沒有項目` : t`${count} 個項目`;
+  if (markerCount === 0) return t`${day}，${items}`;
+  return t`${day}，${items}，${markers} 個里程碑或週期標示`;
 }
 
 const STEPS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };

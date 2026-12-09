@@ -1,4 +1,6 @@
 import { useRef, useState, type RefObject, type SubmitEvent } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { createSite, linkSiteProject, SITE_NAME_TAKEN, useSiteWrite } from '../../api/sites';
 import type { NewSite, Site } from '../../api/siteTypes';
 import { CheckboxField } from '../../components/CheckboxField/CheckboxField';
@@ -19,10 +21,6 @@ interface CreateSiteDialogProps {
   readonly onClose: () => void;
 }
 
-const EMPTY_NAME = '請填網站名稱。';
-// 建立成功、連結失敗之後關掉對話框再開，同名會被擋：告訴使用者網站其實已經在了。
-const NAME_TAKEN_HINT = '同名的網站已經在了，可以從「連結網站」選它。';
-
 interface CreateAndLink {
   readonly isPending: boolean;
   /** 已經建立的網站：連結失敗後再按一次只補連結。 */
@@ -38,11 +36,13 @@ interface CreateAndLink {
  * 先建立、再連結這個專案。連結失敗時網站已經建立了：記下它，再按一次只補連結，不會建出第二個同名的網站。
  */
 function useCreateAndLink(projectKey: string, onDone: () => void): CreateAndLink {
+  const { t } = useLingui();
   const [created, setCreated] = useState<Site | null>(null);
   const create = useSiteWrite(createSite);
   const link = useSiteWrite((site: Site) => linkSiteProject(site.number, projectKey));
   const mapped = create.isError ? mapApiErrorToFields(create.error, SITE_ERROR_MAPPING) : null;
-  const linkFailure = link.isError ? `網站已經建立，但連結這個專案失敗：${errorMessage(link.error)}` : null;
+  const linkErrorText = link.isError ? errorMessage(link.error) : '';
+  const linkFailure = link.isError ? t`網站已經建立，但連結這個專案失敗：${linkErrorText}` : null;
 
   function linkCreated(site: Site) {
     link.mutate(site, { onSuccess: onDone });
@@ -74,14 +74,16 @@ function useCreateAndLink(projectKey: string, onDone: () => void): CreateAndLink
 
 function nameErrorOf(error: unknown, mappedMessage: string | null): string | null {
   if (mappedMessage === null) return null;
-  return isApiError(error) && error.code === SITE_NAME_TAKEN ? NAME_TAKEN_HINT : mappedMessage;
+  // 建立成功、連結失敗之後關掉對話框再開，同名會被擋：告訴使用者網站其實已經在了。
+  return isApiError(error) && error.code === SITE_NAME_TAKEN ? t`同名的網站已經在了，可以從「連結網站」選它。` : mappedMessage;
 }
 
 function CopyDescriptionField({ checked, onChange }: { readonly checked: boolean; readonly onChange: (checked: boolean) => void }) {
+  const { t } = useLingui();
   return (
     <CheckboxField
-      label="把專案說明複製過去"
-      hint="只複製一份，之後兩邊各改各的。"
+      label={t`把專案說明複製過去`}
+      hint={t`只複製一份，之後兩邊各改各的。`}
       checked={checked}
       onChange={(event) => {
         onChange(event.target.checked);
@@ -104,11 +106,12 @@ interface CreateFieldsProps {
 }
 
 function CreateFields({ name, url, isCreated, nameError, urlError, nameRef, urlRef, onName, onUrl }: CreateFieldsProps) {
+  const { t } = useLingui();
   return (
     <>
       <TextField
         ref={nameRef}
-        label="名稱"
+        label={t`名稱`}
         value={name}
         autoComplete="off"
         disabled={isCreated}
@@ -122,6 +125,7 @@ function CreateFields({ name, url, isCreated, nameError, urlError, nameRef, urlR
 
 /** 名稱與網址的輸入、本機檢查的錯誤、焦點；送出前的檢查（checkBeforeSubmit）有問題就把焦點放到那一欄並回傳 false。 */
 function useCreateFields(projectName: string) {
+  const { t } = useLingui();
   const [name, setName] = useState(projectName);
   const [url, setUrl] = useState('');
   const [nameError, setNameError] = useState<string | undefined>(undefined);
@@ -153,7 +157,7 @@ function useCreateFields(projectName: string) {
         return false;
       }
       if (name.trim() !== '') return true;
-      setNameError(EMPTY_NAME);
+      setNameError(t`請填網站名稱。`);
       nameRef.current?.focus();
       return false;
     },
@@ -165,6 +169,7 @@ function useCreateFields(projectName: string) {
  * 建立後連結這個專案，留在資訊頁。
  */
 export function CreateSiteDialog({ projectKey, projectName, projectDescription, onClose }: CreateSiteDialogProps) {
+  const { t } = useLingui();
   const [copies, setCopies] = useState(true);
   const fields = useCreateFields(projectName);
   const flow = useCreateAndLink(projectKey, onClose);
@@ -184,7 +189,7 @@ export function CreateSiteDialog({ projectKey, projectName, projectDescription, 
   }
 
   return (
-    <Dialog title="建立網站" description={`建立後連到 ${projectName}。網站屬於整個組織，之後其他專案與項目也能連過來。`} onClose={close}>
+    <Dialog title={t`建立網站`} description={t`建立後連到 ${projectName}。網站屬於整個組織，之後其他專案與項目也能連過來。`} onClose={close}>
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <CreateFields
           name={fields.name}
@@ -194,20 +199,14 @@ export function CreateSiteDialog({ projectKey, projectName, projectDescription, 
           urlError={fields.urlError ?? flow.urlError ?? undefined}
           nameRef={fields.nameRef}
           urlRef={fields.urlRef}
-          onName={(value) => {
-            fields.changeName(value);
-            flow.resetServerError();
-          }}
-          onUrl={(value) => {
-            fields.changeUrl(value);
-            flow.resetServerError();
-          }}
+          onName={(value) => { fields.changeName(value); flow.resetServerError(); }}
+          onUrl={(value) => { fields.changeUrl(value); flow.resetServerError(); }}
         />
         {hasDescription && !isCreated && <CopyDescriptionField checked={copies} onChange={setCopies} />}
         <FormAlert message={flow.formError} />
         <DialogFormActions
-          submitLabel={isCreated ? '連結專案' : '建立並連結'}
-          pendingLabel={isCreated ? '連結中…' : '建立中…'}
+          submitLabel={isCreated ? t`連結專案` : t`建立並連結`}
+          pendingLabel={isCreated ? t`連結中…` : t`建立中…`}
           isPending={flow.isPending}
           keepsFocusWhilePending
           onCancel={close}

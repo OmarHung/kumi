@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import type { ProjectDetail } from '../../api/types';
 import { LoadingState } from '../../components/StatusViews/StatusViews';
 import { PageBar } from '../../components/PageBar/PageBar';
@@ -51,6 +52,7 @@ function useConversion(detail: ProjectDetail, loaded: LoadedImportFile | null, m
 
 /** 匯入項目：選檔案、對應欄位、檢查、匯入，同一頁由上往下，前一步完成下一步才出現。 */
 export function ItemImportContent({ detail }: { readonly detail: ProjectDetail }) {
+  const { t } = useLingui();
   const projectKey = detail.project.key;
   const canManage = detail.myPermissions.includes('project.manage');
   const selection = useImportSelection(detail, canManage);
@@ -62,7 +64,7 @@ export function ItemImportContent({ detail }: { readonly detail: ProjectDetail }
   const flagged = new Set(check.issues.map((issue) => issue.line));
   const importable = (conversion?.rows ?? NO_ROWS).filter((row) => !flagged.has(row.line));
   return (
-    <PageLayout variant="reading" bar={<PageBar title="匯入項目" crumbs={crumbs} headingRef={headingRef} />}>
+    <PageLayout variant="reading" bar={<PageBar title={t`匯入項目`} crumbs={crumbs} headingRef={headingRef} />}>
       <div className={styles.page}>
         <ImportFilePicker blueprint={detail.blueprint} canManage={canManage} loaded={loaded} onLoaded={selection.load} />
         {loaded !== null && (
@@ -77,10 +79,10 @@ export function ItemImportContent({ detail }: { readonly detail: ProjectDetail }
             onDefaultType={selection.setDefaultType}
           />
         )}
-        {loaded !== null && isLoadingLookups && <LoadingState label="正在載入成員與規劃…" />}
+        {loaded !== null && isLoadingLookups && <LoadingState label={t`正在載入成員與規劃…`} />}
         {loaded !== null && conversion !== null && (
           <section aria-labelledby="import-check-heading" className={styles.section}>
-            <h2 id="import-check-heading" className={styles.heading}>檢查結果</h2>
+            <h2 id="import-check-heading" className={styles.heading}>{t`檢查結果`}</h2>
             <ImportCheckResult
               blueprint={detail.blueprint}
               mapping={mapping}

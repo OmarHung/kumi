@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { fieldControlClassName } from '../../../components/Field/Field';
 import type { DatePickerDismissReason } from '../../../components/DatePicker/DatePicker';
@@ -92,7 +93,7 @@ interface TextAreaEditorProps {
  */
 export function TextAreaEditor({ api, maxLength }: TextAreaEditorProps) {
   const hintId = api.id === undefined ? undefined : `${api.id}-keys`;
-  const hint = isInDialog(api) ? 'Ctrl+Enter（Mac 是 ⌘+Enter）送出' : 'Ctrl+Enter 儲存，Esc 取消';
+  const hint = isInDialog(api) ? t`Ctrl+Enter（Mac 是 ⌘+Enter）送出` : t`Ctrl+Enter 儲存，Esc 取消`;
   const describedBy = isInDialog(api) ? [api.describedBy, hintId].filter(Boolean).join(' ') : api.describedBy;
   return (
     <>

@@ -14,7 +14,7 @@ export const SettingsHubProvider = SettingsHubContext.Provider;
 
 function useSettingsHub(): SettingsHubContextValue {
   const value = useContext(SettingsHubContext);
-  if (value === null) throw new Error('設定中心的頁面要放在 SettingsHubLayout 裡');
+  if (value === null) throw new Error('設定中心的頁面要放在 SettingsHubLayout 裡'); // i18n-ignore：開發者看的程式錯誤，不會出現在畫面上
   return value;
 }
 

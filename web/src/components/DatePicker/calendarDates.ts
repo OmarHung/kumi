@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CalendarDate } from '../../api/types';
 import { dayOfWeekIndex, endOfWeek, formatDate, startOfWeek, toCalendarDate } from '../../domain/dates';
 import type { WeekStart } from '../../lib/weekStart';
@@ -20,20 +21,23 @@ const SEPARATED_DATE = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/;
 const COMPACT_DATE = /^(\d{4})(\d{2})(\d{2})$/;
 
 /** 週一到週日的名稱；表頭照一週從哪天開始排（weekdaysFrom），和我的工作「這一週」的分組一致（domain/dates.ts 的 endOfWeek）。 */
-export const WEEKDAYS: readonly { readonly short: string; readonly long: string }[] = [
-  { short: '一', long: '星期一' },
-  { short: '二', long: '星期二' },
-  { short: '三', long: '星期三' },
-  { short: '四', long: '星期四' },
-  { short: '五', long: '星期五' },
-  { short: '六', long: '星期六' },
-  { short: '日', long: '星期日' },
-];
+export function weekdays(): readonly { readonly short: string; readonly long: string }[] {
+  return [
+    { short: t({ message: '一', comment: '月曆表頭的星期簡稱（盡量一到兩個字）' }), long: t`星期一` },
+    { short: t({ message: '二', comment: '月曆表頭的星期簡稱（盡量一到兩個字）' }), long: t`星期二` },
+    { short: t({ message: '三', comment: '月曆表頭的星期簡稱（盡量一到兩個字）' }), long: t`星期三` },
+    { short: t({ message: '四', comment: '月曆表頭的星期簡稱（盡量一到兩個字）' }), long: t`星期四` },
+    { short: t({ message: '五', comment: '月曆表頭的星期簡稱（盡量一到兩個字）' }), long: t`星期五` },
+    { short: t({ message: '六', comment: '月曆表頭的星期簡稱（盡量一到兩個字）' }), long: t`星期六` },
+    { short: t({ message: '日', comment: '月曆表頭的星期簡稱（盡量一到兩個字）' }), long: t`星期日` },
+  ];
+}
 
 /** 表頭的順序：從週日開始就把週日挪到最前面。 */
 export function weekdaysFrom(weekStart: WeekStart): readonly { readonly short: string; readonly long: string }[] {
-  const sunday = WEEKDAYS.slice(-1);
-  return weekStart === 'monday' ? WEEKDAYS : [...sunday, ...WEEKDAYS.slice(0, -1)];
+  const all = weekdays();
+  const sunday = all.slice(-1);
+  return weekStart === 'monday' ? all : [...sunday, ...all.slice(0, -1)];
 }
 
 /** 年、月、日的數字；不存在的日期（2 月 30 日）與年份小於 1000 的回傳 null。 */
@@ -119,7 +123,7 @@ export function weeksOf(days: readonly CalendarDate[]): readonly (readonly Calen
 
 export function monthLabel(date: CalendarDate): string {
   const [year, month] = partsOf(date);
-  return `${year} 年 ${month} 月`;
+  return t`${year} 年 ${month} 月`;
 }
 
 export function dayOfMonth(date: CalendarDate): number {
@@ -129,7 +133,8 @@ export function dayOfMonth(date: CalendarDate): number {
 /** 每一格的名稱：完整的日期加星期（「2026 年 11 月 17 日 星期二」），報讀軟體不必再對照表頭與標題。 */
 export function dayLabel(date: CalendarDate): string {
   const [year, month, day] = partsOf(date);
-  return `${year} 年 ${month} 月 ${day} 日 ${WEEKDAYS[dayOfWeekIndex(date, 'monday')]?.long ?? ''}`;
+  const weekday = weekdays()[dayOfWeekIndex(date, 'monday')]?.long ?? '';
+  return t`${year} 年 ${month} 月 ${day} 日 ${weekday}`;
 }
 
 /** 年份畫面一頁幾年、月份與年份畫面一列幾格（3×4 的格子）。 */
@@ -172,7 +177,8 @@ export function shiftYearsKeepingDay(date: CalendarDate, years: number, day: num
 }
 
 export function yearLabel(date: CalendarDate): string {
-  return `${yearOf(date)} 年`;
+  const year = yearOf(date);
+  return t`${year} 年`;
 }
 
 /** 這一年的 12 個月。 */
@@ -180,7 +186,7 @@ export function monthsOfYear(date: CalendarDate): readonly PeriodCell[] {
   const year = yearOf(date);
   return Array.from({ length: MONTHS_PER_YEAR }, (_, index) => {
     const month = index + 1;
-    return { key: `${year}-${String(month).padStart(2, '0')}`, label: `${year} 年 ${month} 月`, short: `${month} 月` };
+    return { key: `${year}-${String(month).padStart(2, '0')}`, label: t`${year} 年 ${month} 月`, short: t`${month} 月` };
   });
 }
 
@@ -196,7 +202,7 @@ export function yearPageContaining(year: number, pageStart: number): number {
 export function yearsFrom(pageStart: number): readonly PeriodCell[] {
   return Array.from({ length: PERIOD_PAGE_SIZE }, (_, index) => {
     const year = pageStart + index;
-    return { key: String(year), label: `${year} 年`, short: String(year) };
+    return { key: String(year), label: t`${year} 年`, short: String(year) };
   });
 }
 

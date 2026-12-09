@@ -1,5 +1,6 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { useState, type ReactNode } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { IconButton } from '../../../components/IconButton/IconButton';
 import { NewPageInput } from './NewPageInput';
 import { PageTreeRow, type RowActions } from './PageTreeRow';
@@ -92,10 +93,11 @@ function treeItems(context: TreeItemsContext): ReactNode[] {
 }
 
 function TreeHeader({ canEdit, onNewPage }: { readonly canEdit: boolean; readonly onNewPage: () => void }) {
+  const { t } = useLingui();
   return (
     <header className={styles.header}>
-      <h2 className={styles.heading}>頁面</h2>
-      {canEdit && <IconButton size="sm" icon="add" label="新增最上層的頁面" onClick={onNewPage} />}
+      <h2 className={styles.heading}>{t`頁面`}</h2>
+      {canEdit && <IconButton size="sm" icon="add" label={t`新增最上層的頁面`} onClick={onNewPage} />}
     </header>
   );
 }
@@ -105,6 +107,7 @@ function TreeHeader({ canEdit, onNewPage }: { readonly canEdit: boolean; readonl
  * 搬移、刪除的對話框不在這裡：頁面面板在窄螢幕會收起來，對話框跟著卸下就會不見，所以由外面（SpaceShell）管。
  */
 export function PageTree(props: PageTreeProps) {
+  const { t } = useLingui();
   const { spaceKey, model, currentNumber, canEdit, newPage, onNavigate } = props;
   // 一開始就掛著、之後才填字：報讀軟體才唸得到（拖曳搬移的結果）。
   const [announcement, setAnnouncement] = useState('');
@@ -119,19 +122,19 @@ export function PageTree(props: PageTreeProps) {
   const draggedTitle = dnd.activeNumber === null ? null : (model.nodeOf(dnd.activeNumber)?.title ?? null);
 
   return (
-    <section className={styles.tree} aria-label="頁面">
+    <section className={styles.tree} aria-label={t`頁面`}>
       <p role="status" className="visually-hidden">
         {announcement}
       </p>
       <TreeHeader canEdit={canEdit} onNewPage={() => { props.onStartNewPage(null); }} />
-      {rows.length === 0 && newPage === null && <p className={styles.empty}>還沒有頁面。</p>}
+      {rows.length === 0 && newPage === null && <p className={styles.empty}>{t`還沒有頁面。`}</p>}
       <DndContext
         sensors={dnd.sensors}
         collisionDetection={dnd.collisionDetection}
         accessibility={{ announcements: dnd.announcements, screenReaderInstructions: TREE_INSTRUCTIONS }}
         {...dnd.handlers}
       >
-        <ul role="tree" aria-label="頁面樹" aria-busy={props.isMoving || undefined} className={styles.list} onKeyDown={keyboard.handleKeyDown}>
+        <ul role="tree" aria-label={t`頁面樹`} aria-busy={props.isMoving || undefined} className={styles.list} onKeyDown={keyboard.handleKeyDown}>
           {items}
         </ul>
         <DragOverlay dropAnimation={null}>{draggedTitle !== null && <div className={styles.overlay}>{draggedTitle}</div>}</DragOverlay>

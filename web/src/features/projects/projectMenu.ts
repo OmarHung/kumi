@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectDetail } from '../../api/types';
 import type { MenuItem } from '../../components/Menu/Menu';
 
@@ -28,17 +29,17 @@ export function projectMoreItems(
   const has = (permission: ProjectDetail['myPermissions'][number]) => detail.myPermissions.includes(permission);
   const isArchived = detail.project.archivedAt !== null;
   const work: readonly MenuItem[] = [
-    ...(has('item.create') ? [{ key: 'import', label: '匯入項目…', icon: 'upload', onSelect: () => { handlers.goTo(paths.import); } } satisfies MenuItem] : []),
+    ...(has('item.create') ? [{ key: 'import', label: t`匯入項目…`, icon: 'upload', onSelect: () => { handlers.goTo(paths.import); } } satisfies MenuItem] : []),
     ...(has('item.delete')
-      ? [{ key: 'deleted', label: '已刪除的項目', icon: 'restore', onSelect: () => { handlers.goTo(paths.deleted); } } satisfies MenuItem]
+      ? [{ key: 'deleted', label: t`已刪除的項目`, icon: 'restore', onSelect: () => { handlers.goTo(paths.deleted); } } satisfies MenuItem]
       : []),
   ];
   const manage: readonly MenuItem[] = has('project.manage')
     ? [
-        { key: 'rename', label: '重新命名…', icon: 'edit', onSelect: handlers.onRename },
+        { key: 'rename', label: t`重新命名…`, icon: 'edit', onSelect: handlers.onRename },
         isArchived
-          ? { key: 'unarchive', label: '取消封存', icon: 'fileArchive', onSelect: handlers.onUnarchive }
-          : { key: 'archive', label: '封存專案', icon: 'fileArchive', onSelect: handlers.onArchive },
+          ? { key: 'unarchive', label: t`取消封存`, icon: 'fileArchive', onSelect: handlers.onUnarchive }
+          : { key: 'archive', label: t`封存專案`, icon: 'fileArchive', onSelect: handlers.onArchive },
       ]
     : [];
   return [...startGroup(work), ...startGroup(manage)];

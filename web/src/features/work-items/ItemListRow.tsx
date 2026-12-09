@@ -10,6 +10,7 @@ import { cx } from '../../lib/cx';
 import { PriorityText, StateBadge } from './ItemCells';
 import { itemPagePath, useItemPageEntry } from './itemLinks';
 import styles from './ItemListRow.module.css';
+import { t } from '@lingui/core/macro';
 
 interface ItemListRowProps {
   readonly item: Item;
@@ -30,7 +31,7 @@ function UrgentPriority({ item }: { readonly item: Item }) {
   if (item.priority !== 'high' && item.priority !== 'urgent') return null;
   return (
     <span className={cx(styles.metaItem, styles.urgent)}>
-      <span className="visually-hidden">優先度：</span>
+      <span className="visually-hidden">{t`優先度：`}</span>
       <Icon name="arrowUp" />
       <PriorityText priority={item.priority} />
     </span>
@@ -38,10 +39,11 @@ function UrgentPriority({ item }: { readonly item: Item }) {
 }
 
 function AssigneeMark({ item }: { readonly item: Item }) {
-  if (item.assignee === null) return <span className="visually-hidden">沒有負責人</span>;
+  if (item.assignee === null) return <span className="visually-hidden">{t`沒有負責人`}</span>;
+  const assigneeName = item.assignee.displayName;
   return (
     <span className={styles.assignee}>
-      <span className="visually-hidden">{`負責人：${item.assignee.displayName}`}</span>
+      <span className="visually-hidden">{t`負責人：${assigneeName}`}</span>
       <Avatar name={item.assignee.displayName} size="sm" decorative />
     </span>
   );
@@ -53,8 +55,8 @@ function DueMark({ item, todayDate }: { readonly item: Item; readonly todayDate:
   const isLate = isOverdue(item.dueDate, item.stateCategory, todayDate);
   return (
     <span className={cx(styles.due, isLate && styles.overdue)}>
-      <span className="visually-hidden">到期：</span>
-      {isLate && '已過期 '}
+      <span className="visually-hidden">{t`到期：`}</span>
+      {isLate && t`已過期` + ' '}
       {/* 看得到的是簡短的寫法（今年的省掉年份），報讀照舊唸完整的日期。 */}
       <time dateTime={item.dueDate}>
         <span className="visually-hidden">{formatDate(item.dueDate)}</span>
@@ -90,11 +92,11 @@ export function ItemListRow({ item, blueprint, todayDate, projectName, showAssig
           </span>{' '}
           <span className={styles.meta}>
             <span className={styles.metaItem}>
-              <span className="visually-hidden">狀態：</span>
+              <span className="visually-hidden">{t`狀態：`}</span>
               <StateBadge label={stateLabel(blueprint, item.type, item.state, item.stateCategory)} category={item.stateCategory} />
             </span>{' '}
             <span className={cx(styles.metaItem, styles.type)}>
-              <span className="visually-hidden">類型：</span>
+              <span className="visually-hidden">{t`類型：`}</span>
               {blueprint === undefined ? item.type : itemTypeName(blueprint, item.type)}
             </span>{' '}
             <UrgentPriority item={item} />
@@ -103,7 +105,7 @@ export function ItemListRow({ item, blueprint, todayDate, projectName, showAssig
             <>
               {' '}
               <span className={styles.project}>
-                <span className="visually-hidden">專案：</span>
+                <span className="visually-hidden">{t`專案：`}</span>
                 {projectName}
               </span>
             </>

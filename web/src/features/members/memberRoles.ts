@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import type { ProjectBlueprint } from '../../api/blueprint';
@@ -35,8 +37,9 @@ export function roleDescription(role: string): string | undefined {
 }
 
 /** 設定成員、設定角色權限、套用變更集的地方都給同一段說明：這兩個權限等同專案的最高權限。 */
-export const PRIVILEGED_PERMISSIONS_NOTE =
-  '有「管理專案」（project.manage）的角色能設定成員與角色；能「套用變更集」（blueprint.apply）的角色能改每個角色的權限。兩者都等同這個專案的最高權限，只給信得過的人。';
+export function privilegedPermissionsNote(): string {
+  return t`有「管理專案」（project.manage）的角色能設定成員與角色；能「套用變更集」（blueprint.apply）的角色能改每個角色的權限。兩者都等同這個專案的最高權限，只給信得過的人。`;
+}
 
 export interface MemberRoleChange {
   readonly personId: string;
@@ -87,6 +90,7 @@ export function useRemoveMember(projectKey: string) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const user = useCurrentUser();
+  const { t } = useLingui();
   return useMutation({
     mutationFn: (member: Member) => removeMember(projectKey, member.personId),
     onSuccess: async (_removed, member) => {
@@ -101,7 +105,7 @@ export function useRemoveMember(projectKey: string) {
       }
       const name = queryClient.getQueryData<ProjectDetail>(queryKeys.project(projectKey))?.project.name ?? projectKey;
       queryClient.setQueryData<readonly Project[]>(queryKeys.projects, (projects) => projects?.filter((project) => project.key !== projectKey));
-      const state: ArrivalState = { notice: `你已經不是「${name}」的成員，看不到這個專案了。` };
+      const state: ArrivalState = { notice: t`你已經不是「${name}」的成員，看不到這個專案了。` };
       await navigate('/projects', { state });
       removeQueriesWhenUnobserved(queryClient, queryKeys.project(projectKey));
       void queryClient.invalidateQueries({ queryKey: queryKeys.projects });

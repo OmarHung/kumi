@@ -1,7 +1,9 @@
+import { t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { useLocation } from 'react-router';
 import { dismissStaleBuild, useStaleBuild } from '../../api/buildStatus';
+import { PRODUCT_NAME } from '../../config/product';
 import { Button } from '../../components/Button/Button';
 import { INERT_EXEMPT_ATTRIBUTE } from '../../components/Dialog/inertExempt';
 import { SUPPORTS_TOP_LAYER, useTopLayer } from '../../components/Floating/useTopLayer';
@@ -39,15 +41,15 @@ function Card({ onLater }: { onLater: () => void }) {
         actions={
           <>
             <Button variant="primary" size="sm" onClick={reloadPage}>
-              重新整理
+              {t`重新整理`}
             </Button>
             <Button variant="ghost" size="sm" onClick={onLater}>
-              稍後
+              {t({ message: '稍後', comment: '按鈕：先不重新整理，晚點再說' })}
             </Button>
           </>
         }
       >
-        Kumi 已經更新了。重新整理這個頁面，才會用到新的版本。
+        {t`${PRODUCT_NAME} 已經更新了。重新整理這個頁面，才會用到新的版本。`}
       </Notice>
     </div>
   );

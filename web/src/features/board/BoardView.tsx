@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button, buttonClassName } from '../../components/Button/Button';
@@ -26,14 +27,14 @@ function NoWorkflow() {
   const canReadSettings = detail.myPermissions.includes('blueprint.read');
   const action = canReadSettings && (
     <Link to={projectSettingsPath(detail.project.key)} className={buttonClassName('secondary')}>
-      到設定加上流程
+      {t`到設定加上流程`}
     </Link>
   );
   return (
-    <EmptyState title="這個專案還沒有流程" action={action}>
+    <EmptyState title={t`這個專案還沒有流程`} action={action}>
       {canReadSettings
-        ? '設定裡有項目類型與流程之後，這裡才會有欄。'
-        : '請有設定權限的人在設定裡加上項目類型與流程，這裡才會有欄。'}
+        ? t`設定裡有項目類型與流程之後，這裡才會有欄。`
+        : t`請有設定權限的人在設定裡加上項目類型與流程，這裡才會有欄。`}
     </EmptyState>
   );
 }
@@ -57,14 +58,14 @@ function usePlanningBlock(board: BoardFilterState): ReactNode {
   if (!planning.isCyclesPending && hasNoCurrentCycle(filters.cycle, planning.cycles, todayDate)) {
     return (
       <EmptyState
-        title="沒有符合條件的項目"
+        title={t`沒有符合條件的項目`}
         action={
           <Button
             onClick={() => {
               board.clearFilters();
             }}
           >
-            清除條件
+            {t`清除條件`}
           </Button>
         }
       >
@@ -91,7 +92,7 @@ export function BoardView({ board }: BoardViewProps) {
   const { group } = filters;
   const focusFallback = [board.searchRef, board.filterButtonId];
   return (
-    <div role="region" aria-label="看板" className={styles.view}>
+    <div role="region" aria-label={t`看板`} className={styles.view}>
       {group.kind !== 'state' ? (
         // 依負責人、欄位分欄：不分流程，沒有流程的專案也看得到（只是沒有項目）。
         (planningBlock ?? <GroupBoard key={boardGroupParam(group)} group={group} filters={filters} moves={groupMoves} focusFallback={focusFallback} />)

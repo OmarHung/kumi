@@ -18,7 +18,7 @@ import {
   parseDateInput,
   shiftDays,
   startOfWeekOf,
-  WEEKDAYS,
+  weekdays,
   weekdaysFrom,
 } from './calendarDates';
 
@@ -179,8 +179,8 @@ describe('月曆', () => {
     // Assert
     expect(title).toBe('2026 年 11 月');
     expect(day).toBe('2026 年 11 月 17 日 星期二');
-    expect(WEEKDAYS.map((weekday) => weekday.short).join('')).toBe('一二三四五六日');
-    expect(WEEKDAYS.map((weekday) => weekday.long)).toEqual(['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日']);
+    expect(weekdays().map((weekday) => weekday.short).join('')).toBe('一二三四五六日');
+    expect(weekdays().map((weekday) => weekday.long)).toEqual(['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日']);
   });
 
   it('表頭的順序跟著一週從哪天開始，每一格的名稱不受影響', () => {

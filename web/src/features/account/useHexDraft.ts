@@ -1,9 +1,9 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { normalizeHex } from '../../lib/hexColor';
 import { isCommitEnter } from '../../lib/keyboard';
 
 // 也收三碼的簡寫與不打 #，所以只舉例、不說「6 碼」。
-const FORMAT_ERROR = '請輸入像 #1a2b3c 這樣的色碼。';
 const FULL_HEX = /^#?[0-9a-f]{6}$/i;
 
 /**
@@ -36,7 +36,7 @@ export function useHexDraft(value: string, onHex: (hex: string) => void) {
     },
     fieldProps: {
       value: draft ?? value,
-      error: hasFormatError ? FORMAT_ERROR : undefined,
+      error: hasFormatError ? t`請輸入像 #1a2b3c 這樣的色碼。` : undefined,
       onChange: (event: ChangeEvent<HTMLInputElement>) => {
         const text = event.target.value;
         setDraft(text);

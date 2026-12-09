@@ -18,7 +18,7 @@ const JumpContext = createContext<JumpControls | null>(null);
 export function useJump(): JumpControls {
   const controls = use(JumpContext);
   if (controls === null) {
-    throw new Error('useJump 只能用在 JumpProvider 裡。');
+    throw new Error('useJump 只能用在 JumpProvider 裡。'); // i18n-ignore：開發者看的程式錯誤，不會出現在畫面上
   }
   return controls;
 }

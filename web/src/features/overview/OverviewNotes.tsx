@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { OVERVIEW_NUMBERS } from './overviewColumns';
 import styles from './Overview.module.css';
 
@@ -6,15 +7,21 @@ import styles from './Overview.module.css';
  * 預設收起：常用的人不需要每次看到定義（漸進揭露），要查的人點開；表頭的 title 照舊帶同一句。
  */
 export function OverviewNotes() {
+  const { t } = useLingui();
   return (
     <details className={styles.notes}>
-      <summary className={styles.notesSummary}>數字怎麼算</summary>
+      <summary className={styles.notesSummary}>{t`數字怎麼算`}</summary>
       <ul>
-        {OVERVIEW_NUMBERS.map((number) => (
-          <li key={number.id}>
-            <strong>{number.label}</strong>：{number.description}。
-          </li>
-        ))}
+        {OVERVIEW_NUMBERS.map((number) => {
+          const { label, description } = number;
+          return (
+            <li key={number.id}>
+              <Trans>
+                <strong>{label}</strong>：{description}。
+              </Trans>
+            </li>
+          );
+        })}
       </ul>
     </details>
   );

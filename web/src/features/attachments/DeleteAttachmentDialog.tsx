@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { deleteAttachment, type Attachment } from '../../api/attachments';
 import { errorMessage, isApiError } from '../../api/http';
 import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog';
+import { t } from '@lingui/core/macro';
 
 const HTTP_NOT_FOUND = 404;
 
@@ -27,12 +28,13 @@ export function DeleteAttachmentDialog({ attachment, onClose, onDeleted }: Delet
       }
     },
   });
+  const fileName = attachment.fileName;
   return (
     <ConfirmDialog
-      title={`刪除「${attachment.fileName}」？`}
-      description="刪除之後無法復原，也沒辦法再下載。"
-      confirmLabel="刪除"
-      pendingLabel="刪除中…"
+      title={t`刪除「${fileName}」？`}
+      description={t`刪除之後無法復原，也沒辦法再下載。`}
+      confirmLabel={t({ message: '刪除', context: '按鈕' })}
+      pendingLabel={t`刪除中…`}
       tone="danger"
       isPending={remove.isPending}
       keepsFocusWhilePending

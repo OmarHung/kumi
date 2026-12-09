@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router';
 import { isApiError } from '../../api/http';
@@ -53,10 +54,12 @@ export function useDeleteItem(item: Item) {
     onSuccess: async (deleted) => {
       removeItemFromCache(queryClient, item.projectKey, item.key);
       // 別人先刪掉的（404）不是我刪的：不說「已刪除」、也不給「復原」（那是別人的決定）。
+      const itemKey = item.key;
+      const itemTitle = item.title;
       const state: ArrivalState =
         deleted === null
-          ? { notice: `${item.key}「${item.title}」已經被別人刪除了。` }
-          : { notice: `已刪除 ${item.key}「${item.title}」。`, undo: { projectKey: item.projectKey, keys: [item.key] } };
+          ? { notice: t`${itemKey}「${itemTitle}」已經被別人刪除了。` }
+          : { notice: t`已刪除 ${itemKey}「${itemTitle}」。`, undo: { projectKey: item.projectKey, keys: [item.key] } };
       await leave(state);
       forgetItem(queryClient, item.key);
     },

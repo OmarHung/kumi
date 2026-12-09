@@ -1,3 +1,4 @@
+import { useLingui, Trans } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import type { Workflow } from '../../api/blueprint';
 import type { WorkflowDraft } from '../../domain/settingsDraft';
@@ -11,11 +12,6 @@ import { TransitionMatrix, type EditingTransition } from './TransitionMatrix';
 import settingsStyles from './Settings.module.css';
 import styles from './Transitions.module.css';
 
-const OPEN_HINT = '不限制：任何兩個狀態之間都可以互轉。';
-const RESTRICTED_HINT =
-  '限制：只有勾起來的「從 → 到」可以走。每個狀態都要能從起始狀態走到，完成與已取消以外的狀態都要有可以轉出去的路。';
-const READ_ONLY_RESTRICTED_HINT = '限制：只有下面列出的轉換可以走。';
-
 interface PanelProps {
   readonly workflow: WorkflowDraft;
   readonly original: Workflow;
@@ -27,19 +23,21 @@ function pairText(workflow: WorkflowDraft, from: string, to: string): string {
 
 /** 唯讀時的轉換：一條一行，附上限制。 */
 function TransitionList({ workflow, original }: PanelProps) {
+  const { t } = useLingui();
+  const workflowName = original.name;
   const editor = useSettingsEditor();
   const transitions = visibleTransitions(workflow) ?? [];
   if (transitions.length === 0) {
-    return <p className={settingsStyles.note}>一條轉換都沒有。</p>;
+    return <p className={settingsStyles.note}><Trans>一條轉換都沒有。</Trans></p>;
   }
   return (
-    <ul className={styles.readOnlyList} aria-label={`「${original.name}」的轉換`}>
+    <ul className={styles.readOnlyList} aria-label={t`「${workflowName}」的轉換`}>
       {transitions.map((transition) => {
         const limits = limitsText(transitionLimits(editor.draft, transition));
         return (
           <li key={`${transition.from}->${transition.to}`}>
             {pairText(workflow, transition.from, transition.to)}
-            {limits !== '' && <span className={settingsStyles.note}>{`（${limits}）`}</span>}
+            {limits !== '' && <span className={settingsStyles.note}>{t`（${limits}）`}</span>}
           </li>
         );
       })}
@@ -94,8 +92,16 @@ function useEditingTransition(workflow: WorkflowDraft) {
   return { editing, setEditing, toggleRef };
 }
 
+function TransitionsHint({ isRestricted, canEdit }: { readonly isRestricted: boolean; readonly canEdit: boolean }) {
+  if (!isRestricted) return <Trans>不限制：任何兩個狀態之間都可以互轉。</Trans>;
+  if (!canEdit) return <Trans>限制：只有下面列出的轉換可以走。</Trans>;
+  return <Trans>限制：只有勾起來的「從 → 到」可以走。每個狀態都要能從起始狀態走到，完成與已取消以外的狀態都要有可以轉出去的路。</Trans>;
+}
+
 /** 每個流程的轉換：限制的開關與說明，有限制時是「從 → 到」的表格，格子裡的「設定」打開限制的對話框。 */
 export function TransitionsPanel({ workflow, original }: PanelProps) {
+  const { t } = useLingui();
+  const workflowName = original.name;
   const editor = useSettingsEditor();
   const { editing, setEditing, toggleRef } = useEditingTransition(workflow);
   const isRestricted = workflow.transitions !== undefined;
@@ -109,7 +115,7 @@ export function TransitionsPanel({ workflow, original }: PanelProps) {
     <div className={styles.panel}>
       <div className={styles.panelHeader}>
         <h4 id={headingId} className={styles.panelTitle}>
-          轉換
+          <Trans context="流程的狀態轉換">轉換</Trans>
         </h4>
         {editor.canEdit && (
           <CheckboxField
@@ -120,7 +126,7 @@ export function TransitionsPanel({ workflow, original }: PanelProps) {
             onChange={(event) => { toggle(event.target.checked); }}
             label={
               <>
-                限制轉換<span className="visually-hidden">{`（${original.name}）`}</span>
+                <Trans>限制轉換</Trans><span className="visually-hidden">{t`（${workflowName}）`}</span>
               </>
             }
           />
@@ -128,7 +134,7 @@ export function TransitionsPanel({ workflow, original }: PanelProps) {
         {isRestrictionChanged(editor.base, workflow) && <StatusBadge status="modified" />}
       </div>
       <p id={hintId} className={settingsStyles.note}>
-        {isRestricted ? (editor.canEdit ? RESTRICTED_HINT : READ_ONLY_RESTRICTED_HINT) : OPEN_HINT}
+        <TransitionsHint isRestricted={isRestricted} canEdit={editor.canEdit} />
       </p>
       {isRestricted && editor.canEdit && <TransitionMatrix workflow={workflow} name={original.name} onEdit={setEditing} />}
       {isRestricted && !editor.canEdit && <TransitionList workflow={workflow} original={original} />}

@@ -1,3 +1,5 @@
+import { ph } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 import { useSearchParams } from 'react-router';
 import { redirectTargetOf, useAuthorizationCheck, type AuthorizationCheck } from '../../api/oauth';
@@ -14,6 +16,7 @@ import { redirectMismatchNote, requestFromSearch } from './oauthText';
 import styles from './OAuthConsentPage.module.css';
 
 function Problem({ error }: { readonly error: unknown }) {
+  const { t } = useLingui();
   const redirectTo = redirectTargetOf(error);
   return (
     <Notice
@@ -27,12 +30,12 @@ function Problem({ error }: { readonly error: unknown }) {
               navigateTo(redirectTo);
             }}
           >
-            回到應用
+            {t`回到應用`}
           </Button>
         )
       }
     >
-      這個授權請求有問題：{errorMessage(error)}
+      {t`這個授權請求有問題：${ph({ error: errorMessage(error) })}`}
     </Notice>
   );
 }
@@ -49,22 +52,24 @@ function isPunycodeHost(host: string): boolean {
  * 沒驗證的應用沒有網域可信，標題改說法、名稱旁標「未驗證」，並警告。
  */
 function Who({ check }: { readonly check: AuthorizationCheck }) {
-  const { account, clientHost } = check;
+  const { t } = useLingui();
+  const { account, clientHost, clientName } = check;
+  const { displayName, email, organizationName } = account;
   return (
     <>
       {clientHost === null ? (
         <>
           <p className={styles.provider}>
-            <Badge tone="warning">未驗證</Badge> {check.clientName}
+            <Badge tone="warning">{t`未驗證`}</Badge> {clientName}
           </p>
           <Notice tone="warning" role="none">
-            這個應用沒有經過驗證。只有在你自己剛剛從這個應用發起連線時才允許。
+            {t`這個應用沒有經過驗證。只有在你自己剛剛從這個應用發起連線時才允許。`}
           </Notice>
         </>
       ) : (
         <>
-          <p className={styles.provider}>由 {clientHost} 提供</p>
-          {isPunycodeHost(clientHost) && <ConsentFacts>網域含有非英文字元，請確認是你認得的網站</ConsentFacts>}
+          <p className={styles.provider}>{t`由 ${clientHost} 提供`}</p>
+          {isPunycodeHost(clientHost) && <ConsentFacts>{t`網域含有非英文字元，請確認是你認得的網站`}</ConsentFacts>}
         </>
       )}
       {/* 舊的伺服器沒有這個欄位：沒給就不警告。 */}
@@ -74,7 +79,7 @@ function Who({ check }: { readonly check: AuthorizationCheck }) {
         </Notice>
       )}
       <ConsentFacts>
-        你目前登入的是 <strong>{account.displayName}</strong>（{account.email}）· {account.organizationName}
+        <Trans>你目前登入的是 <strong>{displayName}</strong>（{email}）· {organizationName}</Trans>
       </ConsentFacts>
     </>
   );
@@ -87,24 +92,29 @@ function Who({ check }: { readonly check: AuthorizationCheck }) {
  * 網址列的參數原樣交給伺服器檢查；有問題而且不能導回時只顯示錯誤，能導回時另給「回到應用」。
  */
 export function OAuthConsentPage() {
+  const { t } = useLingui();
   const [params] = useSearchParams();
   const headingId = useId();
   const check = useAuthorizationCheck(requestFromSearch(params), params.toString());
+  const clientName = check.data?.clientName ?? '';
 
   return (
-    <ConsentShell documentTitle="授權" isPending={check.isPending} headingId={headingId}>
-      {check.isPending && <LoadingState label="正在確認授權請求…" />}
+    <ConsentShell documentTitle={t`授權`} isPending={check.isPending} headingId={headingId}>
+      {check.isPending && <LoadingState label={t`正在確認授權請求…`} />}
       {check.isError && (
         <>
-          <ConsentHeading id={headingId}>無法授權</ConsentHeading>
+          <ConsentHeading id={headingId}>{t`無法授權`}</ConsentHeading>
           <Problem error={check.error} />
         </>
       )}
       {check.isSuccess && (
         <>
           <ConsentHeading id={headingId}>
-            {check.data.clientHost === null ? `一個未經驗證的應用「${check.data.clientName}」要求使用你的 ` : `授權 ${check.data.clientName} 使用你的 `}
-            <NoWrap>{PRODUCT_NAME}</NoWrap> 帳號
+            {check.data.clientHost === null ? (
+              <Trans>一個未經驗證的應用「{clientName}」要求使用你的 <NoWrap>{PRODUCT_NAME}</NoWrap> 帳號</Trans>
+            ) : (
+              <Trans>授權 {clientName} 使用你的 <NoWrap>{PRODUCT_NAME}</NoWrap> 帳號</Trans>
+            )}
           </ConsentHeading>
           <Who check={check.data} />
           <AuthorizationForm check={check.data} request={requestFromSearch(params)} />

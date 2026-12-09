@@ -1,5 +1,6 @@
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
 import { useContext, useState } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { Icon, type IconName } from '../../../components/Icon/Icon';
 import { attachmentIdOf } from '../../../components/Markdown/markdownUrls';
 import markdownStyles from '../../../components/Markdown/Markdown.module.css';
@@ -31,7 +32,8 @@ function AttachmentImage({ attachmentId, name }: { readonly attachmentId: string
   const [hasFailed, setHasFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const { attachmentUrl } = useContext(EditorEnvironmentContext);
-  if (hasFailed) return <span className={markdownStyles.imageGone}>圖片已刪除或無法顯示：{name}</span>;
+  const { t } = useLingui();
+  if (hasFailed) return <span className={markdownStyles.imageGone}>{t`圖片已刪除或無法顯示：${name}`}</span>;
   return (
     <span className={styles.media}>
       <img
@@ -59,14 +61,15 @@ interface ImageAttributes {
 
 /** 圖片：自己的附件（而且這段文字有附件可以對）顯示圖片；其他網址不載入（內容安全政策只允許同網域），畫成「圖片：名稱」的小卡。 */
 export function ImageView({ node }: NodeViewProps) {
+  const { t } = useLingui();
   const { hasAttachments } = useContext(EditorEnvironmentContext);
   const { src, alt } = node.attrs as ImageAttributes;
   const attachmentId = attachmentIdOf(src);
   // 沒寫說明文字的圖片（![](…)）：名稱退回網址，再退回「圖片」。
-  const name = (alt ?? '').trim() === '' ? '圖片' : (alt ?? '');
+  const name = (alt ?? '').trim() === '' ? t`圖片` : (alt ?? '');
   return (
     <NodeViewWrapper as="span" className={styles.media}>
-      {attachmentId !== null && hasAttachments ? <AttachmentImage key={attachmentId} attachmentId={attachmentId} name={name} /> : <Card icon="fileImage" text={`圖片：${name}`} />}
+      {attachmentId !== null && hasAttachments ? <AttachmentImage key={attachmentId} attachmentId={attachmentId} name={name} /> : <Card icon="fileImage" text={t`圖片：${name}`} />}
     </NodeViewWrapper>
   );
 }
@@ -91,10 +94,11 @@ interface PlaceholderAttributes {
 
 /** 上傳中：「上傳中：檔名…」的小卡，傳完由上傳的目標換成圖片或檔案。 */
 export function UploadPlaceholderView({ node }: NodeViewProps) {
+  const { t } = useLingui();
   const { name } = node.attrs as PlaceholderAttributes;
   return (
     <NodeViewWrapper as="span" className={styles.media}>
-      <Card icon="upload" text={`上傳中：${name}…`} state="uploading" />
+      <Card icon="upload" text={t`上傳中：${name}…`} state="uploading" />
     </NodeViewWrapper>
   );
 }

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState, type SubmitEvent } from 'react';
 import type { StateCategory, Workflow, WorkflowState } from '../../api/blueprint';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
@@ -5,7 +6,7 @@ import { SelectField, TextField } from '../../components/Field/Field';
 import { addState } from '../../domain/settingsDraft';
 import { displayName } from '../../domain/settingsNames';
 import { addStateTransitions } from '../../domain/settingsTransitions';
-import { KEY_HINT, nameError, stateKeyError, suggestKey } from '../../domain/settingsValidation';
+import { keyHint, nameError, stateKeyError, suggestKey } from '../../domain/settingsValidation';
 import { CATEGORY_OPTIONS } from '../work-items/selectOptionMarks';
 import { Checklist } from './Checklist';
 import { useSettingsDialog, useSettingsEditor } from './SettingsContext';
@@ -59,23 +60,28 @@ interface LinksProps {
 }
 
 function StateLinks({ states, form, setForm }: LinksProps) {
+  const { t } = useLingui();
   // 草稿裡的名稱（正在改的那一個）；空的時候用 key，才看得出是哪一個。
   const options = states.map((state) => ({ key: state.key, label: displayName(state) }));
   const { incoming, outgoing } = defaultLinks(states, form);
   return (
     <>
-      <Checklist isStacked legend="從哪些狀態可以轉進來" options={options} value={incoming} onChange={(next) => { setForm({ ...form, incoming: next }); }} />
-      <Checklist isStacked legend="可以轉去哪些狀態" options={options} value={outgoing} onChange={(next) => { setForm({ ...form, outgoing: next }); }} />
+      <Checklist isStacked legend={t`從哪些狀態可以轉進來`} options={options} value={incoming} onChange={(next) => { setForm({ ...form, incoming: next }); }} />
+      <Checklist isStacked legend={t`可以轉去哪些狀態`} options={options} value={outgoing} onChange={(next) => { setForm({ ...form, outgoing: next }); }} />
     </>
   );
 }
 
 function PositionField({ states, form, setForm }: LinksProps) {
+  const { t } = useLingui();
   const options = [
-    { value: '0', label: '放在最前面（新項目的起始狀態）' },
-    ...states.map((state, index) => ({ value: String(index + 1), label: `放在「${displayName(state)}」之後` })),
+    { value: '0', label: t`放在最前面（新項目的起始狀態）` },
+    ...states.map((state, index) => {
+      const stateName = displayName(state);
+      return { value: String(index + 1), label: t`放在「${stateName}」之後` };
+    }),
   ];
-  return <SelectField label="位置" value={String(form.position)} options={options} onChange={(position) => { setForm({ ...form, position: Number(position) }); }} />;
+  return <SelectField label={t`位置`} value={String(form.position)} options={options} onChange={(position) => { setForm({ ...form, position: Number(position) }); }} />;
 }
 
 /**
@@ -83,6 +89,7 @@ function PositionField({ states, form, setForm }: LinksProps) {
  * 加進草稿，還沒送出。
  */
 export function AddStateDialog({ workflow, onClose }: AddStateDialogProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   useSettingsDialog();
   const draftWorkflow = editor.draft.workflows.find((candidate) => candidate.key === workflow.key);
@@ -103,18 +110,19 @@ export function AddStateDialog({ workflow, onClose }: AddStateDialogProps) {
     onClose();
   }
 
+  const workflowName = workflow.name;
   const description = isRestricted
-    ? `「${workflow.name}」有限制轉換：選新狀態從哪些狀態轉進來、可以轉去哪些狀態，之後也可以在「轉換」的表格裡改。`
-    : `加進「${workflow.name}」。送出變更之前都還可以改。`;
+    ? t`「${workflowName}」有限制轉換：選新狀態從哪些狀態轉進來、可以轉去哪些狀態，之後也可以在「轉換」的表格裡改。`
+    : t`加進「${workflowName}」。送出變更之前都還可以改。`;
   return (
-    <Dialog title="新增狀態" description={description} onClose={onClose}>
+    <Dialog title={t`新增狀態`} description={description} onClose={onClose}>
       <form className={styles.dialogForm} noValidate onSubmit={handleSubmit}>
-        <TextField label="名稱" value={form.name} error={errors.name} onChange={(event) => { setForm({ ...form, name: event.target.value }); }} />
-        <TextField label="key" hint={KEY_HINT} value={key} error={errors.key} onChange={(event) => { setForm({ ...form, key: event.target.value }); }} />
-        <SelectField label="類別" value={form.category} options={CATEGORY_OPTIONS} onChange={(category) => { setForm({ ...form, category: category as StateCategory }); }} />
+        <TextField label={t`名稱`} value={form.name} error={errors.name} onChange={(event) => { setForm({ ...form, name: event.target.value }); }} />
+        <TextField label="key" hint={keyHint()} value={key} error={errors.key} onChange={(event) => { setForm({ ...form, key: event.target.value }); }} />
+        <SelectField label={t({ message: `類別`, context: `狀態類別` })} value={form.category} options={CATEGORY_OPTIONS} onChange={(category) => { setForm({ ...form, category: category as StateCategory }); }} />
         <PositionField states={states} form={form} setForm={setForm} />
         {isRestricted && <StateLinks states={states} form={form} setForm={setForm} />}
-        <DialogFormActions submitLabel="加入" pendingLabel="加入" isPending={false} onCancel={onClose} />
+        <DialogFormActions submitLabel={t`加入`} pendingLabel={t`加入`} isPending={false} onCancel={onClose} />
       </form>
     </Dialog>
   );

@@ -5,6 +5,7 @@ import type { NewlineMode } from './readInline';
 
 /** 提及的名稱放進連結文字：拿掉會弄壞連結寫法的字（和 mentionText.ts 的 linkText 同一條規矩）。 */
 const BREAKS_LINK = /[[\]\\\r\n`*_<]/g;
+// i18n-ignore：寫進存的 Markdown 裡的備用名稱，是資料，不隨語系變
 const FALLBACK_MENTION_NAME = '成員';
 
 export function mentionLabel(label: string): string {

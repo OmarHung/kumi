@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { ActionInput, ActionProposal, ActionStep } from '../../api/aiTypes';
@@ -7,7 +8,7 @@ import { PasswordField } from '../../components/Field/PasswordField';
 import { TextField } from '../../components/Field/Field';
 import { Icon } from '../../components/Icon/Icon';
 import { Notice } from '../../components/Notice/Notice';
-import { formatInstant } from '../../domain/time';
+import { appliedText, dismissedText } from './proposalText';
 import { ClosedByOtherNotice, ProposalActions } from './ProposalActions';
 import { DescriptionBox } from './ProposalCard';
 import { ProposalShell } from './ProposalShell';
@@ -15,7 +16,6 @@ import styles from './ProposalCard.module.css';
 
 const CLOSED_CODE = 'ai.action_proposal_closed';
 const INPUT_PATH_PREFIX = 'inputs.';
-const UNFILLED_TEXT = '還有欄位沒填';
 /** 只有站內的路徑才畫成連結：伺服器給的字串不當成可以跳到別的網站。 */
 const isInternalPath = (link: string) => link.startsWith('/') && !link.startsWith('//');
 const NO_INPUTS: ActionInputValues = {};
@@ -31,6 +31,7 @@ function fieldErrorsOf(error: unknown): ReadonlyMap<string, string> {
 }
 
 function TextCompare({ step }: { readonly step: ActionStep }) {
+  const { t } = useLingui();
   if (step.before === null && step.after === null) return null;
   return (
     <p className={styles.draftMeta}>
@@ -39,7 +40,7 @@ function TextCompare({ step }: { readonly step: ActionStep }) {
           <span className={styles.before}>{step.before}</span>
           {step.after !== null && (
             <>
-              <span className="visually-hidden"> 改成 </span>
+              <span className="visually-hidden"> {t`改成`} </span>
               <span aria-hidden="true" className={styles.arrow}>
                 {' → '}
               </span>
@@ -53,16 +54,20 @@ function TextCompare({ step }: { readonly step: ActionStep }) {
 }
 
 function MarkdownCompare({ step }: { readonly step: ActionStep }) {
+  const { t } = useLingui();
+  const label = step.label;
   if (step.before === null && step.after === null) return null;
   return (
     <div className={styles.compare}>
-      {step.before !== null && <DescriptionBox label={`現在的內容：${step.label}`} heading="現在的" text={step.before} />}
-      {step.after !== null && <DescriptionBox label={`建議的內容：${step.label}`} heading="建議的" text={step.after} linkHosts="always" />}
+      {step.before !== null && <DescriptionBox label={t`現在的內容：${label}`} heading={t`現在的`} text={step.before} />}
+      {step.after !== null && <DescriptionBox label={t`建議的內容：${label}`} heading={t`建議的`} text={step.after} linkHosts="always" />}
     </div>
   );
 }
 
 function StepRow({ step }: { readonly step: ActionStep }) {
+  const { t } = useLingui();
+  const linkTarget = step.target ?? step.label;
   return (
     <li className={styles.draft}>
       <p className={styles.draftTitle}>{step.label}</p>
@@ -73,8 +78,12 @@ function StepRow({ step }: { readonly step: ActionStep }) {
       {step.done && step.error === null && (
         <p className={styles.entryResult}>
           <Icon name="check" />
-          <span>已套用</span>
-          {step.link !== null && isInternalPath(step.link) && <Link to={step.link} aria-label={`查看 ${step.target ?? step.label}`}>查看</Link>}
+          <span>{t`已套用`}</span>
+          {step.link !== null && isInternalPath(step.link) && (
+            <Link to={step.link} aria-label={t`查看 ${linkTarget}`}>
+              {t({ message: '查看', context: '連到結果的連結' })}
+            </Link>
+          )}
         </p>
       )}
     </li>
@@ -130,6 +139,7 @@ function areInputsFilled(inputs: readonly ActionInput[], values: ActionInputValu
 }
 
 function PendingBody({ proposal }: { readonly proposal: ActionProposal }) {
+  const { t } = useLingui();
   const [values, setValues] = useState<ActionInputValues>(NO_INPUTS);
   // 送出的那一刻才讀：值不當成 mutation 的變數，免得留在 mutation 快取裡。
   const valuesRef = useRef<ActionInputValues>(NO_INPUTS);
@@ -155,22 +165,21 @@ function PendingBody({ proposal }: { readonly proposal: ActionProposal }) {
       <ProposalActions
         apply={apply}
         dismiss={dismiss}
-        applyLabel="套用"
-        busyLabel="套用中…"
+        applyLabel={t`套用`}
+        busyLabel={t`套用中…`}
         closedCode={CLOSED_CODE}
         isApplyBlocked={!areInputsFilled(proposal.inputs, values)}
-        applyBlockedReason={UNFILLED_TEXT}
+        applyBlockedReason={t`還有欄位沒填`}
       />
     </>
   );
 }
 
 function ClosedSummary({ proposal }: { readonly proposal: ActionProposal }) {
-  const when = proposal.decidedAt === null ? '' : ` · ${formatInstant(proposal.decidedAt)}`;
-  if (proposal.status === 'dismissed') return <p className={styles.status}>{`已略過${when}`}</p>;
+  if (proposal.status === 'dismissed') return <p className={styles.status}>{dismissedText(proposal.decidedAt)}</p>;
   return (
     <>
-      <p className={styles.summary}>{`已套用${when}`}</p>
+      <p className={styles.summary}>{appliedText(proposal.decidedAt)}</p>
       {proposal.error !== null && <Notice tone="warning">{proposal.error}</Notice>}
     </>
   );
@@ -178,15 +187,17 @@ function ClosedSummary({ proposal }: { readonly proposal: ActionProposal }) {
 
 /** role="status" 只放摘要行（套用中、已套用）：步驟列表在外面，每次重讀不會整份被唸一遍。 */
 function LoadedCard({ proposal }: { readonly proposal: ActionProposal }) {
+  const { t } = useLingui();
+  const title = proposal.title;
   const isClosed = proposal.status === 'applied' || proposal.status === 'dismissed';
   return (
-    <section className={styles.card} aria-label={`動作建議 ${proposal.title}`}>
+    <section className={styles.card} aria-label={t`動作建議 ${title}`}>
       <p className={styles.title}>{proposal.title}</p>
       {proposal.reason !== null && <p className={styles.summary}>{proposal.reason}</p>}
       {proposal.status === 'pending' && <PendingBody proposal={proposal} />}
       <div role="status">
         {proposal.status !== 'pending' && <ClosedByOtherNotice proposalId={proposal.id} />}
-        {proposal.status === 'applying' && <p className={styles.status}>套用中…</p>}
+        {proposal.status === 'applying' && <p className={styles.status}>{t`套用中…`}</p>}
         {isClosed && <ClosedSummary proposal={proposal} />}
       </div>
       {proposal.status !== 'pending' && proposal.status !== 'dismissed' && <StepList steps={proposal.steps} />}
@@ -201,7 +212,7 @@ function LoadedCard({ proposal }: { readonly proposal: ActionProposal }) {
 export function ActionProposalCard({ proposalId }: { readonly proposalId: string }) {
   const query = useActionProposal(proposalId);
   return (
-    <ProposalShell query={query} noun="動作建議">
+    <ProposalShell query={query} kind="action">
       {(proposal) => <LoadedCard proposal={proposal} />}
     </ProposalShell>
   );

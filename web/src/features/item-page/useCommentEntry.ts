@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Activity } from '../../api/types';
 import { draftKey, readDraft, removeDraft } from '../../lib/draftStorage';
@@ -83,7 +84,7 @@ export function useCommentEntry(itemKey: string, activity: Activity): { readonly
     finishEditing: (reason) => {
       setMode('view');
       if (reason === 'deleted') {
-        setVanishedNotice('這則留言已經被刪除了。');
+        setVanishedNotice(t`這則留言已經被刪除了。`);
         // 重抓回來變成佔位時，焦點再接到佔位上（提示會跟著不見）。
         wantsBodyFocus.current = true;
       } else triggerRef.current?.focus();

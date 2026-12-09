@@ -1,18 +1,19 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectBlueprint, ViewFilter } from '../api/blueprint';
 import type { Change } from '../api/types';
 import { nameIn, type ChangeSetBlueprints } from './changeSetNames';
 import { quotedList } from './changeSetTransitions';
 import { STATE_CATEGORY_LABELS } from './labels';
+import { joinParts } from './listText';
 
 /**
  * 檢視的 filter 改了：說出改了什麼（類型、狀態、類別、負責人），不只說「篩選條件有調整」，核准的人才知道檢視變寬還是變窄。
  * 清單是空的就是不篩選（和沒寫一樣）。
  */
 
-const ASSIGNEE_LABELS: Readonly<Record<NonNullable<ViewFilter['assignee']>, string>> = {
-  me: '看的人自己',
-  unassigned: '沒有負責人',
-};
+function assigneeLabel(assignee: NonNullable<ViewFilter['assignee']>): string {
+  return assignee === 'me' ? t`看的人自己` : t`沒有負責人`;
+}
 
 function filterOf(blueprint: ProjectBlueprint, change: Change): ViewFilter {
   return blueprint.views?.find((view) => view.key === change.key)?.filter ?? {};
@@ -29,18 +30,29 @@ function stateName({ before, after }: ChangeSetBlueprints, key: string): string 
 function listText<K extends string>(label: string, old: readonly K[], next: readonly K[], name: (key: K) => string): string {
   const names = (keys: readonly K[]) => quotedList(keys.map(name));
   if (old.join('\n') === next.join('\n')) return '';
-  if (old.length === 0) return `${label}篩選改成${names(next)}`;
-  if (next.length === 0) return `不再篩選${label}（原本是${names(old)}）`;
+  if (old.length === 0) {
+    const list = names(next);
+    return t`${label}篩選改成${list}`;
+  }
+  if (next.length === 0) {
+    const list = names(old);
+    return t`不再篩選${label}（原本是${list}）`;
+  }
   const added = next.filter((key) => !old.includes(key));
   const removed = old.filter((key) => !next.includes(key));
-  const parts = [added.length > 0 ? `多了${names(added)}` : '', removed.length > 0 ? `拿掉${names(removed)}` : ''];
-  const text = parts.filter((part) => part !== '').join('，');
-  return text === '' ? `調整了${label}篩選的順序` : `${label}篩選${text}`;
+  if (added.length === 0 && removed.length === 0) return t`調整了${label}篩選的順序`;
+  const addedList = names(added);
+  const removedList = names(removed);
+  if (removed.length === 0) return t`${label}篩選多了${addedList}`;
+  if (added.length === 0) return t`${label}篩選拿掉${removedList}`;
+  return t`${label}篩選多了${addedList}，拿掉${removedList}`;
 }
 
 function assigneeText(old: ViewFilter['assignee'], next: ViewFilter['assignee']): string {
   if (old === next) return '';
-  return next === undefined ? '不再篩選負責人' : `負責人篩選改成「${ASSIGNEE_LABELS[next]}」`;
+  if (next === undefined) return t`不再篩選負責人`;
+  const label = assigneeLabel(next);
+  return t`負責人篩選改成「${label}」`;
 }
 
 /** 「類型篩選拿掉「需求」；狀態篩選改成「待辦」」；這四種都沒變（別的屬性改了）時退回「篩選條件有調整」。 */
@@ -48,10 +60,10 @@ export function viewFilterText(change: Change, context: ChangeSetBlueprints): st
   const old = filterOf(context.before, change);
   const next = filterOf(context.after, change);
   const parts = [
-    listText('類型', old.itemTypes ?? [], next.itemTypes ?? [], (key) => nameIn(context.after, context.before, 'item_type', key)),
-    listText('狀態', old.states ?? [], next.states ?? [], (key) => stateName(context, key)),
-    listText('類別', old.stateCategories ?? [], next.stateCategories ?? [], (key) => STATE_CATEGORY_LABELS[key]),
+    listText(t`類型`, old.itemTypes ?? [], next.itemTypes ?? [], (key) => nameIn(context.after, context.before, 'item_type', key)),
+    listText(t`狀態`, old.states ?? [], next.states ?? [], (key) => stateName(context, key)),
+    listText(t`類別`, old.stateCategories ?? [], next.stateCategories ?? [], (key) => STATE_CATEGORY_LABELS[key]),
     assigneeText(old.assignee, next.assignee),
   ].filter((part) => part !== '');
-  return parts.length === 0 ? '篩選條件有調整' : parts.join('；');
+  return parts.length === 0 ? t`篩選條件有調整` : joinParts(parts);
 }

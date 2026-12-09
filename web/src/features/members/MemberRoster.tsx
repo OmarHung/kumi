@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useState } from 'react';
 import type { Member, ProjectDetail } from '../../api/types';
 import { useCurrentUser } from '../../auth/CurrentUser';
@@ -8,7 +9,7 @@ import { MemberList } from './MemberList';
 import { isLockedAdmin, removeButtonId } from './MemberParts';
 import { useRemoveMember, type MemberFeedback } from './memberRoles';
 import { MemberTable } from './MemberTable';
-import { LAST_ADMIN_REASON, RemoveMemberDialog } from './RemoveMember';
+import { lastAdminReason, RemoveMemberDialog } from './RemoveMember';
 
 /** 表格與清單共用的內容：誰是成員、能不能管理、按了「移除」之後交給誰。 */
 export interface MemberRosterProps extends MemberFeedback {
@@ -25,6 +26,7 @@ export interface MemberRosterProps extends MemberFeedback {
  * 成功後焦點到下一位（沒有就上一位）的「移除」，都沒有了到對話框的「關閉」。
  */
 function useMemberRemoval(detail: ProjectDetail, idPrefix: string, fallbackFocusId: string, onSaved: MemberFeedback['onSaved']) {
+  const { t } = useLingui();
   const [removing, setRemoving] = useState<Member | null>(null);
   const removal = useRemoveMember(detail.project.key);
 
@@ -36,7 +38,8 @@ function useMemberRemoval(detail: ProjectDetail, idPrefix: string, fallbackFocus
       onSuccess: () => {
         updateThenFocus(() => {
           setRemoving(null);
-          onSaved(`已把「${member.displayName}」移出專案。他負責的項目留著原本的負責人。`);
+          const name = member.displayName;
+          onSaved(t`已把「${name}」移出專案。他負責的項目留著原本的負責人。`);
         }, targets);
       },
     });
@@ -85,7 +88,7 @@ export function MemberRoster({ detail, canManage, fallbackFocusId, onSaved, onFa
       */}
       {hasLockedAdmin && (
         <Notice tone="info" role="none" id={lastAdminNoteId}>
-          {LAST_ADMIN_REASON}
+          {lastAdminReason()}
         </Notice>
       )}
       {removal.dialog}

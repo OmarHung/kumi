@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Cycle, CycleDraft, PlanningMutations } from '../../api/planning';
 import type { CalendarDate } from '../../api/types';
 import { CycleDialog } from './CycleDialog';
@@ -31,11 +32,12 @@ interface FormDialogProps {
 }
 
 function CreateCycleDialog({ cycles, today, mutations, onClose }: FormDialogProps & { readonly cycles: readonly Cycle[]; readonly today: CalendarDate }) {
+  const { t } = useLingui();
   const { createCycle } = mutations;
   return (
     <CycleDialog
-      title="新增週期"
-      submitLabel="新增"
+      title={t`新增週期`}
+      submitLabel={t`新增`}
       initial={defaultCycleDraft(cycles, today)}
       isPending={createCycle.isPending}
       error={createCycle.error}
@@ -49,11 +51,12 @@ function CreateCycleDialog({ cycles, today, mutations, onClose }: FormDialogProp
 }
 
 function EditCycleDialog({ cycle, mutations, onClose }: FormDialogProps & { readonly cycle: Cycle }) {
+  const { t } = useLingui();
   const { replaceCycle } = mutations;
   return (
     <CycleDialog
-      title="編輯週期"
-      submitLabel="儲存"
+      title={t`編輯週期`}
+      submitLabel={t`儲存`}
       initial={cycleDraftOf(cycle)}
       isPending={replaceCycle.isPending}
       error={replaceCycle.error}
@@ -75,7 +78,7 @@ export function CycleDialogs({ dialog, cycles, today, mutations, onClose }: Cycl
   return (
     <DeletePlanningDialog
       name={dialog.row.name}
-      kind="週期"
+      kind="cycle"
       itemCount={dialog.row.progress.total}
       isPending={deleteCycle.isPending}
       error={deleteCycle.error}

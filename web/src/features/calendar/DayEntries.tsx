@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { projectPagePath } from '../work-items/itemLinks';
 import { useCalendarScope } from './calendarScope';
 import { CalendarItem } from './CalendarItem';
+import { cycleEndText, cycleStartText } from './dayText';
 import type { DayRow } from './dayRows';
 import styles from './Calendar.module.css';
 
@@ -40,8 +41,8 @@ export function DayRows({ rows, isTitleOnly = false }: DayRowsProps) {
   return rows.map((row) => (
     <li key={row.key}>
       {row.kind === 'milestone' && <MilestoneMarker projectKey={projectKey} id={row.milestone.id} name={row.milestone.name} />}
-      {row.kind === 'cycleStart' && <span className={styles.marker}>{row.cycle.name} 開始</span>}
-      {row.kind === 'cycleEnd' && <span className={styles.marker}>{row.cycle.name} 結束</span>}
+      {row.kind === 'cycleStart' && <span className={styles.marker}>{cycleStartText(row.cycle.name)}</span>}
+      {row.kind === 'cycleEnd' && <span className={styles.marker}>{cycleEndText(row.cycle.name)}</span>}
       {row.kind === 'item' && <CalendarItem item={row.item} isTitleOnly={isTitleOnly} range={row.range ?? null} />}
     </li>
   ));

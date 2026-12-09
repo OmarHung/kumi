@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import type { ProjectBlueprint } from '../../api/blueprint';
 import type { Item } from '../../api/types';
@@ -39,7 +40,7 @@ function Scale() {
       ))}
       {today !== null && (
         <At col={today} className={styles.todayPill}>
-          今天
+          {t`今天`}
         </At>
       )}
     </div>
@@ -80,9 +81,9 @@ function TrackRow({ row, blueprint, showAssignee, isContentStart }: TrackRowProp
         <span className={styles.trackMeta}>
           {stateMeta(item, blueprint).content}{' '}
           <span className={styles.trackDates}>
-            <span className="visually-hidden">期間：</span>
+            <span className="visually-hidden">{t`期間：`}</span>
             {row.range}
-            {row.isOverdue && <span className={styles.trackOverdueText}>{' · 已過期'}</span>}
+            {row.isOverdue && <span className={styles.trackOverdueText}>{` ${t`· 已過期`}`}</span>}
           </span>
           {showAssignee && (
             <>
@@ -110,7 +111,7 @@ export function TimelineList({ rows, blueprintOf, showAssignee = false }: { read
     <div className={styles.trackFrame}>
       <At days={window.days} className={styles.trackBody}>
         <Scale />
-        <ul className={styles.trackList} aria-label="項目">
+        <ul className={styles.trackList} aria-label={t`項目`}>
           {rows.map((row, index) => (
             <TrackRow key={row.item.key} row={row} blueprint={blueprintOf(row.item)} showAssignee={showAssignee} isContentStart={index === 0} />
           ))}

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, useState, type RefObject } from 'react';
 import { Outlet } from 'react-router';
 import { useUnreadCount } from '../../api/notificationQueries';
@@ -40,7 +41,7 @@ function BarStart({ drawer, menuButtonRef, isCollapsed, onToggleCollapsed }: Bar
         <IconButton
           ref={menuButtonRef}
           icon="menu"
-          label="選單"
+          label={t({ message: '選單', comment: '按鈕：打開側欄的選單（窄螢幕）' })}
           aria-expanded={drawer.isOpen}
           aria-controls={SIDEBAR_ID}
           onClick={drawer.toggle}
@@ -49,7 +50,7 @@ function BarStart({ drawer, menuButtonRef, isCollapsed, onToggleCollapsed }: Bar
       <span className={styles.collapseToggle}>
         <IconButton
           icon="sidebar"
-          label="側欄"
+          label={t({ message: '側欄', comment: '按鈕：收起或展開側欄' })}
           aria-expanded={!isCollapsed}
           aria-controls={SIDEBAR_ID}
           onClick={onToggleCollapsed}
@@ -105,7 +106,7 @@ export function AppShell() {
         <JumpProvider mainRef={mainRef} onOpen={drawer.isOpen ? drawer.closeAndRefocus : undefined}>
           <div className={styles.shell} data-sidebar={isSidebarHidden ? 'collapsed' : 'expanded'}>
             <a className="skip-link" href="#main-content">
-              跳到主要內容
+              {t`跳到主要內容`}
             </a>
             <Sidebar
               ref={drawerRef}
@@ -113,7 +114,7 @@ export function AppShell() {
               isOpen={drawer.isOpen}
               isCollapsed={isSidebarHidden}
               onClose={drawer.closeAndRefocus}
-              navLabel={mode === 'tablet' ? '更多導覽' : undefined}
+              navLabel={mode === 'tablet' ? t`更多導覽` : undefined}
               canCollapseProjects={mode === 'wide'}
             />
             {drawer.isOpen && <div className={styles.backdrop} aria-hidden="true" onClick={drawer.close} />}

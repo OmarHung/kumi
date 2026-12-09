@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import type { Groupable, MyWorkGroup } from './myWorkGroups';
 import { MyWorkProjectLink } from './MyWorkProjectLink';
@@ -15,6 +16,7 @@ interface MyWorkGroupSectionProps {
  * 不用 section 加名稱：那會多一個地標，和裡面同名的表格（TableScroll 的區域）重複。
  */
 export function MyWorkGroupSection({ group, children }: MyWorkGroupSectionProps) {
+  const { t } = useLingui();
   return (
     <div className={styles.group}>
       <h2 className={styles.heading}>
@@ -25,7 +27,7 @@ export function MyWorkGroupSection({ group, children }: MyWorkGroupSectionProps)
         )}{' '}
         <span className={styles.count}>
           {group.items.length}{' '}
-          <span className="visually-hidden">項</span>
+          <span className="visually-hidden">{t({ message: '項', comment: '數量後面的單位，只給報讀軟體唸（例如「2 項」）' })}</span>
         </span>
       </h2>
       {children}

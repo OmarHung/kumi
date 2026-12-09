@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import type { ItemProgress } from '../../api/planning';
 import type { OverviewCycle, OverviewMilestone, ProjectOverview } from '../../api/overview';
@@ -15,6 +17,8 @@ import styles from './Overview.module.css';
  */
 export function NumberCell({ project, number }: { readonly project: ProjectOverview; readonly number: OverviewNumber }) {
   const value = number.valueOf(project);
+  const projectKey = project.projectKey;
+  const numberLabel = number.label;
   if (value === 0) return <span className={styles.zero}>{value}</span>;
   if (number.linkOf === null) return <span className={styles.plain}>{value}</span>;
   return (
@@ -22,7 +26,7 @@ export function NumberCell({ project, number }: { readonly project: ProjectOverv
       to={number.linkOf(project.projectKey)}
       className={cx(styles.number, number.id === 'overdue' && styles.numberDanger)}
       data-id={number.id}
-      aria-label={`${project.projectKey} ${number.label} ${String(value)} 個`}
+      aria-label={t`${projectKey} ${numberLabel} ${value} 個`}
     >
       {value}
     </Link>
@@ -32,16 +36,21 @@ export function NumberCell({ project, number }: { readonly project: ProjectOverv
 /** 狀態橫條下面的註腳：還沒結束幾個（連到 open=1），全部結束時淡化、不是連結。沒有項目的專案橫條已經說「沒有項目」，不重複。 */
 export function OpenFootnote({ project }: { readonly project: ProjectOverview }) {
   if (project.states.length === 0) return null;
-  if (project.open === 0) return <span className={styles.footnote}>全部結束</span>;
+  if (project.open === 0) return <span className={styles.footnote}>{t`全部結束`}</span>;
+  const projectKey = project.projectKey;
+  const numberLabel = OPEN_NUMBER.label;
+  const open = project.open;
   // 整段「還沒結束 12」是連結：只有數字能點時點擊範圍只有一個字寬（手機上量到 19px 高），撐不到規範的大小。
   return (
     <span className={styles.footnote}>
       <Link
         to={overviewLinks.open(project.projectKey)}
         className={styles.footnoteLink}
-        aria-label={`${project.projectKey} ${OPEN_NUMBER.label} ${String(project.open)} 個`}
+        aria-label={t`${projectKey} ${numberLabel} ${open} 個`}
       >
-        還沒結束 <span className={styles.footnoteCount}>{project.open}</span>
+        <Trans>
+          還沒結束 <span className={styles.footnoteCount}>{open}</span>
+        </Trans>
       </Link>
     </span>
   );
@@ -63,14 +72,14 @@ interface Counts {
 
 /** 取消的項目不算進分母（和 ProgressMeter 一樣：算進去 100% 永遠到不了）。 */
 function countsOf(progress: ItemProgress): Counts {
-  if (progress.total === 0) return { text: '還沒有項目', spoken: null, done: 0, planned: 0 };
+  if (progress.total === 0) return { text: t`還沒有項目`, spoken: null, done: 0, planned: 0 };
   const planned = progress.total - progress.canceled;
-  if (planned === 0) return { text: '全部取消', spoken: null, done: 0, planned: 0 };
-  const canceled = progress.canceled > 0 ? `・取消 ${String(progress.canceled)}` : '';
+  if (planned === 0) return { text: t`全部取消`, spoken: null, done: 0, planned: 0 };
+  const { done, canceled } = progress;
   return {
-    text: `${String(progress.done)}／${String(planned)}`,
-    spoken: `完成 ${String(progress.done)}／${String(planned)}${canceled}`,
-    done: progress.done,
+    text: t`${done}／${planned}`,
+    spoken: canceled > 0 ? t`完成 ${done}／${planned}・取消 ${canceled}` : t`完成 ${done}／${planned}`,
+    done,
     planned,
   };
 }
@@ -82,7 +91,7 @@ function countsOf(progress: ItemProgress): Counts {
 function ThinProgress({ name, counts }: { readonly name: string; readonly counts: Counts }) {
   if (counts.spoken === null) return null;
   return (
-    <progress className={styles.thinTrack} aria-label={`${name} 的完成進度`} aria-valuetext={counts.spoken} max={counts.planned} value={counts.done} />
+    <progress className={styles.thinTrack} aria-label={t`${name} 的完成進度`} aria-valuetext={counts.spoken} max={counts.planned} value={counts.done} />
   );
 }
 
@@ -99,17 +108,18 @@ export function PlanCell({ project }: { readonly project: ProjectOverview }) {
       <span className={styles.none} aria-hidden="true">
         —
       </span>
-      <span className="visually-hidden">沒有進行中的週期或即將到期的里程碑</span>
+      <span className="visually-hidden">{t`沒有進行中的週期或即將到期的里程碑`}</span>
     </>
   );
 }
 
 function CyclePlan({ projectKey, cycle }: { readonly projectKey: string; readonly cycle: OverviewCycle }) {
   const counts = countsOf(cycle.progress);
+  const cycleName = cycle.name;
   return (
     <div className={styles.plan}>
       <div className={styles.planHead}>
-        <Link to={overviewLinks.cycle(projectKey, cycle.id)} className={styles.plannedName} aria-label={`${projectKey} 這期週期 ${cycle.name}`}>
+        <Link to={overviewLinks.cycle(projectKey, cycle.id)} className={styles.plannedName} aria-label={t`${projectKey} 這期週期 ${cycleName}`}>
           {cycle.name}
         </Link>
         <span className={styles.planCount}>{counts.text}</span>
@@ -121,20 +131,23 @@ function CyclePlan({ projectKey, cycle }: { readonly projectKey: string; readonl
 
 function MilestonePlan({ projectKey, milestone }: { readonly projectKey: string; readonly milestone: OverviewMilestone }) {
   const counts = countsOf(milestone.progress);
+  const milestoneName = milestone.name;
+  const dueText = shortDate(milestone.dueDate);
+  const countsText = counts.text;
   return (
     <div className={styles.plan}>
       <div className={styles.planHead}>
-        <span className={styles.planLabel}>里程碑</span>
+        <span className={styles.planLabel}>{t`里程碑`}</span>
         <Link
           to={overviewLinks.milestone(projectKey, milestone.id)}
           className={styles.plannedName}
-          aria-label={`${projectKey} 下一個里程碑 ${milestone.name}`}
+          aria-label={t`${projectKey} 下一個里程碑 ${milestoneName}`}
         >
           {milestone.name}
         </Link>
       </div>
       <div className={styles.planMeta}>
-        <span>{`到期 ${shortDate(milestone.dueDate)} · ${counts.text}`}</span>
+        <span>{t`到期 ${dueText} · ${countsText}`}</span>
         <ThinProgress name={milestone.name} counts={counts} />
       </div>
     </div>
@@ -143,7 +156,7 @@ function MilestonePlan({ projectKey, milestone }: { readonly projectKey: string;
 
 /** 最近一次更新：相對的說法，完整時間放在 title。沒有項目時沒有時間。now 由呼叫端給，同一頁用同一個「現在」。 */
 export function UpdatedCell({ at, now }: { readonly at: string | null; readonly now: number }) {
-  if (at === null) return <span className={styles.none}>還沒有更新</span>;
+  if (at === null) return <span className={styles.none}>{t`還沒有更新`}</span>;
   return (
     <time dateTime={at} title={formatInstant(at)}>
       {formatRelativeTime(at, now)}

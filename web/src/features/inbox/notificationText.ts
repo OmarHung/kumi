@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Notification } from '../../api/types';
 import { accountNoticeSentence } from './accountNoticeText';
 
@@ -10,22 +11,22 @@ export function notificationSentence(notification: Notification): string {
     case 'account_security':
       return accountNoticeSentence(notification.account);
     case 'assigned':
-      return '指派給你';
+      return t`指派給你`;
     case 'mentioned':
       // 說明或留言裡的提及是同一種（合約的 kind 只有 mentioned），所以不說「在留言裡」。
-      return '提及你';
+      return t`提及你`;
     case 'commented':
-      return '留言了';
+      return t`留言了`;
     case 'replied':
-      return '回覆了你的留言';
+      return t`回覆了你的留言`;
     case 'state_changed':
       return stateSentence(notification.fromStateName, notification.toStateName);
   }
 }
 
-function stateSentence(from: string | null, to: string | null): string {
-  if (from !== null && to !== null) return `把狀態從「${from}」改成「${to}」`;
-  return to === null ? '改了狀態' : `把狀態改成「${to}」`;
+function stateSentence(fromName: string | null, toName: string | null): string {
+  if (fromName !== null && toName !== null) return t`把狀態從「${fromName}」改成「${toName}」`;
+  return toName === null ? t`改了狀態` : t`把狀態改成「${toName}」`;
 }
 
 // 後端截斷摘要時可能剛好切在連結中間：「@[王小」「[設計稿](https://exa」。沒寫完的部分去掉，不要露出半截的符號。
@@ -51,13 +52,13 @@ export function plainExcerpt(excerpt: string | null): string | null {
 /** 一句完整的標題（報讀、提示的第一行）：項目的通知前面接做事的人，帳號通知不接。 */
 export function notificationHeadline(notification: Notification): string {
   const sentence = notificationSentence(notification);
-  return notification.kind === 'account_security' ? sentence : `${notification.actor.displayName} ${sentence}`;
+  if (notification.kind === 'account_security') return sentence;
+  const actorName = notification.actor.displayName;
+  return t`${actorName} ${sentence}`;
 }
-
-export const EDITED_SUFFIX = '（已編輯）';
 
 /** 通知列與提示的摘要：換成純文字之後，留言被編輯過就在後面加「（已編輯）」（摘要已換成編輯後的內容）。沒有內容回 null。 */
 export function notificationExcerpt(notification: Notification): string | null {
   const text = plainExcerpt(notification.excerpt);
-  return text !== null && notification.edited ? `${text}${EDITED_SUFFIX}` : text;
+  return text !== null && notification.edited ? t`${text}（已編輯）` : text;
 }

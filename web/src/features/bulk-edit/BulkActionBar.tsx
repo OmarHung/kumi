@@ -20,6 +20,7 @@ import { stateChoicesFor } from './stateChoices';
 import type { BulkEdit, BulkPatch } from './useBulkEdit';
 import type { ItemSelection } from './useItemSelection';
 import styles from './BulkEdit.module.css';
+import { t } from '@lingui/core/macro';
 
 /** 選項的值對不到任何選項：下拉一直顯示欄位的名稱（placeholder），選完不會留著一個「目前的值」。 */
 const NO_CURRENT_VALUE = '\u0000';
@@ -27,7 +28,9 @@ const NO_CURRENT_VALUE = '\u0000';
 const CLEAR_VALUE = '';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-const PRIORITY_OPTIONS: readonly SelectOption[] = PRIORITIES.map((priority) => ({ value: priority, label: PRIORITY_LABELS[priority] }));
+function priorityOptions(): readonly SelectOption[] {
+  return PRIORITIES.map((priority) => ({ value: priority, label: PRIORITY_LABELS[priority] }));
+}
 
 interface ActionProps {
   readonly bulk: BulkEdit;
@@ -77,7 +80,7 @@ function AssigneePicker({ members, ...props }: { readonly members: readonly Memb
   const handleOpenChange = useCallback((isOpen: boolean) => {
     if (isOpen) setHasOpened(true);
   }, []);
-  return <FieldPicker label="負責人" options={memberOptions(members, '沒有負責人', null, titles)} onOpenChange={handleOpenChange} {...props} />;
+  return <FieldPicker label={t`負責人`} options={memberOptions(members, t`沒有負責人`, null, titles)} onOpenChange={handleOpenChange} {...props} />;
 }
 
 function sendOrNull(bulk: BulkEdit, build: (value: string | null) => BulkPatch): (value: string) => void {
@@ -101,9 +104,9 @@ function DueDatePanel({ onPick, onClear }: { readonly onPick: (date: string) => 
   };
   return (
     <div className={styles.datePanel}>
-      <DatePicker aria-label="到期日" size="sm" value={draft} onChange={setDraft} onPick={onPick} onKeyDown={handleKeyDown} />
+      <DatePicker aria-label={t`到期日`} size="sm" value={draft} onChange={setDraft} onPick={onPick} onKeyDown={handleKeyDown} />
       <Button size="sm" onClick={onClear}>
-        清除到期日
+        {t`清除到期日`}
       </Button>
     </div>
   );
@@ -123,7 +126,7 @@ function DeleteAction({ bulk, isBlocked, describedBy }: ActionProps) {
       }}
     >
       <Icon name="delete" />
-      刪除
+      {t({ message: '刪除', context: '按鈕' })}
     </Button>
   );
 }
@@ -141,18 +144,18 @@ function DueDateAction({ bulk, isBlocked, describedBy, isInMenu }: ControlProps)
   };
   if (isInMenu) {
     return (
-      <div role="group" aria-label="到期日" className={styles.menuField}>
-        <span className={styles.menuLabel}>到期日</span>
+      <div role="group" aria-label={t`到期日`} className={styles.menuField}>
+        <span className={styles.menuLabel}>{t`到期日`}</span>
         <DueDatePanel onPick={pick} onClear={() => { pick(null); }} />
       </div>
     );
   }
   return (
     <Popover
-      label="到期日"
+      label={t`到期日`}
       renderTrigger={(trigger) => (
         <Button {...trigger} size="sm" aria-haspopup="dialog" aria-describedby={describedBy} aria-disabled={isBlocked || undefined} onClick={isBlocked ? undefined : trigger.onClick}>
-          到期日
+          {t`到期日`}
           <Icon name="chevronDown" />
         </Button>
       )}
@@ -184,7 +187,7 @@ function FieldControl({ name, ...props }: ControlProps & { readonly name: FieldA
       const choices = stateChoicesFor(detail.blueprint, selection.selectedItems);
       return (
         <FieldPicker
-          label="狀態"
+          label={t({ message: '狀態', context: '批次動作' })}
           options={choices.options}
           {...common}
           onPick={(value) => {
@@ -199,8 +202,8 @@ function FieldControl({ name, ...props }: ControlProps & { readonly name: FieldA
     case 'priority':
       return (
         <FieldPicker
-          label="優先度"
-          options={PRIORITY_OPTIONS}
+          label={t`優先度`}
+          options={priorityOptions()}
           {...common}
           onPick={(value) => {
             const priority = PRIORITIES.find((candidate) => candidate === value);
@@ -211,9 +214,9 @@ function FieldControl({ name, ...props }: ControlProps & { readonly name: FieldA
     case 'due':
       return <DueDateAction {...props} />;
     case 'cycle':
-      return <FieldPicker label="週期" options={planningOptions(cycles, '沒有週期')} {...common} onPick={sendOrNull(bulk, (cycleId) => ({ cycleId }))} />;
+      return <FieldPicker label={t({ message: '週期', context: '批次動作' })} options={planningOptions(cycles, t`沒有週期`)} {...common} onPick={sendOrNull(bulk, (cycleId) => ({ cycleId }))} />;
     case 'milestone':
-      return <FieldPicker label="里程碑" options={planningOptions(milestones, '沒有里程碑')} {...common} onPick={sendOrNull(bulk, (milestoneId) => ({ milestoneId }))} />;
+      return <FieldPicker label={t`里程碑`} options={planningOptions(milestones, t`沒有里程碑`)} {...common} onPick={sendOrNull(bulk, (milestoneId) => ({ milestoneId }))} />;
   }
 }
 
@@ -225,10 +228,10 @@ function MoreActions({ keys, ...props }: ControlProps & { readonly keys: readonl
   const { isBlocked, describedBy } = props;
   return (
     <Popover
-      label="更多動作"
+      label={t`更多動作`}
       renderTrigger={(trigger) => (
         <Button {...trigger} size="sm" aria-haspopup="dialog" aria-describedby={describedBy} aria-disabled={isBlocked || undefined} onClick={isBlocked ? undefined : trigger.onClick}>
-          更多動作
+          {t`更多動作`}
           <Icon name="chevronDown" />
         </Button>
       )}
@@ -279,6 +282,8 @@ export function BulkActionBar({ selection, bulk }: BulkActionBarProps) {
   const width = useElementWidth(barRef);
   const isOver = selection.count > BULK_MAX_ITEMS;
   const isBlocked = isOver || bulk.isPending;
+  const selectedCount = selection.count;
+  const maxItems = BULK_MAX_ITEMS;
   const hintId = isOver ? 'bulk-limit-hint' : undefined;
   const props = { bulk, isBlocked, describedBy: hintId, selection, isInMenu: false };
   const present = presentActions(can, cycles.length > 0, milestones.length > 0);
@@ -288,14 +293,14 @@ export function BulkActionBar({ selection, bulk }: BulkActionBarProps) {
     <div
       ref={barRef}
       role="toolbar"
-      aria-label="批次操作"
+      aria-label={t`批次操作`}
       className={styles.bar}
       onKeyDown={(event) => {
         cancelOnEscape(event, selection.cancel);
       }}
     >
       <div className={styles.group}>
-        <span className={styles.count} aria-live="polite">{`已選 ${String(selection.count)} 個`}</span>
+        <span className={styles.count} aria-live="polite">{t`已選 ${selectedCount} 個`}</span>
         {present.filter((key) => inline.has(key)).map((key) => (
           <FieldControl key={key} name={key} {...props} />
         ))}
@@ -303,13 +308,13 @@ export function BulkActionBar({ selection, bulk }: BulkActionBarProps) {
         {can.delete && <DeleteAction {...props} />}
         {isOver && (
           <span id={hintId} className={styles.hint}>
-            {`一次最多 ${String(BULK_MAX_ITEMS)} 個`}
+            {t`一次最多 ${maxItems} 個`}
           </span>
         )}
-        {bulk.isPending && <span className={styles.busy}>處理中…</span>}
+        {bulk.isPending && <span className={styles.busy}>{t`處理中…`}</span>}
       </div>
       <Button variant="ghost" size="sm" onClick={selection.cancel}>
-        取消選取
+        {t`取消選取`}
       </Button>
     </div>
   );

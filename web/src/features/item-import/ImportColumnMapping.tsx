@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { ProjectBlueprint } from '../../api/blueprint';
 import { SelectField } from '../../components/Field/Field';
 import { Notice } from '../../components/Notice/Notice';
@@ -9,7 +11,10 @@ import type { LoadedImportFile } from './readImportFile';
 import styles from './ItemImport.module.css';
 
 const NOT_IMPORTED = '';
-const MANAGER_ONLY_REASON = '只有專案管理員能匯入狀態';
+
+function managerOnlyReason(): string {
+  return t`只有專案管理員能匯入狀態`;
+}
 
 interface ImportColumnMappingProps {
   readonly blueprint: ProjectBlueprint;
@@ -24,12 +29,12 @@ interface ImportColumnMappingProps {
 
 function optionsFor(targets: readonly ImportTargetOption[], canManage: boolean): readonly SelectOption[] {
   return [
-    { value: NOT_IMPORTED, label: '不匯入' },
+    { value: NOT_IMPORTED, label: t`不匯入` },
     ...targets.map((target, index): SelectOption => ({
       value: target.id,
       label: target.label,
       startsGroup: index === 0,
-      disabledReason: target.id === 'state' && !canManage ? MANAGER_ONLY_REASON : undefined,
+      disabledReason: target.id === 'state' && !canManage ? managerOnlyReason() : undefined,
     })),
   ];
 }
@@ -44,15 +49,17 @@ interface MappingRowProps {
 }
 
 function MappingRow({ header, index, sample, value, options, onMap }: MappingRowProps) {
-  const name = header.trim() === '' ? `第 ${String(index + 1)} 欄` : header;
+  const { t } = useLingui();
+  const columnNumber = index + 1;
+  const name = header.trim() === '' ? t`第 ${columnNumber} 欄` : header;
   return (
     <tr>
-      <th scope="row" className={styles.headerCell}>{header.trim() === '' ? `（${name}）` : header}</th>
+      <th scope="row" className={styles.headerCell}>{header.trim() === '' ? t`（${name}）` : header}</th>
       <td className={styles.sampleCell}>{sample}</td>
       <td className={styles.selectCell}>
         <Select
           size="sm"
-          aria-label={`「${name}」要匯入成`}
+          aria-label={t`「${name}」要匯入成`}
           value={value ?? NOT_IMPORTED}
           options={options}
           onChange={(next) => {
@@ -64,23 +71,34 @@ function MappingRow({ header, index, sample, value, options, onMap }: MappingRow
   );
 }
 
+function MappingNotices({ canManage, mapping }: { readonly canManage: boolean; readonly mapping: ColumnMapping }) {
+  const { t } = useLingui();
+  return (
+    <>
+      {!canManage && <p className={styles.hint}>{t`只有專案管理員能匯入狀態。`}</p>}
+      {!isMapped(mapping, 'title') && <Notice tone="warning">{t`要有一欄匯入成「標題」才能繼續。請在上面選一欄。`}</Notice>}
+    </>
+  );
+}
+
 /** 對應欄位：每個檔案的欄位一列（標題、第一筆的值、要匯入成什麼）。沒有對應到類型時多一個「全部匯入成」。 */
 export function ImportColumnMapping(props: ImportColumnMappingProps) {
+  const { t } = useLingui();
   const { blueprint, file, targets, mapping, canManage, defaultType, onMap, onDefaultType } = props;
   const options = useMemo(() => optionsFor(targets, canManage), [targets, canManage]);
   const typeOptions = blueprint.itemTypes.map((type): SelectOption => ({ value: type.key, label: type.name }));
   const firstRow = file.rows[0]?.cells ?? [];
   return (
     <section aria-labelledby="import-mapping-heading" className={styles.section}>
-      <h2 id="import-mapping-heading" className={styles.heading}>對應欄位</h2>
-      <TableScroll label="欄位對應" layout="inline">
+      <h2 id="import-mapping-heading" className={styles.heading}>{t`對應欄位`}</h2>
+      <TableScroll label={t`欄位對應`} layout="inline">
         <table className={tableStyles.table}>
-          <caption className="visually-hidden">欄位對應</caption>
+          <caption className="visually-hidden">{t`欄位對應`}</caption>
           <thead>
             <tr>
-              <th scope="col">檔案的欄位</th>
-              <th scope="col">第一筆的值</th>
-              <th scope="col">匯入成</th>
+              <th scope="col">{t`檔案的欄位`}</th>
+              <th scope="col">{t`第一筆的值`}</th>
+              <th scope="col">{t`匯入成`}</th>
             </tr>
           </thead>
           <tbody>
@@ -98,14 +116,11 @@ export function ImportColumnMapping(props: ImportColumnMappingProps) {
           </tbody>
         </table>
       </TableScroll>
-      {!canManage && <p className={styles.hint}>{MANAGER_ONLY_REASON}。</p>}
-      {!isMapped(mapping, 'title') && (
-        <Notice tone="warning">要有一欄匯入成「標題」才能繼續。請在上面選一欄。</Notice>
-      )}
+      <MappingNotices canManage={canManage} mapping={mapping} />
       {!isMapped(mapping, 'type') && (
         <SelectField
-          label="全部匯入成"
-          hint="檔案裡沒有類型的欄位時，每一列都用這個類型。"
+          label={t`全部匯入成`}
+          hint={t`檔案裡沒有類型的欄位時，每一列都用這個類型。`}
           value={defaultType}
           options={typeOptions}
           onChange={onDefaultType}

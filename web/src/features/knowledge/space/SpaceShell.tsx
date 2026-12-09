@@ -1,5 +1,7 @@
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Link, useLocation } from 'react-router';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { errorMessage } from '../../../api/http';
 import type { KnowledgeSpace, KnowledgePageTree } from '../../../api/knowledgeTypes';
 import { Button, buttonClassName } from '../../../components/Button/Button';
@@ -22,9 +24,6 @@ import { SpaceHome } from './SpaceHome';
 import { useSpaceActions, type SpaceActions } from './useSpaceActions';
 import styles from './SpaceShell.module.css';
 
-const READ_ONLY_TEXT = '這個空間已經封存，只能看。';
-const PROJECT_ARCHIVED_TEXT = '這個空間綁的專案已經封存，只能看。';
-
 type TreeDialog = { readonly kind: 'move' | 'delete' | 'restrict'; readonly pageNumber: number };
 
 interface SpaceShellProps {
@@ -44,6 +43,7 @@ interface CompactTreeProps {
 
 /** 窄螢幕的「頁面」面板：按鈕與浮在它下面的樹。Esc、點外面、選了頁面都收起來，Esc 之後焦點回到按鈕。 */
 function CompactTree({ isOpen, onToggle, onClose, children }: CompactTreeProps) {
+  const { t } = useLingui();
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useCloseOnOutsidePointer<HTMLDivElement>(isOpen, onClose);
@@ -57,7 +57,7 @@ function CompactTree({ isOpen, onToggle, onClose, children }: CompactTreeProps) 
     <div ref={rootRef} className={styles.compact} onKeyDown={handleKeyDown}>
       <Button ref={buttonRef} size="sm" aria-expanded={isOpen} aria-controls={isOpen ? panelId : undefined} onClick={onToggle}>
         <Icon name="sidebar" />
-        頁面
+        {t`頁面`}
       </Button>
       {isOpen && (
         <div id={panelId} className={styles.panel}>
@@ -75,18 +75,19 @@ function crumbsOf(space: KnowledgeSpace, model: TreeModel, pageNumber: number | 
     node === undefined
       ? []
       : [...ancestorsOf(model, node).map((ancestor): Crumb => ({ label: ancestor.title, to: knowledgePageUrl(space.key, ancestor.number) })), { label: node.title }];
-  return [{ label: '知識庫', to: KNOWLEDGE_HOME }, { label: space.name, to: pageNumber === null ? undefined : knowledgeSpaceUrl(space.key) }, ...trail];
+  return [{ label: t`知識庫`, to: KNOWLEDGE_HOME }, { label: space.name, to: pageNumber === null ? undefined : knowledgeSpaceUrl(space.key) }, ...trail];
 }
 
 function BarActions({ space }: { readonly space: KnowledgeSpace }) {
+  const { t } = useLingui();
   return (
     <>
       <Link to={knowledgeTrashUrl(space.key)} className={buttonClassName('ghost', 'sm')}>
-        垃圾桶
+        {t`垃圾桶`}
       </Link>
       {space.myPermissions.canManage && (
         <Link to={knowledgeSettingsUrl(space.key)} className={buttonClassName('ghost', 'sm')}>
-          空間設定
+          {t`空間設定`}
         </Link>
       )}
     </>
@@ -103,7 +104,8 @@ function MoveErrorNotice({ move }: { readonly move: SpaceActions['move'] }) {
 }
 
 function ReadOnlyNotice({ space }: { readonly space: KnowledgeSpace }) {
-  const text = space.archivedAt !== null ? READ_ONLY_TEXT : space.project?.isArchived === true ? PROJECT_ARCHIVED_TEXT : null;
+  const { t } = useLingui();
+  const text = space.archivedAt !== null ? t`這個空間已經封存，只能看。` : space.project?.isArchived === true ? t`這個空間綁的專案已經封存，只能看。` : null;
   return text === null ? null : (
     <Notice tone="info" role="none">
       {text}
@@ -215,7 +217,7 @@ function restrictionItems(shell: ShellState): PageTreeProps['extraItems'] {
   return (node) => [
     {
       key: 'restrict',
-      label: '限制…',
+      label: t`限制…`,
       icon: RESTRICTED_ICON,
       onSelect: () => {
         shell.openDialog('restrict', node.number);

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { Button } from '../../components/Button/Button';
@@ -25,16 +26,16 @@ export function RouteErrorPage() {
   useReportRouteError();
   return (
     <section role="alert" className={cx(styles.page, styles.standalone)}>
-      <DocumentTitle title="畫面出了問題" />
-      <h1 className={styles.title}>畫面出了問題</h1>
-      <p className={styles.message}>請重新整理頁面。如果一直發生，請通知管理員。</p>
+      <DocumentTitle title={t`畫面出了問題`} />
+      <h1 className={styles.title}>{t`畫面出了問題`}</h1>
+      <p className={styles.message}>{t`請重新整理頁面。如果一直發生，請通知管理員。`}</p>
       <Button
         variant="primary"
         onClick={() => {
           window.location.reload();
         }}
       >
-        重新整理
+        {t`重新整理`}
       </Button>
     </section>
   );

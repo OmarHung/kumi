@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject, type SubmitEvent } from 'react';
 import type { ItemTypeDefinition } from '../../api/blueprint';
 import type { FieldValue } from '../../api/types';
@@ -64,7 +65,7 @@ export function QuickAddToggle({ quickAdd }: { readonly quickAdd: BoardQuickAddS
     <IconButton
       id={quickAdd.toggleId}
       icon="add"
-      label="新增項目"
+      label={t`新增項目`}
       size="sm"
       className={styles.addToggle}
       aria-expanded={quickAdd.isOpen}
@@ -78,10 +79,10 @@ function FormActions({ isPending, onClose }: { readonly isPending: boolean; read
   return (
     <div className={styles.addActions}>
       <Button type="submit" size="sm" variant="primary" disabled={isPending}>
-        {isPending ? '新增中…' : '新增'}
+        {isPending ? t`新增中…` : t({ message: `新增`, context: '按鈕' })}
       </Button>
       <Button size="sm" variant="ghost" onClick={onClose}>
-        取消
+        {t`取消`}
       </Button>
     </div>
   );
@@ -162,18 +163,18 @@ export function QuickAddForm({ listKey, quickAdd, seed, types: typesOfColumn }: 
   }
 
   return (
-    <form id={quickAdd.formId} className={styles.addForm} aria-label="新增項目" noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
+    <form id={quickAdd.formId} className={styles.addForm} aria-label={t`新增項目`} noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
       <FormAlert message={create.formError} />
       {hasTypes && (
         <ItemTypeField types={types} value={draft.type} error={create.fieldErrors.type} onChange={(type) => { setDraft({ ...draft, type }); }} />
       )}
       <TextField
         ref={titleRef}
-        label="標題"
+        label={t`標題`}
         value={draft.title}
         maxLength={MAX_TITLE_LENGTH}
         autoComplete="off"
-        placeholder="輸入標題後按 Enter"
+        placeholder={t`輸入標題後按 Enter`}
         error={create.fieldErrors.title}
         onChange={(event) => { setDraft({ ...draft, title: event.target.value }); }}
       />

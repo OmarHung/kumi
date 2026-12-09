@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, type RefObject } from 'react';
 import type { Item } from '../../../api/types';
 import { IconButton } from '../../../components/IconButton/IconButton';
@@ -21,6 +22,8 @@ interface MoveMenuProps {
  * 走得到的在前、依狀態類別分組；走不到的（流程沒有這條路、角色不對）停用並寫出原因。和拖曳走同一條路。
  */
 export function MyWorkMoveMenu({ item, isBusy, buttonRef }: MoveMenuProps) {
+  const { t } = useLingui();
+  const itemKey = item.key;
   const { projects, move } = useMyWorkBoard();
   const detail = projects.get(item.projectKey);
   const workflow = detail === undefined ? undefined : workflowForType(detail.blueprint, item.type);
@@ -41,13 +44,13 @@ export function MyWorkMoveMenu({ item, isBusy, buttonRef }: MoveMenuProps) {
   }
   return (
     <Menu
-      menuLabel={`把 ${item.key} 移到`}
+      menuLabel={t`把 ${itemKey} 移到`}
       items={items}
       align="end"
       triggerRef={buttonRef}
       isDisabled={isBusy}
       renderTrigger={(trigger) => (
-        <IconButton {...trigger} icon="move" label={`${item.key} 移到…`} size="sm" className={cardStyles.moveButton} />
+        <IconButton {...trigger} icon="move" label={t`${itemKey} 移到…`} size="sm" className={cardStyles.moveButton} />
       )}
     />
   );
@@ -75,6 +78,7 @@ interface PickerProps {
  * 列出那個類別全部的狀態，走不到的停用並寫出原因。
  */
 export function StatePickerMenu({ picker, buttonRef }: PickerProps) {
+  const { t } = useLingui();
   const { projects, move } = useMyWorkBoard();
   const detail = projects.get(picker.item.projectKey);
   if (detail === undefined) {
@@ -91,7 +95,7 @@ export function StatePickerMenu({ picker, buttonRef }: PickerProps) {
   return (
     <Menu
       key={picker.id}
-      menuLabel="移到哪一個狀態？"
+      menuLabel={t`移到哪一個狀態？`}
       items={items}
       align="end"
       triggerRef={buttonRef}

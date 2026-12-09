@@ -3,6 +3,7 @@ import type { SiteRef } from '../api/siteTypes';
 import type { ItemTypeSummary, SavedViewLayout, SavedViewQuery } from '../api/types';
 import type { MyWorkGrouping } from '../features/my-work/myWorkGroups';
 import { effectiveMyWorkSort, myWorkSortValue, parseMyWorkSort, SORT_PARAM, type MyWorkSort } from '../features/my-work/myWorkSort';
+import { t } from '@lingui/core/macro';
 import { DUE_FILTER_LABELS, PRIORITY_FILTER_LABELS } from './dueFilter';
 import { STATE_CATEGORY_LABELS } from './labels';
 import {
@@ -14,7 +15,8 @@ import {
 } from './myWorkView';
 import { CURRENT_CYCLE, displayCycleName, displayMilestoneName, NO_PLANNING } from './planningFilter';
 import { siteLabel } from './siteFilter';
-import { LAYOUT_NAMES, SAVED_VIEW_NAME_MAX_LENGTH } from './savedViews';
+import { LAYOUT_NAMES, quotedQuery, SAVED_VIEW_NAME_MAX_LENGTH, viewNameSeparator } from './savedViews';
+import { choiceSeparator } from './listText';
 
 /**
  * 「我的工作」的檢視（internal/HANDOFF-my-work-views.md 第 4.3、5.5 節）：目前畫面的版面、條件與分組，
@@ -149,16 +151,16 @@ export interface MyWorkNameContext {
 
 // 名稱裡不放編號：讀到清單時寫名稱（和專案頁的檢視一樣），讀不到時寫「某個…」，不說成已刪除。
 function cycleName(cycle: string, { cycles }: MyWorkNameContext): string {
-  if (cycle === CURRENT_CYCLE) return '目前的週期';
-  return cycle === NO_PLANNING ? '沒有週期' : displayCycleName(cycle, cycles ?? null);
+  if (cycle === CURRENT_CYCLE) return t`目前的週期`;
+  return cycle === NO_PLANNING ? t`沒有週期` : displayCycleName(cycle, cycles ?? null);
 }
 
 function milestoneName(milestone: string, { milestones }: MyWorkNameContext): string {
-  return milestone === NO_PLANNING ? '沒有里程碑' : displayMilestoneName(milestone, milestones ?? null);
+  return milestone === NO_PLANNING ? t`沒有里程碑` : displayMilestoneName(milestone, milestones ?? null);
 }
 
 function typeName(key: string, { types }: MyWorkNameContext): string {
-  return types.find((type) => type.key === key)?.names.join('／') ?? key;
+  return types.find((type) => type.key === key)?.names.join(choiceSeparator()) ?? key;
 }
 
 function statusName(filters: MyWorkFilters, { projectStates }: MyWorkNameContext): string | null {
@@ -167,7 +169,7 @@ function statusName(filters: MyWorkFilters, { projectStates }: MyWorkNameContext
     case 'open':
       return null;
     case 'all':
-      return '所有狀態';
+      return t`所有狀態`;
     case 'category':
       return STATE_CATEGORY_LABELS[status.category];
     case 'state':
@@ -182,7 +184,7 @@ function statusName(filters: MyWorkFilters, { projectStates }: MyWorkNameContext
 export function defaultMyWorkViewName(current: MyWorkViewState, context: MyWorkNameContext): string {
   const { layout, filters, grouping } = current;
   const parts = [
-    filters.mine === 'created' ? '我建立的' : null,
+    filters.mine === 'created' ? t`我建立的` : null,
     filters.type === null ? null : typeName(filters.type, context),
     filters.project,
     filters.cycle === null ? null : cycleName(filters.cycle, context),
@@ -190,10 +192,10 @@ export function defaultMyWorkViewName(current: MyWorkViewState, context: MyWorkN
     filters.site === null ? null : siteLabel(filters.site, context.sites ?? null),
     statusName(filters, context),
     filters.due === null ? null : DUE_FILTER_LABELS[filters.due],
-    filters.priority === null ? null : filters.priority === 'none' ? '優先度未設定' : PRIORITY_FILTER_LABELS[filters.priority],
-    filters.q.trim() === '' ? null : `「${filters.q.trim()}」`,
-    layout === 'table' && grouping === 'project' ? '依專案' : null,
+    filters.priority === null ? null : filters.priority === 'none' ? t`優先度未設定` : PRIORITY_FILTER_LABELS[filters.priority],
+    filters.q.trim() === '' ? null : quotedQuery(filters.q.trim()),
+    layout === 'table' && grouping === 'project' ? t`依專案` : null,
   ].filter((part): part is string => part !== null);
   const named = layout !== 'table' || parts.length === 0 ? [LAYOUT_NAMES[layout], ...parts] : parts;
-  return Array.from(named.join('・')).slice(0, SAVED_VIEW_NAME_MAX_LENGTH).join('');
+  return Array.from(named.join(viewNameSeparator())).slice(0, SAVED_VIEW_NAME_MAX_LENGTH).join('');
 }

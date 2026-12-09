@@ -4,6 +4,8 @@ import { Notice } from '../../components/Notice/Notice';
 import { itemPagePath } from '../work-items/itemLinks';
 import type { RestoreNotice } from './useRestoreDeletedItem';
 import styles from './DeletedItems.module.css';
+import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 
 interface RestoreNoticesProps {
   readonly projectKey: string;
@@ -12,6 +14,10 @@ interface RestoreNoticesProps {
   readonly onGoToParent: (parentKey: string) => void;
   readonly isParentListed: (parentKey: string) => boolean;
   readonly onDismiss: () => void;
+}
+
+function restoredText(itemKey: string, title: string): string {
+  return t`已復原 ${itemKey}「${title}」。`;
 }
 
 function FailureNotice({ notice, onGoToParent, isParentListed, onDismiss }: Omit<RestoreNoticesProps, 'projectKey'>) {
@@ -31,7 +37,8 @@ function FailureNotice({ notice, onGoToParent, isParentListed, onDismiss }: Omit
       </Notice>
     );
   }
-  const parent = isParentListed(parentKey) ? (
+  const noticeKey = notice.key;
+  const parentNode = isParentListed(parentKey) ? (
     <Button
       size="sm"
       variant="ghost"
@@ -48,7 +55,9 @@ function FailureNotice({ notice, onGoToParent, isParentListed, onDismiss }: Omit
   return (
     <Notice tone="danger" onDismiss={onDismiss}>
       <span>
-        {notice.key} 的上層 {parentKey} 也已刪除：先復原 {parent}。
+        <Trans>
+          {noticeKey} 的上層 {parentKey} 也已刪除：先復原 {parentNode}。
+        </Trans>
       </span>
     </Notice>
   );
@@ -63,13 +72,13 @@ export function RestoreNotices({ projectKey, notice, ...rest }: RestoreNoticesPr
   const open =
     restored === null ? undefined : (
       <Link to={itemPagePath(projectKey, restored.key)} className={buttonClassName('secondary', 'sm')}>
-        開啟
+        {t({ message: '開啟', context: '連結' })}
       </Link>
     );
   return (
     <>
       <Notice tone="success" role="status" actions={open} onDismiss={restored === null ? undefined : rest.onDismiss}>
-        {restored === null ? '' : `已復原 ${restored.key}「${restored.title}」。`}
+        {restored === null ? '' : restoredText(restored.key, restored.title)}
       </Notice>
       <FailureNotice notice={notice} {...rest} />
     </>

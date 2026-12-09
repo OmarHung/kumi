@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useEmailSettings } from '../../api/emailSettings';
 import { isOrganizationAdmin, useCurrentUser } from '../../auth/CurrentUser';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
@@ -8,20 +11,21 @@ import { EmailSettingsForm } from './EmailSettingsForm';
 
 const SKELETON_ROWS = 4;
 const HTTP_FORBIDDEN = 403;
-const NO_PERMISSION = '只有組織的擁有者與管理員可以設定寄信。';
+const NO_PERMISSION = msg`只有組織的擁有者與管理員可以設定寄信。`;
 
 function SettingsContent({ organizationName }: { readonly organizationName: string }) {
+  const { t } = useLingui();
   const settings = useEmailSettings();
-  if (settings.isPending) return <Skeleton label="正在載入寄信設定…" rows={SKELETON_ROWS} />;
+  if (settings.isPending) return <Skeleton label={t`正在載入寄信設定…`} rows={SKELETON_ROWS} />;
   if (settings.isLoadingError && isApiError(settings.error) && settings.error.status === HTTP_FORBIDDEN) {
-    return <NoPermission message={NO_PERMISSION} />;
+    return <NoPermission message={t(NO_PERMISSION)} />;
   }
   // 只有第一次就讀不到才換掉整張表單；已經有設定（正在填的內容）時背景重抓失敗，表單照留著、上面說明。
   if (settings.isLoadingError) {
     return (
       <ErrorState
         error={settings.error}
-        title="寄信設定載入失敗"
+        title={t`寄信設定載入失敗`}
         onRetry={() => {
           void settings.refetch();
         }}
@@ -30,7 +34,7 @@ function SettingsContent({ organizationName }: { readonly organizationName: stri
   }
   return (
     <>
-      <RefetchErrorNotice query={settings} message="無法更新寄信設定，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={settings} message={t`無法更新寄信設定，畫面上可能是舊的。`} />
       <EmailSettingsForm settings={settings.data} organizationName={organizationName} />
     </>
   );
@@ -42,6 +46,6 @@ function SettingsContent({ organizationName }: { readonly organizationName: stri
  */
 export function EmailSettingsPage() {
   const user = useCurrentUser();
-  if (!isOrganizationAdmin(user)) return <NoPermission message={NO_PERMISSION} />;
+  if (!isOrganizationAdmin(user)) return <NoPermission message={i18n._(NO_PERMISSION)} />;
   return <SettingsContent organizationName={user.organizationName} />;
 }

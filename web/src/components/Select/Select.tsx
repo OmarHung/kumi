@@ -16,6 +16,7 @@ import { Icon } from '../Icon/Icon';
 import { emptyId, optionId, SelectList } from './SelectList';
 import { useSelect } from './useSelect';
 import styles from './Select.module.css';
+import { joinNames } from '../../domain/listText';
 
 export interface SelectOption {
   readonly value: string;
@@ -247,7 +248,7 @@ function shownOption(options: readonly SelectOption[], value: string, selectedVa
   if (selectedValues === undefined) return options.find((option) => option.value === value);
   const chosen = options.filter((option) => selectedValues.includes(option.value));
   if (chosen.length <= 1) return chosen[0];
-  return { value: '', label: chosen.map((option) => option.label).join('、') };
+  return { value: '', label: joinNames(chosen.map((option) => option.label)) };
 }
 
 /** 多選時打勾的值（一個都沒選時是「不篩選」那一個）與勾選的動作（「不篩選」那一個不能勾，回 false）。 */

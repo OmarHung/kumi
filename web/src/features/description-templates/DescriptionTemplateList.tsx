@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { DescriptionTemplate } from '../../api/types';
 import { List, ListRow } from '../../components/List/List';
 import { TableScroll, tableStyles } from '../../components/Table/Table';
@@ -12,15 +13,16 @@ interface ViewProps {
 
 /** 寬螢幕：名稱（加標籤）與最後一欄的動作。第一列標上 data-content-start，給 scripts/ui-audit.js 量（docs/DESIGN.md 6.2）。 */
 export function DescriptionTemplateTable({ templates, handlers }: ViewProps) {
+  const { t } = useLingui();
   return (
-    <TableScroll label="說明格式" layout="page">
+    <TableScroll label={t`說明格式`} layout="page">
       <table className={tableStyles.table}>
-        <caption className="visually-hidden">說明格式</caption>
+        <caption className="visually-hidden">{t`說明格式`}</caption>
         <thead>
           <tr>
-            <th scope="col">名稱</th>
+            <th scope="col">{t`名稱`}</th>
             <th scope="col">
-              <span className="visually-hidden">動作</span>
+              <span className="visually-hidden">{t`動作`}</span>
             </th>
           </tr>
         </thead>
@@ -43,8 +45,9 @@ export function DescriptionTemplateTable({ templates, handlers }: ViewProps) {
 
 /** 窄螢幕：改成清單（docs/DESIGN.md 6.3）。靜態的一筆，動作放在右邊。 */
 export function DescriptionTemplateCompactList({ templates, handlers }: ViewProps) {
+  const { t } = useLingui();
   return (
-    <List label="說明格式">
+    <List label={t`說明格式`}>
       {templates.map((template, index) => (
         <ListRow
           key={template.id}

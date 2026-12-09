@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { AiConnection, AiConnectionScope } from '../../api/aiTypes';
@@ -11,21 +12,17 @@ import { errorMessage, isApiError } from '../../api/http';
 import { PROVIDER_LABELS } from '../ai/aiLabels';
 import { useConnectionRowApi } from './connectionApi';
 import { ConnectionDialog } from './ConnectionDialog';
-import { formatNumber } from '../../i18n/format';
+import { connectionUsageText } from './usageLimits';
 import styles from './AiSettings.module.css';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
-const RATE_LIMITED = '請求太頻繁，請稍後再試。';
-
-function usageText(connection: AiConnection): string {
-  const { replies, inputTokens, outputTokens } = connection.usage;
-  return `本月 ${formatNumber(replies)} 則回覆 · 輸入 ${formatNumber(inputTokens)} · 輸出 ${formatNumber(outputTokens)} token`;
-}
 
 /** 一個連線的摘要：名稱、供應商、金鑰的最後四個字、開放幾個模型、本月的用量。 */
 function ConnectionSummary({ connection }: { readonly connection: AiConnection }) {
+  const { t } = useLingui();
   const enabledCount = connection.models.filter((model) => model.enabled).length;
-  const key = connection.hasApiKey ? `金鑰 …${connection.apiKeyHint ?? ''}` : '沒有金鑰';
+  const apiKeyHint = connection.apiKeyHint ?? '';
+  const keyText = connection.hasApiKey ? t`金鑰 …${apiKeyHint}` : t`沒有金鑰`;
   return (
     <div className={styles.connectionInfo}>
       <p className={styles.connectionName}>
@@ -33,8 +30,8 @@ function ConnectionSummary({ connection }: { readonly connection: AiConnection }
         {/* 名稱就是供應商的名稱（新增時預先填的）時不重複寫。 */}
         {connection.name !== PROVIDER_LABELS[connection.kind] && <span className={styles.connectionKind}>{PROVIDER_LABELS[connection.kind]}</span>}
       </p>
-      <p className={styles.note}>{`${key} · 開放 ${String(enabledCount)} 個模型`}</p>
-      <p className={styles.note}>{usageText(connection)}</p>
+      <p className={styles.note}>{t`${keyText} · 開放 ${enabledCount} 個模型`}</p>
+      <p className={styles.note}>{connectionUsageText(connection.usage)}</p>
     </div>
   );
 }
@@ -50,34 +47,36 @@ function RowActions({ connection, isDeleteOnly, isRefreshing, onEdit, onRefresh,
   readonly onRefresh: () => void;
   readonly onDelete: () => void;
 }) {
+  const { t } = useLingui();
+  const name = connection.name;
   if (isDeleteOnly) {
     return (
       <div className={styles.connectionActions}>
-        <Button variant="ghost" size="sm" onClick={onDelete} aria-label={`刪除 ${connection.name}`}>
-          刪除
+        <Button variant="ghost" size="sm" onClick={onDelete} aria-label={t`刪除 ${name}`}>
+          {t({ message: '刪除', context: '按鈕' })}
         </Button>
       </div>
     );
   }
   return (
     <div className={styles.connectionActions}>
-      <Button size="sm" onClick={onEdit} aria-label={`編輯 ${connection.name}`}>
-        編輯
+      <Button size="sm" onClick={onEdit} aria-label={t`編輯 ${name}`}>
+        {t({ message: '編輯', context: '按鈕' })}
       </Button>
       {/* 不常做、或要確認的動作收進「更多」：紅色實心只留給確認對話框（docs/design/07-components.md）。 */}
       <Menu
-        menuLabel={`${connection.name} 的動作`}
+        menuLabel={t`${name} 的動作`}
         align="end"
         items={[
           {
             key: 'refresh',
-            label: isRefreshing ? '讀取中…' : '重新讀取模型',
-            disabledReason: isRefreshing ? '正在重新讀取' : undefined,
+            label: isRefreshing ? t`讀取中…` : t`重新讀取模型`,
+            disabledReason: isRefreshing ? t`正在重新讀取` : undefined,
             onSelect: onRefresh,
           },
-          { key: 'delete', label: '刪除', icon: 'delete', tone: 'danger', startsGroup: true, onSelect: onDelete },
+          { key: 'delete', label: t({ message: '刪除', context: '按鈕' }), icon: 'delete', tone: 'danger', startsGroup: true, onSelect: onDelete },
         ]}
-        renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={`「${connection.name}」的更多動作`} size="sm" />}
+        renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`「${name}」的更多動作`} size="sm" />}
       />
     </div>
   );
@@ -93,6 +92,8 @@ interface ConnectionRowProps {
 }
 
 function ConnectionRow({ scope, connection, isDeleteOnly, onEdit, onDelete }: ConnectionRowProps) {
+  const { t } = useLingui();
+  const name = connection.name;
   const { refresh } = useConnectionRowApi(scope);
   const [result, setResult] = useState<RefreshResult | null>(null);
 
@@ -102,11 +103,12 @@ function ConnectionRow({ scope, connection, isDeleteOnly, onEdit, onDelete }: Co
     refresh.mutate(connection.id, {
       onSuccess: (saved) => {
         const enabled = saved.models.filter((model) => model.enabled).length;
-        setResult({ tone: 'success', text: `已重新讀取，共 ${String(saved.models.length)} 個模型，開放 ${String(enabled)} 個。` });
+        const total = saved.models.length;
+        setResult({ tone: 'success', text: t`已重新讀取，共 ${total} 個模型，開放 ${enabled} 個。` });
       },
       onError: (error) => {
         const isRateLimited = isApiError(error) && error.status === HTTP_TOO_MANY_REQUESTS;
-        setResult({ tone: 'danger', text: isRateLimited ? RATE_LIMITED : errorMessage(error) });
+        setResult({ tone: 'danger', text: isRateLimited ? t`請求太頻繁，請稍後再試。` : errorMessage(error) });
       },
     });
   }
@@ -125,7 +127,7 @@ function ConnectionRow({ scope, connection, isDeleteOnly, onEdit, onDelete }: Co
         />
       </div>
       {result !== null && (
-        <Notice tone={result.tone} onDismiss={() => { setResult(null); }} dismissLabel={`知道了（${connection.name}）`}>
+        <Notice tone={result.tone} onDismiss={() => { setResult(null); }} dismissLabel={t`知道了（${name}）`}>
           {result.text}
         </Notice>
       )}
@@ -134,14 +136,16 @@ function ConnectionRow({ scope, connection, isDeleteOnly, onEdit, onDelete }: Co
 }
 
 function DeleteConnectionDialog({ scope, connection, onClose }: { readonly scope: AiConnectionScope; readonly connection: AiConnection; readonly onClose: () => void }) {
+  const { t } = useLingui();
   const { remove } = useConnectionRowApi(scope);
   const [error, setError] = useState<string | null>(null);
+  const name = connection.name;
   return (
     <ConfirmDialog
-      title={`刪除 API 金鑰「${connection.name}」？`}
-      description={scope === 'organization' ? '已經有的對話留著；它是預設時，AI 會一起關掉。' : '已經有的對話留著；之後不能再用這個帳號回覆。'}
-      confirmLabel="刪除"
-      pendingLabel="刪除中…"
+      title={t`刪除 API 金鑰「${name}」？`}
+      description={scope === 'organization' ? t`已經有的對話留著；它是預設時，AI 會一起關掉。` : t`已經有的對話留著；之後不能再用這個帳號回覆。`}
+      confirmLabel={t({ message: '刪除', context: '按鈕' })}
+      pendingLabel={t`刪除中…`}
       tone="danger"
       isPending={remove.isPending}
       keepsFocusWhilePending
@@ -232,15 +236,16 @@ export function ConnectionManager({ scope, connections, emptyText, openParam, is
 
 /** AI 設定頁的「組織的 API 金鑰」一塊（組織的連線）。 */
 export function ConnectionList({ connections, description }: { readonly connections: readonly AiConnection[]; readonly description: string }) {
+  const { t } = useLingui();
   return (
-    <SettingsSection title="組織的 API 金鑰" description={<p>{description}</p>}>
+    <SettingsSection title={t`組織的 API 金鑰`} description={<p>{description}</p>}>
       <div className={styles.connectionsBody}>
         <ConnectionManager
           scope="organization"
           connections={connections}
-          emptyText="還沒有 API 金鑰。新增一把供應商的金鑰，並開放至少一個模型。"
+          emptyText={t`還沒有 API 金鑰。新增一把供應商的金鑰，並開放至少一個模型。`}
           openParam="edit"
-          addLabel="新增 API 金鑰"
+          addLabel={t`新增 API 金鑰`}
         />
       </div>
     </SettingsSection>

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { errorMessage } from '../../api/http';
@@ -58,13 +59,13 @@ function ServerProblem({ item, error, known }: ServerProblemProps) {
  * 狀態由伺服器決定，這裡照同一套規則先算給使用者看；最後以伺服器為準，擋下的原因留在對話框裡。
  */
 export function ChangeTypeDialog({ item, onClose }: { readonly item: ItemDetail; readonly onClose: () => void }) {
+  const { t } = useLingui();
   const { detail, can } = useProjectTable();
   const previewId = useId();
   const [type, setType] = useState('');
   const knowledge = useKnowledge(item);
   const mutation = useChangeType(item);
-  const context = { blueprint: detail.blueprint, members: detail.members, canTransition: can.transition };
-  const preview = type === '' ? null : previewTypeChange(context, item, type, knowledge);
+  const preview = type === '' ? null : previewTypeChange({ blueprint: detail.blueprint, members: detail.members, canTransition: can.transition }, item, type, knowledge);
   const reasonIds = preview === null ? [] : blockedReasonIds(previewId, preview);
   const isBlocked = reasonIds.length > 0;
   const options = detail.blueprint.itemTypes
@@ -76,16 +77,17 @@ export function ChangeTypeDialog({ item, onClose }: { readonly item: ItemDetail;
     if (type === '' || isBlocked) return;
     mutation.mutate(type, { onSuccess: onClose });
   }
-
-  const description = `目前是「${itemTypeName(detail.blueprint, item.type)}」。狀態由系統照新類型的流程決定，之後要往前走，照一般的方式改狀態。`;
+  const { key: itemKey } = item;
+  const currentTypeName = itemTypeName(detail.blueprint, item.type);
+  const description = t`目前是「${currentTypeName}」。狀態由系統照新類型的流程決定，之後要往前走，照一般的方式改狀態。`;
   return (
-    <Dialog title={`改 ${item.key} 的類型`} description={description} onClose={mutation.isPending ? () => undefined : onClose}>
+    <Dialog title={t`改 ${itemKey} 的類型`} description={description} onClose={mutation.isPending ? () => undefined : onClose}>
       <form className={styles.body} noValidate onSubmit={handleSubmit}>
         {/* 還沒選是 placeholder，不是一個選項（規範 7.3）：選了只填好表單，和「改類型」一起送出。 */}
         <SelectField
-          label="新的類型"
+          label={t`新的類型`}
           value={type}
-          placeholder="選擇類型"
+          placeholder={t`選擇類型`}
           options={options}
           aria-describedby={previewId}
           onChange={(next) => {
@@ -96,8 +98,8 @@ export function ChangeTypeDialog({ item, onClose }: { readonly item: ItemDetail;
         <ChangeTypePreview item={item} preview={preview} id={previewId} />
         {mutation.isError && <ServerProblem item={item} error={mutation.error} known={knowledge.children} />}
         <DialogFormActions
-          submitLabel="改類型"
-          pendingLabel="改類型中…"
+          submitLabel={t`改類型`}
+          pendingLabel={t`改類型中…`}
           isPending={mutation.isPending}
           canSubmit={type !== ''}
           blockedReasonIds={reasonIds}

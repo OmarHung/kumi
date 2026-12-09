@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useRef } from 'react';
 import { TableScroll, tableStyles } from '../../components/Table/Table';
 import { useRovingGrid } from '../../lib/useRovingGrid';
@@ -32,20 +33,21 @@ function MemberRow(props: MemberPartsProps) {
  * 角色那一格是下拉：關著時 ↑／↓ 打開清單（不換值），開著時方向鍵都是清單的，表格不跟著動。
  */
 export function MemberTable({ detail, canManage, idPrefix, lastAdminNoteId, onRemove, onSaved, onFailed }: MemberRosterProps) {
+  const { t } = useLingui();
   const hintId = useId();
   const tableRef = useRef<HTMLTableElement>(null);
   const { gridProps } = useRovingGrid(tableRef);
   return (
-    <TableScroll label="成員" className={styles.tableWrap} isFocusable={false}>
+    <TableScroll label={t`成員`} className={styles.tableWrap} isFocusable={false}>
       <table ref={tableRef} className={tableStyles.table} aria-describedby={hintId} {...gridProps}>
-        <caption className="visually-hidden">成員</caption>
+        <caption className="visually-hidden">{t`成員`}</caption>
         <thead>
           <tr>
-            <th scope="col">名稱</th>
-            <th scope="col">角色</th>
+            <th scope="col">{t`名稱`}</th>
+            <th scope="col">{t`角色`}</th>
             {canManage && (
               <th scope="col">
-                <span className="visually-hidden">操作</span>
+                <span className="visually-hidden">{t`操作`}</span>
               </th>
             )}
           </tr>

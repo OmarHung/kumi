@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Popover } from '../../components/Popover/Popover';
 import type { CalendarDate, Item } from '../../api/types';
 import { cx } from '../../lib/cx';
@@ -7,6 +8,7 @@ import type { WeekStart } from '../../lib/weekStart';
 import type { DayCover, WeekLayout, WeekSegment } from './calendarSpans';
 import { markerRowsOfDay, rowsOfDay, rowsOfSpanDay, splitRows, splitSpanRows, type DayRow, type DayRowSplit } from './dayRows';
 import { DayRows } from './DayEntries';
+import { dayItemsLabel, todayHeading } from './dayText';
 import { SpanLanes } from './SpanLanes';
 import styles from './Calendar.module.css';
 
@@ -38,11 +40,11 @@ interface MoreRowsProps {
 function MoreRows({ date, rows, hiddenCount }: MoreRowsProps) {
   return (
     <Popover
-      label={`${dayHeading(date)}的項目`}
+      label={dayItemsLabel(dayHeading(date))}
       renderTrigger={(props) => (
         // 看到的字不變；名稱帶日期，一個月最多三十幾個同名的按鈕才分得出是哪一天。
-        <button type="button" className={styles.more} aria-label={`${shortDate(date)}還有 ${String(hiddenCount)} 個項目`} {...props}>
-          還有 {hiddenCount} 個
+        <button type="button" className={styles.more} aria-label={moreLabel(date, hiddenCount)} {...props}>
+          {t`還有 ${hiddenCount} 個`}
         </button>
       )}
     >
@@ -54,8 +56,11 @@ function MoreRows({ date, rows, hiddenCount }: MoreRowsProps) {
   );
 }
 
-function shortDate(date: CalendarDate): string {
-  return `${String(Number(date.slice(5, 7)))} 月 ${String(Number(date.slice(8)))} 日`;
+function moreLabel(date: CalendarDate, hiddenCount: number): string {
+  const monthText = String(Number(date.slice(5, 7)));
+  const dayText = String(Number(date.slice(8)));
+  const count = String(hiddenCount);
+  return t`${monthText} 月 ${dayText} 日還有 ${count} 個項目`;
 }
 
 /** 這一格底下的行：依到期日排時是項目與標示（最多三行）；期間排法時項目在上面的車道，這裡只有標示與「還有 N 個」。 */
@@ -78,7 +83,7 @@ function DayCell({ date, isOutside, isToday, items, markers, span }: DayCellProp
         <span className={styles.dayNumberText} aria-hidden="true">
           {dayOfMonth}
         </span>
-        <span className="visually-hidden">{isToday ? `${dayHeading(date)}（今天）` : dayHeading(date)}</span>
+        <span className="visually-hidden">{isToday ? todayHeading(dayHeading(date)) : dayHeading(date)}</span>
       </h3>
       {span !== null && span.segments !== null && span.segments.length > 0 && <SpanLanes segments={span.segments} />}
       {/* 車道的位置先留著（條是疊在格子上面的），底下的標示與「還有 N 個」才不會被蓋住。 */}

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState, type RefObject, type SubmitEvent } from 'react';
 import type { AiConnection, AiConnectionScope, AiProviderKind } from '../../api/aiTypes';
 import { Button } from '../../components/Button/Button';
@@ -13,28 +14,33 @@ import { ModelPicker } from './ModelPicker';
 import { useConnectionForm, type ConnectionForm } from './useConnectionForm';
 import styles from './AiSettings.module.css';
 
-const KIND_OPTIONS = (Object.keys(PROVIDER_LABELS) as AiProviderKind[]).map((kind) => ({ value: kind, label: PROVIDER_LABELS[kind] }));
 const BASE_URL_PLACEHOLDER = 'http://localhost:11434/v1';
-const BASE_URL_HINT = '例如自架的 Ollama、vLLM 的網址（到 /v1）。';
-const NEW_KEY_NEEDED = '換了供應商或網址，要重新輸入金鑰';
+
+/** 供應商的選項：要用到時才算，語系才對（標籤表是讀的時候才翻譯）。 */
+function kindOptions() {
+  return (Object.keys(PROVIDER_LABELS) as AiProviderKind[]).map((kind) => ({ value: kind, label: PROVIDER_LABELS[kind] }));
+}
 
 /** 金鑰欄下面的說明：到哪裡拿金鑰；編輯時說沿用或要重新輸入。 */
-function apiKeyHint(form: ConnectionForm, stored: AiConnection | null) {
+function ApiKeyHint({ form, stored }: { readonly form: ConnectionForm; readonly stored: AiConnection | null }) {
+  const { t } = useLingui();
   const { draft } = form;
   const page = API_KEY_PAGES[draft.kind];
-  if (needsNewApiKey(draft, stored)) return NEW_KEY_NEEDED;
+  const providerName = PROVIDER_LABELS[draft.kind];
+  if (needsNewApiKey(draft, stored)) return <>{t`換了供應商或網址，要重新輸入金鑰`}</>;
+  const storedHint = stored?.apiKeyHint ?? '';
   const note =
     stored?.hasApiKey === true && stored.apiKeyHint !== null
-      ? `已經存了（…${stored.apiKeyHint}），不改就留白`
+      ? t`已經存了（…${storedHint}），不改就留白`
       : draft.kind === 'openai_compatible'
-        ? '沒有就留白'
+        ? t`沒有就留白`
         : null;
   return (
     <>
       {note !== null && <span>{note}</span>}
       {page !== undefined && (
         <a href={page} target="_blank" rel="noopener noreferrer" className={styles.keyLink}>
-          {`到 ${PROVIDER_LABELS[draft.kind]} 取得金鑰`}
+          {t`到 ${providerName} 取得金鑰`}
         </a>
       )}
     </>
@@ -42,22 +48,24 @@ function apiKeyHint(form: ConnectionForm, stored: AiConnection | null) {
 }
 
 function KindPicker({ form }: { readonly form: ConnectionForm }) {
+  const { t } = useLingui();
   return (
     <div className={styles.kind}>
       <span className={fieldLabelClassName()} aria-hidden="true">
-        供應商
+        {t`供應商`}
       </span>
-      <SegmentedControl label="供應商" options={KIND_OPTIONS} value={form.draft.kind} onChange={form.changeKind} />
+      <SegmentedControl label={t`供應商`} options={kindOptions()} value={form.draft.kind} onChange={form.changeKind} />
     </div>
   );
 }
 
 function NameField({ form, nameRef }: { readonly form: ConnectionForm; readonly nameRef: RefObject<HTMLInputElement | null> }) {
+  const { t } = useLingui();
   return (
     <>
       <TextField
         ref={nameRef}
-        label="名稱"
+        label={t`名稱`}
         autoComplete="off"
         maxLength={100}
         value={form.draft.name}
@@ -80,6 +88,7 @@ function OpenRouterLogin({ form, isExpanded, onExpand, onLogin }: {
   readonly onExpand: () => void;
   readonly onLogin: () => void;
 }) {
+  const { t } = useLingui();
   return (
     <div className={styles.login}>
       <div className={styles.loginMain}>
@@ -88,11 +97,11 @@ function OpenRouterLogin({ form, isExpanded, onExpand, onLogin }: {
           aria-disabled={form.isLoggingIn || undefined}
           onClick={onLogin}
         >
-          {form.isLoggingIn ? '前往 OpenRouter…' : '用 OpenRouter 登入'}
+          {form.isLoggingIn ? t`前往 OpenRouter…` : t`用 OpenRouter 登入`}
         </Button>
         {!isExpanded && (
           <Button variant="ghost" onClick={onExpand}>
-            或貼上 API 金鑰
+            {t`或貼上 API 金鑰`}
           </Button>
         )}
       </div>
@@ -110,19 +119,20 @@ function ProviderFields({
   readonly stored: AiConnection | null;
   readonly nameRef: RefObject<HTMLInputElement | null>;
 }) {
+  const { t } = useLingui();
   const { draft, errors } = form;
   return (
     <>
       <NameField form={form} nameRef={nameRef} />
       {draft.kind === 'openai_compatible' && (
         <TextField
-          label="基底網址"
+          label={t`基底網址`}
           type="url"
           autoComplete="off"
           spellCheck={false}
           maxLength={500}
           placeholder={BASE_URL_PLACEHOLDER}
-          hint={BASE_URL_HINT}
+          hint={t`例如自架的 Ollama、vLLM 的網址（到 /v1）。`}
           value={draft.baseUrl}
           error={errors.baseUrl}
           onChange={(event) => {
@@ -131,11 +141,11 @@ function ProviderFields({
         />
       )}
       <PasswordField
-        label="API 金鑰"
+        label={t`API 金鑰`}
         autoComplete="new-password"
         maxLength={512}
         value={draft.apiKey}
-        hint={apiKeyHint(form, stored)}
+        hint={<ApiKeyHint form={form} stored={stored} />}
         error={errors.apiKey}
         onChange={(event) => {
           form.change({ apiKey: event.target.value }, 'apiKey');
@@ -171,12 +181,13 @@ function useDialogFocus(form: ConnectionForm, nameRef: RefObject<HTMLInputElemen
 }
 
 function ConfirmLoginDialog({ onConfirm, onCancel }: { readonly onConfirm: () => void; readonly onCancel: () => void }) {
+  const { t } = useLingui();
   return (
     <ConfirmDialog
-      title="先離開去登入 OpenRouter？"
-      description="還沒存的金鑰與勾選的模型會不見；登入回來後會是一個新的連線。"
-      confirmLabel="繼續登入"
-      cancelLabel="回來編輯"
+      title={t`先離開去登入 OpenRouter？`}
+      description={t`還沒存的金鑰與勾選的模型會不見；登入回來後會是一個新的連線。`}
+      confirmLabel={t`繼續登入`}
+      cancelLabel={t`回來編輯`}
       onConfirm={onConfirm}
       onCancel={onCancel}
     />
@@ -184,12 +195,13 @@ function ConfirmLoginDialog({ onConfirm, onCancel }: { readonly onConfirm: () =>
 }
 
 function ConfirmCloseDialog({ onConfirm, onCancel }: { readonly onConfirm: () => void; readonly onCancel: () => void }) {
+  const { t } = useLingui();
   return (
     <ConfirmDialog
-      title="放棄還沒存的輸入？"
-      description="名稱、金鑰與勾選的模型還沒存，關掉就會不見。"
-      confirmLabel="放棄並關閉"
-      cancelLabel="繼續編輯"
+      title={t`放棄還沒存的輸入？`}
+      description={t`名稱、金鑰與勾選的模型還沒存，關掉就會不見。`}
+      confirmLabel={t`放棄並關閉`}
+      cancelLabel={t`繼續編輯`}
       tone="danger"
       onConfirm={onConfirm}
       onCancel={onCancel}
@@ -199,13 +211,14 @@ function ConfirmCloseDialog({ onConfirm, onCancel }: { readonly onConfirm: () =>
 
 /** 只有登入時沒有「儲存」（登入是上面那顆主要按鈕），只留「取消」。 */
 function DialogFooter({ isLoginOnly, form, onCancel }: { readonly isLoginOnly: boolean; readonly form: ConnectionForm; readonly onCancel: () => void }) {
+  const { t } = useLingui();
   if (!isLoginOnly) {
-    return <DialogFormActions submitLabel="儲存" pendingLabel="儲存中…" isPending={form.isSaving} keepsFocusWhilePending onCancel={onCancel} />;
+    return <DialogFormActions submitLabel={t({ message: '儲存', context: '按鈕' })} pendingLabel={t`儲存中…`} isPending={form.isSaving} keepsFocusWhilePending onCancel={onCancel} />;
   }
   return (
     <DialogActions>
       <Button onClick={onCancel} disabled={form.isSaving || form.isLoggingIn}>
-        取消
+        {t({ message: '取消', context: '按鈕' })}
       </Button>
     </DialogActions>
   );
@@ -225,8 +238,9 @@ function PendingConfirmation({ confirming, onLogin, onClose, onDismiss }: {
 }
 
 /** 組織與自己的區塊都叫「…的 API 金鑰」，按鈕與對話框的標題照它（原本組織的叫「連線」，使用者分不出是金鑰還是訂閱）。 */
-function dialogTitle(connection: AiConnection | null): string {
-  return connection === null ? '新增 API 金鑰' : '編輯 API 金鑰';
+function useDialogTitle(connection: AiConnection | null): string {
+  const { t } = useLingui();
+  return connection === null ? t`新增 API 金鑰` : t`編輯 API 金鑰`;
 }
 
 /** 關閉與登入前的確認：打了還沒存的輸入會不見時先問（登入會整頁離開，回來是一個新的連線）。 */
@@ -254,6 +268,7 @@ function useDialogRequests({ form, isLoginOnly, hasUnsavedInput, onClose }: {
 /** 新增、編輯連線：供應商、名稱、（相容端點的）基底網址、金鑰、模型。422 的細項在欄位下面，供應商的失敗在按鈕上面。 */
 export function ConnectionDialog({ scope, connection, onClose }: ConnectionDialogProps) {
   const form = useConnectionForm(scope, connection, onClose);
+  const dialogTitle = useDialogTitle(connection);
   const { formRef } = form;
   const nameRef = useRef<HTMLInputElement>(null);
   // 新增 OpenRouter 連線：預設只有登入；按「或貼上 API 金鑰」才展開名稱、金鑰與模型。
@@ -276,7 +291,7 @@ export function ConnectionDialog({ scope, connection, onClose }: ConnectionDialo
 
   return (
     <>
-      <Dialog title={dialogTitle(connection)} size="lg" onClose={isBusy ? () => undefined : requestClose}>
+      <Dialog title={dialogTitle} size="lg" onClose={isBusy ? () => undefined : requestClose}>
         <form ref={formRef} className={styles.dialogForm} noValidate aria-busy={isBusy} onSubmit={handleSubmit}>
           <KindPicker form={form} />
           {canLogin && <OpenRouterLogin form={form} isExpanded={isKeyExpanded} onExpand={() => { setIsKeyExpanded(true); }} onLogin={requestLogin} />}

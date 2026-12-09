@@ -1,5 +1,7 @@
+import { ph } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { setSpaceArchived, updateSpace, KNOWLEDGE_SPACE_DESCRIPTION_MAX, KNOWLEDGE_SPACE_NAME_MAX } from '../../../api/knowledge';
 import type { KnowledgeSpace } from '../../../api/knowledgeTypes';
 import { queryKeys } from '../../../api/queryKeys';
@@ -84,18 +86,19 @@ function useGeneralForm(space: KnowledgeSpace) {
 }
 
 function GeneralFields({ form }: { readonly form: ReturnType<typeof useGeneralForm> }) {
+  const { t } = useLingui();
   const { draft, errors, edit } = form;
   return (
     <>
       <TextField
-        label="名稱"
+        label={t`名稱`}
         value={draft.name}
         maxLength={KNOWLEDGE_SPACE_NAME_MAX}
         autoComplete="off"
         error={errors.name}
         onChange={(event) => { edit('name', event.target.value); }}
       />
-      <FieldShell label="簡介" hint="可以不填：這個空間放什麼、給誰看。" error={errors.description}>
+      <FieldShell label={t`簡介`} hint={t`可以不填：這個空間放什麼、給誰看。`} error={errors.description}>
         {(control) => (
           <textarea
             id={control.id}
@@ -114,8 +117,9 @@ function GeneralFields({ form }: { readonly form: ReturnType<typeof useGeneralFo
 }
 
 function SettingsForm({ space }: { readonly space: KnowledgeSpace }) {
+  const { t } = useLingui();
   const form = useGeneralForm(space);
-  const guard = useUnsavedChangesGuard(form.hasChanges, '離開這一頁的話，名稱與簡介的修改會不見。');
+  const guard = useUnsavedChangesGuard(form.hasChanges, t`離開這一頁的話，名稱與簡介的修改會不見。`);
   return (
     <form
       className={styles.section}
@@ -128,16 +132,16 @@ function SettingsForm({ space }: { readonly space: KnowledgeSpace }) {
     >
       {guard.dialog}
       <h2 id="space-general-heading" className={styles.sectionHeading}>
-        名稱與簡介
+        {t`名稱與簡介`}
       </h2>
       <FormAlert message={form.formError} />
       <GeneralFields form={form} />
       <div className={styles.actions}>
         <Button type="submit" variant="primary" disabled={form.isPending || !form.hasChanges}>
-          {form.isPending ? '儲存中…' : '儲存'}
+          {form.isPending ? t`儲存中…` : t`儲存`}
         </Button>
         <span role="status" className={styles.saved}>
-          {form.isSaved ? '已儲存。' : ''}
+          {form.isSaved ? t`已儲存。` : ''}
         </span>
       </div>
     </form>
@@ -151,12 +155,14 @@ interface ArchiveConfirmProps {
 }
 
 function ArchiveConfirm({ space, archive, onClose }: ArchiveConfirmProps) {
+  const { t } = useLingui();
+  const spaceName = space.name;
   return (
     <ConfirmDialog
-      title={`封存「${space.name}」`}
-      description="封存後只能看，不能新增或修改頁面。之後可以取消封存。"
-      confirmLabel="封存空間"
-      pendingLabel="封存中…"
+      title={t`封存「${spaceName}」`}
+      description={t`封存後只能看，不能新增或修改頁面。之後可以取消封存。`}
+      confirmLabel={t`封存空間`}
+      pendingLabel={t`封存中…`}
       tone="danger"
       isPending={archive.isPending}
       error={archive.isError ? errorMessage(archive.error) : null}
@@ -169,24 +175,25 @@ function ArchiveConfirm({ space, archive, onClose }: ArchiveConfirmProps) {
 }
 
 function ArchiveSection({ space }: { readonly space: KnowledgeSpace }) {
+  const { t } = useLingui();
   const { archive } = useSpaceMutations(space);
   const [isConfirming, setIsConfirming] = useState(false);
   const isArchived = space.archivedAt !== null;
   return (
     <section className={styles.section} aria-labelledby="space-archive-heading">
       <h2 id="space-archive-heading" className={styles.sectionHeading}>
-        封存
+        {t({ message: '封存', context: '空間設定的區塊標題' })}
       </h2>
       <p className={styles.sectionText}>
         {isArchived
-          ? '這個空間已經封存，只能看，不能新增或修改頁面。取消封存後可以照常編輯。'
-          : '封存後只能看，不能新增或修改頁面；隨時可以取消封存。'}
+          ? t`這個空間已經封存，只能看，不能新增或修改頁面。取消封存後可以照常編輯。`
+          : t`封存後只能看，不能新增或修改頁面；隨時可以取消封存。`}
       </p>
       {archive.isError && !isConfirming && <FormAlert message={errorMessage(archive.error)} />}
       <div className={styles.actions}>
         {isArchived ? (
           <Button disabled={archive.isPending} onClick={() => { archive.mutate(false); }}>
-            {archive.isPending ? '取消封存中…' : '取消封存'}
+            {archive.isPending ? t`取消封存中…` : t`取消封存`}
           </Button>
         ) : (
           <Button
@@ -196,7 +203,7 @@ function ArchiveSection({ space }: { readonly space: KnowledgeSpace }) {
               setIsConfirming(true);
             }}
           >
-            封存空間
+            {t`封存空間`}
           </Button>
         )}
       </div>
@@ -214,30 +221,33 @@ function ArchiveSection({ space }: { readonly space: KnowledgeSpace }) {
 }
 
 function Facts({ space }: { readonly space: KnowledgeSpace }) {
+  const { t } = useLingui();
+  const projectLabel = space.project === null ? '' : `${space.project.key} ${space.project.name}`;
   return (
     <dl className={styles.facts}>
-      <dt>代號</dt>
+      <dt>{t`代號`}</dt>
       <dd className={styles.mono}>{space.key}</dd>
-      <dt>種類</dt>
-      <dd>{space.project === null ? '組織空間' : `專案空間：${space.project.key} ${space.project.name}`}</dd>
+      <dt>{t`種類`}</dt>
+      <dd>{space.project === null ? t`組織空間` : t`專案空間：${projectLabel}`}</dd>
     </dl>
   );
 }
 
 /** 空間設定（/knowledge/:spaceKey/settings）：只有 canManage（組織管理員、專案的 project.manage）。代號與綁的專案建立後不能改。 */
 export function KnowledgeSpaceSettingsPage() {
+  const { t } = useLingui();
   return (
-    <SpaceGate title="空間設定" loadingLabel="正在載入空間設定…">
+    <SpaceGate title={t`空間設定`} loadingLabel={t`正在載入空間設定…`}>
       {(space, notice) =>
         space.myPermissions.canManage ? (
           <PageLayout
             variant="reading"
             bar={
               <PageBar
-                title="空間設定"
-                documentTitle={`空間設定 · ${space.name}`}
+                title={t`空間設定`}
+                documentTitle={t`空間設定 · ${ph({ spaceName: space.name })}`}
                 crumbs={[
-                  { label: '知識庫', to: KNOWLEDGE_HOME },
+                  { label: t`知識庫`, to: KNOWLEDGE_HOME },
                   { label: space.name, to: knowledgeSpaceUrl(space.key) },
                 ]}
               />
@@ -253,10 +263,10 @@ export function KnowledgeSpaceSettingsPage() {
         ) : (
           <NotFoundPage
             code="403"
-            title="沒有權限管理這個空間"
-            message="只有組織管理員（專案空間是專案的管理員）能改空間的設定。"
+            title={t`沒有權限管理這個空間`}
+            message={t`只有組織管理員（專案空間是專案的管理員）能改空間的設定。`}
             backTo={knowledgeSpaceUrl(space.key)}
-            backLabel="回到空間"
+            backLabel={t`回到空間`}
           />
         )
       }

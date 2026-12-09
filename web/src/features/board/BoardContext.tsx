@@ -34,6 +34,7 @@ export function BoardProvider({ value, children }: { readonly value: BoardContex
 export function useBoard(): BoardContextValue {
   const value = use(BoardContext);
   if (value === null) {
+    // i18n-ignore：開發時的錯誤訊息，不給使用者看
     throw new Error('useBoard 只能用在看板裡。');
   }
   return value;

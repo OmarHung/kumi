@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useReportHandBusy } from '../../live/handActivity';
 import { errorMessage, isApiError } from '../../../api/http';
@@ -76,7 +78,7 @@ export interface EditableCellProps<TDraft> extends Omit<FieldEditSpec<TDraft>, '
   readonly onSaved?: (saved: Item) => void;
 }
 
-export const EMPTY_TEXT = '未填';
+export const EMPTY_TEXT = msg`未填`;
 
 /** 後端的訊息已經是給使用者看的；有對到這一格的細項就用細項，比較具體。 */
 export function cellErrorMessage(error: unknown, paths: readonly string[]): string {
@@ -241,7 +243,7 @@ export function EditableCell<TDraft>(props: EditableCellProps<TDraft>) {
         ref={triggerRef}
         type="button"
         className={styles.trigger}
-        aria-label={`${label}：${text === '' ? EMPTY_TEXT : text}`}
+        aria-label={`${label}：${text === '' ? i18n._(EMPTY_TEXT) : text}`}
         aria-hidden={isEditing || undefined}
         inert={isEditing}
         onClick={(event) => {

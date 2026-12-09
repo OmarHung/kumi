@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { avatarToneOf } from '../../components/Avatar/Avatar';
 import type { SelectOption } from '../../components/Select/Select';
-import { NOT_A_MEMBER } from '../../domain/fields';
+import { notAMember } from '../../domain/fields';
 import {
   AnyStateMark,
   CATEGORY_OPTIONS,
@@ -99,7 +99,7 @@ describe('人員的選項', () => {
 
   it('名字查不到（已經不是成員）：沒有字的頭像，不畫「不」這個字', () => {
     // Act
-    const container = renderLeading(<PersonMark name={NOT_A_MEMBER} />);
+    const container = renderLeading(<PersonMark name={notAMember()} />);
 
     // Assert
     expect(container.querySelector('[data-mark]')?.getAttribute('data-mark')).toBe('unknownPerson');
@@ -120,7 +120,7 @@ describe('人員的選項', () => {
   it('某一個人的頭像有自己的色調（和別處的同一個人一樣）；名字查不到的、所有人、沒有人維持中性', () => {
     // Act
     const person = renderLeading(<PersonMark name="範例成員" />).querySelector('[aria-hidden="true"]');
-    const placeholders = [<PersonMark key="unknown" name={NOT_A_MEMBER} />, <EveryoneMark key="everyone" />, <NobodyMark key="nobody" />].map(
+    const placeholders = [<PersonMark key="unknown" name={notAMember()} />, <EveryoneMark key="everyone" />, <NobodyMark key="nobody" />].map(
       (mark) => renderLeading(mark).querySelector('[data-mark]'),
     );
 

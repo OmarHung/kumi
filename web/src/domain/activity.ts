@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { Cycle, Milestone } from '../api/planning';
 import type { Activity, FieldChange, FieldValue, Member } from '../api/types';
@@ -5,14 +6,19 @@ import { segmenter } from '../i18n/format';
 import { findState, itemTypeName } from './blueprint';
 import { formatDate } from './dates';
 import { fieldDefinition, fieldLabel, formatFieldValue, formatNumber } from './fields';
+import { listSeparator } from './listText';
 import { PRIORITY_LABELS } from './labels';
 import { displayCycleName, displayMilestoneName } from './planningFilter';
 
 /** 刪除的紀錄：項目刪除之後讀不到，時間軸其實不會出現這一筆。 */
-export const DELETED_TEXT = '刪除了這個項目';
+export function deletedText(): string {
+  return t`刪除了這個項目`;
+}
 
 /** 活動裡的人（負責人、成員欄位）不在成員清單裡時的說法。 */
-export const UNKNOWN_PERSON = '查不到的人';
+export function unknownPerson(): string {
+  return t`查不到的人`;
+}
 
 export interface ActivityContext {
   readonly blueprint: ProjectBlueprint;
@@ -47,11 +53,11 @@ function value(content: string): Segment {
 }
 
 function personName(personId: FieldValue, members: readonly Member[]): string {
-  return members.find((member) => member.personId === personId)?.displayName ?? UNKNOWN_PERSON;
+  return members.find((member) => member.personId === personId)?.displayName ?? unknownPerson();
 }
 
 function rawText(raw: FieldValue): string {
-  return Array.isArray(raw) ? raw.join('、') : String(raw);
+  return Array.isArray(raw) ? raw.join(listSeparator()) : String(raw);
 }
 
 function isPriorityKey(raw: string): raw is keyof typeof PRIORITY_LABELS {
@@ -115,22 +121,21 @@ function isContentField(field: string, definition: FieldDefinition | undefined):
 export function describeChange(change: FieldChange, context: ActivityContext): ChangeDescription {
   const definition = fieldDefinition(context.blueprint, change.field);
   const label = fieldLabel(context.blueprint, change.field);
-  const quoted = `「${label}」`;
   if (definition?.type === 'checkbox') {
-    return { label, segments: [text(change.to === true ? `勾選了${quoted}` : `取消勾選${quoted}`)] };
+    return { label, segments: [text(change.to === true ? t`勾選了「${label}」` : t`取消勾選「${label}」`)] };
   }
   const from = valueText(change.field, change.from, context);
   const to = valueText(change.field, change.to, context);
   if (isContentField(change.field, definition) || (from === null && to === null)) {
-    return { label, segments: [text(`修改了${quoted}`)] };
+    return { label, segments: [text(t`修改了「${label}」`)] };
   }
   if (from === null) {
-    return { label, segments: [text(`把${quoted}設為 `), value(to ?? '')] };
+    return { label, segments: [text(t`把「${label}」設為 `), value(to ?? '')] };
   }
   if (to === null) {
-    return { label, segments: [text(`清除了${quoted}（原本是 `), value(from), text('）')] };
+    return { label, segments: [text(t`清除了「${label}」（原本是 `), value(from), text(t`）`)] };
   }
-  return { label, segments: [text(`把${quoted}從 `), value(from), text(' 改成 '), value(to)] };
+  return { label, segments: [text(t`把「${label}」從 `), value(from), text(t` 改成 `), value(to)] };
 }
 
 export function changeText(description: ChangeDescription): string {
@@ -146,14 +151,14 @@ const ATTACHMENT_FIELD = 'attachment';
  */
 export function attachmentDescription(activity: Activity): ChangeDescription {
   const isAdded = activity.kind === 'attachment_added';
-  const lead = isAdded ? '附加了檔案' : '刪除了附件';
+  const lead = isAdded ? t`附加了檔案` : t`刪除了附件`;
   const change = activity.changes.find((candidate) => candidate.field === ATTACHMENT_FIELD);
   const raw = isAdded ? change?.to : change?.from;
-  const label = '附件';
+  const label = t`附件`;
   if (raw === undefined || raw === null) {
     return { label, segments: [text(lead)] };
   }
-  return { label, segments: [text(`${lead}「`), value(rawText(raw)), text('」')] };
+  return { label, segments: [text(t`${lead}「`), value(rawText(raw)), text(t`」`)] };
 }
 
 /** 同一個人連續附加檔案時，相隔多久以內併成一行（只在畫的時候併，資料與 API 不變）。 */
@@ -186,14 +191,17 @@ export function groupAttachmentRuns(entries: readonly Activity[]): readonly (rea
 /** 一組附加檔案：「附加了 3 個檔案：a.png、b.png、c.png」，太多時「…c.png 和其他 2 個」。只有一筆時同單筆的說法。 */
 export function attachmentGroupDescription(group: readonly Activity[]): ChangeDescription {
   const [first] = group;
-  if (group.length < 2 || first === undefined) return first === undefined ? { label: '附件', segments: [text('附加了檔案')] } : attachmentDescription(first);
+  if (group.length < 2 || first === undefined) return first === undefined ? { label: t`附件`, segments: [text(t`附加了檔案`)] } : attachmentDescription(first);
   const names = group.map(attachmentNameOf).filter((name): name is string => name !== null);
   const listed = names.slice(0, GROUP_LISTED_NAMES);
-  const lead = `附加了 ${String(group.length)} 個檔案`;
-  if (listed.length === 0) return { label: '附件', segments: [text(lead)] };
+  const count = group.length;
+  const lead = t`附加了 ${count} 個檔案`;
+  const label = t`附件`;
+  if (listed.length === 0) return { label, segments: [text(lead)] };
   const rest = group.length - listed.length;
-  const segments = listed.flatMap((name, index) => (index === 0 ? [value(name)] : [text('、'), value(name)]));
-  return { label: '附件', segments: [text(`${lead}：`), ...segments, ...(rest > 0 ? [text(` 和其他 ${String(rest)} 個`)] : [])] };
+  const separator = listSeparator();
+  const segments = listed.flatMap((name, index) => (index === 0 ? [value(name)] : [text(separator), value(name)]));
+  return { label, segments: [text(t`${lead}：`), ...segments, ...(rest > 0 ? [text(t` 和其他 ${rest} 個`)] : [])] };
 }
 
 /** 一組附加檔案的報讀摘要：人加上同一句話（太長照一般的規則截短）。 */
@@ -211,13 +219,15 @@ export function stateName(context: ActivityContext, stateKey: string | null): st
 
 /** 改狀態的說法：「把狀態從「待辦」改成「進行中」」。 */
 export function transitionText(activity: Activity, context: ActivityContext): string {
-  return `把狀態從「${stateName(context, activity.fromState)}」改成「${stateName(context, activity.toState)}」`;
+  const fromName = stateName(context, activity.fromState);
+  const toName = stateName(context, activity.toState);
+  return t`把狀態從「${fromName}」改成「${toName}」`;
 }
 
 /** 套用設定變更時的開頭：「套用設定變更（第 4 版）時」。 */
 export function migrationLead(activity: Activity): string {
-  const version = activity.blueprintVersion === null ? '' : `（第 ${String(activity.blueprintVersion)} 版）`;
-  return `套用設定變更${version}時`;
+  const version = activity.blueprintVersion;
+  return version === null ? t`套用設定變更時` : t`套用設定變更（第 ${version} 版）時`;
 }
 
 /**
@@ -225,13 +235,19 @@ export function migrationLead(activity: Activity): string {
  * 刪除的欄位已經不在目前的藍圖裡，名稱與值的格式只能退回 key 與原始的值。
  */
 function describeMigratedChange(change: FieldChange, context: ActivityContext): readonly Segment[] {
-  const quoted = `「${fieldLabel(context.blueprint, change.field)}」`;
+  const label = fieldLabel(context.blueprint, change.field);
   const from = valueText(change.field, change.from, context);
   if (change.to === null) {
-    return from === null ? [text(`${quoted}被封存`)] : [text(`${quoted}被封存（原本是 `), value(from), text('）')];
+    return from === null ? [text(t`「${label}」被封存`)] : [text(t`「${label}」被封存（原本是 `), value(from), text(t`）`)];
   }
   const to = valueText(change.field, change.to, context) ?? '';
-  return [text(`${quoted}從 `), value(from ?? '空白'), text(' 轉成 '), value(to)];
+  return [text(t`「${label}」從 `), value(from ?? t`空白`), text(t` 轉成 `), value(to)];
+}
+
+function movedStateText(context: ActivityContext, activity: Activity): string {
+  const fromName = stateName(context, activity.fromState);
+  const toName = stateName(context, activity.toState);
+  return t`狀態從「${fromName}」搬到「${toName}」`;
 }
 
 /** 套用時這個項目被動到的每一件事：狀態搬移在前，再來是每個欄位。 */
@@ -239,7 +255,7 @@ export function migrationParts(activity: Activity, context: ActivityContext): re
   const move =
     activity.fromState === null && activity.toState === null
       ? []
-      : [[text(`狀態從「${stateName(context, activity.fromState)}」搬到「${stateName(context, activity.toState)}」`)]];
+      : [[text(movedStateText(context, activity))]];
   return [...move, ...activity.changes.map((change) => describeMigratedChange(change, context))];
 }
 
@@ -247,9 +263,13 @@ function migrationText(activity: Activity, context: ActivityContext): string {
   const parts = migrationParts(activity, context);
   const [only] = parts;
   if (parts.length === 1 && only !== undefined) {
-    return `${migrationLead(activity)}，${only.map((segment) => segment.text).join('')}`;
+    const lead = migrationLead(activity);
+    const detail = only.map((segment) => segment.text).join('');
+    return t`${lead}，${detail}`;
   }
-  return `${migrationLead(activity)}，調整了 ${String(parts.length)} 件事`;
+  const lead = migrationLead(activity);
+  const count = parts.length;
+  return t`${lead}，調整了 ${count} 件事`;
 }
 
 const ITEM_TYPE = 'item_type';
@@ -285,9 +305,18 @@ function stateNameOf(blueprint: ProjectBlueprint, typeKey: string, stateKey: str
 
 /** 改類型時封存的一個欄位：有值的說原本是什麼；長文字只記「有改」，不記內容。 */
 function archivedField(change: FieldChange, context: ActivityContext): readonly Segment[] {
-  const quoted = `「${fieldLabel(context.blueprint, change.field)}」`;
+  const label = fieldLabel(context.blueprint, change.field);
   const from = valueText(change.field, change.from, context);
-  return from === null ? [text(quoted)] : [text(`${quoted}（原本是 `), value(from), text('）')];
+  return from === null ? [text(t`「${label}」`)] : [text(t`「${label}」（原本是 `), value(from), text(t`）`)];
+}
+
+function movedStateClause(fromName: string, toName: string): string {
+  return t`，狀態從「${fromName}」搬到「${toName}」`;
+}
+
+function archivedFieldSegments(archived: readonly FieldChange[], context: ActivityContext): readonly Segment[] {
+  const separator = listSeparator();
+  return archived.flatMap((change, index) => [...(index === 0 ? [] : [text(separator)]), ...archivedField(change, context)]);
 }
 
 /**
@@ -298,18 +327,16 @@ export function typeChangeDescription(activity: Activity, context: ActivityConte
   const typeChange = activity.changes.find((change) => change.field === ITEM_TYPE);
   const fromType = String(typeChange?.from ?? '');
   const toType = String(typeChange?.to ?? '');
-  const lead = text(`把類型從「${itemTypeName(context.blueprint, fromType)}」改成「${itemTypeName(context.blueprint, toType)}」`);
+  const fromTypeName = itemTypeName(context.blueprint, fromType);
+  const toTypeName = itemTypeName(context.blueprint, toType);
+  const lead = text(t`把類型從「${fromTypeName}」改成「${toTypeName}」`);
   const move =
     activity.fromState === null || activity.toState === null
       ? []
-      : [
-          text(
-            `，狀態從「${stateNameOf(context.blueprint, fromType, activity.fromState)}」搬到「${stateNameOf(context.blueprint, toType, activity.toState)}」`,
-          ),
-        ];
+      : [text(movedStateClause(stateNameOf(context.blueprint, fromType, activity.fromState), stateNameOf(context.blueprint, toType, activity.toState)))];
   const archived = activity.changes.filter((change) => change !== typeChange);
-  const fields = archived.flatMap((change, index) => [...(index === 0 ? [] : [text('、')]), ...archivedField(change, context)]);
-  const tail = archived.length === 0 ? [] : [text('；'), ...fields, text('的值封存起來')];
+  const fields = archivedFieldSegments(archived, context);
+  const tail = archived.length === 0 ? [] : [text(t`；`), ...fields, text(t`的值封存起來`)];
   return { label: fieldLabel(context.blueprint, 'type'), segments: [lead, ...move, ...tail] };
 }
 
@@ -324,15 +351,15 @@ export function restoreDescription(activity: Activity, context: ActivityContext)
   const move =
     activity.fromState === null || activity.toState === null
       ? []
-      : [text(`，狀態從「${stateName(context, activity.fromState)}」搬到「${stateName(context, activity.toState)}」`)];
+      : [text(movedStateClause(stateName(context, activity.fromState), stateName(context, activity.toState)))];
   const archived = activity.changes.filter((change) => change.field !== PARENT);
-  const fields = archived.flatMap((change, index) => [...(index === 0 ? [] : [text('、')]), ...archivedField(change, context)]);
-  const archivedPart = archived.length === 0 ? [] : [text('；'), ...fields, text('的值封存起來')];
+  const fields = archivedFieldSegments(archived, context);
+  const archivedPart = archived.length === 0 ? [] : [text(t`；`), ...fields, text(t`的值封存起來`)];
   const parentChange = activity.changes.find((change) => change.field === PARENT);
-  const parentPart = parentChange === undefined ? [] : [text('；拿掉上層 '), value(String(parentChange.from))];
+  const parentPart = parentChange === undefined ? [] : [text(t`；拿掉上層 `), value(String(parentChange.from))];
   return {
     label: fieldLabel(context.blueprint, PARENT),
-    segments: [text('復原了這個項目'), ...move, ...archivedPart, ...parentPart],
+    segments: [text(t`復原了這個項目`), ...move, ...archivedPart, ...parentPart],
   };
 }
 
@@ -347,27 +374,36 @@ function shorten(content: string, max: number): string {
   return characters.length <= max ? flat : `${characters.slice(0, max).join('')}…`;
 }
 
+function commentAnnouncement(excerpt: string): string {
+  return t`留言：${excerpt}`;
+}
+
+function announcedChangeCount(count: number): string {
+  return t`修改了 ${count} 個欄位`;
+}
+
 function announcedAction(activity: Activity, context: ActivityContext): string {
   switch (activity.kind) {
     case 'created':
-      return '建立了這個項目';
+      return t`建立了這個項目`;
     case 'transitioned':
       return transitionText(activity, context);
     case 'commented':
       // 刪除的留言內容是 null：不唸「留言：」加空字串。
-      return activity.comment === null ? '留言（已刪除）' : `留言：${shorten(activity.comment, ANNOUNCED_COMMENT_LENGTH)}`;
+      if (activity.comment === null) return t`留言（已刪除）`;
+      return commentAnnouncement(shorten(activity.comment, ANNOUNCED_COMMENT_LENGTH));
     case 'updated': {
       const [only] = activity.changes;
       return activity.changes.length === 1 && only !== undefined
         ? changeText(describeChange(only, context))
-        : `修改了 ${String(activity.changes.length)} 個欄位`;
+        : announcedChangeCount(activity.changes.length);
     }
     case 'migrated':
       return migrationText(activity, context);
     case 'type_changed':
       return changeText(typeChangeDescription(activity, context));
     case 'deleted':
-      return DELETED_TEXT;
+      return deletedText();
     case 'restored':
       return changeText(restoreDescription(activity, context));
     case 'attachment_added':

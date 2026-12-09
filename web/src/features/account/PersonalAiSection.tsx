@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { useAiOptions } from '../../api/assistant';
 import { useLocalAgents, usePersonalConnections } from '../../api/personalAi';
@@ -8,11 +11,11 @@ import { ErrorState } from '../../components/StatusViews/StatusViews';
 import { ConnectionManager } from '../ai-settings/ConnectionList';
 import { LocalAgentSection } from './LocalAgentSection';
 
-const NOT_ALLOWED = '組織目前不允許使用自己的 AI 帳號。已經接的還在，但只能刪除。';
-const NOT_ALLOWED_EMPTY = '組織目前不允許使用自己的 AI 帳號。要用的話請組織的擁有者或管理員在「AI 助理設定」開啟。';
-const INTRO = '只有你能用。你自己的供應商 API 金鑰（或用 OpenRouter 登入），按用量計費、算在你的帳號。';
+const NOT_ALLOWED = msg`組織目前不允許使用自己的 AI 帳號。已經接的還在，但只能刪除。`;
+const NOT_ALLOWED_EMPTY = msg`組織目前不允許使用自己的 AI 帳號。要用的話請組織的擁有者或管理員在「AI 助理設定」開啟。`;
+const INTRO = msg`只有你能用。你自己的供應商 API 金鑰（或用 OpenRouter 登入），按用量計費、算在你的帳號。`;
 // 頁名已經是「我的 AI 助理」：這一塊叫「我的 API 金鑰」，和下一塊「本機代理」並列，說清楚是金鑰、不是訂閱。
-const TITLE = '我的 API 金鑰';
+const TITLE = msg`我的 API 金鑰`;
 /** 四種接法的對照連到這一塊（/account/ai#ai-keys）。 */
 const SECTION_ID = 'ai-keys';
 
@@ -28,33 +31,34 @@ const SECTION_ID = 'ai-keys';
  */
 function firstSection(children: ReactNode, description?: ReactNode) {
   return (
-    <SettingsSection title={TITLE} description={description} id={SECTION_ID}>
+    <SettingsSection title={i18n._(TITLE)} description={description} id={SECTION_ID}>
       {children}
     </SettingsSection>
   );
 }
 
 export function PersonalAiSections() {
+  const { t } = useLingui();
   const options = useAiOptions();
   const connections = usePersonalConnections();
   const machines = useLocalAgents();
   // 電腦的清單只在「第一次還沒有結果」時等：失敗之後重試（status 會暫時變回 pending）不能讓整段消失。
   const isFirstMachineLoad = machines.isPending && machines.errorUpdateCount === 0;
   if (connections.isPending || options.isPending || isFirstMachineLoad) {
-    return firstSection(<Skeleton label="正在載入 AI 帳號…" rows={3} />);
+    return firstSection(<Skeleton label={t`正在載入 AI 帳號…`} rows={3} />);
   }
   if (connections.isError) {
     return firstSection(<ErrorState error={connections.error} onRetry={() => void connections.refetch()} />);
   }
   // 讀不到組織允不允許：不能說「組織不允許」（可能不是事實，會讓人去找管理員），說讀不到、可以重試。
   if (options.data === undefined) {
-    return firstSection(<ErrorState error={options.error} title="讀不到組織的 AI 設定" onRetry={() => void options.refetch()} />);
+    return firstSection(<ErrorState error={options.error} title={t`讀不到組織的 AI 設定`} onRetry={() => void options.refetch()} />);
   }
   const isAllowed = options.data.canAddPersonal;
   // 電腦的清單讀不到時當作沒有登記過（那一段自己會顯示錯誤）。
   const hasMachines = (machines.data?.length ?? 0) > 0;
   if (!isAllowed && connections.data.length === 0 && !hasMachines) {
-    return firstSection(<Notice tone="info">{NOT_ALLOWED_EMPTY}</Notice>);
+    return firstSection(<Notice tone="info">{i18n._(NOT_ALLOWED_EMPTY)}</Notice>);
   }
   return (
     <>
@@ -62,12 +66,12 @@ export function PersonalAiSections() {
         <ConnectionManager
           scope="personal"
           connections={connections.data}
-          emptyText="還沒有接任何 API 金鑰。"
+          emptyText={t`還沒有接任何 API 金鑰。`}
           openParam="aiConnection"
           isDeleteOnly={!isAllowed}
-          addLabel="新增 API 金鑰"
+          addLabel={t`新增 API 金鑰`}
         />,
-        isAllowed ? INTRO : NOT_ALLOWED,
+        i18n._(isAllowed ? INTRO : NOT_ALLOWED),
       )}
       {(isAllowed || hasMachines) && <LocalAgentSection isAllowed={isAllowed} />}
     </>

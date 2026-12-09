@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useCallback, useId, useLayoutEffect, useRef, type RefObject } from 'react';
 import type { FloatingAlign } from '../../lib/useAnchoredPosition';
 import { TextField } from '../Field/Field';
@@ -155,7 +156,7 @@ function SelectFilter({ listId, activeId, aria, inputRef, controls }: SelectFilt
   return (
     <div className={styles.filter} {...{ [TRANSIENT_FOCUS_ATTRIBUTE]: '' }}>
       <span id={wordId} hidden>
-        篩選
+        {t({ message: '篩選', comment: '動詞：篩選清單的選項' })}
       </span>
       {labelledBy === undefined && (
         <span id={nameId} hidden>
@@ -164,7 +165,7 @@ function SelectFilter({ listId, activeId, aria, inputRef, controls }: SelectFilt
       )}
       <TextField
         ref={inputRef}
-        label="篩選"
+        label={t({ message: '篩選', comment: '動詞：篩選清單的選項' })}
         isLabelHidden
         size="sm"
         leadingIcon="search"
@@ -177,7 +178,7 @@ function SelectFilter({ listId, activeId, aria, inputRef, controls }: SelectFilt
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={activeId}
-        placeholder="輸入文字篩選"
+        placeholder={t`輸入文字篩選`}
         autoComplete="off"
         spellCheck={false}
         value={controls.text}
@@ -278,11 +279,11 @@ export function SelectList(props: SelectListProps) {
           ))}
           {options.length === 0 && (
             <li id={emptyId(listId)} role="option" aria-disabled="true" aria-selected={false} className={styles.empty}>
-              {hasAnyOption ? '沒有符合的選項' : '沒有可以選的'}
+              {hasAnyOption ? t`沒有符合的選項` : t`沒有可以選的`}
             </li>
           )}
         </ul>
-        {selectedValues !== undefined && <p className={styles.multiHint}>點方框可以選好幾個（鍵盤：Ctrl 或 ⌘＋Enter）</p>}
+        {selectedValues !== undefined && <p className={styles.multiHint}>{t`點方框可以選好幾個（鍵盤：Ctrl 或 ⌘＋Enter）`}</p>}
         {filter !== null && (
           <p aria-live="polite" className="visually-hidden">
             {filterStatus(filter.all, settled)}

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
 import type { HostAgent, HostAgentPairing } from '../../api/hostAgentTypes';
 import { useRepairHostAgent, useUpdateHostAgent } from '../../api/hostAgents';
@@ -14,8 +15,10 @@ import styles from './HostAgents.module.css';
 type Dialog = 'rename' | 'disable' | 'remove' | null;
 
 function AgentInfo({ agent, now }: { readonly agent: HostAgent; readonly now: number }) {
+  const { t } = useLingui();
+  const agentVersion = agent.agentVersion;
   const details = [
-    agent.agentVersion === null ? null : `版本 ${agent.agentVersion}`,
+    agentVersion === null ? null : t`版本 ${agentVersion}`,
     agent.machineName,
     credentialExpiryText(agent, now),
   ].filter((part) => part !== null && part !== '');
@@ -45,17 +48,19 @@ interface AgentMenuProps {
 
 /** 「更多」：改名稱、重新配對（拿到新的配對碼）、停用／啟用、移除（要確認）。 */
 function AgentMenu({ agent, onRename, onRemove, onDisable, onAction, onRepair, onError }: AgentMenuProps) {
+  const { t } = useLingui();
   const update = useUpdateHostAgent();
   const isDisabled = agent.state === 'disabled';
+  const agentName = agent.name;
   return (
     <Menu
-      menuLabel={`「${agent.name}」的動作`}
+      menuLabel={t`「${agentName}」的動作`}
       align="end"
       items={[
-        { key: 'rename', label: '改名稱', onSelect: () => { onAction(); onRename(); } },
+        { key: 'rename', label: t`改名稱`, onSelect: () => { onAction(); onRename(); } },
         {
           key: 'repair',
-          label: '重新配對',
+          label: t`重新配對`,
           onSelect: () => {
             onAction();
             onRepair();
@@ -63,7 +68,7 @@ function AgentMenu({ agent, onRename, onRemove, onDisable, onAction, onRepair, o
         },
         {
           key: 'toggle',
-          label: isDisabled ? '啟用' : '停用',
+          label: isDisabled ? t`啟用` : t`停用`,
           onSelect: () => {
             onAction();
             // 啟用直接做；停用會取消排隊、停下執行中的工作，先確認。
@@ -71,9 +76,9 @@ function AgentMenu({ agent, onRename, onRemove, onDisable, onAction, onRepair, o
             else onDisable();
           },
         },
-        { key: 'remove', label: '移除', icon: 'delete', tone: 'danger', startsGroup: true, onSelect: () => { onAction(); onRemove(); } },
+        { key: 'remove', label: t`移除`, icon: 'delete', tone: 'danger', startsGroup: true, onSelect: () => { onAction(); onRemove(); } },
       ]}
-      renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={`「${agent.name}」的更多動作`} size="sm" />}
+      renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`「${agentName}」的更多動作`} size="sm" />}
     />
   );
 }
@@ -86,7 +91,9 @@ interface AgentWarningProps {
 
 /** 憑證不能用了（三種原因）：寫原因，旁邊就是「重新配對」，重新配對之後伺服器清掉警告。 */
 function AgentWarning({ agent, isRepairing, onRepair }: AgentWarningProps) {
+  const { t } = useLingui();
   if (agent.warning === null) return null;
+  const agentName = agent.name;
   return (
     <Notice
       tone="danger"
@@ -94,13 +101,13 @@ function AgentWarning({ agent, isRepairing, onRepair }: AgentWarningProps) {
       actions={
         <Button
           size="sm"
-          aria-label={`重新配對（${agent.name}）`}
+          aria-label={t`重新配對（${agentName}）`}
           aria-disabled={isRepairing || undefined}
           onClick={() => {
             if (!isRepairing) onRepair();
           }}
         >
-          重新配對
+          {t`重新配對`}
         </Button>
       }
     >
@@ -144,6 +151,8 @@ interface AgentRowProps {
 
 /** 一台代理：名稱、狀態、版本與「更多」；底下是兩個引擎。 */
 function AgentRow({ agent, now, onPaired }: AgentRowProps) {
+  const { t } = useLingui();
+  const agentName = agent.name;
   const [dialog, setDialog] = useState<Dialog>(null);
   const [error, setError] = useState<string | null>(null);
   const showError = (failure: unknown) => { setError(errorMessage(failure)); };
@@ -169,11 +178,11 @@ function AgentRow({ agent, now, onPaired }: AgentRowProps) {
         </div>
       </div>
       <AgentWarning agent={agent} isRepairing={repair.isPending} onRepair={repair.start} />
-      {agent.state === 'awaiting_pairing' && <p className={styles.note}>還沒配對：在主機上輸入配對碼。碼過期了就用「重新配對」拿新的。</p>}
-      {agent.state === 'disabled' && <p className={styles.note}>已停用：它的來源不接工作，也不能登入引擎。</p>}
-      {error !== null && <Notice tone="danger" onDismiss={() => { setError(null); }} dismissLabel={`知道了（${agent.name}）`}>{error}</Notice>}
+      {agent.state === 'awaiting_pairing' && <p className={styles.note}>{t`還沒配對：在主機上輸入配對碼。碼過期了就用「重新配對」拿新的。`}</p>}
+      {agent.state === 'disabled' && <p className={styles.note}>{t`已停用：它的來源不接工作，也不能登入引擎。`}</p>}
+      {error !== null && <Notice tone="danger" onDismiss={() => { setError(null); }} dismissLabel={t`知道了（${agentName}）`}>{error}</Notice>}
       {agent.state !== 'awaiting_pairing' && (
-        <ul className={styles.engines} aria-label={`${agent.name} 的引擎`}>
+        <ul className={styles.engines} aria-label={t`${agentName} 的引擎`}>
           {HOST_ENGINES.map((engine) => (
             <EngineRow key={engine} agent={agent} engine={engine} />
           ))}
@@ -194,9 +203,10 @@ interface AgentListProps {
 }
 
 export function AgentList({ agents, now, onPaired }: AgentListProps) {
-  if (agents.length === 0) return <p className={styles.note}>還沒有主機代理。先新增一台，再到主機上配對。</p>;
+  const { t } = useLingui();
+  if (agents.length === 0) return <p className={styles.note}>{t`還沒有主機代理。先新增一台，再到主機上配對。`}</p>;
   return (
-    <ul className={styles.list} aria-label="主機代理">
+    <ul className={styles.list} aria-label={t`主機代理`}>
       {agents.map((agent) => (
         <AgentRow key={agent.id} agent={agent} now={now} onPaired={onPaired} />
       ))}

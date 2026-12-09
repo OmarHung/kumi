@@ -1,14 +1,10 @@
+import { useLingui } from '@lingui/react/macro';
 import { useNavigate, useSearchParams } from 'react-router';
 import { SelectField } from '../../components/Field/Field';
 import { NavTabs } from '../../components/NavTabs/NavTabs';
 import { myWorkFiltersFromParams, myWorkMineOf, type MyWorkMine } from '../../domain/myWorkView';
 import { useIsCompact } from '../../lib/useMediaQuery';
 import { withMyWorkFilters } from './myWorkUrl';
-
-const OPTIONS: readonly { readonly value: MyWorkMine; readonly label: string }[] = [
-  { value: 'assigned', label: '我負責的' },
-  { value: 'created', label: '我建立的' },
-];
 
 /**
  * 「我負責的｜我建立的」：這一頁在看哪一份（網址的 mine=created，預設我負責的不寫）。
@@ -19,22 +15,27 @@ const OPTIONS: readonly { readonly value: MyWorkMine; readonly label: string }[]
  * 放在 48px 的頁列裡，44px 的下拉框和標題不協調）；工具列在窄螢幕是一行可以左右滑，多一顆不會換行。
  */
 export function MyWorkMineSwitch() {
+  const { t } = useLingui();
+  const options: readonly { readonly value: MyWorkMine; readonly label: string }[] = [
+    { value: 'assigned', label: t`我負責的` },
+    { value: 'created', label: t`我建立的` },
+  ];
   const [searchParams] = useSearchParams();
   const mine = myWorkMineOf(searchParams);
   // 網址上的條件原樣帶著（不用畫面上照選的專案清過的那一份），只換 mine。
   const urlFilters = myWorkFiltersFromParams(searchParams);
   const isCompact = useIsCompact();
   const navigate = useNavigate();
-  const tabs = OPTIONS.map((option) => {
+  const tabs = options.map((option) => {
     const params = withMyWorkFilters(searchParams, { ...urlFilters, mine: option.value });
     return { key: option.value, label: option.label, to: { search: `?${params.toString()}` }, isCurrent: option.value === mine };
   });
   if (!isCompact) {
-    return <NavTabs label="範圍" tabs={tabs} />;
+    return <NavTabs label={t`範圍`} tabs={tabs} />;
   }
   return (
     <SelectField
-      label="範圍"
+      label={t`範圍`}
       size="sm"
       isLabelHidden
       value={mine}

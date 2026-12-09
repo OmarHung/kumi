@@ -3,6 +3,9 @@ import { Icon, type IconName } from '../../components/Icon/Icon';
 import { BRAND_MARK_SRC } from '../../config/product';
 import { HelpSection } from '../help/HelpParts';
 import styles from './Learn.module.css';
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
+import { lazyLabels } from '../../i18n/lazyLabels';
 
 /*
  * 學習中心的版面零件（docs/DESIGN.md 6.2「學習中心」）。使用說明的零件（HelpSection、StepFlow、IconList、Tiles、FaqItem）照用，
@@ -12,7 +15,7 @@ import styles from './Learn.module.css';
 /** 一節在這一章的哪一段：先講觀念（入門），再講細節（進階），中間穿插在 Kumi 裡怎麼做。 */
 export type LearnLevel = 'basic' | 'advanced' | 'kumi';
 
-const LEVEL_LABELS: Readonly<Record<LearnLevel, string>> = { basic: '入門', advanced: '進階', kumi: '在 Kumi 裡' };
+const LEVEL_LABELS = lazyLabels<LearnLevel>({ basic: msg`入門`, advanced: msg`進階`, kumi: msg`在 Kumi 裡` });
 
 interface LearnSectionProps {
   /** 網址的錨點（`/learn/scrum#events`）。 */
@@ -43,7 +46,8 @@ export function KumiTip({ children }: { readonly children: ReactNode }) {
   return (
     <div role="note" aria-labelledby={labelId} className={styles.tip}>
       <p id={labelId} className={styles.tipLabel}>
-        <img className={styles.tipMark} src={BRAND_MARK_SRC} alt="" aria-hidden="true" />在 Kumi 裡
+        <img className={styles.tipMark} src={BRAND_MARK_SRC} alt="" aria-hidden="true" />
+        {t`在 Kumi 裡`}
       </p>
       <div className={styles.tipBody}>{children}</div>
     </div>
@@ -52,12 +56,19 @@ export function KumiTip({ children }: { readonly children: ReactNode }) {
 
 export type ReferenceKind = 'article' | 'guide' | 'pdf' | 'video';
 
-const KINDS: Readonly<Record<ReferenceKind, { readonly label: string; readonly icon: IconName }>> = {
-  article: { label: '文章', icon: 'fileDocument' },
-  guide: { label: '官方指南', icon: 'knowledge' },
-  pdf: { label: 'PDF', icon: 'filePdf' },
-  video: { label: '影片', icon: 'video' },
+const KINDS: Readonly<Record<ReferenceKind, { readonly label: MessageDescriptor; readonly icon: IconName }>> = {
+  article: { label: msg`文章`, icon: 'fileDocument' },
+  guide: { label: msg`官方指南`, icon: 'knowledge' },
+  pdf: { label: msg`PDF`, icon: 'filePdf' },
+  video: { label: msg`影片`, icon: 'video' },
 };
+
+/** 外部資源的說明句：我們自己寫的用 msg 定義（讀的時候才翻），已經是字串的照原樣顯示。 */
+export type Translatable = string | MessageDescriptor;
+
+function translate(value: Translatable): string {
+  return typeof value === 'string' ? value : i18n._(value);
+}
 
 export interface Reference {
   readonly key: string;
@@ -68,16 +79,18 @@ export interface Reference {
   /** 誰寫的、哪個網站或頻道（Scrum.org、Atlassian）。 */
   readonly source: string;
   /** 繁體中文、英文…… */
-  readonly language: string;
+  readonly language: Translatable;
   /** 影片的長度，例如「約 15 分鐘」。 */
-  readonly length?: string;
+  readonly length?: Translatable;
   /** 自己的話寫的一句：看了會知道什麼。 */
-  readonly description: string;
+  readonly description: Translatable;
 }
 
 function ReferenceItem({ item }: { readonly item: Reference }) {
   const kind = KINDS[item.kind];
-  const meta = [kind.label, item.source, item.language, item.length].filter((part) => part !== undefined).join(' · ');
+  const meta = [i18n._(kind.label), item.source, translate(item.language), item.length === undefined ? undefined : translate(item.length)]
+    .filter((part) => part !== undefined)
+    .join(' · ');
   return (
     <li className={styles.reference}>
       <span className={styles.referenceIcon}>
@@ -87,10 +100,10 @@ function ReferenceItem({ item }: { readonly item: Reference }) {
         <a className={styles.referenceLink} href={item.url} target="_blank" rel="noopener noreferrer">
           {item.title}
           <Icon name="externalLink" className={styles.referenceExternal} />
-          <span className="visually-hidden">（另開新分頁）</span>
+          <span className="visually-hidden">{t`（另開新分頁）`}</span>
         </a>
         <span className={styles.referenceMeta}>{meta}</span>
-        <span className={styles.referenceDescription}>{item.description}</span>
+        <span className={styles.referenceDescription}>{translate(item.description)}</span>
       </span>
     </li>
   );
@@ -99,7 +112,7 @@ function ReferenceItem({ item }: { readonly item: Reference }) {
 /** 延伸閱讀：外部的文章、官方指南與影片。另開新分頁（看完回來還在這一章），類型、來源、語言寫在連結下面。 */
 export function References({ items }: { readonly items: readonly Reference[] }) {
   return (
-    <ul className={styles.references} aria-label="延伸閱讀">
+    <ul className={styles.references} aria-label={t`延伸閱讀`}>
       {items.map((item) => (
         <ReferenceItem key={item.key} item={item} />
       ))}

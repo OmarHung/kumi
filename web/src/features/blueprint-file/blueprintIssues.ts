@@ -13,6 +13,7 @@ export interface SplitIssues {
 }
 
 /** 清單裡對「整份檔案」的問題顯示的位置（後端讀檔階段的問題指不到節點，路徑是空字串）。 */
+// i18n-ignore：只留給測試與比對的原文；畫面上的字在 BlueprintIssueList 裡翻譯
 export const FILE_ISSUE_LABEL = '整份檔案';
 
 /** 匯入的摘要不在藍圖檔裡：它的問題要對到摘要欄位，不算檔案的問題。 */

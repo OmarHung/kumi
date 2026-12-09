@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import type { BulkItemFailure } from '../../api/itemRecovery';
@@ -8,24 +9,25 @@ import { itemPagePath, useItemPageEntry } from '../work-items/itemLinks';
 import type { BulkEdit, BulkNotice as BulkNoticeValue } from './useBulkEdit';
 import styles from './BulkEdit.module.css';
 
-/** 一種結果的字：成功的數量、沒做成的數量、動詞（改、刪、復原）。 */
-interface Wording {
-  readonly done: (count: number) => string;
-  readonly notDone: string;
-}
+type BulkKind = 'updated' | 'deleted' | 'restored';
 
-const WORDING: Readonly<Record<'updated' | 'deleted' | 'restored', Wording>> = {
-  updated: { done: (count) => `改好 ${String(count)} 個`, notDone: '沒改' },
-  deleted: { done: (count) => `已刪除 ${String(count)} 個項目`, notDone: '沒刪' },
-  restored: { done: (count) => `已復原 ${String(count)} 個項目`, notDone: '沒復原' },
-};
-
-/** 全部成功是句點；有失敗時接「；M 個沒改：」，一個都沒成功是「M 個都沒改：」。 */
-function summaryOf(kind: keyof typeof WORDING, doneCount: number, failedCount: number): string {
-  const { done, notDone } = WORDING[kind];
-  if (failedCount === 0) return `${done(doneCount)}。`;
-  if (doneCount === 0) return `${String(failedCount)} 個都${notDone}：`;
-  return `${done(doneCount)}；${String(failedCount)} 個${notDone}：`;
+/** 結果的整句：每種動詞、三種情形各自整句翻譯（語序不同的語言不能拼接）。 */
+function summaryOf(kind: BulkKind, doneCount: number, failedCount: number): string {
+  const count = doneCount;
+  const failed = failedCount;
+  if (failedCount === 0) {
+    if (kind === 'updated') return t`改好 ${count} 個。`;
+    if (kind === 'deleted') return t`已刪除 ${count} 個項目。`;
+    return t`已復原 ${count} 個項目。`;
+  }
+  if (doneCount === 0) {
+    if (kind === 'updated') return t`${failed} 個都沒改：`;
+    if (kind === 'deleted') return t`${failed} 個都沒刪：`;
+    return t`${failed} 個都沒復原：`;
+  }
+  if (kind === 'updated') return t`改好 ${count} 個；${failed} 個沒改：`;
+  if (kind === 'deleted') return t`已刪除 ${count} 個項目；${failed} 個沒刪：`;
+  return t`已復原 ${count} 個項目；${failed} 個沒復原：`;
 }
 
 function toneOf(doneCount: number, failedCount: number): NoticeTone {
@@ -49,7 +51,7 @@ function FailureLine({ projectKey, failure }: { readonly projectKey: string; rea
 
 function Failures({ projectKey, failed }: { readonly projectKey: string; readonly failed: readonly BulkItemFailure[] }) {
   return (
-    <ul className={styles.failures} aria-label="沒做成的項目">
+    <ul className={styles.failures} aria-label={t`沒做成的項目`}>
       {failed.map((failure) => (
         <FailureLine key={failure.key} projectKey={projectKey} failure={failure} />
       ))}
@@ -59,7 +61,7 @@ function Failures({ projectKey, failed }: { readonly projectKey: string; readonl
 
 interface ResultProps {
   readonly projectKey: string;
-  readonly kind: keyof typeof WORDING;
+  readonly kind: BulkKind;
   readonly doneCount: number;
   readonly failed: readonly BulkItemFailure[];
   readonly onDismiss: () => void;
@@ -144,7 +146,7 @@ function DeletedResult({
           if (!notice.isRestoring) void onUndo();
         }}
       >
-        {notice.isRestoring ? '復原中…' : '復原'}
+        {notice.isRestoring ? t`復原中…` : t({ message: '復原', context: '按鈕' })}
       </Button>
     );
   return (

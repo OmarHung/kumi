@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMemo } from 'react';
 import type { CalendarDate } from '../../api/types';
 import { EmptyState } from '../../components/StatusViews/StatusViews';
@@ -63,7 +64,7 @@ function planningBlocker(planning: ReturnType<typeof usePlanning>, filters: Date
   if (isPlanningFilterBlocked(planning, filters)) return <PlanningLoadError planning={planning} />;
   if (!hasNoCurrentCycle(filters.cycle, planning.cycles, todayDate)) return null;
   return (
-    <EmptyState title="沒有符合條件的項目">
+    <EmptyState title={t`沒有符合條件的項目`}>
       <NoCurrentCycleHint />
     </EmptyState>
   );

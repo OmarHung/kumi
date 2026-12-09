@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { useApproveCliLogin, type CliLoginCheck, type CliLoginRequest } from '../../api/cliLogin';
@@ -11,23 +12,22 @@ import { DEFAULT_EXPIRY, EXPIRY_CHOICES, expiryDays } from '../account/accessTok
 import { ConsentActions, ConsentFacts, ConsentHint } from '../oauth/ConsentShell';
 import { ScopeChecklist } from '../oauth/ScopeChecklist';
 import {
-  ADDRESS_BAR_NOTE,
-  AGENT_BLOCKED_NOTE,
+  addressBarNote,
+  agentBlockedNote,
   AGENT_EXPIRY_DAYS,
-  AGENT_EXPIRY_NOTE,
-  AGENT_ONLY_EXPIRY_NOTE,
-  AGENT_SKIPPED_NOTE,
-  APPROVED_NOTE,
-  BAD_REDIRECT_NOTE,
-  CONFIRMATION_HINT,
-  CONFIRMATION_LABEL,
-  CONFIRMATION_LENGTH,
+  agentExpiryNote,
+  agentOnlyExpiryNote,
+  agentSkippedNote,
+  approvedNote,
+  badRedirectNote,
+  confirmationHint,
+  confirmationLabel,
   CONFIRMATION_MISMATCH_CODE,
-  CONFIRMATION_MISMATCH_NOTE,
-  CONFIRMATION_MISSING_HINT,
-  CLI_SCOPE_OPTIONS,
+  confirmationMismatchNote,
+  cliScopeOptions,
   caretAfterDigits,
-  DENIED_NOTE,
+  deniedNote,
+  blockingHint,
   denyRedirectUrl,
   digitsBefore,
   digitsOf,
@@ -39,8 +39,6 @@ import {
   scopeLabel,
 } from './cliLoginText';
 import styles from './CliAuthorize.module.css';
-
-const EXPIRY_OPTIONS = EXPIRY_CHOICES.map(({ value, label }) => ({ value, label }));
 
 type Outcome = 'approved' | 'denied' | null;
 
@@ -109,6 +107,7 @@ function isConfirmationMismatch(failed: unknown): boolean {
 
 /** 失敗的提示：固定存在的 alert（沒有失敗時看不見、不佔位）。額度滿了給「到存取權杖撤銷不用的」（另開分頁，這一頁的請求還在）。 */
 function FailureNotice({ failed, hasRedirectProblem }: { readonly failed: unknown; readonly hasRedirectProblem: boolean }) {
+  const { t } = useLingui();
   // 確認碼不對標在確認碼的欄位上，這裡不重複。
   const shown = isConfirmationMismatch(failed) ? null : failed;
   const isLimit = isApiError(failed) && failed.code === LIMIT_REACHED;
@@ -119,12 +118,12 @@ function FailureNotice({ failed, hasRedirectProblem }: { readonly failed: unknow
       actions={
         isLimit ? (
           <Link className={buttonClassName('secondary', 'sm')} to={TOKENS_PATH} target="_blank" rel="noreferrer">
-            到存取權杖撤銷不用的
+            {t`到存取權杖撤銷不用的`}
           </Link>
         ) : undefined
       }
     >
-      {hasRedirectProblem ? BAD_REDIRECT_NOTE : shown === null ? null : errorMessage(shown)}
+      {hasRedirectProblem ? badRedirectNote() : shown === null ? null : errorMessage(shown)}
     </Notice>
   );
 }
@@ -137,22 +136,23 @@ interface AgentBlockProps {
 }
 
 function AgentBlock({ check, wantsCli, noteId }: AgentBlockProps) {
+  const { t } = useLingui();
   return (
     <div className={styles.section}>
-      <h2 className={styles.sectionTitle}>本機代理</h2>
+      <h2 className={styles.sectionTitle}>{t`本機代理`}</h2>
       {check.agentAllowed ? (
         <>
-          <p className={styles.note}>會另外建立一把本機代理用的權杖，範圍固定，只能：</p>
+          <p className={styles.note}>{t`會另外建立一把本機代理用的權杖，範圍固定，只能：`}</p>
           <ul className={styles.list}>
             {orderedScopes(check.agentScopes).map((scope) => (
               <li key={scope}>{scopeLabel(scope)}</li>
             ))}
           </ul>
-          <p className={styles.note}>{wantsCli ? AGENT_EXPIRY_NOTE : AGENT_ONLY_EXPIRY_NOTE}</p>
+          <p className={styles.note}>{wantsCli ? agentExpiryNote() : agentOnlyExpiryNote()}</p>
         </>
       ) : (
         <p id={noteId} className={styles.note}>
-          {wantsCli ? AGENT_SKIPPED_NOTE : AGENT_BLOCKED_NOTE}
+          {wantsCli ? agentSkippedNote() : agentBlockedNote()}
         </p>
       )}
     </div>
@@ -162,15 +162,9 @@ function AgentBlock({ check, wantsCli, noteId }: AgentBlockProps) {
 function ApprovedStatus({ outcome }: { readonly outcome: Outcome }) {
   return (
     <Notice tone="success" role="status">
-      {outcome === 'approved' ? APPROVED_NOTE : outcome === 'denied' ? DENIED_NOTE : null}
+      {outcome === 'approved' ? approvedNote() : outcome === 'denied' ? deniedNote() : null}
     </Notice>
   );
-}
-
-/** 「允許」停用的一行說明（在永遠掛著的提示裡）；只要本機代理又不允許的原因在那一塊自己的說明裡，不重複寫。 */
-function blockingHint(check: CliLoginCheck, selected: readonly AccessTokenScope[], code: string): string | null {
-  if (check.tokens.includes('cli') && selected.length === 0) return '至少要勾一項';
-  return code.length < CONFIRMATION_LENGTH ? CONFIRMATION_MISSING_HINT : null;
 }
 
 interface ConfirmationFieldProps {
@@ -197,10 +191,10 @@ function ConfirmationField({ code, onChange, isBusy, hasMismatch, inputRef }: Co
   return (
     <TextField
       ref={inputRef}
-      label={CONFIRMATION_LABEL}
+      label={confirmationLabel()}
       value={formatConfirmationCode(code)}
-      hint={CONFIRMATION_HINT}
-      error={hasMismatch ? CONFIRMATION_MISMATCH_NOTE : undefined}
+      hint={confirmationHint()}
+      error={hasMismatch ? confirmationMismatchNote() : undefined}
       inputMode="numeric"
       autoComplete="off"
       spellCheck={false}
@@ -232,14 +226,15 @@ interface FieldsProps {
 
 /** 要給的範圍與期限：命令列的勾選、本機代理的固定範圍、命令列的期限（只要本機代理時沒有可以調的期限）。 */
 function ConsentFields({ check, selected, onSelect, expiry, onExpiry, isBusy, noteId }: FieldsProps) {
+  const { t } = useLingui();
   const wantsCli = check.tokens.includes('cli');
   return (
     <>
       {wantsCli && (
-        <ScopeChecklist legend="命令列可以做這些事" options={CLI_SCOPE_OPTIONS} selected={selected} disabled={isBusy} onChange={onSelect} />
+        <ScopeChecklist legend={t`命令列可以做這些事`} options={cliScopeOptions()} selected={selected} disabled={isBusy} onChange={onSelect} />
       )}
       {check.tokens.includes('agent') && <AgentBlock check={check} wantsCli={wantsCli} noteId={noteId} />}
-      {wantsCli && <SelectField label="期限" value={expiry} options={EXPIRY_OPTIONS} disabled={isBusy} onChange={onExpiry} />}
+      {wantsCli && <SelectField label={t`期限`} value={expiry} options={EXPIRY_CHOICES.map(({ value, label }) => ({ value, label }))} disabled={isBusy} onChange={onExpiry} />}
     </>
   );
 }
@@ -260,6 +255,7 @@ interface DecisionButtonsProps {
 }
 
 function DecisionButtons({ decision, isBlocked, describedBy, onApprove }: DecisionButtonsProps) {
+  const { t } = useLingui();
   return (
     <ConsentActions>
       <Button
@@ -271,10 +267,10 @@ function DecisionButtons({ decision, isBlocked, describedBy, onApprove }: Decisi
           onApprove();
         }}
       >
-        {decision.isPending ? '授權中…' : '允許'}
+        {decision.isPending ? t`授權中…` : t({ message: '允許', context: '授權的按鈕' })}
       </Button>
       <Button disabled={decision.isBusy} onClick={decision.deny}>
-        拒絕
+        {t({ message: '拒絕', context: '授權的按鈕' })}
       </Button>
     </ConsentActions>
   );
@@ -294,7 +290,7 @@ export function CliAuthorizeForm({ check, request }: FormProps) {
   const [hintId, agentNoteId] = [useId(), useId()];
   const decision = useDecision(request);
 
-  const hint = blockingHint(check, selected, code);
+  const hint = blockingHint(check.tokens.includes('cli'), selected.length, code);
   const isAgentBlocked = isAgentOnlyBlocked(check);
   const isBlocked = hint !== null || isAgentBlocked;
   const describedBy = isAgentBlocked ? `${hintId} ${agentNoteId}` : hintId;
@@ -324,7 +320,7 @@ export function CliAuthorizeForm({ check, request }: FormProps) {
         noteId={agentNoteId}
       />
       <ConsentHint id={hintId}>{hint}</ConsentHint>
-      <ConsentFacts>{`${redirectNote(request.port)}${ADDRESS_BAR_NOTE}`}</ConsentFacts>
+      <ConsentFacts>{`${redirectNote(request.port)}${addressBarNote()}`}</ConsentFacts>
       <DecisionButtons
         decision={decision}
         isBlocked={isBlocked}

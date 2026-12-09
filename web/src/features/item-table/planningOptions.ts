@@ -1,12 +1,13 @@
+import { t } from '@lingui/core/macro';
 import type { Cycle, Milestone } from '../../api/planning';
 import type { SelectOption } from '../../components/Select/Select';
 import {
   CURRENT_CYCLE,
-  DELETED_CYCLE_TEXT,
-  DELETED_MILESTONE_TEXT,
+  deletedCycleText,
+  deletedMilestoneText,
   NO_PLANNING,
-  UNKNOWN_CYCLE_TEXT,
-  UNKNOWN_MILESTONE_TEXT,
+  unknownCycleText,
+  unknownMilestoneText,
 } from '../../domain/planningFilter';
 
 /**
@@ -28,13 +29,13 @@ function withMissing(options: readonly SelectOption[], value: string | null, mis
 export function cycleOptions(cycles: readonly Cycle[], value: string | null, { isPending, isFailed }: ListStatus): readonly SelectOption[] {
   return withMissing(
     [
-      { value: '', label: '所有週期' },
-      { value: CURRENT_CYCLE, label: '目前的週期' },
-      { value: NO_PLANNING, label: '沒有週期' },
+      { value: '', label: t`所有週期` },
+      { value: CURRENT_CYCLE, label: t`目前的週期` },
+      { value: NO_PLANNING, label: t`沒有週期` },
       ...cycles.map((cycle) => ({ value: cycle.id, label: cycle.name })),
     ],
     isPending ? null : value,
-    isFailed ? UNKNOWN_CYCLE_TEXT : DELETED_CYCLE_TEXT,
+    isFailed ? unknownCycleText() : deletedCycleText(),
   );
 }
 
@@ -42,12 +43,12 @@ export function cycleOptions(cycles: readonly Cycle[], value: string | null, { i
 export function milestoneOptions(milestones: readonly Milestone[], value: string | null, { isPending, isFailed }: ListStatus): readonly SelectOption[] {
   return withMissing(
     [
-      { value: '', label: '所有里程碑' },
-      { value: NO_PLANNING, label: '沒有里程碑' },
+      { value: '', label: t`所有里程碑` },
+      { value: NO_PLANNING, label: t`沒有里程碑` },
       ...milestones.map((milestone) => ({ value: milestone.id, label: milestone.name })),
     ],
     isPending ? null : value,
-    isFailed ? UNKNOWN_MILESTONE_TEXT : DELETED_MILESTONE_TEXT,
+    isFailed ? unknownMilestoneText() : deletedMilestoneText(),
   );
 }
 

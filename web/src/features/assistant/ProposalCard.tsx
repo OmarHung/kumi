@@ -1,3 +1,5 @@
+import { ph } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useId, useRef } from 'react';
 import { Link } from 'react-router';
 import type { ItemProposal, ReplyTarget } from '../../api/aiTypes';
@@ -7,9 +9,9 @@ import { useItem, useProject } from '../../api/queries';
 import { Button } from '../../components/Button/Button';
 import { Markdown } from '../../components/Markdown/Markdown';
 import { Notice } from '../../components/Notice/Notice';
-import { formatInstant } from '../../domain/time';
 import { itemPagePath } from '../work-items/itemLinks';
-import { changedLabels, changeRows, EMPTY_VALUE, type ChangeRow } from './proposalChanges';
+import { changedLabels, changeRows, emptyValue, type ChangeRow } from './proposalChanges';
+import { appliedText, closedText, descriptionConflictText, dismissedText, replyText } from './proposalText';
 import { useDescriptionSummary } from './useDescriptionSummary';
 import { useOverflow } from './useOverflow';
 import styles from './ProposalCard.module.css';
@@ -17,19 +19,14 @@ import styles from './ProposalCard.module.css';
 const NO_MENTIONS: ReadonlyMap<string, string> = new Map();
 const CONFLICT_CODE = 'item.description_conflict';
 const CLOSED_CODE = 'ai.item_proposal_closed';
-const CONFLICT_TEXT = '這個項目在建議之後被改過，請重新請助理建議。';
-const COMMENT_NOTE = '留言送出後，看得到這個項目的人都看得到。';
-const CLOSED_TEXT = '這份建議已經處理過了。';
 
 function failureText(error: unknown): string {
-  if (isApiError(error) && error.code === CONFLICT_CODE) return CONFLICT_TEXT;
-  if (isApiError(error) && error.code === CLOSED_CODE) return CLOSED_TEXT;
+  if (isApiError(error) && error.code === CONFLICT_CODE) return descriptionConflictText();
+  if (isApiError(error) && error.code === CLOSED_CODE) return closedText();
   return errorMessage(error);
 }
 
 type DescriptionChange = Extract<ChangeRow, { kind: 'description' }>;
-
-const SCROLL_NOTE = '內容較長，捲動看完整的說明';
 
 /**
  * 說明的一格：內容很長時有高度上限、自己捲動，「套用」不會被推到看不見。只有真的溢出時才能用鍵盤聚焦捲動
@@ -45,6 +42,7 @@ interface DescriptionBoxProps {
 }
 
 export function DescriptionBox({ label, heading, text, linkHosts }: DescriptionBoxProps) {
+  const { t } = useLingui();
   const boxRef = useRef<HTMLElement>(null);
   const noteId = useId();
   const isOverflowing = useOverflow(boxRef, text);
@@ -62,11 +60,11 @@ export function DescriptionBox({ label, heading, text, linkHosts }: DescriptionB
             {heading}
           </h4>
         )}
-        {text.trim() === '' ? <span className={styles.before}>{EMPTY_VALUE}</span> : <Markdown text={text} mentionNames={NO_MENTIONS} hasAttachments={false} linkHosts={linkHosts} />}
+        {text.trim() === '' ? <span className={styles.before}>{emptyValue()}</span> : <Markdown text={text} mentionNames={NO_MENTIONS} hasAttachments={false} linkHosts={linkHosts} />}
       </section>
       {isOverflowing && (
         <p id={noteId} className={styles.scrollNote}>
-          {SCROLL_NOTE}
+          {t`內容較長，捲動看完整的說明`}
         </p>
       )}
     </div>
@@ -75,6 +73,7 @@ export function DescriptionBox({ label, heading, text, linkHosts }: DescriptionB
 
 /** 說明預設展開：使用者很可能不會再點一下才看，所以現在的與建議的並排（窄的時候上下）擺出來，新增的連結與提及先講。 */
 function DescriptionRow({ row }: { readonly row: DescriptionChange }) {
+  const { t } = useLingui();
   const summary = useDescriptionSummary(row.before, row.text, row.members);
   return (
     <div className={styles.row}>
@@ -83,8 +82,8 @@ function DescriptionRow({ row }: { readonly row: DescriptionChange }) {
         {summary !== null && <p className={styles.additions}>{summary}</p>}
         {row.text !== null && (
           <div className={styles.compare}>
-            {row.before !== undefined && <DescriptionBox label="現在的說明" heading="現在的" text={row.before} />}
-            <DescriptionBox label="建議的說明" heading="建議的" text={row.text} linkHosts="always" />
+            {row.before !== undefined && <DescriptionBox label={t`現在的說明`} heading={t`現在的`} text={row.before} />}
+            <DescriptionBox label={t`建議的說明`} heading={t`建議的`} text={row.text} linkHosts="always" />
           </div>
         )}
       </dd>
@@ -93,6 +92,7 @@ function DescriptionRow({ row }: { readonly row: DescriptionChange }) {
 }
 
 function ValueRow({ row }: { readonly row: Extract<ChangeRow, { kind: 'value' }> }) {
+  const { t } = useLingui();
   return (
     <div className={styles.row}>
       <dt className={styles.label}>{row.label}</dt>
@@ -100,7 +100,7 @@ function ValueRow({ row }: { readonly row: Extract<ChangeRow, { kind: 'value' }>
         {row.before !== null && (
           <>
             <span className={styles.before}>{row.before}</span>
-            <span className="visually-hidden"> 改成 </span>
+            <span className="visually-hidden"> {t({ message: '改成', context: '畫面閱讀器：修改前後的值之間' })} </span>
             <span aria-hidden="true" className={styles.arrow}>
               →
             </span>
@@ -113,21 +113,19 @@ function ValueRow({ row }: { readonly row: Extract<ChangeRow, { kind: 'value' }>
   );
 }
 
-/** 「回覆 某某：摘錄」：留言是回覆哪一則。 */
-export function replyText(replyTo: ReplyTarget): string {
-  return `回覆 ${replyTo.authorName}：${replyTo.excerpt}`;
-}
+export { replyText };
 
 function CommentRow({ text, replyTo }: { readonly text: string; readonly replyTo: ReplyTarget | null }) {
+  const { t } = useLingui();
   return (
     <div className={styles.row}>
-      <dt className={styles.label}>留言</dt>
+      <dt className={styles.label}>{t({ message: '留言', context: '名詞，欄位名稱' })}</dt>
       <dd className={styles.value}>
         {replyTo !== null && <p className={styles.commentNote}>{replyText(replyTo)}</p>}
         <blockquote className={styles.quote}>
           <Markdown text={text} mentionNames={NO_MENTIONS} hasAttachments={false} linkHosts="always" />
         </blockquote>
-        <p className={styles.commentNote}>{COMMENT_NOTE}</p>
+        <p className={styles.commentNote}>{t`留言送出後，看得到這個項目的人都看得到。`}</p>
       </dd>
     </div>
   );
@@ -136,7 +134,9 @@ function CommentRow({ text, replyTo }: { readonly text: string; readonly replyTo
 function Header({ proposal }: { readonly proposal: ItemProposal }) {
   return (
     <p className={styles.title}>
-      建議修改 <Link to={itemPagePath(proposal.projectKey, proposal.itemKey)}>{proposal.itemKey}</Link> {proposal.itemTitle}
+      <Trans>
+        建議修改 <Link to={itemPagePath(proposal.projectKey, proposal.itemKey)}>{ph({ itemKey: proposal.itemKey })}</Link> {ph({ itemTitle: proposal.itemTitle })}
+      </Trans>
     </p>
   );
 }
@@ -147,6 +147,7 @@ interface PendingProps {
 }
 
 function PendingBody({ proposal, rows }: PendingProps) {
+  const { t } = useLingui();
   const { apply, dismiss } = useDecideItemProposal(proposal);
   const isWorking = apply.isPending || dismiss.isPending;
   const failure: unknown = apply.error ?? dismiss.error;
@@ -167,7 +168,7 @@ function PendingBody({ proposal, rows }: PendingProps) {
             apply.mutate();
           }}
         >
-          {apply.isPending ? '套用中…' : '套用'}
+          {apply.isPending ? t`套用中…` : t`套用`}
         </Button>
         <Button
           size="sm"
@@ -178,7 +179,7 @@ function PendingBody({ proposal, rows }: PendingProps) {
             dismiss.mutate();
           }}
         >
-          不要
+          {t`不要`}
         </Button>
       </div>
       <Notice tone="danger">{failure === null || failure === undefined ? null : failureText(failure)}</Notice>
@@ -188,13 +189,9 @@ function PendingBody({ proposal, rows }: PendingProps) {
 
 function ClosedBody({ proposal, summary }: { readonly proposal: ItemProposal; readonly summary: string }) {
   const isApplied = proposal.status === 'applied';
-  const when = proposal.decidedAt === null ? '' : ` · ${formatInstant(proposal.decidedAt)}`;
   return (
     <>
-      <p className={styles.status}>
-        {isApplied ? '已套用' : '已略過'}
-        {when}
-      </p>
+      <p className={styles.status}>{isApplied ? appliedText(proposal.decidedAt) : dismissedText(proposal.decidedAt)}</p>
       {isApplied && <p className={styles.summary}>{summary}</p>}
       {isApplied && proposal.error !== null && <Notice tone="warning">{proposal.error}</Notice>}
     </>
@@ -202,6 +199,8 @@ function ClosedBody({ proposal, summary }: { readonly proposal: ItemProposal; re
 }
 
 function LoadedCard({ proposal }: { readonly proposal: ItemProposal }) {
+  const { t } = useLingui();
+  const itemKey = proposal.itemKey;
   const project = useProject(proposal.projectKey);
   const item = useItem(proposal.itemKey, proposal.status === 'pending');
   const planning = useProposalPlanningNames(
@@ -212,7 +211,7 @@ function LoadedCard({ proposal }: { readonly proposal: ItemProposal }) {
   const rows = changeRows(proposal.changes, project.data, item.data, planning);
   const summary = changedLabels(proposal.changes, project.data, proposal.comment !== null);
   return (
-    <section className={styles.card} aria-label={`修改建議 ${proposal.itemKey}`}>
+    <section className={styles.card} aria-label={t`修改建議 ${itemKey}`}>
       <Header proposal={proposal} />
       {proposal.status === 'pending' ? <PendingBody proposal={proposal} rows={rows} /> : <ClosedBody proposal={proposal} summary={summary} />}
     </section>
@@ -221,8 +220,9 @@ function LoadedCard({ proposal }: { readonly proposal: ItemProposal }) {
 
 /** 助理的 propose_item_changes：讀建議與項目現在的資料，列出「現在 → 建議」，按「套用」才寫入（internal/HANDOFF-ai-items.md 第 5 節）。 */
 export function ProposalCard({ proposalId }: { readonly proposalId: string }) {
+  const { t } = useLingui();
   const proposal = useItemProposal(proposalId);
-  if (proposal.isPending) return <p className={styles.loading}>正在載入修改建議…</p>;
-  if (proposal.isError) return <Notice tone="warning">{`讀不到這份修改建議：${errorMessage(proposal.error)}`}</Notice>;
+  if (proposal.isPending) return <p className={styles.loading}>{t`正在載入修改建議…`}</p>;
+  if (proposal.isError) return <Notice tone="warning">{t`讀不到這份修改建議：${ph({ error: errorMessage(proposal.error) })}`}</Notice>;
   return <LoadedCard proposal={proposal.data} />;
 }

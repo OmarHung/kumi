@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { Link, useLocation } from 'react-router';
 import { errorMessage } from '../../../api/http';
 import { restorePage } from '../../../api/knowledge';
@@ -49,12 +50,14 @@ interface Remembered {
  * 失敗時提示與「復原」照舊留著，下面多一行原因，可以再按一次。長相與 UndoableArrival（項目的刪除）一樣。
  */
 export function TrashedArrival({ headingRef, inPlace = null }: { readonly headingRef: RefObject<HTMLElement | null>; readonly inPlace?: InPlaceTrashed | null }) {
+  const { t } = useLingui();
   const arrivalMessage = useArrivalNotice(headingRef);
   const location = useLocation();
   const here = inPlace !== null && inPlace.locationKey === location.key ? inPlace : null;
   // 這一筆紀錄的記憶（復原做到哪）要分得開：換頁來的提示用紀錄的 key，原地的提示用刪除的流水號。
   const stateKey = here === null ? location.key : `in-place-${String(here.id)}`;
-  const message = here === null ? arrivalMessage : `已把「${here.trashed.title}」放進垃圾桶。`;
+  const inPlaceTitle = here?.trashed.title ?? '';
+  const message = here === null ? arrivalMessage : t`已把「${inPlaceTitle}」放進垃圾桶。`;
   const queryClient = useQueryClient();
   const noticeRef = useRef<HTMLDivElement>(null);
   const [remembered, setRemembered] = useState<Remembered | null>(null);
@@ -82,8 +85,9 @@ export function TrashedArrival({ headingRef, inPlace = null }: { readonly headin
   }
 
   if (trashed !== null && isDone) {
-    const link = <Link to={knowledgePageUrl(trashed.spaceKey, trashed.pageNumber)}>看這一頁</Link>;
-    return <ArrivalNotice message={`已復原「${trashed.title}」。`} actions={link} noticeRef={noticeRef} />;
+    const link = <Link to={knowledgePageUrl(trashed.spaceKey, trashed.pageNumber)}>{t`看這一頁`}</Link>;
+    const restoredTitle = trashed.title;
+    return <ArrivalNotice message={t`已復原「${restoredTitle}」。`} actions={link} noticeRef={noticeRef} />;
   }
   const isPending = current?.isPending ?? false;
   const action =
@@ -95,7 +99,7 @@ export function TrashedArrival({ headingRef, inPlace = null }: { readonly headin
           if (!isPending) void run(trashed);
         }}
       >
-        {isPending ? '復原中…' : '復原'}
+        {isPending ? t`復原中…` : t`復原`}
       </Button>
     );
   return <ArrivalNotice message={message} actions={action} detail={outcome?.kind === 'failed' ? outcome.text : undefined} noticeRef={noticeRef} />;

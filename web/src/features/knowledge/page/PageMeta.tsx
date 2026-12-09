@@ -1,4 +1,7 @@
+import { ph } from '@lingui/core/macro';
 import { useState } from 'react';
+import { useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import type { KnowledgePage } from '../../../api/knowledgeTypes';
 import { Button } from '../../../components/Button/Button';
@@ -7,13 +10,15 @@ import { formatInstant, formatRelativeTime } from '../../../domain/time';
 import { knowledgePageUrl } from '../knowledgeLinks';
 import { RESTRICTED_ICON } from '../restrictedIcon';
 import styles from './KnowledgePage.module.css';
+import { listSeparator } from '../../../domain/listText';
 
 function RestrictionNote({ page }: { readonly page: KnowledgePage }) {
+  const { t } = useLingui();
   if (page.isRestricted) {
     return (
       <span className={styles.restriction}>
         <Icon name={RESTRICTED_ICON} />
-        限制：只有指定的人看得到
+        {t`限制：只有指定的人看得到`}
       </span>
     );
   }
@@ -21,11 +26,11 @@ function RestrictionNote({ page }: { readonly page: KnowledgePage }) {
   return (
     <span className={styles.restriction}>
       <Icon name={RESTRICTED_ICON} />
-      限制：繼承自
+      {t`限制：繼承自`}
       {page.restrictedAncestors.map((ancestor, index) => (
         <span key={ancestor.id}>
-          {index > 0 && '、'}
-          <Link to={knowledgePageUrl(page.space.key, ancestor.number)}>{`「${ancestor.title}」`}</Link>
+          {index > 0 && listSeparator()}
+          <Link to={knowledgePageUrl(page.space.key, ancestor.number)}>{t`「${ph({ pageTitle: ancestor.title })}」`}</Link>
         </span>
       ))}
     </span>
@@ -39,12 +44,13 @@ interface RestrictionEntryProps {
 
 /** 限制的入口：能改的人一直有（沒有限制的頁面也是從這裡設）；只能看的人只有在有限制時才有，打開是唯讀的名單。 */
 function RestrictionEntry({ page, onOpen }: RestrictionEntryProps) {
+  const { t } = useLingui();
   const canEdit = page.myPermissions.canEdit;
   const hasRestriction = page.isRestricted || page.restrictedAncestors.length > 0;
   if (!canEdit && !hasRestriction) return null;
   return (
     <Button size="sm" variant="ghost" onClick={onOpen}>
-      {canEdit ? '限制…' : '查看名單'}
+      {canEdit ? t`限制…` : t`查看名單`}
     </Button>
   );
 }
@@ -55,13 +61,17 @@ function RestrictionEntry({ page, onOpen }: RestrictionEntryProps) {
  */
 export function PageMeta({ page, onOpenRestriction }: { readonly page: KnowledgePage; readonly onOpenRestriction: () => void }) {
   const [now] = useState(() => Date.now());
+  const updatedByName = page.updatedBy.displayName;
+  const updatedWhen = formatRelativeTime(page.updatedAt, now);
   return (
     <p className={styles.meta}>
       <span>
-        {`最後由 ${page.updatedBy.displayName} 更新於 `}
-        <time dateTime={page.updatedAt} title={formatInstant(page.updatedAt)}>
-          {formatRelativeTime(page.updatedAt, now)}
-        </time>
+        <Trans>
+          最後由 {updatedByName} 更新於{' '}
+          <time dateTime={page.updatedAt} title={formatInstant(page.updatedAt)}>
+            {updatedWhen}
+          </time>
+        </Trans>
       </span>
       <RestrictionNote page={page} />
       <RestrictionEntry page={page} onOpen={onOpenRestriction} />

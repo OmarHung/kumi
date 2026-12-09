@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { t } from '@lingui/core/macro';
 import { errorMessage, isApiError } from '../../api/http';
 import { linkSiteItem, unlinkSiteItem, useItemSites, useSiteWrite, useSites } from '../../api/sites';
 import type { SiteRef } from '../../api/siteTypes';
@@ -12,7 +13,6 @@ import { useUnlinkFocus } from './useUnlinkFocus';
 import styles from './ItemSitesRow.module.css';
 
 const FORBIDDEN = 'knowledge.forbidden';
-const FORBIDDEN_TEXT = '要有這個項目的編輯權限才能連結網站。';
 
 export interface ItemSitesRowData {
   /** 這個項目連著的網站（含封存的，依名稱）。 */
@@ -55,7 +55,7 @@ export function useItemSitesRow(item: ItemDetail): ItemSitesRowState {
 }
 
 function writeError(error: unknown): string {
-  return isApiError(error) && error.code === FORBIDDEN ? FORBIDDEN_TEXT : errorMessage(error);
+  return isApiError(error) && error.code === FORBIDDEN ? t`要有這個項目的編輯權限才能連結網站。` : errorMessage(error);
 }
 
 /** 「網站」列的值：標籤、（能改時）「連結網站」。寫入的失敗寫在標籤下面。 */

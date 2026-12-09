@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { OrganizationRole, Person, SessionUser } from '../../api/types';
 import { isOrganizationAdmin } from '../../auth/CurrentUser';
 
@@ -27,8 +28,8 @@ export function canChangeRole(actor: SessionUser, person: Person): boolean {
 /** 這個角色選不了的原因（短語）；選得了是 undefined。要改成擁有者或管理員，只有擁有者能做。 */
 export function roleUnavailableReason(actor: SessionUser, role: OrganizationRole): string | undefined {
   if (actor.role === 'owner') return undefined;
-  if (role === 'owner') return '只有擁有者能設定擁有者';
-  return role === 'admin' ? '只有擁有者能設定管理員' : undefined;
+  if (role === 'owner') return t`只有擁有者能設定擁有者`;
+  return role === 'admin' ? t`只有擁有者能設定管理員` : undefined;
 }
 
 /** 登入的人能不能設定這個人的職稱與負責範圍：擁有者與管理員，任何人都行（包括自己）；不是安全性的設定。畫面只是不顯示入口。 */

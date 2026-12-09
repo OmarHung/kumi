@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { use, useCallback, useEffect, useId, useRef, type ReactNode, type Ref } from 'react';
 import { SHORTCUTS, useShortcut } from '../../lib/shortcuts';
 import { IconButton } from '../IconButton/IconButton';
@@ -78,7 +79,7 @@ export function PanelHeader({ title, headerActions, onClose, closeLabel, setHead
  * 放在 SidePanelLayout 裡時左緣是調整寬度的把手（SidePanelResizer）。把手在 aside 外面、和它並排：aside 本身是捲動容器
  * （焦點在標題上時 PageDown 捲得動面板，換項目時捲回最上面也是捲它），把手放在裡面會跟著內容捲走、一半露在外面也會被裁掉。
  */
-export function SidePanel({ label, title, headerActions, onClose, closeLabel = '關閉', headingRef, children }: SidePanelProps) {
+export function SidePanel({ label, title, headerActions, onClose, closeLabel = t({ message: '關閉', comment: '按鈕：關閉面板' }), headingRef, children }: SidePanelProps) {
   const setHeading = useHeadingFocus(headingRef);
   const width = use(SidePanelWidthContext);
   const regionId = useId();

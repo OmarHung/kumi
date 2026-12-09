@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useId, useRef, useState } from 'react';
 import { redirectTargetOf, useApproveAuthorization, useDenyAuthorization, type AuthorizationCheck, type AuthorizationRequest } from '../../api/oauth';
 import { errorMessage } from '../../api/http';
@@ -11,11 +12,6 @@ import { consentScopeLabel, defaultScopes, orderedScopes } from './oauthText';
 import { ScopeChecklist } from './ScopeChecklist';
 
 type Outcome = 'approved' | 'denied' | null;
-
-const OUTCOME_TEXT: Readonly<Record<'approved' | 'denied', (clientName: string) => string>> = {
-  approved: (clientName) => `已經授權，可以回到 ${clientName} 了。`,
-  denied: (clientName) => `已經拒絕，可以回到 ${clientName} 了。`,
-};
 
 interface AuthorizationFormProps {
   readonly check: AuthorizationCheck;
@@ -65,6 +61,7 @@ function useDecision(request: AuthorizationRequest) {
 
 /** 失敗的提示：固定存在的 alert（沒有失敗時看不見、不佔位）。伺服器給了導回的網址就多一個「回到應用」。 */
 function FailureNotice({ failed }: { readonly failed: unknown }) {
+  const { t } = useLingui();
   const redirectTo = redirectTargetOf(failed);
   return (
     <Notice
@@ -73,7 +70,7 @@ function FailureNotice({ failed }: { readonly failed: unknown }) {
       actions={
         failed !== null && redirectTo !== null ? (
           <Button size="sm" onClick={() => { navigateTo(redirectTo); }}>
-            回到應用
+            {t`回到應用`}
           </Button>
         ) : undefined
       }
@@ -91,25 +88,27 @@ function FailureNotice({ failed }: { readonly failed: unknown }) {
  * 成功之後導到本機的網址時瀏覽器可能停在這一頁，所以同時換成「可以回到應用了」。
  */
 export function AuthorizationForm({ check, request }: AuthorizationFormProps) {
+  const { t } = useLingui();
   const options = orderedScopes(check.requestedScopes);
   const [selected, setSelected] = useState<readonly AccessTokenScope[]>(() => defaultScopes(options, check.clientHost !== null));
   const hintId = useId();
   const decision = useDecision(request);
+  const { redirectHost, clientName } = check;
 
   return (
     <>
       <ScopeChecklist
-        legend="允許它做這些事"
+        legend={t`允許它做這些事`}
         options={options.map((scope) => ({ scope, label: consentScopeLabel(scope) }))}
         selected={selected}
         disabled={decision.isBusy}
         onChange={setSelected}
       />
-      <ConsentHint id={hintId}>{selected.length === 0 ? '至少要勾一項' : null}</ConsentHint>
+      <ConsentHint id={hintId}>{selected.length === 0 ? t`至少要勾一項` : null}</ConsentHint>
       <ConsentFacts>
-        授權之後會回到 <strong>{check.redirectHost}</strong>
+        <Trans>授權之後會回到 <strong>{redirectHost}</strong></Trans>
       </ConsentFacts>
-      {check.redirectIsLoopback && <ConsentFacts>這是你電腦上的程式。只在你自己電腦上的程式要求時才允許。</ConsentFacts>}
+      {check.redirectIsLoopback && <ConsentFacts>{t`這是你電腦上的程式。只在你自己電腦上的程式要求時才允許。`}</ConsentFacts>}
       <ConsentActions>
         <Button
           variant="primary"
@@ -119,15 +118,15 @@ export function AuthorizationForm({ check, request }: AuthorizationFormProps) {
             decision.approve(orderedScopes(selected));
           }}
         >
-          {decision.isPending ? '授權中…' : '允許'}
+          {decision.isPending ? t`授權中…` : t({ message: '允許', context: '授權的按鈕' })}
         </Button>
         <Button disabled={decision.isBusy} onClick={decision.deny}>
-          拒絕
+          {t({ message: '拒絕', context: '授權的按鈕' })}
         </Button>
       </ConsentActions>
       <FailureNotice failed={decision.failed} />
       <Notice tone="success" role="status">
-        {decision.outcome === null ? null : OUTCOME_TEXT[decision.outcome](check.clientName)}
+        {decision.outcome === null ? null : decision.outcome === 'approved' ? t`已經授權，可以回到 ${clientName} 了。` : t`已經拒絕，可以回到 ${clientName} 了。`}
       </Notice>
     </>
   );

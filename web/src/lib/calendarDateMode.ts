@@ -1,3 +1,5 @@
+import { lazyLabels } from '../i18n/lazyLabels';
+import { msg } from '@lingui/core/macro';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -9,7 +11,7 @@ export type CalendarDateMode = 'due' | 'span';
 
 export const CALENDAR_DATE_MODES: readonly CalendarDateMode[] = ['due', 'span'];
 
-export const CALENDAR_DATE_MODE_LABELS: Readonly<Record<CalendarDateMode, string>> = { due: '到期日', span: '期間' };
+export const CALENDAR_DATE_MODE_LABELS = lazyLabels<CalendarDateMode>({ due: msg`到期日`, span: msg({ message: '期間', comment: '行事曆：從開始日畫到到期日' }) });
 
 export const DEFAULT_CALENDAR_DATE_MODE: CalendarDateMode = 'due';
 

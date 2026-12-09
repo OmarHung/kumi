@@ -1,6 +1,7 @@
 import { CheckboxField } from '../../components/CheckboxField/CheckboxField';
 import { cx } from '../../lib/cx';
 import styles from './Settings.module.css';
+import { joinNames } from '../../domain/listText';
 
 export interface ChecklistOption {
   readonly key: string;
@@ -50,5 +51,5 @@ export function Checklist({ legend, options, value, onChange, describedBy, isSta
 /** 唯讀時的寫法：「任務、需求」；一個都沒有時用 empty。 */
 export function checkedNames(options: readonly ChecklistOption[], value: readonly string[], empty: string): string {
   const names = options.filter((option) => value.includes(option.key)).map((option) => option.label);
-  return names.length === 0 ? empty : names.join('、');
+  return names.length === 0 ? empty : joinNames(names);
 }

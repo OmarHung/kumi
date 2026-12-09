@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PageBar } from '../../components/PageBar/PageBar';
 import { PageLayout } from '../../components/PageLayout/PageLayout';
@@ -44,8 +45,6 @@ const MyWorkBoard = lazy(() => import('./board/MyWorkBoard').then((module) => ({
 const MyWorkCalendar = lazy(() => import('./MyWorkCalendar').then((module) => ({ default: module.MyWorkCalendar })));
 const MyWorkTimeline = lazy(() => import('./MyWorkTimeline').then((module) => ({ default: module.MyWorkTimeline })));
 
-const LAYOUT_LABELS: Readonly<Record<Exclude<MyWorkLayout, 'table'>, string>> = { board: '看板', calendar: '行事曆', timeline: '時間軸' };
-
 interface OtherLayoutProps {
   readonly layout: Exclude<MyWorkLayout, 'table'>;
   readonly filters: MyWorkFilters;
@@ -58,9 +57,11 @@ interface OtherLayoutProps {
 
 /** 看板、行事曆、時間軸：各自讀自己的資料（條件一樣，讀的範圍不同）。 */
 function OtherLayout({ layout, filters, todayDate, isReady, focusFallback }: OtherLayoutProps) {
-  if (!isReady) return <LoadingState label={`正在載入${LAYOUT_LABELS[layout]}…`} />;
+  const { t } = useLingui();
+  const loadingLabel = { board: t`正在載入看板…`, calendar: t`正在載入行事曆…`, timeline: t`正在載入時間軸…` }[layout];
+  if (!isReady) return <LoadingState label={loadingLabel} />;
   return (
-    <Suspense fallback={<LoadingState label={`正在載入${LAYOUT_LABELS[layout]}…`} />}>
+    <Suspense fallback={<LoadingState label={loadingLabel} />}>
       {layout === 'board' && <MyWorkBoard filters={filters} todayDate={todayDate} focusFallback={focusFallback} />}
       {layout === 'calendar' && <MyWorkCalendar filters={filters} todayDate={todayDate} />}
       {layout === 'timeline' && <MyWorkTimeline filters={filters} todayDate={todayDate} />}
@@ -160,6 +161,7 @@ function usePageControls(filters: MyWorkFilters, setFilters: (next: MyWorkFilter
  * 表格的欄寬與欄的順序也在這一層（工具列的「重設欄寬」「欄的順序」與表格共用；切換分組、寬窄時不重讀）。
  */
 export function MyWorkPage() {
+  const { t } = useLingui();
   const gridRef = useRef<RovingGridHandle>(null);
   const { layout, urlFilters, setFilters } = useMyWorkUrlState();
   const isTable = layout === 'table';
@@ -189,7 +191,7 @@ export function MyWorkPage() {
     <StateAnnouncementContext value={setFill}>
       <PageLayout
         variant={isTable ? 'list' : 'workspace'}
-        bar={<PageBar title="我的工作" headingRef={headingRef} />}
+        bar={<PageBar title={t`我的工作`} headingRef={headingRef} />}
         toolbar={isLoadFailed ? undefined : toolbar}
       >
         {/* 點標題在右邊開項目面板（跨專案：面板用那個項目自己的專案內容）。 */}

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { OverviewScope } from '../../api/overview';
 import { SelectField } from '../../components/Field/Field';
@@ -13,12 +14,12 @@ import {
   type OverviewSort,
 } from './overviewView';
 
-const SCOPES: readonly { readonly value: OverviewScope; readonly label: string }[] = [
-  { value: 'managed', label: '只看我管理的' },
-  { value: 'visible', label: '全部看得到的' },
-];
-
-const SORT_OPTIONS = OVERVIEW_SORTS.map((sort) => ({ value: sort, label: OVERVIEW_SORT_LABELS[sort] }));
+function scopeOptions(): readonly { readonly value: OverviewScope; readonly label: string }[] {
+  return [
+    { value: 'managed', label: t`只看我管理的` },
+    { value: 'visible', label: t`全部看得到的` },
+  ];
+}
 
 function isSort(value: string): value is OverviewSort {
   return OVERVIEW_SORTS.some((sort) => sort === value);
@@ -29,6 +30,8 @@ function isSort(value: string): value is OverviewSort {
  * 範圍是連結的分頁（規範 7.3：狀態在網址裡用 NavTabs），窄螢幕換成下拉；排序是下拉，選了就換。
  */
 export function OverviewToolbar() {
+  const scopes = scopeOptions();
+  const sortOptions = OVERVIEW_SORTS.map((sort) => ({ value: sort, label: OVERVIEW_SORT_LABELS[sort] }));
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const isCompact = useIsCompact();
@@ -38,7 +41,7 @@ export function OverviewToolbar() {
     const text = withOverviewView(params, next).toString();
     return { search: text === '' ? '' : `?${text}` };
   };
-  const tabs = SCOPES.map((option) => ({
+  const tabs = scopes.map((option) => ({
     key: option.value,
     label: option.label,
     to: search({ scope: option.value, sort }),
@@ -48,25 +51,25 @@ export function OverviewToolbar() {
     <Toolbar>
       {isCompact ? (
         <SelectField
-          label="範圍"
+          label={t`範圍`}
           size="sm"
           isLabelHidden
           value={scope}
-          options={SCOPES}
+          options={scopes}
           onChange={(next) => {
             const target = tabs.find((tab) => tab.key === next);
             if (target !== undefined && !target.isCurrent) void navigate(target.to, { replace: true });
           }}
         />
       ) : (
-        <NavTabs label="範圍" tabs={tabs} />
+        <NavTabs label={t`範圍`} tabs={tabs} />
       )}
       <SelectField
-        label="排序"
+        label={t`排序`}
         size="sm"
         isLabelHidden
         value={sort}
-        options={SORT_OPTIONS}
+        options={sortOptions}
         onChange={(next) => {
           if (isSort(next)) void navigate(search({ scope, sort: next }), { replace: true });
         }}

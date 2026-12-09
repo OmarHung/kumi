@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { AiEffort, AiOptions, AiSelection } from '../../api/aiTypes';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
@@ -18,16 +19,19 @@ interface ComposerSettingsProps {
 function modelItems(options: AiOptions, selection: AiSelection, onChange: (selection: AiSelection) => void): readonly MenuItem[] {
   const hasGroups = options.connections.length > 1;
   return options.connections.flatMap((connection) =>
-    connection.models.map((model, index): MenuItem => ({
-      key: `model:${connection.id}:${model.id}`,
-      label: model.displayName,
-      isChecked: connection.id === selection.connectionId && model.id === selection.model,
-      ...(connection.notice === null ? {} : { disabledReason: connection.notice }),
-      ...(index === 0 ? { groupLabel: hasGroups ? `模型：${groupName(connection)}` : '模型' } : {}),
-      onSelect: () => {
-        onChange(withModel(options, selection, connection.id, model.id));
-      },
-    })),
+    connection.models.map((model, index): MenuItem => {
+      const connectionGroup = groupName(connection);
+      return {
+        key: `model:${connection.id}:${model.id}`,
+        label: model.displayName,
+        isChecked: connection.id === selection.connectionId && model.id === selection.model,
+        ...(connection.notice === null ? {} : { disabledReason: connection.notice }),
+        ...(index === 0 ? { groupLabel: hasGroups ? t`模型：${connectionGroup}` : t`模型` } : {}),
+        onSelect: () => {
+          onChange(withModel(options, selection, connection.id, model.id));
+        },
+      };
+    }),
   );
 }
 
@@ -38,7 +42,7 @@ function effortItems(efforts: readonly AiEffort[], defaultEffort: AiEffort | nul
     key: `effort:${effort ?? 'default'}`,
     label: effort === null ? defaultLabel(defaultEffort) : effortLabel(effort),
     isChecked: selection.effort === effort,
-    ...(index === 0 ? { groupLabel: '思考深度' } : {}),
+    ...(index === 0 ? { groupLabel: t`思考深度` } : {}),
     onSelect: () => {
       onChange({ ...selection, effort });
     },
@@ -50,7 +54,7 @@ function sendKeyItems(sendKey: SendKey): readonly MenuItem[] {
     key: `send:${key}`,
     label: sendKeyDescription(key),
     isChecked: key === sendKey,
-    ...(index === 0 ? { groupLabel: '送出的按法' } : {}),
+    ...(index === 0 ? { groupLabel: t`送出的按法` } : {}),
     onSelect: () => {
       setSendKey(key);
     },
@@ -71,10 +75,10 @@ export function ComposerSettings({ options, selection, onChange, sendKey }: Comp
     ...effortItems(model?.efforts ?? [], model?.defaultEffort ?? null, selection, onChange),
     ...sendKeyItems(sendKey),
   ];
-  const label = `模型與思考深度：${modelName}，${effortText}`;
+  const label = t`模型與思考深度：${modelName}，${effortText}`;
   return (
     <Menu
-      menuLabel="模型、思考深度與送出的按法"
+      menuLabel={t`模型、思考深度與送出的按法`}
       align="end"
       items={items}
       renderTrigger={(trigger) => (

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { errorMessage } from '../../api/http';
 import type { BlueprintPreview } from '../../api/types';
@@ -21,8 +22,6 @@ export function isPreviewShown(query: UseQueryResult<BlueprintPreview>, submitIs
   return !query.isError && submitIssues.length === 0 && query.data !== undefined;
 }
 
-const LOADING_TEXT = '正在讀取藍圖…';
-
 function PreviewBody({ id, query, subject, submitIssues }: SourcePreviewProps) {
   if (query.isError) {
     const { issues, rest } = splitBlueprintIssues(query.error);
@@ -31,7 +30,7 @@ function PreviewBody({ id, query, subject, submitIssues }: SourcePreviewProps) {
   }
   if (submitIssues.length > 0) return <BlueprintIssueList issues={submitIssues} subject={subject} />;
   // 只在還沒有資料時才是讀取中：已經有預覽時背景重抓不把它換掉（版面會跳）。
-  if (query.data === undefined) return query.isFetching ? <p aria-hidden="true" className={styles.loading}>{LOADING_TEXT}</p> : null;
+  if (query.data === undefined) return query.isFetching ? <p aria-hidden="true" className={styles.loading}>{t`正在讀取藍圖…`}</p> : null;
   return <TemplatePreview id={id} template={query.data} />;
 }
 
@@ -44,7 +43,7 @@ export function SourcePreview(props: SourcePreviewProps) {
   const isLoading = !props.query.isError && props.submitIssues.length === 0 && props.query.data === undefined && props.query.isFetching;
   return (
     <>
-      <p aria-live="polite" className="visually-hidden">{isLoading ? LOADING_TEXT : ''}</p>
+      <p aria-live="polite" className="visually-hidden">{isLoading ? t`正在讀取藍圖…` : ''}</p>
       <PreviewBody {...props} />
     </>
   );

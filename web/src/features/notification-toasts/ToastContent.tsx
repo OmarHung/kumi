@@ -1,6 +1,6 @@
 import type { Notification } from '../../api/types';
 import { Icon } from '../../components/Icon/Icon';
-import { ACCOUNT_NOTICE_LABEL } from '../inbox/accountNoticeText';
+import { accountNoticeLabel } from '../inbox/accountNoticeText';
 import { notificationSentence } from '../inbox/notificationText';
 import { toastExcerpt } from './toastText';
 import styles from './NotificationToasts.module.css';
@@ -19,7 +19,7 @@ export function ToastContent({ notification, mode }: ToastContentProps) {
         <Icon name="lock" className={styles.icon} />
         <span className={styles.body}>
           <span className={styles.headline}>{notificationSentence(notification)}</span>
-          <span className={styles.itemLine}>{ACCOUNT_NOTICE_LABEL}</span>
+          <span className={styles.itemLine}>{accountNoticeLabel()}</span>
         </span>
       </>
     );

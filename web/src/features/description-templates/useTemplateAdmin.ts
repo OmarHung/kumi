@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useDeleteDescriptionTemplate, useUpdateDescriptionTemplate } from '../../api/descriptionTemplates';
 import { errorMessage } from '../../api/http';
@@ -11,6 +12,7 @@ interface Feedback {
 
 /** 設成預設：直接送出，不必確認（可以再換回去）；失敗寫在頁面上方的 alert。 */
 function useSetDefault({ clear, succeed, fail }: Feedback) {
+  const { t } = useLingui();
   const update = useUpdateDescriptionTemplate();
   function setDefault(template: DescriptionTemplate) {
     if (update.isPending) return;
@@ -18,8 +20,8 @@ function useSetDefault({ clear, succeed, fail }: Feedback) {
     update.mutate(
       { id: template.id, input: { name: template.name, body: template.body, isDefault: true } },
       {
-        onSuccess: () => { succeed(`已把「${template.name}」設成預設。`); },
-        onError: (error) => { fail(`沒有把「${template.name}」設成預設：${errorMessage(error)}`); },
+        onSuccess: () => { const name = template.name; succeed(t`已把「${name}」設成預設。`); },
+        onError: (error) => { const name = template.name; const reason = errorMessage(error); fail(t`沒有把「${name}」設成預設：${reason}`); },
       },
     );
   }
@@ -28,6 +30,7 @@ function useSetDefault({ clear, succeed, fail }: Feedback) {
 
 /** 刪除：先確認；失敗寫在確認對話框裡（對話框留著），成功後關上、寫結果、要求把焦點放到提示（按的那一列已經不見了）。 */
 function useDeleteTemplate({ clear, succeed }: Feedback, onDeleted: () => void) {
+  const { t } = useLingui();
   const remove = useDeleteDescriptionTemplate();
   const [deleting, setDeleting] = useState<DescriptionTemplate | null>(null);
   return {
@@ -44,7 +47,8 @@ function useDeleteTemplate({ clear, succeed }: Feedback, onDeleted: () => void) 
       remove.mutate(template.id, {
         onSuccess: () => {
           setDeleting(null);
-          succeed(`已刪除「${template.name}」。`);
+          const name = template.name;
+          succeed(t`已刪除「${name}」。`);
           onDeleted();
         },
       });

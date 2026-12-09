@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { ItemProgress } from '../../api/planning';
@@ -21,6 +22,7 @@ interface PlanningRowProps {
 
 /** 週期與里程碑共用的一列：名稱（連結）、狀態、日期、說明、進度、更多選單。 */
 export function PlanningRow({ name, to, badges, dates, description, progress, menu }: PlanningRowProps) {
+  const { t } = useLingui();
   return (
     <li className={styles.row}>
       <div className={styles.main}>
@@ -37,12 +39,12 @@ export function PlanningRow({ name, to, badges, dates, description, progress, me
       {menu !== undefined && (
         <div className={styles.menu}>
           <Menu
-            menuLabel={`${name} 的更多動作`}
+            menuLabel={t`${name} 的更多動作`}
             align="end"
-            renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={`${name} 的更多動作`} size="sm" />}
+            renderTrigger={(trigger) => <IconButton {...trigger} icon="more" label={t`${name} 的更多動作`} size="sm" />}
             items={[
-              { key: 'edit', label: '編輯', icon: 'edit', onSelect: menu.onEdit },
-              { key: 'delete', label: '刪除', icon: 'delete', tone: 'danger', startsGroup: true, onSelect: menu.onDelete },
+              { key: 'edit', label: t`編輯`, icon: 'edit', onSelect: menu.onEdit },
+              { key: 'delete', label: t`刪除`, icon: 'delete', tone: 'danger', startsGroup: true, onSelect: menu.onDelete },
             ]}
           />
         </div>

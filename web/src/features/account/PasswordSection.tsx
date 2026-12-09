@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type RefObject, type SubmitEvent } from 'react';
 import { Link } from 'react-router';
@@ -13,6 +14,7 @@ import { Notice } from '../../components/Notice/Notice';
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection';
 import { COMMAND_NAME } from '../../config/product';
 import { firstInvalidField, hasErrors, mapApiErrorToFields, type FieldErrors, type FieldMapping } from '../../lib/formErrors';
+import { joinFullSentences } from '../../domain/listText';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, passwordLengthError } from '../people/personForm';
 import styles from './AccountPage.module.css';
 
@@ -40,23 +42,6 @@ const HTTP_TOO_MANY_REQUESTS = 429;
 // 改密碼依人限流（連續輸錯目前的密碼也算）：說「嘗試太多次」，不用共用的「請求太頻繁」。
 const EMPTY: PasswordDraft = { currentPassword: '', newPassword: '' };
 
-function validate(draft: PasswordDraft): FieldErrors<PasswordFieldName> {
-  return {
-    currentPassword: draft.currentPassword === '' ? '請輸入目前的密碼。' : undefined,
-    newPassword: passwordLengthError(draft.newPassword, '新密碼'),
-  };
-}
-
-/** 成功的說明：沒有別的登入、沒有撤銷的權杖時只說「密碼已更新。」；撤銷了權杖就提醒要重新登入。 */
-function successMessage({ signedOutSessions, revokedAccessTokens }: PasswordChanged): string {
-  const sessions = signedOutSessions === 0 ? '' : `其他裝置上的登入都登出了（${String(signedOutSessions)} 個）。`;
-  const tokens =
-    revokedAccessTokens === 0
-      ? ''
-      : `存取權杖撤銷了 ${String(revokedAccessTokens)} 把，用到它們的工具要重新登入：請再執行一次 ${COMMAND_NAME} setup。`;
-  return ['密碼已更新。', sessions, tokens].join('');
-}
-
 /** 改密碼會撤銷存取權杖與 AI 用戶端的授權（本機代理的權杖也是存取權杖）：清單不重抓，使用者會看到已撤銷的還顯示有效。 */
 function useRefreshRevokedCredentials() {
   const queryClient = useQueryClient();
@@ -69,11 +54,28 @@ function useRefreshRevokedCredentials() {
 
 type FieldRefs = Readonly<Record<PasswordFieldName, RefObject<HTMLInputElement | null>>>;
 
+/** 檢查欄位與成功的說明（要跟著語系，所以在 hook 裡取 t）。 */
+function usePasswordMessages() {
+  const { t } = useLingui();
+  const validate = (draft: PasswordDraft): FieldErrors<PasswordFieldName> => ({
+    currentPassword: draft.currentPassword === '' ? t`請輸入目前的密碼。` : undefined,
+    newPassword: passwordLengthError(draft.newPassword, t`新密碼`),
+  });
+  /** 成功的說明：沒有別的登入、沒有撤銷的權杖時只說「密碼已更新。」；撤銷了權杖就提醒要重新登入。 */
+  const successMessage = ({ signedOutSessions, revokedAccessTokens }: PasswordChanged): string => {
+    const sessions = signedOutSessions === 0 ? '' : t`其他裝置上的登入都登出了（${signedOutSessions} 個）。`;
+    const tokens = revokedAccessTokens === 0 ? '' : t`存取權杖撤銷了 ${revokedAccessTokens} 把，用到它們的工具要重新登入：請再執行一次 ${COMMAND_NAME} setup。`;
+    return joinFullSentences([t`密碼已更新。`, sessions, tokens]);
+  };
+  return { validate, successMessage };
+}
+
 /**
  * 送出、錯誤的對應與成功之後清空。欄位不重新掛上（在欄位裡按 Enter 送出時焦點還在欄位裡，重新掛上焦點就掉了），
  * 顯示密碼的切換照使用者按的留著。
  */
 function usePasswordForm(refs: FieldRefs) {
+  const { validate, successMessage } = usePasswordMessages();
   const [draft, setDraft] = useState<PasswordDraft>(EMPTY);
   // 改密碼通常是因為不確定憑證還安不安全，所以預設連存取權杖一起換掉。成功之後照使用者勾的留著，不重設。
   const [revokeAccessTokens, setRevokeAccessTokens] = useState(true);
@@ -129,33 +131,35 @@ function usePasswordForm(refs: FieldRefs) {
  * 錯誤依細項路徑標在欄位上；對不到欄位的（429、網路）寫在表單下面、按鈕旁邊，和成功的說明同一個位置。
  */
 export function PasswordSection() {
+  const { t } = useLingui();
+  const minLength = PASSWORD_MIN_LENGTH;
   const currentRef = useRef<HTMLInputElement>(null);
   const nextRef = useRef<HTMLInputElement>(null);
   const form = usePasswordForm({ currentPassword: currentRef, newPassword: nextRef });
   return (
     <SettingsSection
-      title="密碼"
+      title={t`密碼`}
       description={
         <p>
-          改密碼會登出其他裝置，存取權杖預設一併撤銷。沒有勾選的話，到<Link to={INTEGRATIONS_PATH}>「命令列與整合」</Link>自己管理。
+          <Trans>改密碼會登出其他裝置，存取權杖預設一併撤銷。沒有勾選的話，到<Link to={INTEGRATIONS_PATH}>「命令列與整合」</Link>自己管理。</Trans>
         </p>
       }
     >
       {/* 表單不另外取名：外面的區塊已經是有名稱的 region「密碼」，再取一樣的名字報讀軟體會列兩個同名的地標。 */}
       <form className={styles.form} noValidate onSubmit={form.handleSubmit}>
         <div className={styles.fields}>
-          <PasswordField ref={currentRef} label="目前的密碼" value={form.draft.currentPassword} maxLength={PASSWORD_MAX_LENGTH} autoComplete="current-password" error={form.errors.currentPassword} onChange={(event) => { form.update('currentPassword', event.target.value); }} />
-          <PasswordField ref={nextRef} label="新密碼" value={form.draft.newPassword} maxLength={PASSWORD_MAX_LENGTH} autoComplete="new-password" hint={`至少 ${String(PASSWORD_MIN_LENGTH)} 個字元`} error={form.errors.newPassword} onChange={(event) => { form.update('newPassword', event.target.value); }} />
+          <PasswordField ref={currentRef} label={t`目前的密碼`} value={form.draft.currentPassword} maxLength={PASSWORD_MAX_LENGTH} autoComplete="current-password" error={form.errors.currentPassword} onChange={(event) => { form.update('currentPassword', event.target.value); }} />
+          <PasswordField ref={nextRef} label={t`新密碼`} value={form.draft.newPassword} maxLength={PASSWORD_MAX_LENGTH} autoComplete="new-password" hint={t`至少 ${minLength} 個字元`} error={form.errors.newPassword} onChange={(event) => { form.update('newPassword', event.target.value); }} />
         </div>
         <CheckboxField
-          label="同時撤銷所有存取權杖（命令列、CI、本機代理）"
-          hint={`那些工具之後要重新登入（${COMMAND_NAME} setup）或重建權杖。`}
+          label={t`同時撤銷所有存取權杖（命令列、CI、本機代理）`}
+          hint={t`那些工具之後要重新登入（${COMMAND_NAME} setup）或重建權杖。`}
           checked={form.revokeAccessTokens}
           onChange={(event) => { form.setRevokeAccessTokens(event.target.checked); }}
         />
         <div className={styles.actions}>
           <Button type="submit" variant="primary" aria-disabled={form.isPending || undefined}>
-            {form.isPending ? '更新中…' : '更新密碼'}
+            {form.isPending ? t`更新中…` : t`更新密碼`}
           </Button>
         </div>
         {/* 一直掛著（沒有訊息時看不見、不佔位置）：成功之後才填進來的說明，報讀軟體才唸得到。 */}

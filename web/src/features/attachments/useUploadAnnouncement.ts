@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import type { UploadEntry, UploadStatus } from './useUploadQueue';
+import { t } from '@lingui/core/macro';
+import { sentenceSeparator } from '../../domain/listText';
 
 function sentenceOf(entry: UploadEntry): string {
   const name = entry.file.name;
-  return entry.status === 'done' ? `上傳完成：${name}` : `上傳失敗：${name}，${entry.message ?? '請再試一次。'}`;
+  const reason = entry.message ?? t`請再試一次。`;
+  return entry.status === 'done' ? t`上傳完成：${name}` : t`上傳失敗：${name}，${reason}`;
 }
 
 function isSame(seen: ReadonlyMap<string, UploadStatus>, entries: readonly UploadEntry[]): boolean {
@@ -21,7 +24,7 @@ export function useUploadAnnouncement(entries: readonly UploadEntry[]): string {
   if (!isSame(seen, entries)) {
     const finished = entries.filter((entry) => (entry.status === 'done' || entry.status === 'failed') && seen.get(entry.id) !== entry.status);
     setSeen(new Map(entries.map((entry) => [entry.id, entry.status])));
-    if (finished.length > 0) setMessage(finished.map(sentenceOf).join('。'));
+    if (finished.length > 0) setMessage(finished.map(sentenceOf).join(sentenceSeparator()));
   }
   return message;
 }

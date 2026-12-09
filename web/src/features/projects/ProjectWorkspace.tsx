@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { ProjectDetail } from '../../api/types';
@@ -35,13 +36,6 @@ const BoardView = lazy(() => import('../board/BoardView').then((module) => ({ de
 const CalendarView = lazy(() => import('../calendar/CalendarView').then((module) => ({ default: module.CalendarView })));
 const TimelineView = lazy(() => import('../timeline/TimelineView').then((module) => ({ default: module.TimelineView })));
 
-const VIEWS: readonly { readonly view: ProjectView; readonly label: string }[] = [
-  { view: 'table', label: '表格' },
-  { view: 'board', label: '看板' },
-  { view: 'calendar', label: '行事曆' },
-  { view: 'timeline', label: '時間軸' },
-];
-
 /**
  * 表格、看板、行事曆與時間軸的切換。寬螢幕是連結的分頁：網址就是狀態，可以在新分頁打開、上一頁回到原本的檢視。
  * 48rem 以下（手機）是一個下拉（標籤視覺上隱藏）：四個分頁加「檢視」會把第一列排滿，「篩選」掉到第二列、內容整個往下推（docs/DESIGN.md 6.1）；
@@ -49,11 +43,18 @@ const VIEWS: readonly { readonly view: ProjectView; readonly label: string }[] =
  * 開著的項目面板（item）跟著帶過去：換檢視不該把正在看的項目關掉。
  */
 function ViewSwitch({ view }: { readonly view: ProjectView }) {
+  const { t } = useLingui();
+  const views: readonly { readonly view: ProjectView; readonly label: string }[] = [
+    { view: 'table', label: t`表格` },
+    { view: 'board', label: t`看板` },
+    { view: 'calendar', label: t`行事曆` },
+    { view: 'timeline', label: t`時間軸` },
+  ];
   const [searchParams] = useSearchParams();
   const isPhone = useLayoutTier() === 'phone';
   const navigate = useNavigate();
   const panelItem = panelItemOf(searchParams);
-  const tabs = VIEWS.map((option) => {
+  const tabs = views.map((option) => {
     const isCurrent = option.view === view;
     // 目前的檢視連到自己（條件不變）；另一個只帶兩邊都有的條件。
     const params = isCurrent ? searchParams : switchViewParams(searchParams, option.view);
@@ -61,11 +62,11 @@ function ViewSwitch({ view }: { readonly view: ProjectView }) {
     return { key: option.view, label: option.label, to: { search }, isCurrent };
   });
   if (!isPhone) {
-    return <NavTabs label="版面" tabs={tabs} />;
+    return <NavTabs label={t`版面`} tabs={tabs} />;
   }
   return (
     <SelectField
-      label="版面"
+      label={t`版面`}
       size="sm"
       isLabelHidden
       value={view}
@@ -120,6 +121,13 @@ function NewItemEntry({ table, canCreate, tier, isTable }: NewItemEntryProps) {
   );
 }
 
+/** 看板、行事曆、時間軸的程式碼是 lazy 載入的：等的時候說在載入哪一種。 */
+function ViewLoading({ view }: { readonly view: ProjectView }) {
+  const { t } = useLingui();
+  const label = { table: '', board: t`正在載入看板…`, calendar: t`正在載入行事曆…`, timeline: t`正在載入時間軸…` }[view];
+  return <LoadingState label={label} />;
+}
+
 /**
  * 專案頁的版面：頁列、工具列（檢視分頁加上這個檢視的控制項）、內容（表格、看板、行事曆或時間軸，記在網址的 view 參數）。
  * 四種檢視都是工作區頁（剛好一個畫面高；表格自己兩個方向捲，看板每一欄自己直向捲，行事曆與時間軸在內容區裡自己捲），用同一個 PageLayout，
@@ -167,7 +175,7 @@ export function ProjectWorkspace({ detail, bar, notices, onOpenMembers }: Projec
           {isTable ? (
             <ItemTableView table={table} />
           ) : (
-            <Suspense fallback={<LoadingState label={`正在載入${VIEWS.find((option) => option.view === view)?.label ?? ''}…`} />}>
+            <Suspense fallback={<ViewLoading view={view} />}>
               {view === 'board' && <BoardView board={board} />}
               {view === 'calendar' && <CalendarView projectKey={projectKey} filters={board.filters} todayDate={todayDate} />}
               {view === 'timeline' && <TimelineView projectKey={projectKey} filters={board.filters} todayDate={todayDate} />}

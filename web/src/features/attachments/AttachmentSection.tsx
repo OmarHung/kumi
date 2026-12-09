@@ -16,6 +16,7 @@ import { useRemovalFocus, type RemovalFocus } from './useRemovalFocus';
 import { useUploadAnnouncement } from './useUploadAnnouncement';
 import { useUploadQueue } from './useUploadQueue';
 import styles from './AttachmentSection.module.css';
+import { t } from '@lingui/core/macro';
 
 const MAX_MB = ATTACHMENT_MAX_BYTES / (1024 * 1024);
 const SKELETON_ROWS = 1;
@@ -75,10 +76,10 @@ function useFileDrop(isEnabled: boolean, onFiles: (files: readonly File[], direc
 function namesMessage(lead: string, names: readonly string[]) {
   const [only] = names;
   if (names.length === 0) return null;
-  if (names.length === 1 && only !== undefined) return `${lead}：${only}`;
+  if (names.length === 1 && only !== undefined) return t`${lead}：${only}`;
   return (
     <>
-      {`${lead}：`}
+      {t`${lead}：`}
       <ul className={styles.rejected}>
         {names.map((name, index) => (
           // 不同資料夾的檔案可能同名；順序固定，用位置當 key。
@@ -90,8 +91,9 @@ function namesMessage(lead: string, names: readonly string[]) {
 }
 
 function oversizedMessage(names: readonly string[]) {
-  if (names.length === 1) return namesMessage(`超過 ${String(MAX_MB)} MB`, names);
-  return namesMessage(`超過 ${String(MAX_MB)} MB，沒有上傳`, names);
+  const maxMb = MAX_MB;
+  if (names.length === 1) return namesMessage(t`超過 ${maxMb} MB`, names);
+  return namesMessage(t`超過 ${maxMb} MB，沒有上傳`, names);
 }
 
 interface UploadButtonProps {
@@ -112,14 +114,14 @@ function UploadButton({ buttonRef, onFiles }: UploadButtonProps) {
         }}
       >
         <Icon name="upload" />
-        上傳檔案
+        {t`上傳檔案`}
       </Button>
       <input
         ref={inputRef}
         type="file"
         multiple
         hidden
-        aria-label="選擇要上傳的檔案"
+        aria-label={t`選擇要上傳的檔案`}
         onChange={(event) => {
           onFiles(Array.from(event.target.files ?? []));
           event.target.value = '';
@@ -179,11 +181,11 @@ function useAttachmentModel(itemKey: string) {
 
 function RejectedNotice({ rejected, onDismiss }: { readonly rejected: { readonly oversized: readonly string[]; readonly unreadable: readonly string[] }; readonly onDismiss: () => void }) {
   const oversized = oversizedMessage(rejected.oversized);
-  const unreadable = namesMessage('不是檔案或讀不到，沒有上傳', rejected.unreadable);
+  const unreadable = namesMessage(t`不是檔案或讀不到，沒有上傳`, rejected.unreadable);
   const isEmpty = oversized === null && unreadable === null;
   const content = oversized !== null && unreadable !== null ? <><div>{oversized}</div><div>{unreadable}</div></> : (oversized ?? unreadable);
   return (
-    <Notice tone="warning" dismissLabel="知道了（沒有上傳的檔案）" onDismiss={isEmpty ? undefined : onDismiss}>
+    <Notice tone="warning" dismissLabel={t`知道了（沒有上傳的檔案）`} onDismiss={isEmpty ? undefined : onDismiss}>
       {content}
     </Notice>
   );
@@ -195,9 +197,9 @@ interface AttachmentBodyProps extends Omit<AttachmentListProps, 'now'> {
 
 /** 第一次讀的時候骨架、第一次就讀不到時錯誤與重試，其餘是清單（背景重抓失敗時畫面照舊，上面有提示）。 */
 function AttachmentBody({ query, ...list }: AttachmentBodyProps) {
-  if (query.isPending) return <Skeleton label="正在載入附件…" rows={SKELETON_ROWS} />;
+  if (query.isPending) return <Skeleton label={t`正在載入附件…`} rows={SKELETON_ROWS} />;
   if (query.data === undefined) {
-    return <ErrorState error={query.error} title="附件載入失敗" onRetry={() => void query.refetch()} />;
+    return <ErrorState error={query.error} title={t`附件載入失敗`} onRetry={() => void query.refetch()} />;
   }
   return <AttachmentList {...list} now={query.dataUpdatedAt} />;
 }
@@ -223,7 +225,7 @@ function AttachmentHeader({ headingId, count, upload }: AttachmentHeaderProps) {
     <div className={styles.header}>
       <div className={styles.titleLine}>
         <SectionHeading id={headingId} className={styles.heading}>
-          附件
+          {t({ message: '附件', context: '區塊標題' })}
         </SectionHeading>
         {count > 0 && <CountBadge value={count} />}
       </div>
@@ -258,7 +260,7 @@ export function AttachmentSection({ item }: { readonly item: ItemDetail }) {
       />
       <RejectedNotice rejected={intake.rejected} onDismiss={intake.dismiss} />
       <UploadStatus text={announcement} />
-      <RefetchErrorNotice query={query} message="無法更新附件的清單，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={query} message={t`無法更新附件的清單，畫面上可能是舊的。`} />
       <AttachmentBody
         query={query}
         rows={rows}

@@ -1,6 +1,8 @@
+import { t } from '@lingui/core/macro';
 import type { Member } from '../../api/types';
 import { markdownLinks } from '../../components/Markdown/markdownLinks';
-import { NOT_A_MEMBER } from '../../domain/fields';
+import { notAMember } from '../../domain/fields';
+import { joinNames, joinParts } from '../../domain/listText';
 
 /** 說明裡畫得出來的連結（解析之後的完整網址 → 實際的主機）、信箱連結（完整網址 → 信箱的網域）與提及的人員編號。 */
 export interface LinkTargets {
@@ -44,7 +46,7 @@ export function linkTargets(text: string): LinkTargets {
 }
 
 function listOf(values: Iterable<string>): string {
-  return [...new Set(values)].join('、');
+  return joinNames([...new Set(values)]);
 }
 
 /**
@@ -60,19 +62,31 @@ export function descriptionAdditions(before: string | undefined, after: string, 
   const links = [...current.links].filter(([href]) => known?.links.has(href) !== true);
   const mailboxes = [...current.mailboxes].filter(([href]) => known?.mailboxes.has(href) !== true);
   const mentions = [...current.mentionIds].filter((id) => known?.mentionIds.has(id) !== true);
-  const verb = known === null ? '有' : '新增';
+  const isNew = known !== null;
   const parts = [
-    links.length > 0 ? `${verb} ${String(links.length)} 個連結：${listOf(links.map(([, host]) => host))}` : null,
-    mailboxes.length > 0 ? `${verb} ${String(mailboxes.length)} 個信箱連結：${listOf(mailboxes.flatMap(([, domains]) => domains))}` : null,
+    links.length > 0 ? linksPart(links.length, listOf(links.map(([, host]) => host)), isNew) : null,
+    mailboxes.length > 0 ? mailboxesPart(mailboxes.length, listOf(mailboxes.flatMap(([, domains]) => domains)), isNew) : null,
     mentions.length > 0 ? mentionPart(mentions, members) : null,
   ].filter((part): part is string => part !== null);
   if (parts.length === 0) return null;
-  return known === null ? `這份說明裡${parts.join('；')}。` : `這份說明會${parts.join('；')}。`;
+  const joined = joinParts(parts);
+  return isNew ? t`這份說明會${joined}。` : t`這份說明裡${joined}。`;
+}
+
+/** isNew：這是比現在多出來的（新增）；不是的話是說明裡本來就有的。 */
+function linksPart(count: number, hosts: string, isNew: boolean): string {
+  return isNew ? t`新增 ${count} 個連結：${hosts}` : t`有 ${count} 個連結：${hosts}`;
+}
+
+function mailboxesPart(count: number, domains: string, isNew: boolean): string {
+  return isNew ? t`新增 ${count} 個信箱連結：${domains}` : t`有 ${count} 個信箱連結：${domains}`;
 }
 
 function mentionPart(ids: readonly string[], members: readonly Member[] | undefined): string {
-  const count = `提及 ${String(ids.length)} 個人`;
-  if (members === undefined) return count;
-  const names = ids.map((id) => members.find((member) => member.personId === id)?.displayName ?? NOT_A_MEMBER);
-  return `${count}：${names.join('、')}`;
+  const count = ids.length;
+  if (members === undefined) return t`提及 ${count} 個人`;
+  const names = joinNames(
+    ids.map((id) => members.find((member) => member.personId === id)?.displayName ?? notAMember()),
+  );
+  return t`提及 ${count} 個人：${names}`;
 }

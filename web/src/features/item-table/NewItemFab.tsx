@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Icon } from '../../components/Icon/Icon';
 import styles from './NewItemFab.module.css';
 
@@ -17,9 +18,9 @@ interface NewItemFabProps {
  */
 export function NewItemFab({ onOpen, variant = 'round' }: NewItemFabProps) {
   return (
-    <button type="button" className={styles.fab} data-variant={variant} aria-label={variant === 'round' ? '新增項目' : undefined} onClick={onOpen}>
+    <button type="button" className={styles.fab} data-variant={variant} aria-label={variant === 'round' ? t`新增項目` : undefined} onClick={onOpen}>
       <Icon name="add" />
-      {variant === 'extended' && <span className={styles.label}>新增項目</span>}
+      {variant === 'extended' && <span className={styles.label}>{t`新增項目`}</span>}
     </button>
   );
 }

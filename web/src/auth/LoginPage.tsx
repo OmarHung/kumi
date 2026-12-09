@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router';
 import { errorMessage, isApiError, tooManyAttemptsMessage } from '../api/http';
@@ -49,7 +50,7 @@ function LoginForm({ message, isPending, onSubmit }: LoginFormProps) {
         aria-invalid={isInvalid}
       />
       <TextField
-        label="密碼"
+        label={t`密碼`}
         name="password"
         type="password"
         autoComplete="current-password"
@@ -57,7 +58,7 @@ function LoginForm({ message, isPending, onSubmit }: LoginFormProps) {
         aria-invalid={isInvalid}
       />
       <Button type="submit" variant="primary" className={styles.submit} disabled={isPending}>
-        {isPending ? '登入中…' : '登入'}
+        {isPending ? t`登入中…` : t({ message: '登入', comment: '按鈕：登入' })}
       </Button>
     </form>
   );
@@ -85,14 +86,14 @@ export function LoginPage() {
   if (session.isPending) {
     return (
       <main className={styles.page}>
-        <LoadingState label="正在確認登入狀態…" />
+        <LoadingState label={t`正在確認登入狀態…`} />
       </main>
     );
   }
 
   function handleSubmit(request: SignInRequest) {
     const isMissing = request.email === '' || request.password === '';
-    setValidationError(isMissing ? '請輸入 Email 與密碼。' : null);
+    setValidationError(isMissing ? t`請輸入 Email 與密碼。` : null);
     if (!isMissing) {
       signIn.mutate(request);
     }
@@ -102,16 +103,16 @@ export function LoginPage() {
   // 沒有外框的獨立頁面：桌面（--color-canvas）上放一張紙（docs/DESIGN.md 6.1）。
   return (
     <main className={styles.page}>
-      <DocumentTitle title="登入" />
+      <DocumentTitle title={t({ message: '登入', comment: '頁面標題：登入' })} />
       <section className={styles.panel} aria-labelledby={headingId}>
         <p className={styles.brand}>{PRODUCT_NAME}</p>
         <h1 id={headingId} className={styles.heading}>
-          登入
+          {t({ message: '登入', comment: '頁面標題：登入' })}
         </h1>
         {/* 已經登入、之後才收到 401 而回到這裡（RequireAuth 帶的 state）：說明為什麼要重新登入。第一次打開、自己登出時沒有。 */}
         {isSessionExpired && (
           <Notice tone="info" className={styles.expired}>
-            登入已經失效，請重新登入。
+            {t`登入已經失效，請重新登入。`}
           </Notice>
         )}
         <LoginForm message={message} isPending={signIn.isPending} onSubmit={handleSubmit} />

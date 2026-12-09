@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useRef, useState, type ChangeEvent, type ClipboardEvent, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
 import type { AiOptions, AiSelection } from '../../api/aiTypes';
 import type { AssistantScope } from '../../api/assistant';
@@ -19,15 +20,6 @@ import { useAttachmentAnnouncement } from './useAttachmentAnnouncement';
 import { useComposerAttachments, type AttachmentEntry, type ComposerAttachments } from './useComposerAttachments';
 import { useDrafts, useRestoreFocus, type DraftFill } from './useComposerDrafts';
 import styles from './Assistant.module.css';
-
-const PROJECT_PLACEHOLDER = '描述你想做的事：建任務、指派、調整設定…';
-const ITEM_PLACEHOLDER = '問這個項目的事，或請助理建議怎麼改…';
-const ORGANIZATION_PLACEHOLDER = '問模板、規劃，或請助理幫你開新專案…';
-
-function placeholderOf(isOrganization: boolean, hasItem: boolean): string {
-  if (isOrganization) return ORGANIZATION_PLACEHOLDER;
-  return hasItem ? ITEM_PLACEHOLDER : PROJECT_PLACEHOLDER;
-}
 
 export interface ComposerProps {
   /** null 是不選專案（組織的對話）：不選項目，附件上傳到組織對話自己的端點。 */
@@ -70,19 +62,23 @@ interface ComposerBarProps extends Pick<ComposerProps, 'options' | 'selection' |
 
 /** 沒有可選的模型：有主機來源現在不能用時，逐一說明原因（來源名稱加伺服器給的一句話）；都沒有才叫人去開放。 */
 function NoModels({ options }: { readonly options: AiOptions }) {
+  const { t } = useLingui();
   const unavailable = options.connections.filter((connection) => connection.notice !== null);
-  if (unavailable.length === 0) return <p className={styles.noModels}>組織還沒有開放任何模型：請組織管理員到「AI 助理設定」開放組織的 API 金鑰，或請組織擁有者設定主機 AI 代理。</p>;
+  if (unavailable.length === 0) return <p className={styles.noModels}>{t`組織還沒有開放任何模型：請組織管理員到「AI 助理設定」開放組織的 API 金鑰，或請組織擁有者設定主機 AI 代理。`}</p>;
   return (
     <div className={styles.noModels}>
-      {unavailable.map((connection) => (
-        <p key={connection.id}>{`${connection.name}：${connection.notice ?? ''}`}</p>
-      ))}
+      {unavailable.map((connection) => {
+        const name = connection.name;
+        const notice = connection.notice ?? '';
+        return <p key={connection.id}>{t`${name}：${notice}`}</p>;
+      })}
     </div>
   );
 }
 
 /** 「附加檔案」：隱藏的選檔欄位加自己畫的迴紋針鈕（不用瀏覽器原生的長相）。 */
 function AttachButton({ onPick }: { readonly onPick: (files: readonly File[]) => void }) {
+  const { t } = useLingui();
   const inputRef = useRef<HTMLInputElement>(null);
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     onPick(Array.from(event.target.files ?? []));
@@ -91,10 +87,10 @@ function AttachButton({ onPick }: { readonly onPick: (files: readonly File[]) =>
   };
   return (
     <>
-      <input ref={inputRef} type="file" hidden multiple accept={FILE_ACCEPT} aria-label="選擇附件檔案" tabIndex={-1} onChange={handleChange} />
+      <input ref={inputRef} type="file" hidden multiple accept={FILE_ACCEPT} aria-label={t`選擇附件檔案`} tabIndex={-1} onChange={handleChange} />
       <IconButton
         icon="attach"
-        label="附加檔案"
+        label={t`附加檔案`}
         onClick={() => {
           inputRef.current?.click();
         }}
@@ -105,6 +101,7 @@ function AttachButton({ onPick }: { readonly onPick: (files: readonly File[]) =>
 
 /** 輸入框下面一列：附加檔案、模型與思考深度、送出（回覆中是停止）。窄螢幕的三個選單收成一顆設定鈕（ComposerSettings）。 */
 function ComposerBar({ options, selection, onSelectionChange, isStreaming, canSend, sendHint, sendKey, isCompact, onStop, onPickFiles }: ComposerBarProps) {
+  const { t } = useLingui();
   const isNarrowScreen = useIsCompact();
   const showSettings = isNarrowScreen && selection !== null;
   return (
@@ -127,11 +124,11 @@ function ComposerBar({ options, selection, onSelectionChange, isStreaming, canSe
         {isStreaming ? (
           <Button className={styles.sendButton} onClick={onStop}>
             <Icon name="stop" />
-            停止
+            {t`停止`}
           </Button>
         ) : (
           <Button type="submit" variant="primary" className={styles.sendButton} disabled={!canSend} title={sendHint}>
-            送出
+            {t`送出`}
           </Button>
         )}
       </div>
@@ -157,6 +154,7 @@ interface InputProps {
  * 按鍵先給 @ 的清單（開著時 Enter、Tab 是選人、Esc 是關清單），再給清單接續（換行時），最後才是送出。
  */
 function ComposerInput({ text, onChange, onSubmit, inputRef, placeholder, isDragging, sendKey, onPaste, mention }: InputProps) {
+  const { t } = useLingui();
   const hintId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
   const continueOnNewline = useListContinuation(inputRef, onChange);
@@ -176,7 +174,8 @@ function ComposerInput({ text, onChange, onSubmit, inputRef, placeholder, isDrag
       <textarea
         ref={inputRef}
         className={styles.input}
-        aria-label="訊息"
+        aria-label={t`訊息`}
+        data-assistant-input
         aria-describedby={hintId}
         placeholder={placeholder}
         rows={1}
@@ -312,6 +311,7 @@ function AttachmentArea({ projectKey, attachments, source, hasUnsupported, isLoc
  * 附件：迴紋針、拖進來、貼上都先上傳，文字框上方一列小卡；伺服器收下訊息之後才清掉字與小卡。
  */
 export function Composer({ projectKey, options, selection, onSelectionChange, isStreaming, isSending, createdConversationId, isLoading, conversationId, error, onDismissError, onSend, onStop, fill, inputRef, hasItem, isCompact = false }: ComposerProps) {
+  const { t } = useLingui();
   const { text, setText, clearSent, key, picks, addPick } = useDrafts(conversationId, fill, createdConversationId);
   const attachments = useComposerAttachments(projectKey, conversationId, createdConversationId, isSending);
   const formRef = useRef<HTMLFormElement>(null);
@@ -351,7 +351,7 @@ export function Composer({ projectKey, options, selection, onSelectionChange, is
         onChange={setText}
         onSubmit={submit}
         inputRef={inputRef}
-        placeholder={placeholderOf(projectKey === null, hasItem)}
+        placeholder={projectKey === null ? t`問模板、規劃，或請助理幫你開新專案…` : hasItem ? t`問這個項目的事，或請助理建議怎麼改…` : t`描述你想做的事：建任務、指派、調整設定…`}
         isDragging={files.isDragging}
         sendKey={sendKey}
         onPaste={files.onPaste}

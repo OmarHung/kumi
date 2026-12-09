@@ -1,11 +1,13 @@
+import { t } from '@lingui/core/macro';
 import type { Workflow } from '../api/blueprint';
 import type { Impact } from '../api/types';
 import { nameIn, roleName, type ChangeSetBlueprints } from './changeSetNames';
 import { formatNumber } from './fields';
+import { listSeparator } from './listText';
 import { FIELD_TYPE_LABELS } from './labels';
 
 function quoted(name: string): string {
-  return `「${name}」`;
+  return t`「${name}」`;
 }
 
 type StateMoveImpact = Extract<Impact, { kind: 'state_move' }>;
@@ -51,31 +53,44 @@ function moveEnds(impact: StateMoveImpact, context: ChangeSetBlueprints): readon
   if (origins.length === 1 && !isShared && !isElsewhere) {
     return [quoted(stateNameIn(only, impact.from)), to];
   }
-  const from = origins.map((workflow) => `${quoted(stateNameIn(workflow, impact.from))}（${workflow.name}）`).join('、');
-  return [from, isElsewhere ? `${to}（${nameIn(after, before, 'workflow', impact.workflow)}）` : to];
+  const from = origins
+    .map((workflow) => {
+      const stateName = quoted(stateNameIn(workflow, impact.from));
+      const workflowName = workflow.name;
+      return t`${stateName}（${workflowName}）`;
+    })
+    .join(listSeparator());
+  const targetWorkflow = nameIn(after, before, 'workflow', impact.workflow);
+  return [from, isElsewhere ? t`${to}（${targetWorkflow}）` : to];
 }
 
 function stateMoveText(impact: StateMoveImpact, context: ChangeSetBlueprints, isCounted: boolean): string {
   const [from, to] = moveEnds(impact, context);
-  return isCounted ? `${formatNumber(impact.affected)} 個項目會從${from}搬到${to}` : `停在${from}的項目搬到${to}`;
+  const count = formatNumber(impact.affected);
+  return isCounted ? t`${count} 個項目會從${from}搬到${to}` : t`停在${from}的項目搬到${to}`;
+}
+
+function conversionFailureText(onFailure: 'leave_empty' | 'abort' | null): string {
+  if (onFailure === null) return '';
+  return onFailure === 'leave_empty' ? t`，轉不過去的會清空（原本的值封存起來）` : t`，有轉不過去的就整份不套用`;
 }
 
 function conversionText(impact: Extract<Impact, { kind: 'field_conversion' }>, context: ChangeSetBlueprints, isCounted: boolean): string {
   const field = quoted(nameIn(context.after, context.before, 'field', impact.field));
-  const types = `從${quoted(FIELD_TYPE_LABELS[impact.fromType])}轉成${quoted(FIELD_TYPE_LABELS[impact.toType])}`;
-  const failure = {
-    leave_empty: '，轉不過去的會清空（原本的值封存起來）',
-    abort: '，有轉不過去的就整份不套用',
-  };
-  const tail = impact.onFailure === null ? '' : failure[impact.onFailure];
-  return isCounted ? `${formatNumber(impact.affected)} 個項目的${field}會${types}${tail}` : `${field}的值${types}${tail}`;
+  const fromLabel = quoted(FIELD_TYPE_LABELS[impact.fromType]);
+  const toLabel = quoted(FIELD_TYPE_LABELS[impact.toType]);
+  const types = t`從${fromLabel}轉成${toLabel}`;
+  const tail = conversionFailureText(impact.onFailure);
+  const count = formatNumber(impact.affected);
+  return isCounted ? t`${count} 個項目的${field}會${types}${tail}` : t`${field}的值${types}${tail}`;
 }
 
 /** 欄位從類型拿掉（欄位本身還在）：那個類型的項目的值會封存起來。 */
 function detachText(impact: Extract<Impact, { kind: 'field_detach' }>, context: ChangeSetBlueprints, isCounted: boolean): string {
   const field = quoted(nameIn(context.after, context.before, 'field', impact.field));
   const type = quoted(nameIn(context.after, context.before, 'item_type', impact.itemType));
-  return isCounted ? `${formatNumber(impact.affected)} 個${type}的${field}會被封存` : `${field}從${type}拿掉，值封存起來`;
+  const count = formatNumber(impact.affected);
+  return isCounted ? t`${count} 個${type}的${field}會被封存` : t`${field}從${type}拿掉，值封存起來`;
 }
 
 /** 類型刪除、上層限制縮小、角色刪除：數量是擋住套用的項目（或成員），是 0 才能套用。 */
@@ -83,21 +98,24 @@ function blockingText(impact: Impact, context: ChangeSetBlueprints, isCounted: b
   const count = formatNumber(impact.affected);
   const typeName = (key: string) => quoted(nameIn(context.before, context.after, 'item_type', key));
   switch (impact.kind) {
-    case 'item_type_removal':
-      if (!isCounted) return `刪除類型${typeName(impact.itemType)}`;
+    case 'item_type_removal': {
+      const type = typeName(impact.itemType);
+      if (!isCounted) return t`刪除類型${type}`;
       return impact.affected > 0
-        ? `還有 ${count} 個${typeName(impact.itemType)}：要先在項目頁刪除這些項目或改成別的類型，才能刪除這個類型`
-        : `沒有${typeName(impact.itemType)}，可以直接刪除這個類型`;
-    case 'parent_removal':
-      if (!isCounted) return `${typeName(impact.itemType)}不能再掛在${typeName(impact.parent)}底下`;
-      return impact.affected > 0
-        ? `還有 ${count} 個${typeName(impact.itemType)}掛在${typeName(impact.parent)}底下，要先移開`
-        : `沒有${typeName(impact.itemType)}掛在${typeName(impact.parent)}底下`;
-    case 'role_removal':
-      if (!isCounted) return `刪除角色${quoted(roleName(context, impact.role))}`;
-      return impact.affected > 0
-        ? `還有 ${count} 位成員是${quoted(roleName(context, impact.role))}角色，要先換成別的角色`
-        : `沒有成員是${quoted(roleName(context, impact.role))}角色`;
+        ? t`還有 ${count} 個${type}：要先在項目頁刪除這些項目或改成別的類型，才能刪除這個類型`
+        : t`沒有${type}，可以直接刪除這個類型`;
+    }
+    case 'parent_removal': {
+      const type = typeName(impact.itemType);
+      const parent = typeName(impact.parent);
+      if (!isCounted) return t`${type}不能再掛在${parent}底下`;
+      return impact.affected > 0 ? t`還有 ${count} 個${type}掛在${parent}底下，要先移開` : t`沒有${type}掛在${parent}底下`;
+    }
+    case 'role_removal': {
+      const role = quoted(roleName(context, impact.role));
+      if (!isCounted) return t`刪除角色${role}`;
+      return impact.affected > 0 ? t`還有 ${count} 位成員是${role}角色，要先換成別的角色` : t`沒有成員是${role}角色`;
+    }
     default:
       return '';
   }
@@ -113,7 +131,8 @@ export function describeImpact(impact: Impact, context: ChangeSetBlueprints, isC
       return stateMoveText(impact, context, isCounted);
     case 'field_drop': {
       const field = quoted(nameIn(context.before, context.after, 'field', impact.field));
-      return isCounted ? `${formatNumber(impact.affected)} 個項目的${field}會被封存` : `${field}的值封存起來`;
+      const count = formatNumber(impact.affected);
+      return isCounted ? t`${count} 個項目的${field}會被封存` : t`${field}的值封存起來`;
     }
     case 'field_conversion':
       return conversionText(impact, context, isCounted);
@@ -125,13 +144,15 @@ export function describeImpact(impact: Impact, context: ChangeSetBlueprints, isC
 }
 
 /** 會動到項目的影響種類：`touchesItems`、`itemsTouched` 與合計（`impactTotals`）共用這一份。 */
-const TOTAL_GROUPS: readonly { readonly label: string; readonly kinds: readonly Impact['kind'][] }[] = [
-  { label: '搬移狀態', kinds: ['state_move'] },
-  { label: '刪除或封存欄位的值', kinds: ['field_drop', 'field_detach'] },
-  { label: '轉換欄位', kinds: ['field_conversion'] },
-];
+function totalGroups(): readonly { readonly label: string; readonly kinds: readonly Impact['kind'][] }[] {
+  return [
+    { label: t`搬移狀態`, kinds: ['state_move'] },
+    { label: t`刪除或封存欄位的值`, kinds: ['field_drop', 'field_detach'] },
+    { label: t`轉換欄位`, kinds: ['field_conversion'] },
+  ];
+}
 
-const TOUCHING_KINDS: ReadonlySet<Impact['kind']> = new Set(TOTAL_GROUPS.flatMap((group) => group.kinds));
+const TOUCHING_KINDS: ReadonlySet<Impact['kind']> = new Set<Impact['kind']>(['state_move', 'field_drop', 'field_detach', 'field_conversion']);
 
 /** 這一項會改到項目的資料（搬移、封存、轉換）；其他的（類型、上層、角色）是擋住套用的條件。 */
 export function touchesItems(impact: Impact): boolean {
@@ -166,9 +187,10 @@ export function impactLines(impacts: readonly Impact[], context: ChangeSetBluepr
   // 標成 boolean：不然 TypeScript 會推成「不是搬移」，但數量不是 0 的搬移也在這裡。
   const busy = impacts.filter((impact): boolean => !isIdleMove(impact));
   const lastMove = busy.findLastIndex((impact) => impact.kind === 'state_move');
-  const names = idle.map((impact) => moveEnds(impact, context)[0]).join('、');
+  const names = idle.map((impact) => moveEnds(impact, context)[0]).join(listSeparator());
+  const idleCount = formatNumber(idle.length);
   const merged = {
-    text: `${lastMove < 0 ? '' : '其他 '}${formatNumber(idle.length)} 個狀態沒有項目要搬：${names}`,
+    text: lastMove < 0 ? t`${idleCount} 個狀態沒有項目要搬：${names}` : t`其他 ${idleCount} 個狀態沒有項目要搬：${names}`,
     blocksApply: idle.some((impact) => impact.blocksApply),
   };
   const lines = busy.map(lineOf);
@@ -187,7 +209,7 @@ export interface ImpactTotal {
  */
 export function impactTotals(impacts: readonly Impact[]): { readonly total: number; readonly parts: readonly ImpactTotal[] } {
   const applicable = impacts.filter((impact) => !impact.blocksApply);
-  const parts = TOTAL_GROUPS.map(({ label, kinds }) => ({
+  const parts = totalGroups().map(({ label, kinds }) => ({
     label,
     count: applicable.filter((impact) => kinds.includes(impact.kind)).reduce((sum, impact) => sum + impact.affected, 0),
   })).filter((part) => part.count > 0);

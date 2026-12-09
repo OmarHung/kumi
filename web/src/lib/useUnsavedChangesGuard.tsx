@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, type ReactNode } from 'react';
 import { useBlocker } from 'react-router';
 import { ConfirmDialog } from '../components/Dialog/ConfirmDialog';
@@ -31,10 +32,10 @@ export function useUnsavedChangesGuard(
   const dialog =
     blocker.state === 'blocked' ? (
       <ConfirmDialog
-        title={labels.title ?? '還有沒儲存的修改'}
+        title={labels.title ?? t`還有沒儲存的修改`}
         description={description}
-        confirmLabel={labels.confirmLabel ?? '捨棄修改並離開'}
-        cancelLabel={labels.cancelLabel ?? '留下來'}
+        confirmLabel={labels.confirmLabel ?? t`捨棄修改並離開`}
+        cancelLabel={labels.cancelLabel ?? t`留下來`}
         tone={labels.tone ?? 'danger'}
         onConfirm={() => {
           blocker.proceed();

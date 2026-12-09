@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { errorMessage, isApiError, type ApiError } from '../../../api/http';
 import type { Item, ProjectDetail } from '../../../api/types';
 import { Button } from '../../../components/Button/Button';
@@ -7,6 +8,7 @@ import { projectRoleLabel } from '../../../domain/labels';
 import { findTransition } from '../../../domain/workflow';
 import { useProjectTable } from '../ProjectTableContext';
 import styles from './Cells.module.css';
+import { listSeparator } from '../../../domain/listText';
 
 export const TransitionErrorCodes = {
   notAllowed: 'item.transition_not_allowed',
@@ -39,14 +41,14 @@ function RoleProblem(props: TransitionProblemProps) {
     <>
       <p>{props.error.message}</p>
       <dl className={styles.facts}>
-        <dt>需要的角色</dt>
-        <dd>{roles.join('、')}</dd>
-        <dt>你的角色</dt>
+        <dt>{t`需要的角色`}</dt>
+        <dd>{roles.join(listSeparator())}</dd>
+        <dt>{t`你的角色`}</dt>
         <dd>{projectRoleLabel(detail.project.myRole, detail.blueprint.roles)}</dd>
       </dl>
       {can.manage && (
         <Button size="sm" onClick={onOpenMembers}>
-          到「成員」調整角色
+          {t`到「成員」調整角色`}
         </Button>
       )}
     </>
@@ -65,11 +67,11 @@ function FieldsProblem({ error }: TransitionProblemProps) {
       <p>{error.message}</p>
       {fields.length > 0 && (
         <dl className={styles.facts}>
-          <dt>要先填的欄位</dt>
-          <dd>{fields.join('、')}</dd>
+          <dt>{t`要先填的欄位`}</dt>
+          <dd>{fields.join(listSeparator())}</dd>
         </dl>
       )}
-      {!can.update && <p>你不能修改這個項目的欄位，請有權限修改項目的人先填好。</p>}
+      {!can.update && <p>{t`你不能修改這個項目的欄位，請有權限修改項目的人先填好。`}</p>}
     </>
   );
 }

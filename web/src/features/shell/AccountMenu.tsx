@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useNavigate } from 'react-router';
 import { errorMessage } from '../../api/http';
 import { useCurrentUser } from '../../auth/CurrentUser';
@@ -14,23 +15,24 @@ import { useHasAssistantEntry } from '../assistant-panel/useAssistantEntry';
 import { setWeekStart, useWeekStart, WEEK_STARTS, type WeekStart } from '../../lib/weekStart';
 import styles from './Sidebar.module.css';
 
-const THEME_OPTIONS: readonly { readonly choice: ThemeChoice; readonly label: string }[] = [
-  { choice: 'system', label: '主題跟著系統' },
-  { choice: 'light', label: '淺色主題' },
-  { choice: 'dark', label: '深色主題' },
-];
+function themeOptions(): readonly { readonly choice: ThemeChoice; readonly label: string }[] {
+  return [
+    { choice: 'system', label: t`主題跟著系統` },
+    { choice: 'light', label: t`淺色主題` },
+    { choice: 'dark', label: t`深色主題` },
+  ];
+}
 
-const WEEK_START_LABELS: Readonly<Record<WeekStart, string>> = {
-  monday: '一週從週一開始',
-  sunday: '一週從週日開始',
-};
+function weekStartLabel(choice: WeekStart): string {
+  return choice === 'monday' ? t`一週從週一開始` : t`一週從週日開始`;
+}
 
 /**
  * 主題三選一。用共用 Menu 的勾選型項目（menuitemradio）：目前的那一個帶 aria-checked 並畫打勾，
  * 報讀軟體唸得到、看得到也不只靠圖示或顏色。再選一次同一個不會怎樣。
  */
 function themeItems(current: ThemeChoice, choose: (choice: ThemeChoice) => void): MenuItem[] {
-  return THEME_OPTIONS.map((option, index) => ({
+  return themeOptions().map((option, index) => ({
     key: `theme-${option.choice}`,
     label: option.label,
     isChecked: option.choice === current,
@@ -45,7 +47,7 @@ function themeItems(current: ThemeChoice, choose: (choice: ThemeChoice) => void)
 function weekStartItems(current: WeekStart): MenuItem[] {
   return WEEK_STARTS.map((choice, index) => ({
     key: `week-start-${choice}`,
-    label: WEEK_START_LABELS[choice],
+    label: weekStartLabel(choice),
     isChecked: choice === current,
     startsGroup: index === 0,
     onSelect: () => {
@@ -56,7 +58,7 @@ function weekStartItems(current: WeekStart): MenuItem[] {
 
 /** 「我的帳號」：在主題那一組前面（internal/HANDOFF-security-local-ops.md 第 7 節第 1 點）。 */
 function accountItem(open: () => void): MenuItem {
-  return { key: 'account', label: '我的帳號', icon: 'account', onSelect: open };
+  return { key: 'account', label: t`我的帳號`, icon: 'account', onSelect: open };
 }
 
 /**
@@ -71,9 +73,9 @@ function useAssistantLauncherItems(): MenuItem[] {
   // 窄螢幕與圖示列模式沒有右下角的按鈕（入口在底部分頁列、圖示列），叫回來、放回右下角都沒有意義。
   if (!hasAssistant || mode !== 'wide') return [];
   const items: MenuItem[] = [];
-  if (isLauncherHidden) items.push({ key: 'show-assistant', label: '顯示 AI 助理按鈕', icon: 'sparkles', onSelect: showLauncherAndFocus });
+  if (isLauncherHidden) items.push({ key: 'show-assistant', label: t`顯示 AI 助理按鈕`, icon: 'sparkles', onSelect: showLauncherAndFocus });
   if (isMoved) {
-    items.push({ key: 'reset-assistant-position', label: '把 AI 助理按鈕放回右下角', icon: 'sparkles', onSelect: resetLauncherPositionAndFocus });
+    items.push({ key: 'reset-assistant-position', label: t`把 AI 助理按鈕放回右下角`, icon: 'sparkles', onSelect: resetLauncherPositionAndFocus });
   }
   return items.map((item, index) => ({ ...item, startsGroup: index === 0 }));
 }
@@ -87,7 +89,7 @@ function useAccountMenu() {
   const navigate = useNavigate();
   const assistantItems = useAssistantLauncherItems();
   // 登出送出中：按鈕上「組織 · 角色」那一行換成「登出中…」，看得到也唸得到（選單這時打不開）。
-  const meta = signOut.isPending ? '登出中…' : `${user.organizationName} · ${ORGANIZATION_ROLE_LABELS[user.role]}`;
+  const meta = signOut.isPending ? t`登出中…` : accountMeta(user.organizationName, ORGANIZATION_ROLE_LABELS[user.role]);
   const items: MenuItem[] = [
     accountItem(() => {
       void navigate('/account');
@@ -97,7 +99,7 @@ function useAccountMenu() {
     ...assistantItems,
     {
       key: 'sign-out',
-      label: '登出',
+      label: t({ message: '登出', comment: '選單項目：登出' }),
       icon: 'signOut',
       startsGroup: true,
       onSelect: () => {
@@ -106,14 +108,26 @@ function useAccountMenu() {
     },
   ];
   // 名稱與組織都看得到；無障礙名稱照看得到的文字排，中間加上括號才不會黏在一起。
-  return { user, signOut, meta, items, label: `${user.displayName}（${meta}）` };
+  return { user, signOut, meta, items, label: accountLabel(user.displayName, meta) };
+}
+
+function accountMeta(organizationName: string, role: string): string {
+  return t`${organizationName} · ${role}`;
+}
+
+function accountLabel(displayName: string, meta: string): string {
+  return t`${displayName}（${meta}）`;
+}
+
+function signOutFailedText(reason: string): string {
+  return t`登出失敗：${reason}`;
 }
 
 function SignOutError({ signOut }: { readonly signOut: ReturnType<typeof useSignOut> }) {
   if (!signOut.isError) return null;
   return (
     <p role="alert" className={styles.error}>
-      登出失敗：{errorMessage(signOut.error)}
+      {signOutFailedText(errorMessage(signOut.error))}
     </p>
   );
 }
@@ -127,7 +141,7 @@ export function AccountMenu() {
   return (
     <div className={styles.account}>
       <Menu
-        menuLabel="帳號"
+        menuLabel={t({ message: '帳號', comment: '選單的名稱：帳號選單' })}
         items={items}
         isDisabled={signOut.isPending}
         renderTrigger={(trigger) => (
@@ -152,7 +166,7 @@ export function RailAccountMenu({ buttonClassName }: { readonly buttonClassName:
   return (
     <>
       <Menu
-        menuLabel="帳號"
+        menuLabel={t({ message: '帳號', comment: '選單的名稱：帳號選單' })}
         items={items}
         align="start"
         isDisabled={signOut.isPending}

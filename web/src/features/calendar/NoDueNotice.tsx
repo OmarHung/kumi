@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link, useSearchParams, type To } from 'react-router';
 import { useDateViewItems } from '../../api/queries';
 import type { Cycle } from '../../api/planning';
@@ -22,14 +23,15 @@ interface NoDueMessageProps {
 
 /** 「N 個項目沒有到期日，不在月曆上。」；期間排法說「沒有開始日也沒有到期日」。專案頁與「我的工作」共用。 */
 export function NoDueMessage({ count, hasMore, mode, to, placement }: NoDueMessageProps) {
-  const subject = hasMore ? `${String(count)} 個以上的項目` : `${String(count)} 個項目`;
+  const total = String(count);
+  const isSpan = mode === 'span';
+  let text: string;
+  if (hasMore) text = isSpan ? t`${total} 個以上的項目沒有開始日也沒有到期日` : t`${total} 個以上的項目沒有到期日`;
+  else text = isSpan ? t`${total} 個項目沒有開始日也沒有到期日` : t`${total} 個項目沒有到期日`;
   return (
     <p className={placement === 'top' ? styles.noDue : styles.noDueBottom}>
-      <Link to={to}>
-        {subject}
-        {mode === 'span' ? '沒有開始日也沒有到期日' : '沒有到期日'}
-      </Link>
-      ，不在月曆上。
+      <Link to={to}>{text}</Link>
+      {t`，不在月曆上。`}
     </p>
   );
 }

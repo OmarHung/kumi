@@ -1,3 +1,4 @@
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { TextField } from '../../components/Field/Field';
@@ -45,16 +46,17 @@ function useSecretField(secret: string) {
  * 明文只存在這個元件的 props 裡：對話框關上就卸下，沒有存進快取、草稿或 localStorage。
  */
 export function TokenSecretView({ secret, onDone }: { readonly secret: string; readonly onDone: () => void }) {
+  const { t } = useLingui();
   const { inputRef, result, copy } = useSecretField(secret);
   const warningId = useId();
   return (
     <div className={styles.secretView}>
       <Notice tone="warning" role="none" id={warningId}>
-        這串權杖只會顯示這一次，關上之後就看不到了。請現在複製、存到安全的地方。
+        {t`這串權杖只會顯示這一次，關上之後就看不到了。請現在複製、存到安全的地方。`}
       </Notice>
       <TextField
         ref={inputRef}
-        label="存取權杖"
+        label={t`存取權杖`}
         value={secret}
         readOnly
         aria-describedby={warningId}
@@ -62,23 +64,23 @@ export function TokenSecretView({ secret, onDone }: { readonly secret: string; r
         spellCheck={false}
         className={styles.secretField}
         hint={
-          <>
+          <Trans>
             在 CLI 執行 <code>{COMMAND_NAME} auth login --paste</code> 再貼上它；CI 裡改設環境變數 <code>KUMI_TOKEN</code>。
-          </>
+          </Trans>
         }
       />
       <div className={styles.copyRow}>
-        <Button onClick={() => { void copy(); }}>複製</Button>
+        <Button onClick={() => { void copy(); }}>{t`複製`}</Button>
         <Notice tone="success" role="status">
-          {result === 'copied' ? '已複製。' : null}
+          {result === 'copied' ? t`已複製。` : null}
         </Notice>
       </div>
       <Notice tone="warning" role="status">
-        {result === 'failed' ? '無法自動複製，請選取上面的權杖手動複製。' : null}
+        {result === 'failed' ? t`無法自動複製，請選取上面的權杖手動複製。` : null}
       </Notice>
       <DialogActions>
         <Button variant="primary" onClick={onDone}>
-          完成
+          {t({ message: '完成', context: '對話框的按鈕' })}
         </Button>
       </DialogActions>
     </div>

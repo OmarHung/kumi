@@ -1,27 +1,28 @@
+import { msg, t } from '@lingui/core/macro';
 import type { CliCatalog, CliPackage, CliPlatform } from '../../api/cli';
 import { COMMAND_NAME } from '../../config/product';
+import { lazyLabels } from '../../i18n/lazyLabels';
 
 /** 選平台的標籤（internal/HANDOFF-cli-downloads.md 第 5 節）。 */
-export const PLATFORM_LABELS: Readonly<Record<CliPlatform, string>> = {
-  'macos-arm64': 'Mac（Apple 晶片）',
-  'macos-x64': 'Mac（Intel）',
-  'windows-x64': 'Windows',
-};
+export const PLATFORM_LABELS = lazyLabels<CliPlatform>({
+  'macos-arm64': msg`Mac（Apple 晶片）`,
+  'macos-x64': msg`Mac（Intel）`,
+  'windows-x64': msg`Windows`,
+});
 
-export const CLI_NOTE = `下載單一的執行檔，不必先裝 .NET；裝好之後用 ${COMMAND_NAME} update 更新。`;
+export const CLI_NOTE = msg`下載單一的執行檔，不必先裝 .NET；裝好之後用 ${COMMAND_NAME} update 更新。`;
 
-export const CHIP_HINT = '不確定晶片：蘋果選單 → 關於這台 Mac，「晶片」寫 Apple M… 的就是 Apple 晶片，寫 Intel 的選 Intel。';
+export const CHIP_HINT = msg`不確定晶片：蘋果選單 → 關於這台 Mac，「晶片」寫 Apple M… 的就是 Apple 晶片，寫 Intel 的選 Intel。`;
 
-export const PATH_HINT_MAC = '第一次安裝才要加進 PATH，之後的更新不必。執行完開一個新的終端機視窗。';
-export const PATH_HINT_WINDOWS = '第一次安裝才要加進 PATH，之後的更新不必。執行完開一個新的 PowerShell 視窗。';
+export const PATH_HINT_MAC = msg`第一次安裝才要加進 PATH，之後的更新不必。執行完開一個新的終端機視窗。`;
+export const PATH_HINT_WINDOWS = msg`第一次安裝才要加進 PATH，之後的更新不必。執行完開一個新的 PowerShell 視窗。`;
 
 /** 安裝指令核對 SHA-256 的說明：核對的範圍要講清楚，不讓使用者以為伺服器本身被換掉也擋得住。 */
-export const HASH_NOTE = '指令會先用上面的 SHA-256 核對下載的檔案，對不上就停下、不安裝。核對的是下載有沒有完整；伺服器本身被換掉的情況要等之後的簽章才擋得住。';
+export const HASH_NOTE = msg`指令會先用上面的 SHA-256 核對下載的檔案，對不上就停下、不安裝。核對的是下載有沒有完整；伺服器本身被換掉的情況要等之後的簽章才擋得住。`;
 
-export const FOLDER_HINT =
-  '瀏覽器存到別的資料夾的話，把指令裡下載資料夾的路徑換掉。下載資料夾裡已經有同名的檔案時，瀏覽器會在檔名後面加上 (1)：先刪掉舊的再下載一次。';
+export const FOLDER_HINT = msg`瀏覽器存到別的資料夾的話，把指令裡下載資料夾的路徑換掉。下載資料夾裡已經有同名的檔案時，瀏覽器會在檔名後面加上 (1)：先刪掉舊的再下載一次。`;
 
-export const NO_DOWNLOAD_NOTE = '這個伺服器沒有提供命令列工具的下載。可以改用 dotnet tool 安裝，步驟見專案的 docs/CLI.md。';
+export const NO_DOWNLOAD_NOTE = msg`這個伺服器沒有提供命令列工具的下載。可以改用 dotnet tool 安裝，步驟見專案的 docs/CLI.md。`;
 
 const MEBIBYTE = 1024 * 1024;
 
@@ -36,7 +37,8 @@ export function sizeText(bytes: number): string {
 
 /** 下載連結上的字，例如「下載 kumi 0.3.0（36 MB）」。 */
 export function downloadLabel(version: string, pkg: CliPackage): string {
-  return `下載 ${COMMAND_NAME} ${version}（${sizeText(pkg.sizeBytes)}）`;
+  const size = sizeText(pkg.sizeBytes);
+  return t`下載 ${COMMAND_NAME} ${version}（${size}）`;
 }
 
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
@@ -72,6 +74,7 @@ export function usablePackages(catalog: CliCatalog): readonly CliPackage[] {
 }
 
 const MAC_PATH_LINE = 'export PATH="$HOME/.local/bin:$PATH"';
+// i18n-ignore：貼進 PowerShell 的指令內容；譯文的引號會讓指令壞掉，測試也比對原文
 const HASH_MISMATCH_MESSAGE = '下載的檔案和伺服器上的不同，請重新下載。';
 const WINDOWS_DIR = '$env:LOCALAPPDATA\\Programs\\Kumi';
 

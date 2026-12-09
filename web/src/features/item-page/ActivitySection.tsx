@@ -1,3 +1,5 @@
+import { ph, t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { errorMessage } from '../../api/http';
 import { useItemActivity } from '../../api/queries';
@@ -18,6 +20,7 @@ import { ThreadEntry } from './ThreadEntry';
 import { buildThreads } from './threads';
 import { useCommentTarget } from './useCommentTarget';
 import styles from './ActivitySection.module.css';
+import { joinSentences } from '../../domain/listText';
 
 const NO_ACTIVITY: readonly Activity[] = [];
 
@@ -30,7 +33,7 @@ type ContextOf = (activity: Activity) => ActivityContext;
 function announcementFor(added: readonly Activity[], postedId: string | null, contextOf: ContextOf): string {
   const others = added.filter((entry) => entry.id !== postedId);
   const posted = added.find((entry) => entry.id === postedId);
-  const parts = posted === undefined ? [] : [posted.replyToId === null ? '已送出留言' : '已送出回覆'];
+  const parts = posted === undefined ? [] : [posted.replyToId === null ? t`已送出留言` : t`已送出回覆`];
   // 連續附加的檔案畫成一行，報讀也是一句（和時間軸上看到的筆數一致）。
   const groups = groupAttachmentRuns(others);
   const [only] = groups;
@@ -38,9 +41,10 @@ function announcementFor(added: readonly Activity[], postedId: string | null, co
   if (groups.length === 1 && only !== undefined && first !== undefined) {
     parts.push(only.length > 1 ? attachmentGroupAnnouncement(only) : activityAnnouncement(first, contextOf(first)));
   } else if (groups.length > 1) {
-    parts.push(`多了 ${String(groups.length)} 筆活動`);
+    const count = groups.length;
+    parts.push(t`多了 ${count} 筆活動`);
   }
-  return parts.join('。');
+  return joinSentences(parts);
 }
 
 /**
@@ -123,6 +127,7 @@ interface LoadMoreProps {
 
 /** 載入中用 aria-disabled 而不是 disabled：有焦點的按鈕一停用，焦點就掉回頁面本體，報讀軟體聽不到「載入中…」。 */
 function LoadMore({ result, onLoadMore }: LoadMoreProps) {
+  const { t } = useLingui();
   if (!result.hasNextPage && !result.isFetchNextPageError) {
     return null;
   }
@@ -131,28 +136,39 @@ function LoadMore({ result, onLoadMore }: LoadMoreProps) {
     <div className={styles.footer}>
       {result.hasNextPage && (
         <Button size="sm" aria-disabled={isFetching || undefined} onClick={onLoadMore}>
-          {isFetching ? '載入中…' : '載入更多'}
+          {isFetching ? t`載入中…` : t`載入更多`}
         </Button>
       )}
       {result.isFetchNextPageError && (
         <p role="alert" className={styles.loadError}>
-          載入更多失敗：{errorMessage(result.error)}
+          {t`載入更多失敗：${ph({ error: errorMessage(result.error) })}`}
         </p>
       )}
     </div>
   );
 }
 
-const VIEW_OPTIONS: readonly { readonly value: ActivityView; readonly label: string }[] = [
-  { value: 'comments', label: '留言' },
-  { value: 'all', label: '全部' },
-];
+function viewOptions(): readonly { readonly value: ActivityView; readonly label: string }[] {
+  return [
+    { value: 'comments', label: t({ message: '留言', context: '活動區塊的分頁' }) },
+    { value: 'all', label: t({ message: '全部', context: '活動區塊的分頁' }) },
+  ];
+}
+
+interface ViewText {
+  readonly list: string;
+  readonly empty: string;
+  readonly loading: string;
+  readonly failed: string;
+}
 
 /** 依看哪一份換的字：清單的名稱、空的、載入中、失敗。 */
-const VIEW_TEXT: Readonly<Record<ActivityView, { readonly list: string; readonly empty: string; readonly loading: string; readonly failed: string }>> = {
-  comments: { list: '留言', empty: '還沒有留言。', loading: '正在載入留言…', failed: '留言載入失敗' },
-  all: { list: '活動與留言', empty: '還沒有任何活動。', loading: '正在載入活動…', failed: '活動載入失敗' },
-};
+function viewText(view: ActivityView): ViewText {
+  if (view === 'comments') {
+    return { list: t({ message: '留言', context: '清單的名稱' }), empty: t`還沒有留言。`, loading: t`正在載入留言…`, failed: t`留言載入失敗` };
+  }
+  return { list: t`活動與留言`, empty: t`還沒有任何活動。`, loading: t`正在載入活動…`, failed: t`活動載入失敗` };
+}
 
 interface TimelineProps {
   readonly view: ActivityView;
@@ -169,10 +185,11 @@ function Timeline({ view, itemKey, result, entries, contextOf, canComment, onPos
   const flash = useCommentTarget({ itemKey, entries, result, listRef });
   const target = entries.find((entry) => entry.id === flash?.id);
   // 焦點不搬（面板標題的規範），所以用一句話讓報讀軟體知道捲到了哪裡；和「新活動」的 status 分開，不互相蓋掉。
-  const targetNoun = target !== undefined && target.replyToId !== null ? '回覆' : '留言';
-  const targetAnnouncement = target === undefined ? '' : `已捲到 ${target.actor.displayName} 的${targetNoun}。`;
+  const targetActor = target?.actor.displayName ?? '';
+  const targetAnnouncement =
+    target === undefined ? '' : target.replyToId !== null ? t`已捲到 ${targetActor} 的回覆。` : t`已捲到 ${targetActor} 的留言。`;
   const threads = useMemo(() => buildThreads(entries), [entries]);
-  const text = VIEW_TEXT[view];
+  const text = viewText(view);
   if (result.isPending) {
     return <Skeleton label={text.loading} variant="text" />;
   }
@@ -246,6 +263,7 @@ function CommentNoticeStatus({ notice }: { readonly notice: { readonly text: str
 
 /** 活動與留言：由舊到新，往後一頁一頁接；有 comment.create 的人在最下面留言。 */
 export function ActivitySection({ item }: { readonly item: ItemDetail }) {
+  const { t } = useLingui();
   const { detail } = useProjectTable();
   const headingId = useId();
   const view = useActivityView();
@@ -273,9 +291,9 @@ export function ActivitySection({ item }: { readonly item: ItemDetail }) {
       <section className={styles.section} aria-labelledby={headingId}>
         <div className={styles.headingRow}>
           <SectionHeading id={headingId} className={styles.heading}>
-            活動與留言
+            {t`活動與留言`}
           </SectionHeading>
-          <SegmentedControl label="顯示" options={VIEW_OPTIONS} value={view} onChange={setActivityView} />
+          <SegmentedControl label={t`顯示`} options={viewOptions()} value={view} onChange={setActivityView} />
         </div>
         <Timeline
           view={view}

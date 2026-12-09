@@ -1,7 +1,10 @@
+import { t, msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Component, lazy, Suspense, useId, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
+import { i18n } from '@lingui/core';
 import { Button } from '../../components/Button/Button';
 import { setEditorMode, useEditorMode, type EditorMode } from '../../lib/editorMode';
-import { UPLOADING_REASON } from '../attachments/useEditorUploads';
+import { uploadingReason } from '../attachments/useEditorUploads';
 import { EditorFrame } from './EditorFrame';
 import { EditorToolbarBar, type EditorModeControl } from './EditorToolbarBar';
 import { countNoteOf, formatHintOf } from './fieldText';
@@ -11,9 +14,12 @@ import styles from './RichTextEditor.module.css';
 
 export type { RichTextEditorHandle, RichTextEditorProps } from './types';
 
-export const SAVING_REASON = '送出中，暫時不能切換';
+export const SAVING_REASON = msg`送出中，暫時不能切換`;
 
-export const SUBMIT_SHORTCUT = 'Ctrl+Enter 或 ⌘+Enter';
+/** 送出的快速鍵說明（依語系）；各處的提示 `${submitShortcut()} 儲存` 用這個。 */
+export function submitShortcut(): string {
+  return t`Ctrl+Enter 或 ⌘+Enter`;
+}
 
 // Tiptap（ProseMirror）那一包只在打開編輯器時下載：主程式檔不變大。
 const RichTextEditorContent = lazy(() => import('./RichTextEditorContent').then((module) => ({ default: module.RichTextEditorContent })));
@@ -60,10 +66,11 @@ function LoadingFrame({ props, control }: { readonly props: RichTextEditorProps;
 
 /** 下載失敗（重新部署之後，舊分頁要的檔案已經不在了）：草稿已經存在分頁裡，重新整理不會不見。 */
 function FailureFrame({ props, control }: { readonly props: RichTextEditorProps; readonly control: EditorModeControl }) {
+  const { t } = useLingui();
   return (
     <FallbackFrame props={props} control={control}>
       <div className={styles.failure} role="alert">
-        <span>編輯器載入失敗，重新整理頁面再試一次。</span>
+        <span>{t`編輯器載入失敗，重新整理頁面再試一次。`}</span>
         <Button
           size="sm"
           variant="secondary"
@@ -71,7 +78,7 @@ function FailureFrame({ props, control }: { readonly props: RichTextEditorProps;
             window.location.reload();
           }}
         >
-          重新整理
+          {t`重新整理`}
         </Button>
       </div>
     </FallbackFrame>
@@ -97,8 +104,8 @@ class LoadBoundary extends Component<LoadBoundaryProps, { readonly hasFailed: bo
 
 /** 暫時不能切換編輯方式的原因：上傳中的記號在所見即所得裡是節點，切過去再切回來就換不掉了；送出中內容不能動。 */
 function switchDisabledReason(props: RichTextEditorProps): string | null {
-  if (props.uploads?.isUploading === true) return UPLOADING_REASON;
-  return props.isBusy ? SAVING_REASON : null;
+  if (props.uploads?.isUploading === true) return uploadingReason();
+  return props.isBusy ? i18n._(SAVING_REASON) : null;
 }
 
 /** 一個只認得「剛切換過」的旗標：新的編輯器掛上時問一次，問了就清掉。 */

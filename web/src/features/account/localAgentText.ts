@@ -1,8 +1,10 @@
+import { msg, t } from '@lingui/core/macro';
 import type { AccessTokenScope } from '../../api/types';
 import type { LocalAgentEngineSummary, LocalAgentMachine } from '../../api/aiTypes';
 import { COMMAND_NAME } from '../../config/product';
 import { formatDate, toCalendarDate } from '../../domain/dates';
 import { formatRelativeTime } from '../../domain/time';
+import { listFormat } from '../../i18n/format';
 import { OPTION_LABELS } from '../ai/aiLabels';
 import { quotedOrigin } from './cliText';
 
@@ -11,16 +13,12 @@ export const LOCAL_AGENT_SCOPES: readonly AccessTokenScope[] = ['agent:run', 'bl
 export const LOCAL_AGENT_TOKEN_DAYS = 90;
 
 /** 項目的讀取是後來加的範圍：之前建立的權杖沒有它。 */
-export const OLD_TOKEN_NOTE = '之前建立的權杖讀不到項目，要讀項目請重新建立一把。';
-
-/** 兩個引擎的名稱：說明裡整段不斷行（左欄窄，原本會在斜線的地方折成兩行）。 */
-export const LOCAL_ENGINES = 'Claude Code／Codex';
-export const LOCAL_AGENT_NOTE_BEFORE = '只有你能用。網頁的 AI 助理借用你電腦上的 ';
-export const LOCAL_AGENT_NOTE_AFTER = '，可以用你自己的訂閱；它不能碰你電腦上的檔案。';
+export const OLD_TOKEN_NOTE = msg`之前建立的權杖讀不到項目，要讀項目請重新建立一把。`;
 
 /** 權杖的名稱：加上建立的日期，清單裡才分得出新舊。 */
 export function localAgentTokenName(now: Date): string {
-  return `本機代理 ${formatDate(toCalendarDate(now))}`;
+  const date = formatDate(toCalendarDate(now));
+  return t`本機代理 ${date}`;
 }
 
 /** 本機代理自己的登入（存的是另一把權杖，不會蓋掉命令列的）：瀏覽器按「允許」。 */
@@ -47,11 +45,13 @@ export function engineText(engine: LocalAgentEngineSummary): string {
 }
 
 export function enginesText(machine: LocalAgentMachine): string {
-  return machine.engines.length === 0 ? '沒有可用的引擎' : machine.engines.map(engineText).join('、');
+  if (machine.engines.length === 0) return t`沒有可用的引擎`;
+  return listFormat({ type: 'conjunction', style: 'narrow' }).format(machine.engines.map(engineText));
 }
 
 /** 文字說明在不在線，不靠顏色。 */
 export function onlineText(machine: LocalAgentMachine, now: number): string {
-  if (machine.online) return '在線';
-  return `離線（最後在 ${formatRelativeTime(machine.lastSeenAt, now)}）`;
+  if (machine.online) return t`在線`;
+  const lastSeen = formatRelativeTime(machine.lastSeenAt, now);
+  return t`離線（最後在 ${lastSeen}）`;
 }

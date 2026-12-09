@@ -7,7 +7,7 @@ import { FormAlert } from '../../components/FormAlert/FormAlert';
 import { Notice } from '../../components/Notice/Notice';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { ArrivalNotice, EmptyState, ErrorState, LoadingState, RefetchErrorNotice } from '../../components/StatusViews/StatusViews';
-import { NOT_A_MEMBER } from '../../domain/fields';
+import { notAMember } from '../../domain/fields';
 import { StateBadge } from '../work-items/ItemCells';
 import { EveryoneMark, NobodyMark, PersonMark } from '../work-items/selectOptionMarks';
 import { Demo, DemoSection } from './DemoSection';
@@ -122,7 +122,7 @@ export function LabelsSection() {
           <Avatar key={name} name={name} />
         ))}
         <span className={styles.note}>照名稱固定一種（六種）；不是某一個人的佔位維持中性：</span>
-        <PersonMark name={NOT_A_MEMBER} />
+        <PersonMark name={notAMember()} />
         <EveryoneMark />
         <NobodyMark />
       </Demo>

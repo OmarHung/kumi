@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -29,11 +31,13 @@ function renderField() {
   const queryClient = createQueryClient({ queries: { retry: false } });
   serveAttachments('SMK-7', []);
   return render(
-    <QueryClientProvider client={queryClient}>
-      <ProjectTableProvider value={{ detail, can: abilitiesOf(detail), todayDate: '2026-11-20', onOpenMembers: () => undefined }}>
-        <Field />
-      </ProjectTableProvider>
-    </QueryClientProvider>,
+    <I18nProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <ProjectTableProvider value={{ detail, can: abilitiesOf(detail), todayDate: '2026-11-20', onOpenMembers: () => undefined }}>
+          <Field />
+        </ProjectTableProvider>
+      </QueryClientProvider>
+    </I18nProvider>,
   );
 }
 

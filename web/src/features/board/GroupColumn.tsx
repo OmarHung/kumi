@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useDroppable } from '@dnd-kit/core';
 import { useId, useRef } from 'react';
 import type { ItemTypeDefinition } from '../../api/blueprint';
@@ -68,7 +69,9 @@ export function GroupColumn({ column, items, hasMore, seed, types, listKey }: Gr
   const quickAdd = useBoardQuickAdd();
   // 項目面板的上一個／下一個在同一欄裡走。
   useItemSequence(items.map((item) => item.key), cardsRef);
-  const empty = hasActiveBoardFilters(filters) ? '沒有符合條件的項目' : '這一欄沒有項目';
+  const loadedCount = String(items.length);
+  const loadedText = hasMore ? t`已載入 ${loadedCount} 個項目，還有更多` : t`已載入 ${loadedCount} 個項目`;
+  const empty = hasActiveBoardFilters(filters) ? t`沒有符合條件的項目` : t`這一欄沒有項目`;
   return (
     <section ref={setNodeRef} className={className} aria-labelledby={headingId}>
       <div className={styles.laneScroll}>
@@ -80,11 +83,11 @@ export function GroupColumn({ column, items, hasMore, seed, types, listKey }: Gr
               </h2>
               <p className={styles.count}>
                 <span aria-hidden="true">{hasMore ? `${String(items.length)}+` : String(items.length)}</span>
-                <span className="visually-hidden">{`已載入 ${String(items.length)} 個項目${hasMore ? '，還有更多' : ''}`}</span>
+                <span className="visually-hidden">{loadedText}</span>
               </p>
               {seed !== null && <QuickAddToggle quickAdd={quickAdd} />}
             </div>
-            {reason !== null && <p className={styles.blockedNote}>{`放不進去：${reason}`}</p>}
+            {reason !== null && <p className={styles.blockedNote}>{t`放不進去：${reason}`}</p>}
           </header>
           {seed !== null && quickAdd.isOpen && <QuickAddForm listKey={listKey} quickAdd={quickAdd} seed={seed} types={types} />}
           {items.length === 0 ? (

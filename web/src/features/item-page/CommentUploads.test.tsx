@@ -11,7 +11,7 @@ import { detailOf, serveItem } from '../../test/items';
 import { renderApp } from '../../test/renderApp';
 import { editorText, findEditor, tiptapOf, typeInEditor } from '../../test/richText';
 import { server } from '../../test/server';
-import { NO_UPLOAD_PERMISSION } from '../attachments/useItemEditorUploads';
+import { noUploadPermission } from '../attachments/useItemEditorUploads';
 
 // 留言框（所見即所得的編輯器）的貼圖與附加檔案。斷言 Markdown 一律看分頁裡存的草稿或送到 API 的內容，不看編輯器的畫面。
 beforeEach(() => {
@@ -302,7 +302,7 @@ describe('留言框：不能上傳的人', () => {
     pasteFiles(editor, [screenshot()]);
 
     // Assert
-    expect(await within(section).findByText(NO_UPLOAD_PERMISSION, { selector: 'div' })).toBeInTheDocument();
+    expect(await within(section).findByText(noUploadPermission(), { selector: 'div' })).toBeInTheDocument();
     expect(editorText(editor)).toBe('');
     dropFiles(editor, [screenshot()]);
     expect(uploads).toHaveLength(0);
@@ -319,7 +319,7 @@ describe('留言框：不能上傳的人', () => {
 
     // Assert
     expect(within(section).queryByRole('button', { name: '插入圖片或檔案' })).not.toBeInTheDocument();
-    expect(await within(section).findByText(NO_UPLOAD_PERMISSION, { selector: 'div' })).toBeInTheDocument();
+    expect(await within(section).findByText(noUploadPermission(), { selector: 'div' })).toBeInTheDocument();
     expect(uploads).toHaveLength(0);
   });
 });

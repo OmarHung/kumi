@@ -1,6 +1,8 @@
+import { t } from '@lingui/core/macro';
 import type { Cycle, CycleDraft, Milestone, MilestoneDraft } from '../../api/planning';
 import type { CalendarDate } from '../../api/types';
 import { addDays } from '../../domain/dates';
+import { formatNumber } from '../../i18n/format';
 
 export const CYCLE_NAME_MAX = 50;
 export const MILESTONE_NAME_MAX = 100;
@@ -23,7 +25,8 @@ export function cycleStatusOf(cycle: Pick<Cycle, 'startDate' | 'endDate'>, today
 /** 名稱從「衝刺 (數量+1)」開始往上找第一個沒被用過的：刪過中間的一個之後，數量加一可能已經有了。比對不分大小寫（唯一索引也不分）。 */
 function unusedCycleName(cycles: readonly Cycle[]): string {
   const taken = new Set(cycles.map((cycle) => cycle.name.trim().toLowerCase()));
-  const nameOf = (number: number) => `衝刺 ${String(number)}`;
+  // 預設名稱存成週期的名稱，之後不會跟著語系變；唯一性照目前語系產生的名稱比。
+  const nameOf = (number: number) => t`衝刺 ${number}`;
   let number = cycles.length + 1;
   while (taken.has(nameOf(number).toLowerCase())) number += 1;
   return nameOf(number);
@@ -58,14 +61,14 @@ function daysBetween(start: CalendarDate, end: CalendarDate): number {
 export function validateCycle(draft: CycleDraft): CycleErrors {
   const name = draft.name.trim();
   const errors: Record<string, string> = {};
-  if (name === '') errors.name = '請輸入週期的名稱。';
-  else if (Array.from(name).length > CYCLE_NAME_MAX) errors.name = `名稱最多 ${String(CYCLE_NAME_MAX)} 個字。`;
-  if (!isDate(draft.startDate)) errors.startDate = '請選開始日。';
-  if (!isDate(draft.endDate)) errors.endDate = '請選結束日。';
+  if (name === '') errors.name = t`請輸入週期的名稱。`;
+  else if (Array.from(name).length > CYCLE_NAME_MAX) errors.name = t`名稱最多 ${CYCLE_NAME_MAX} 個字。`;
+  if (!isDate(draft.startDate)) errors.startDate = t`請選開始日。`;
+  if (!isDate(draft.endDate)) errors.endDate = t`請選結束日。`;
   if (errors.startDate === undefined && errors.endDate === undefined) {
     const days = daysBetween(draft.startDate, draft.endDate);
-    if (days < 0) errors.endDate = '結束日不能早於開始日。';
-    else if (days + 1 > CYCLE_MAX_DAYS) errors.endDate = `一個週期最長 ${String(CYCLE_MAX_DAYS)} 天。`;
+    if (days < 0) errors.endDate = t`結束日不能早於開始日。`;
+    else if (days + 1 > CYCLE_MAX_DAYS) errors.endDate = t`一個週期最長 ${CYCLE_MAX_DAYS} 天。`;
   }
   return errors;
 }
@@ -73,11 +76,12 @@ export function validateCycle(draft: CycleDraft): CycleErrors {
 export function validateMilestone(draft: MilestoneDraft): MilestoneErrors {
   const name = draft.name.trim();
   const errors: Record<string, string> = {};
-  if (name === '') errors.name = '請輸入里程碑的名稱。';
-  else if (Array.from(name).length > MILESTONE_NAME_MAX) errors.name = `名稱最多 ${String(MILESTONE_NAME_MAX)} 個字。`;
-  if (!isDate(draft.dueDate)) errors.dueDate = '請選到期日。';
+  if (name === '') errors.name = t`請輸入里程碑的名稱。`;
+  else if (Array.from(name).length > MILESTONE_NAME_MAX) errors.name = t`名稱最多 ${MILESTONE_NAME_MAX} 個字。`;
+  if (!isDate(draft.dueDate)) errors.dueDate = t`請選到期日。`;
   if (draft.description !== null && Array.from(draft.description).length > MILESTONE_DESCRIPTION_MAX) {
-    errors.description = '說明最多 2,000 個字。';
+    const max = formatNumber(MILESTONE_DESCRIPTION_MAX);
+    errors.description = t`說明最多 ${max} 個字。`;
   }
   return errors;
 }

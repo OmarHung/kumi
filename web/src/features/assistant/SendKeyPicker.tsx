@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Select, type SelectOption } from '../../components/Select/Select';
 import { sendKeyDescription, sendKeyLabel, sendKeyShort, setSendKey, SEND_KEYS, type SendKey } from './sendKey';
 import styles from './Assistant.module.css';
@@ -10,10 +11,11 @@ interface SendKeyPickerProps {
 
 /** 送出鈕左邊的小選單：現在用哪個按法送出；選了立刻生效，記在這個瀏覽器（整頁、面板與其他分頁共用）。 */
 export function SendKeyPicker({ sendKey, isCompact }: SendKeyPickerProps) {
+  const { t } = useLingui();
   const options: readonly SelectOption[] = SEND_KEYS.map((key) => ({ value: key, label: sendKeyDescription(key) }));
   return (
     <Select
-      aria-label="送出的按法"
+      aria-label={t`送出的按法`}
       size="sm"
       width="content"
       align="end"

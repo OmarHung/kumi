@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState, type Ref } from 'react';
 import { useDescriptionTemplates } from '../../api/projectDescription';
 import { SelectField } from '../../components/Field/Field';
@@ -32,20 +33,21 @@ interface DescriptionFormatFieldProps {
  * 開新專案時預先填進「專案說明」的格式。讀不到時只剩「不套用」並寫一行說明，不擋開專案；載入中先停用（還沒有格式可選）。
  */
 export function DescriptionFormatField({ ref, format, error, onChosen }: DescriptionFormatFieldProps) {
+  const { t } = useLingui();
   const { templates, value } = format;
   const list = templates.data ?? [];
-  const none = { value: NO_FORMAT, label: '不套用' };
+  const none = { value: NO_FORMAT, label: t`不套用` };
   // 預先選的「不套用」排第一個，格式接在分隔線後面。
   const formats = list.map((template, index) => ({ value: template.id, label: template.name, startsGroup: index === 0 }));
   return (
     <SelectField
       ref={ref}
-      label="專案說明"
+      label={t`專案說明`}
       value={templates.isPending ? '' : value}
-      placeholder={templates.isPending ? '載入中…' : undefined}
+      placeholder={templates.isPending ? t`載入中…` : undefined}
       options={templates.isPending ? [] : [none, ...formats]}
       disabled={templates.isPending}
-      hint={templates.isError ? '說明格式讀不到' : '建立時把這個格式的內容寫進專案說明，之後可以在專案的「資訊」改。'}
+      hint={templates.isError ? t`說明格式讀不到` : t`建立時把這個格式的內容寫進專案說明，之後可以在專案的「資訊」改。`}
       error={error}
       onChange={(next) => {
         format.setChoice(next);

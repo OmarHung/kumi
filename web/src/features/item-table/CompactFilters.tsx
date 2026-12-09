@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ItemSort } from '../../api/types';
 import { Button } from '../../components/Button/Button';
 import { SelectField } from '../../components/Field/Field';
@@ -18,10 +19,7 @@ interface SortChoice {
   readonly sort: ItemSort;
 }
 
-const DIRECTIONS = [
-  { direction: 'asc', word: '遞增' },
-  { direction: 'desc', word: '遞減' },
-] as const;
+const DIRECTIONS = ['asc', 'desc'] as const;
 
 function sortValue(sort: ItemSort): string {
   return `${sort.field}:${sort.direction}`;
@@ -30,14 +28,14 @@ function sortValue(sort: ItemSort): string {
 const DEFAULT_VALUE = sortValue(DEFAULT_SORT);
 
 /** 表格上可以排序的欄（和表頭的排序按鈕同一組），每一欄遞增、遞減各一個選項。 */
-function sortChoices(columns: readonly ItemColumn[]): SortChoice[] {
+function sortChoices(columns: readonly ItemColumn[], format: (label: string, direction: (typeof DIRECTIONS)[number]) => string): SortChoice[] {
   const fields = columns.flatMap((column) =>
     column.meta?.sortField === undefined ? [] : [{ field: column.meta.sortField, label: column.meta.label }],
   );
   return fields.flatMap(({ field, label }) =>
-    DIRECTIONS.map(({ direction, word }) => {
+    DIRECTIONS.map((direction) => {
       const sort: ItemSort = { field, direction };
-      return { value: sortValue(sort), label: `${label}（${word}）`, sort };
+      return { value: sortValue(sort), label: format(label, direction), sort };
     }),
   );
 }
@@ -51,11 +49,12 @@ function parseSortValue(value: string, choices: readonly SortChoice[]): ItemSort
  * 選了才換（規範 7.3 的馬上生效）：方向鍵與打字只移動反白，不會一路重抓清單。
  */
 function SortField({ table }: { readonly table: ItemTableState }) {
+  const { t } = useLingui();
   const { filters, setFilters, columns } = table;
-  const choices = sortChoices(columns);
+  const choices = sortChoices(columns, (label, direction) => (direction === 'asc' ? t`${label}（遞增）` : t`${label}（遞減）`));
   return (
     <SelectField
-      label="排序"
+      label={t`排序`}
       value={sortValue(filters.sort ?? DEFAULT_SORT)}
       options={choices}
       onChange={(value) => {
@@ -72,15 +71,16 @@ function SortField({ table }: { readonly table: ItemTableState }) {
  * 平板（48～64rem）的搜尋框留在工具列上（ItemToolbarControls），浮層裡就不再放一個（hasSearch=false）。
  */
 export function CompactFilters({ table, hasSearch = true }: { readonly table: ItemTableState; readonly hasSearch?: boolean }) {
+  const { t } = useLingui();
   const { filters, setFilters, clearFilters } = table;
   return (
-    <FilterPopover count={activeFilterCount(filters)} buttonId={table.filterButtonId} groupLabel="篩選項目">
+    <FilterPopover count={activeFilterCount(filters)} buttonId={table.filterButtonId} groupLabel={t`篩選項目`}>
       {hasSearch && <SearchField value={filters.q} onSearch={(q) => { setFilters({ ...filters, q }); }} />}
       <ConditionFields filters={filters} keys={ALL_CONDITIONS} onChange={(patch) => { setFilters({ ...filters, ...patch }); }} />
       <SortField table={table} />
       {hasActiveFilters(filters) && (
         <Button size="sm" onClick={clearFilters}>
-          清除條件
+          {t`清除條件`}
         </Button>
       )}
     </FilterPopover>

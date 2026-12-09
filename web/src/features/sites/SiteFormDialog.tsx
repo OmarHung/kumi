@@ -1,4 +1,5 @@
 import { useRef, useState, type RefObject, type SubmitEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router';
 import { createSite, sitePagePath, SITE_NAME_MAX, updateSite, useSiteWrite } from '../../api/sites';
 import type { Site, SitePatch } from '../../api/siteTypes';
@@ -9,8 +10,6 @@ import { firstInvalidField, hasErrors, mapApiErrorToFields, type FieldErrors } f
 import { SiteUrlField } from './SiteUrlField';
 import { SITE_ERROR_MAPPING, SITE_FIELDS, validateSite, type SiteField } from './siteForm';
 import styles from './Sites.module.css';
-
-const NEW_SITE_HINT = '一個網站一頁：寫網址、主機、部署方式，案子與維運的項目都能連過來。';
 
 interface SiteFormDialogProps {
   /** 沒給是新增；給了是改這個網站的名稱與網址。 */
@@ -65,11 +64,12 @@ interface FieldsProps {
 }
 
 function SiteFields({ name, url, errors, nameRef, urlRef, onName, onUrl }: FieldsProps) {
+  const { t } = useLingui();
   return (
     <>
       <TextField
         ref={nameRef}
-        label="名稱"
+        label={t`名稱`}
         value={name}
         maxLength={SITE_NAME_MAX}
         autoComplete="off"
@@ -86,6 +86,7 @@ function SiteFields({ name, url, errors, nameRef, urlRef, onName, onUrl }: Field
  * 送出中不讓 Esc 或「取消」關掉，結果才不會沒人看到。
  */
 export function SiteFormDialog({ site, onClose }: SiteFormDialogProps) {
+  const { t } = useLingui();
   const isEditing = site !== undefined;
   const [name, setName] = useState(site?.name ?? '');
   const [url, setUrl] = useState(site?.url ?? '');
@@ -115,7 +116,7 @@ export function SiteFormDialog({ site, onClose }: SiteFormDialogProps) {
   }
 
   return (
-    <Dialog title={isEditing ? '改名稱與網址' : '新增網站'} description={isEditing ? undefined : NEW_SITE_HINT} onClose={close}>
+    <Dialog title={isEditing ? t`改名稱與網址` : t`新增網站`} description={isEditing ? undefined : t`一個網站一頁：寫網址、主機、部署方式，案子與維運的項目都能連過來。`} onClose={close}>
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <FormAlert message={mapped?.formError ?? null} />
         <SiteFields
@@ -127,7 +128,7 @@ export function SiteFormDialog({ site, onClose }: SiteFormDialogProps) {
           onName={(value) => { edit(setName, 'name', value); }}
           onUrl={(value) => { edit(setUrl, 'url', value); }}
         />
-        <DialogFormActions submitLabel={isEditing ? '儲存' : '建立'} pendingLabel={isEditing ? '儲存中…' : '建立中…'} isPending={submission.isPending} keepsFocusWhilePending onCancel={close} />
+        <DialogFormActions submitLabel={isEditing ? t`儲存` : t`建立`} pendingLabel={isEditing ? t`儲存中…` : t`建立中…`} isPending={submission.isPending} keepsFocusWhilePending onCancel={close} />
       </form>
     </Dialog>
   );

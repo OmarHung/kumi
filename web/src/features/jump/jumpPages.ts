@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { matchPath } from 'react-router';
 import type { ProjectDetail, SessionUser } from '../../api/types';
 import { isOrganizationAdmin } from '../../auth/CurrentUser';
@@ -26,17 +27,31 @@ interface JumpPagesContext {
   readonly project: ProjectDetail | null;
 }
 
-const MY_WORK_PAGE: JumpOption = { key: 'page:my-work', label: '我的工作', icon: 'myWork', action: { kind: 'navigate', to: '/my-work' } };
-const KNOWLEDGE_PAGE: JumpOption = { key: 'page:knowledge', label: '知識庫', icon: 'knowledge', action: { kind: 'navigate', to: '/knowledge' } };
+function myWorkPage(): JumpOption {
+  return { key: 'page:my-work', label: t`我的工作`, icon: 'myWork', action: { kind: 'navigate', to: '/my-work' } };
+}
+function knowledgePage(): JumpOption {
+  return { key: 'page:knowledge', label: t`知識庫`, icon: 'knowledge', action: { kind: 'navigate', to: '/knowledge' } };
+}
 /** 訪客看不到網站（清單是空的、單頁 404），頁面清單也不列，和側欄一致。 */
-const SITES_PAGE: JumpOption = { key: 'page:sites', label: '網站', icon: 'sites', action: { kind: 'navigate', to: '/sites' } };
-const PROJECTS_PAGE: JumpOption = { key: 'page:projects', label: '專案', icon: 'projects', action: { kind: 'navigate', to: '/projects' } };
+function sitesPage(): JumpOption {
+  return { key: 'page:sites', label: t`網站`, icon: 'sites', action: { kind: 'navigate', to: '/sites' } };
+}
+function projectsPage(): JumpOption {
+  return { key: 'page:projects', label: t`專案`, icon: 'projects', action: { kind: 'navigate', to: '/projects' } };
+}
 
-const LEARN_PAGE: JumpOption = { key: 'page:learn', label: '學習中心', icon: 'learn', action: { kind: 'navigate', to: '/learn' } };
+function learnPage(): JumpOption {
+  return { key: 'page:learn', label: t`學習中心`, icon: 'learn', action: { kind: 'navigate', to: '/learn' } };
+}
 
-const HELP_PAGE: JumpOption = { key: 'page:help', label: '使用說明', icon: 'help', action: { kind: 'navigate', to: '/help' } };
+function helpPage(): JumpOption {
+  return { key: 'page:help', label: t`使用說明`, icon: 'help', action: { kind: 'navigate', to: '/help' } };
+}
 
-const PEOPLE_PAGE: JumpOption = { key: 'page:people', label: '人員', icon: 'people', action: { kind: 'navigate', to: '/people' } };
+function peoplePage(): JumpOption {
+  return { key: 'page:people', label: t`人員`, icon: 'people', action: { kind: 'navigate', to: '/people' } };
+}
 
 const SETTINGS_HUB_ICONS: Readonly<Record<SettingsHubPageKey, IconName>> = {
   account: 'account',
@@ -56,11 +71,15 @@ const SETTINGS_HUB_ICONS: Readonly<Record<SettingsHubPageKey, IconName>> = {
  * 設定中心的頁面：名稱與路徑直接讀頁面表（不再寫一份）。旁邊寫「個人設定」「組織設定」：和專案的「設定」分得開，
  * 也看得出是哪一組（只寫「設定」的話「寄信設定」那一列讀起來是「寄信設定 設定」）。
  */
+function settingsGroupHint(group: string): string {
+  return t`${group}設定`;
+}
+
 function settingsHubPages(user: SessionUser): readonly JumpOption[] {
   return SETTINGS_HUB_PAGES.filter((page) => canSeeSettingsHubPage(page, user)).map((page) => ({
     key: `page:settings-hub:${page.key}`,
     label: page.label,
-    hint: `${SETTINGS_HUB_GROUP_LABELS[page.group]}設定`,
+    hint: settingsGroupHint(SETTINGS_HUB_GROUP_LABELS[page.group]),
     icon: SETTINGS_HUB_ICONS[page.key],
     action: { kind: 'navigate', to: page.path },
   }));
@@ -72,16 +91,16 @@ function projectPages(detail: ProjectDetail): readonly JumpOption[] {
   const canReadSettings = detail.myPermissions.includes('blueprint.read');
   const settings: JumpOption = {
     key: 'page:settings',
-    label: '設定',
+    label: t({ message: '設定', comment: '專案的設定頁' }),
     hint: name,
     icon: 'settings',
     action: { kind: 'navigate', to: projectSettingsPath(key) },
   };
   // 成員是對話框、沒有自己的網址：選了就在原地打開（和專案頁的「成員」同一個對話框）。
-  const members: JumpOption = { key: 'page:members', label: '成員', hint: name, icon: 'members', action: { kind: 'members', projectKey: key } };
+  const members: JumpOption = { key: 'page:members', label: t({ message: '成員', comment: '專案的成員' }), hint: name, icon: 'members', action: { kind: 'members', projectKey: key } };
   const changeSets: JumpOption = {
     key: 'page:changesets',
-    label: '變更集',
+    label: t`變更集`,
     hint: name,
     icon: 'edit',
     action: { kind: 'navigate', to: changeSetsPath(key) },
@@ -92,14 +111,14 @@ function projectPages(detail: ProjectDetail): readonly JumpOption[] {
 /** 「頁面」分組：我的工作、知識庫、網站（訪客沒有）、專案、人員（組織管理員）、設定中心的各頁（照權限）、學習中心、使用說明，以及目前專案的設定、成員、變更集。 */
 export function jumpPages({ user, project }: JumpPagesContext): readonly JumpOption[] {
   return [
-    MY_WORK_PAGE,
-    KNOWLEDGE_PAGE,
-    ...(user.role === 'guest' ? [] : [SITES_PAGE]),
-    PROJECTS_PAGE,
-    ...(isOrganizationAdmin(user) ? [PEOPLE_PAGE] : []),
+    myWorkPage(),
+    knowledgePage(),
+    ...(user.role === 'guest' ? [] : [sitesPage()]),
+    projectsPage(),
+    ...(isOrganizationAdmin(user) ? [peoplePage()] : []),
     ...settingsHubPages(user),
-    LEARN_PAGE,
-    HELP_PAGE,
+    learnPage(),
+    helpPage(),
     ...(project === null ? [] : projectPages(project)),
   ];
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type {
   FieldDefinition,
   FieldOption,
@@ -306,7 +307,11 @@ export function fieldReferences(draft: SettingsDraft, fieldKey: string): readonl
       (view.columns ?? []).includes(fieldKey) ||
       (view.sort ?? []).some((sort) => sort.field === fieldKey),
   );
-  return [...(inTransitions ? ['轉換的必填欄位'] : []), ...views.map((view) => `檢視「${view.name}」`)];
+  return [...(inTransitions ? [t`轉換的必填欄位`] : []), ...views.map((view) => viewUsage(view.name))];
+}
+
+function viewUsage(name: string): string {
+  return t({ message: `檢視「${name}」`, comment: '名詞：藍圖裡的檢視' });
 }
 
 /** 欄位取消套用到某個類型，而那個類型用的流程有轉換要求先填它。 */

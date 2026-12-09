@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { useProject } from '../../api/queries';
 import { LoadingState, RefetchErrorNotice } from '../../components/StatusViews/StatusViews';
@@ -14,11 +15,12 @@ import {
 import { SettingsEditor } from './SettingsEditor';
 
 function SettingsContent({ projectKey, section }: { readonly projectKey: string; readonly section: SettingsSection }) {
+  const { t } = useLingui();
   const project = useProject(projectKey);
   if (project.isPending) {
     return (
-      <StatusPage title="設定">
-        <LoadingState label="正在載入設定…" />
+      <StatusPage title={t`設定`}>
+        <LoadingState label={t`正在載入設定…`} />
       </StatusPage>
     );
   }
@@ -29,14 +31,14 @@ function SettingsContent({ projectKey, section }: { readonly projectKey: string;
     return <ProjectLoadError projectKey={projectKey} error={project.error} onRetry={retry} />;
   }
   if (!project.data.myPermissions.includes('blueprint.read')) {
-    const message = '你在這個專案的角色不能看設定。需要的話，請專案的管理員調整你的角色。';
+    const message = t`你在這個專案的角色不能看設定。需要的話，請專案的管理員調整你的角色。`;
     return (
-      <NotFoundPage code="403" title="沒有權限看這個專案的設定" message={message} backTo={projectPageLink(projectKey)} backLabel="回到專案" />
+      <NotFoundPage code="403" title={t`沒有權限看這個專案的設定`} message={message} backTo={projectPageLink(projectKey)} backLabel={t`回到專案`} />
     );
   }
   // 以專案代號為 key：在側欄換專案時草稿重新開始，不會把別的專案的修改帶過去。
   // 提示放在內容最上面固定的位置，出現或消失都不會讓 SettingsEditor 重新掛載（草稿不會不見）。
-  const notice = <RefetchErrorNotice query={project} message="無法更新專案的最新設定，畫面上可能是舊的。" />;
+  const notice = <RefetchErrorNotice query={project} message={t`無法更新專案的最新設定，畫面上可能是舊的。`} />;
   return <SettingsEditor key={projectKey} detail={project.data} section={section} notice={notice} />;
 }
 

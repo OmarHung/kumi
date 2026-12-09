@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { SelectField, TextField } from '../../components/Field/Field';
 import { PasswordField } from '../../components/Field/PasswordField';
 import type { EmailSettings, SmtpSecurity } from '../../api/emailSettings';
@@ -5,17 +8,12 @@ import { ALLOWED_PORTS, needsNewPassword, type EmailDraft } from './emailSetting
 import type { EmailSettingsFormState } from './useEmailSettingsForm';
 import styles from './EmailSettings.module.css';
 
-const SECURITY_OPTIONS: readonly { readonly value: SmtpSecurity; readonly label: string }[] = [
-  { value: 'start_tls', label: 'STARTTLS' },
-  { value: 'tls', label: 'SSL／TLS' },
-  { value: 'none', label: '不加密' },
-];
 
 const PORT_OPTIONS = ALLOWED_PORTS.map((port) => ({ value: port, label: port }));
-const PLAIN_NOTE = '不加密時不能登入，帳號密碼會用明文送出';
-const PLAIN_CLEARS_STORED = '儲存後會清掉已存的帳號與密碼。';
-const PASSWORD_STORED = '已經存了，不改就留白';
-const PASSWORD_CHANGED = '改了寄信服務、主機、連接埠或帳號，要重新輸入密碼。';
+const PLAIN_NOTE = msg`不加密時不能登入，帳號密碼會用明文送出`;
+const PLAIN_NOTE_WITH_STORED = msg`不加密時不能登入，帳號密碼會用明文送出。儲存後會清掉已存的帳號與密碼。`;
+const PASSWORD_STORED = msg`已經存了，不改就留白`;
+const PASSWORD_CHANGED = msg`改了寄信服務、主機、連接埠或帳號，要重新輸入密碼。`;
 const GMAIL_APP_PASSWORDS_URL = 'https://myaccount.google.com/apppasswords';
 
 interface FieldsProps {
@@ -32,11 +30,11 @@ interface CredentialHints {
 /** 帳號與密碼欄的說明：不加密時兩欄都說明不能登入；其他時候只有密碼欄，說沿用或要重新輸入。 */
 function credentialHints(draft: EmailDraft, settings: EmailSettings): CredentialHints {
   if (draft.provider === 'smtp' && draft.security === 'none') {
-    const note = settings.hasPassword ? `${PLAIN_NOTE}。${PLAIN_CLEARS_STORED}` : PLAIN_NOTE;
+    const note = i18n._(settings.hasPassword ? PLAIN_NOTE_WITH_STORED : PLAIN_NOTE);
     return { account: note, password: note };
   }
   if (!settings.hasPassword) return { account: undefined, password: undefined };
-  return { account: undefined, password: needsNewPassword(draft, settings) ? PASSWORD_CHANGED : PASSWORD_STORED };
+  return { account: undefined, password: i18n._(needsNewPassword(draft, settings) ? PASSWORD_CHANGED : PASSWORD_STORED) };
 }
 
 /** 和錯誤同一句的說明不再顯示：後端回的錯誤就是這句話，疊兩次只是重複。 */
@@ -46,6 +44,7 @@ function hintUnlessError(hint: string | undefined, error: string | undefined): s
 
 /** 帳號與密碼：Gmail 與其他 SMTP 共用同一組草稿，只有標籤不同；不加密時不能登入，兩欄停用。 */
 function CredentialFields({ form, settings }: FieldsProps) {
+  const { t } = useLingui();
   const { draft, errors, change } = form;
   const hints = credentialHints(draft, settings);
   const isGmail = draft.provider === 'gmail';
@@ -53,7 +52,7 @@ function CredentialFields({ form, settings }: FieldsProps) {
   return (
     <>
       <TextField
-        label={isGmail ? 'Gmail 地址' : '帳號'}
+        label={isGmail ? t`Gmail 地址` : t`帳號`}
         type={isGmail ? 'email' : 'text'}
         autoComplete="off"
         maxLength={254}
@@ -66,7 +65,7 @@ function CredentialFields({ form, settings }: FieldsProps) {
         }}
       />
       <PasswordField
-        label={isGmail ? '應用程式密碼' : '密碼'}
+        label={isGmail ? t`應用程式密碼` : t`密碼`}
         autoComplete="new-password"
         maxLength={256}
         disabled={isPlain}
@@ -84,21 +83,29 @@ function CredentialFields({ form, settings }: FieldsProps) {
 function GmailNote() {
   return (
     <p className={styles.note}>
-      先在 Google 帳戶開啟兩步驟驗證，再到
-      <a href={GMAIL_APP_PASSWORDS_URL} target="_blank" rel="noopener noreferrer">
-        「應用程式密碼」
-      </a>
-      產生一組 16 碼的密碼貼在這裡。
+      <Trans>
+        先在 Google 帳戶開啟兩步驟驗證，再到
+        <a href={GMAIL_APP_PASSWORDS_URL} target="_blank" rel="noopener noreferrer">
+          「應用程式密碼」
+        </a>
+        產生一組 16 碼的密碼貼在這裡。
+      </Trans>
     </p>
   );
 }
 
 function SmtpServerFields({ form }: { readonly form: EmailSettingsFormState }) {
+  const { t } = useLingui();
+  const securityOptions: readonly { readonly value: SmtpSecurity; readonly label: string }[] = [
+    { value: 'start_tls', label: 'STARTTLS' },
+    { value: 'tls', label: 'SSL／TLS' },
+    { value: 'none', label: t`不加密` },
+  ];
   const { draft, errors, change, changeSecurity } = form;
   return (
     <>
       <TextField
-        label="主機"
+        label={t`主機`}
         autoComplete="off"
         spellCheck={false}
         maxLength={253}
@@ -110,7 +117,7 @@ function SmtpServerFields({ form }: { readonly form: EmailSettingsFormState }) {
       />
       <div className={styles.pair}>
         <SelectField
-          label="連接埠"
+          label={t`連接埠`}
           value={draft.port}
           options={PORT_OPTIONS}
           error={errors.port}
@@ -119,9 +126,9 @@ function SmtpServerFields({ form }: { readonly form: EmailSettingsFormState }) {
           }}
         />
         <SelectField
-          label="加密方式"
+          label={t`加密方式`}
           value={draft.security}
-          options={SECURITY_OPTIONS}
+          options={securityOptions}
           error={errors.security}
           onChange={(security) => {
             changeSecurity(security as SmtpSecurity);
@@ -146,12 +153,13 @@ export function EmailServiceFields({ form, settings }: FieldsProps) {
 
 /** 「寄件人」那一塊的欄位：寄件人地址只有 SMTP 要填（Gmail 就是登入的地址）；順序照 emailSettingsDraft 的 visibleFields。 */
 export function EmailSenderFields({ form }: { readonly form: EmailSettingsFormState }) {
+  const { t } = useLingui();
   const { draft, errors, change } = form;
   return (
     <div className={styles.fields}>
       {draft.provider !== 'gmail' && (
         <TextField
-          label="寄件人地址"
+          label={t`寄件人地址`}
           type="email"
           autoComplete="off"
           maxLength={254}
@@ -163,7 +171,7 @@ export function EmailSenderFields({ form }: { readonly form: EmailSettingsFormSt
         />
       )}
       <TextField
-        label="寄件人名稱"
+        label={t`寄件人名稱`}
         autoComplete="off"
         maxLength={100}
         value={draft.fromName}
@@ -173,12 +181,12 @@ export function EmailSenderFields({ form }: { readonly form: EmailSettingsFormSt
         }}
       />
       <TextField
-        label="網站網址"
+        label={t`網站網址`}
         type="url"
         autoComplete="off"
         spellCheck={false}
         maxLength={200}
-        hint="信裡的連結用"
+        hint={t`信裡的連結用`}
         value={draft.siteUrl}
         error={errors.siteUrl}
         onChange={(event) => {

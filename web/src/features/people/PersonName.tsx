@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Person } from '../../api/types';
 import { useCurrentUser } from '../../auth/CurrentUser';
 import { Badge } from '../../components/Badge/Badge';
@@ -14,12 +15,13 @@ interface PersonNameProps {
  * 灰字只是輔助，「已停用」的文字才是意思（不只靠顏色）。表格與窄螢幕的清單共用。
  */
 export function PersonName({ person, isEnabling = false }: PersonNameProps) {
+  const { t } = useLingui();
   const user = useCurrentUser();
   return (
     <>
       <span className={person.disabled ? styles.disabledName : undefined}>{person.displayName}</span>
-      {person.personId === user.personId && <> <Badge>你</Badge></>}
-      {person.disabled && <> <Badge>{isEnabling ? '啟用中…' : '已停用'}</Badge></>}
+      {person.personId === user.personId && <> <Badge>{t`你`}</Badge></>}
+      {person.disabled && <> <Badge>{isEnabling ? t`啟用中…` : t`已停用`}</Badge></>}
     </>
   );
 }

@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import { errorMessage } from '../../api/http';
 import { unlinkSiteItem, useSiteWrite } from '../../api/sites';
@@ -19,10 +21,10 @@ const LISTED_ITEMS = 50;
 function metaOf(item: SiteItemLink, now: number): readonly ListMeta[] {
   const assignee =
     item.assignee === null
-      ? { key: 'assignee', content: '沒有負責人', isVisuallyHidden: true }
+      ? { key: 'assignee', content: t`沒有負責人`, isVisuallyHidden: true }
       : {
           key: 'assignee',
-          label: '負責人',
+          label: t`負責人`,
           content: (
             <>
               <Avatar name={item.assignee.displayName} size="sm" decorative />
@@ -31,9 +33,9 @@ function metaOf(item: SiteItemLink, now: number): readonly ListMeta[] {
           ),
         };
   return [
-    { key: 'state', label: '狀態', content: <StateBadge label={item.stateName} category={item.stateCategory} /> },
+    { key: 'state', label: t({ message: '狀態', context: '項目的狀態欄' }), content: <StateBadge label={item.stateName} category={item.stateCategory} /> },
     assignee,
-    { key: 'updated', label: '最後更新', content: <span title={formatInstant(item.updatedAt)}>{formatRelativeTime(item.updatedAt, now)}</span> },
+    { key: 'updated', label: t`最後更新`, content: <span title={formatInstant(item.updatedAt)}>{formatRelativeTime(item.updatedAt, now)}</span> },
   ];
 }
 
@@ -45,6 +47,8 @@ interface RowProps {
 }
 
 function ItemRow({ item, now, isBusy, onUnlink }: RowProps) {
+  const { t } = useLingui();
+  const itemKey = item.key;
   return (
     <ListRow
       title={
@@ -59,7 +63,7 @@ function ItemRow({ item, now, isBusy, onUnlink }: RowProps) {
           <IconButton
             icon="close"
             size="sm"
-            label={`取消連結項目 ${item.key}`}
+            label={t`取消連結項目 ${itemKey}`}
             aria-disabled={isBusy || undefined}
             {...{ [UNLINK_ATTRIBUTE]: item.key }}
             onClick={() => {
@@ -74,6 +78,9 @@ function ItemRow({ item, now, isBusy, onUnlink }: RowProps) {
 
 /** 網站頁的「項目」區：連結的項目（最近更新的 50 個）。連結從項目那邊做，這裡只能取消。 */
 export function SiteItemsSection({ site }: { readonly site: Site }) {
+  const { t } = useLingui();
+  const itemCount = site.itemCount;
+  const listedItems = LISTED_ITEMS;
   const headingId = useId();
   const [now] = useState(() => Date.now());
   const unlink = useSiteWrite((itemKey: string) => unlinkSiteItem(site.number, itemKey));
@@ -84,7 +91,7 @@ export function SiteItemsSection({ site }: { readonly site: Site }) {
     <section ref={containerRef} className={styles.section} aria-labelledby={headingId}>
       <div className={styles.sectionHeader}>
         <h2 ref={headingRef} id={headingId} className={styles.sectionHeading} tabIndex={-1}>
-          項目
+          {t`項目`}
         </h2>
       </div>
       {unlink.isError && (
@@ -93,10 +100,10 @@ export function SiteItemsSection({ site }: { readonly site: Site }) {
         </Notice>
       )}
       {site.items.length === 0 ? (
-        <p className={styles.muted}>還沒有連結的項目。可以在項目的「網站」欄連過來。</p>
+        <p className={styles.muted}>{t`還沒有連結的項目。可以在項目的「網站」欄連過來。`}</p>
       ) : (
         <>
-          <List label="連結的項目">
+          <List label={t`連結的項目`}>
             {site.items.map((item) => (
               <ItemRow
                 key={item.key}
@@ -111,7 +118,7 @@ export function SiteItemsSection({ site }: { readonly site: Site }) {
             ))}
           </List>
           {site.itemCount > site.items.length && (
-            <p className={styles.muted}>{`共 ${String(site.itemCount)} 個，列出最近更新的 ${String(LISTED_ITEMS)} 個。`}</p>
+            <p className={styles.muted}>{t`共 ${itemCount} 個，列出最近更新的 ${listedItems} 個。`}</p>
           )}
         </>
       )}

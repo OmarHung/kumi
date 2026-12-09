@@ -18,6 +18,7 @@ function markerOf(lineBeforeCaret: string): Marker | null {
   const numbered = NUMBERED.exec(lineBeforeCaret);
   if (numbered !== null) {
     const [, indent = '', digits = '', separator = '', gap = '', text = ''] = numbered;
+    // i18n-ignore：使用者打的中文編號清單（「1、」）的寫法，是輸入的格式，不是介面文字
     if (separator !== '、' && gap === '') return null;
     return { next: `${indent}${String(Number(digits) + 1)}${separator}${gap}`, hasText: text.trim() !== '' };
   }

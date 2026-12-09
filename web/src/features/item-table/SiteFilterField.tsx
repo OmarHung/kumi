@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { SelectField } from '../../components/Field/Field';
 import type { SelectOption } from '../../components/Select/Select';
 import { siteLabel } from '../../domain/siteFilter';
@@ -21,18 +22,19 @@ export function useSiteFilterVisible(value: number | null, isEnabled: boolean): 
 
 /** 網站：所有網站，再來是每一個（沒封存的在前，封存的標「已封存」）。選了就換。 */
 export function SiteField({ value, onChange, isToolbar }: SiteFieldProps) {
+  const { t } = useLingui();
   const { sites } = useSiteChoices();
   const known: readonly SelectOption[] = (sites ?? []).map((site) => ({ value: String(site.number), label: siteLabel(site.number, sites) }));
   // 網址或存的檢視指到清單裡沒有的（還在載入、讀不到）：選單上要看得到，也選得回「所有網站」。
   const options: readonly SelectOption[] = [
-    { value: '', label: '所有網站' },
+    { value: '', label: t`所有網站` },
     ...known,
     ...(value !== null && !known.some((option) => option.value === String(value)) ? [{ value: String(value), label: siteLabel(value, sites) }] : []),
   ];
   return (
     <SelectField
       {...toolbarFilterProps(isToolbar)}
-      label="網站"
+      label={t`網站`}
       value={value === null ? '' : String(value)}
       options={options}
       onChange={(next) => {

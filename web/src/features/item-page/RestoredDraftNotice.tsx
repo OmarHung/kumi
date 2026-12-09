@@ -1,8 +1,7 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Notice } from '../../components/Notice/Notice';
-
-export const RESTORED_DRAFT_TEXT = '已還原上次沒送出的內容。';
 
 /** 還原的草稿是在舊的內容上打的（別人之後改過）：換成警告，「捨棄」說成看得到結果的動作。 */
 export interface OutdatedDraft {
@@ -40,16 +39,18 @@ function useFilledLater(): boolean {
  * 開著時才知道別人改過（背景重抓）也會換成警告，同一個區域換字，報讀軟體照樣唸得到。
  */
 export function RestoredDraftNotice({ target, onDiscard, outdated = null, className }: RestoredDraftNoticeProps) {
+  const { t } = useLingui();
   const isFilled = useFilledLater();
   // 名稱以看得到的字開頭（說得出看到的字就按得到），帶上對象。
-  const label = outdated === null ? '捨棄' : outdated.discardText;
-  const name = outdated === null ? `捨棄${target}` : `${outdated.discardText}（捨棄${target}）`;
+  const label = outdated === null ? t({ message: '捨棄', context: '草稿的按鈕' }) : outdated.discardText;
+  const discardText = outdated?.discardText ?? '';
+  const name = outdated === null ? t`捨棄${target}` : t`${discardText}（捨棄${target}）`;
   const discard = (
     <Button size="sm" variant="ghost" aria-label={name} onClick={onDiscard}>
       {label}
     </Button>
   );
-  const message = outdated?.message ?? RESTORED_DRAFT_TEXT;
+  const message = outdated?.message ?? t`已還原上次沒送出的內容。`;
   return (
     <Notice tone={outdated === null ? 'info' : 'warning'} role="status" className={className} actions={isFilled ? discard : undefined}>
       {isFilled ? message : ''}

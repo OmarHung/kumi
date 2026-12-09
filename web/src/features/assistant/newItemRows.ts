@@ -1,9 +1,11 @@
+import { t } from '@lingui/core/macro';
 import type { MemberAddition, NewItemDraft } from '../../api/aiTypes';
 import type { Cycle, Milestone } from '../../api/planning';
 import type { FieldValue, Member, ProjectDetail } from '../../api/types';
 import { formatDate } from '../../domain/dates';
-import { fieldDefinition, formatFieldValue, formatNumber, NOT_A_MEMBER } from '../../domain/fields';
+import { fieldDefinition, formatFieldValue, formatNumber, notAMember } from '../../domain/fields';
 import { PRIORITY_LABELS } from '../../domain/labels';
+import { joinNames } from '../../domain/listText';
 
 /** 縮排最多幾層：卡片在 320px 寬的浮動面板裡也排得下。 */
 export const MAX_INDENT_DEPTH = 3;
@@ -43,9 +45,6 @@ function depthOf(drafts: readonly NewItemDraft[], index: number): number {
 /** 專案（藍圖與成員）讀取的狀態：還沒讀到與讀失敗時不能對負責人下「不是成員」的結論。 */
 export type ProjectLoadState = 'loading' | 'error' | 'ready';
 
-const LOADING_ASSIGNEE = '負責人：載入中…';
-const UNREADABLE_ASSIGNEE = '負責人：（讀不到成員名單）';
-
 /** 只收看得懂的值：字串、有限的數字、布林、字串陣列；null、空字串、物件之類回 null（略過這一欄）。 */
 function plainValue(value: unknown): FieldValue | null {
   if (typeof value === 'string') return value.trim() === '' ? null : value;
@@ -63,8 +62,13 @@ function customDetails(draft: NewItemDraft, detail: ProjectDetail | undefined, m
     const value = plainValue(raw);
     if (value === null) return [];
     const definition = detail === undefined ? undefined : fieldDefinition(detail.blueprint, key);
-    if (definition === undefined) return [`${key}：${Array.isArray(value) ? value.join('、') : String(value)}`];
-    return [`${definition.name}：${formatFieldValue(definition, value, members)}`];
+    const fieldName = definition?.name ?? key;
+    if (definition === undefined) {
+      const valueText = Array.isArray(value) ? joinNames(value) : String(value);
+      return [t`${fieldName}：${valueText}`];
+    }
+    const valueText = formatFieldValue(definition, value, members);
+    return [t`${fieldName}：${valueText}`];
   });
 }
 
@@ -76,10 +80,14 @@ function assigneeDetail(
 ): string {
   // 要先加入的人還不是成員，查成員會說成「不是成員的人」；名字在建議裡就有，不必等專案讀到。
   const added = additions.find((addition) => addition.personId === assigneeId);
-  if (added !== undefined) return `負責人：${added.displayName ?? '（未知）'}（先加入專案）`;
-  if (state === 'loading') return LOADING_ASSIGNEE;
-  if (state === 'error') return UNREADABLE_ASSIGNEE;
-  return `負責人：${members.find((member) => member.personId === assigneeId)?.displayName ?? NOT_A_MEMBER}`;
+  if (added !== undefined) {
+    const addedName = added.displayName ?? t`（未知）`;
+    return t`負責人：${addedName}（先加入專案）`;
+  }
+  if (state === 'loading') return t`負責人：載入中…`;
+  if (state === 'error') return t`負責人：（讀不到成員名單）`;
+  const assigneeName = members.find((member) => member.personId === assigneeId)?.displayName ?? notAMember();
+  return t`負責人：${assigneeName}`;
 }
 
 function coreDetails(
@@ -91,10 +99,19 @@ function coreDetails(
   const details: string[] = [];
   if (draft.assigneeId !== null) details.push(assigneeDetail(draft.assigneeId, state, members, additions));
   const priority = draft.priority === null ? undefined : (PRIORITY_LABELS as Readonly<Record<string, string | undefined>>)[draft.priority];
-  if (priority !== undefined) details.push(`優先度：${priority}`);
-  if (draft.startDate !== null) details.push(`開始日：${formatDate(draft.startDate)}`);
-  if (draft.dueDate !== null) details.push(`到期日：${formatDate(draft.dueDate)}`);
-  if (draft.estimate !== null) details.push(`估計：${formatNumber(draft.estimate)}`);
+  if (priority !== undefined) details.push(t`優先度：${priority}`);
+  if (draft.startDate !== null) {
+    const startDate = formatDate(draft.startDate);
+    details.push(t`開始日：${startDate}`);
+  }
+  if (draft.dueDate !== null) {
+    const dueDate = formatDate(draft.dueDate);
+    details.push(t`到期日：${dueDate}`);
+  }
+  if (draft.estimate !== null) {
+    const estimate = formatNumber(draft.estimate);
+    details.push(t`估計：${estimate}`);
+  }
   return details;
 }
 
@@ -108,19 +125,21 @@ function planningDetails(draft: NewItemDraft, names: PlanningNames): readonly st
   const details: string[] = [];
   if (draft.cycleId !== null) {
     const name = names.cycles?.find((cycle) => cycle.id === draft.cycleId)?.name;
-    details.push(name === undefined ? '週期' : `週期 ${name}`);
+    details.push(name === undefined ? t`週期` : t`週期 ${name}`);
   }
   if (draft.milestoneId !== null) {
     const name = names.milestones?.find((milestone) => milestone.id === draft.milestoneId)?.name;
-    details.push(name === undefined ? '里程碑' : `里程碑 ${name}`);
+    details.push(name === undefined ? t`里程碑` : t`里程碑 ${name}`);
   }
   return details;
 }
 
 /** 建好項目後要附上的檔案（這則對話裡上傳的）；沒有就不寫。 */
 function attachmentDetails(draft: NewItemDraft): readonly string[] {
-  const names = draft.attachments.map((attachment) => attachment.fileName ?? '（檔案）');
-  return names.length === 0 ? [] : [`附件：${names.join('、')}`];
+  const names = draft.attachments.map((attachment) => attachment.fileName ?? t`（檔案）`);
+  if (names.length === 0) return [];
+  const fileNames = joinNames(names);
+  return [t`附件：${fileNames}`];
 }
 
 /** 建議裡的項目轉成卡片上的列；藍圖還沒讀到時類型與欄位先寫原本的 key。 */

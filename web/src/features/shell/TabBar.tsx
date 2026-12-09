@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, type ReactNode, type RefObject } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useUnreadCount } from '../../api/notificationQueries';
@@ -9,6 +10,7 @@ import { TAB_BAR_ATTRIBUTE } from '../assistant-panel/PanelWindow';
 import { badgeText } from './unreadBadge';
 import { useNavState } from './useNavState';
 import { useProjectsTabTarget } from './useProjectsTabTarget';
+import { assistantNavLabel, inboxNavLabel, myWorkNavLabel, projectsNavLabel } from './navLabels';
 import styles from './TabBar.module.css';
 
 interface TabContentProps {
@@ -60,13 +62,13 @@ function InboxTab({ isCurrent }: { readonly isCurrent: boolean }) {
   const descriptionId = useId();
   const hasUnread = count !== undefined && count > 0;
   return (
-    <LinkTab to="/inbox" icon="notifications" label="收件匣" isCurrent={isCurrent} describedBy={descriptionId}>
+    <LinkTab to="/inbox" icon="notifications" label={inboxNavLabel()} isCurrent={isCurrent} describedBy={descriptionId}>
       {hasUnread && (
         <span className={styles.badge} aria-hidden="true">
           {badgeText(count)}
         </span>
       )}
-      <CountDescription id={descriptionId} labels={hasUnread ? [`${String(count)} 則未讀`] : []} />
+      <CountDescription id={descriptionId} labels={hasUnread ? [t`${count} 則未讀`] : []} />
     </LinkTab>
   );
 }
@@ -75,7 +77,7 @@ function InboxTab({ isCurrent }: { readonly isCurrent: boolean }) {
 function AssistantTab({ isFullPage, isShown, onOpen }: { readonly isFullPage: boolean; readonly isShown: boolean; readonly onOpen: () => void }) {
   const { pathname, search } = useLocation();
   if (isFullPage) {
-    return <LinkTab to={`${pathname}${search}`} icon="sparkles" label="AI 助理" isCurrent />;
+    return <LinkTab to={`${pathname}${search}`} icon="sparkles" label={assistantNavLabel()} isCurrent />;
   }
   return (
     <button
@@ -89,7 +91,7 @@ function AssistantTab({ isFullPage, isShown, onOpen }: { readonly isFullPage: bo
         toggleAssistantPanel();
       }}
     >
-      <TabContent icon="sparkles" label="AI 助理" />
+      <TabContent icon="sparkles" label={assistantNavLabel()} />
     </button>
   );
 }
@@ -119,9 +121,9 @@ export function TabBar({ isDrawerOpen, onToggleDrawer, onCloseDrawer, moreButton
 
   const { noneActive } = nav;
   return (
-    <nav className={styles.bar} aria-label="主要分頁" {...{ [TAB_BAR_ATTRIBUTE]: '' }}>
-      <LinkTab to="/my-work" icon="myWork" label="我的工作" isCurrent={!noneActive && nav.isUnder('/my-work')} />
-      <LinkTab to={projectsTarget} icon="projects" label="專案" isCurrent={!noneActive && nav.isProjects} />
+    <nav className={styles.bar} aria-label={t({ message: '主要分頁', comment: '手機底部的分頁列' })} {...{ [TAB_BAR_ATTRIBUTE]: '' }}>
+      <LinkTab to="/my-work" icon="myWork" label={myWorkNavLabel()} isCurrent={!noneActive && nav.isUnder('/my-work')} />
+      <LinkTab to={projectsTarget} icon="projects" label={projectsNavLabel()} isCurrent={!noneActive && nav.isProjects} />
       <InboxTab isCurrent={!noneActive && nav.isUnder('/inbox')} />
       {nav.hasAssistant && <AssistantTab isFullPage={nav.isFullPageAssistant} isShown={nav.isPanelShown} onOpen={onCloseDrawer} />}
       <button
@@ -135,7 +137,7 @@ export function TabBar({ isDrawerOpen, onToggleDrawer, onCloseDrawer, moreButton
           onToggleDrawer();
         }}
       >
-        <TabContent icon="more" label="更多" />
+        <TabContent icon="more" label={t({ message: '更多', comment: '手機底部分頁列：打開更多選項' })} />
       </button>
     </nav>
   );

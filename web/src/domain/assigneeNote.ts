@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Item } from '../api/types';
 
 /**
@@ -5,5 +6,7 @@ import type { Item } from '../api/types';
  * 只有「我建立的」會用：看「我負責的」時每一個都是自己，不必寫。
  */
 export function assigneeNote(assignee: Item['assignee']): string {
-  return assignee === null ? '沒有負責人' : `負責人 ${assignee.displayName}`;
+  if (assignee === null) return t`沒有負責人`;
+  const name = assignee.displayName;
+  return t`負責人 ${name}`;
 }

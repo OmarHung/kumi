@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { useBlocker, useLocation, type Blocker } from 'react-router';
 import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog';
@@ -16,12 +17,13 @@ export interface LeaveGuardOptions {
 type BlockedBlocker = Extract<Blocker, { state: 'blocked' }>;
 
 function SwitchSectionDialog({ blocker, onSwitchSection }: { readonly blocker: BlockedBlocker; readonly onSwitchSection: (pathname: string) => void }) {
+  const { t } = useLingui();
   return (
     <ConfirmDialog
-      title="對話框裡的內容還沒加入"
-      description="換到別的區塊的話，對話框裡打到一半的內容會不見；已經加進來的修改還在。"
-      confirmLabel="捨棄並換過去"
-      cancelLabel="留下來"
+      title={t`對話框裡的內容還沒加入`}
+      description={t`換到別的區塊的話，對話框裡打到一半的內容會不見；已經加進來的修改還在。`}
+      confirmLabel={t`捨棄並換過去`}
+      cancelLabel={t`留下來`}
       tone="danger"
       onConfirm={() => {
         onSwitchSection(blocker.location.pathname);
@@ -35,12 +37,13 @@ function SwitchSectionDialog({ blocker, onSwitchSection }: { readonly blocker: B
 }
 
 function LeavePageDialog({ blocker }: { readonly blocker: BlockedBlocker }) {
+  const { t } = useLingui();
   return (
     <ConfirmDialog
-      title="還有沒送出的修改"
-      description="離開這一頁的話，設定頁上還沒送出的修改會不見。"
-      confirmLabel="捨棄修改並離開"
-      cancelLabel="留下來"
+      title={t`還有沒送出的修改`}
+      description={t`離開這一頁的話，設定頁上還沒送出的修改會不見。`}
+      confirmLabel={t`捨棄修改並離開`}
+      cancelLabel={t`留下來`}
       tone="danger"
       onConfirm={() => {
         blocker.proceed();

@@ -32,7 +32,7 @@ export function node(type: string, attrs: Attrs | undefined, ...content: JSONCon
 
 export function firstBlock(markdown: string): JSONContent {
   const first = markdownToDoc(markdown).content?.[0];
-  if (first === undefined) throw new Error('文件是空的');
+  if (first === undefined) throw new Error('文件是空的'); // i18n-ignore：測試輔助的錯誤訊息，不給使用者看
   return first;
 }
 
@@ -47,6 +47,7 @@ export function expectStable(markdown: string): { first: JSONContent; written: s
   const written = docToMarkdown(first);
   const second = markdownToDoc(written);
   if (JSON.stringify(second) !== JSON.stringify(first)) {
+    // i18n-ignore：測試輔助的錯誤訊息，不給使用者看
     throw new Error(`不穩定：\n原文 ${JSON.stringify(markdown)}\n寫回 ${JSON.stringify(written)}\n第一次 ${JSON.stringify(first)}\n第二次 ${JSON.stringify(second)}`);
   }
   return { first, written };

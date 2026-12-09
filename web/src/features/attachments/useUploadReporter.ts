@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { sentenceSeparator } from '../../domain/listText';
 
 /** 即時區域剛掛上時內容要晚一點才填：先掛空的，報讀軟體才認得它是即時區域、唸得出之後填進來的字。 */
 const ANNOUNCER_MOUNT_DELAY_MS = 100;
@@ -49,7 +50,7 @@ export function useUploadReporter(): UploadReporter {
       pending.current = [...pending.current, text];
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
-        const merged = pending.current.join('。');
+        const merged = pending.current.join(sentenceSeparator());
         pending.current = [];
         say(merged);
       }, MERGE_WINDOW_MS);

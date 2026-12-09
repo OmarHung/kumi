@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Cycle, Milestone } from '../../api/planning';
 import type { ItemTypeSummary, Project, ProjectDetail } from '../../api/types';
 import type { SelectOption } from '../../components/Select/Select';
@@ -6,6 +7,7 @@ import { CURRENT_CYCLE, NO_PLANNING } from '../../domain/planningFilter';
 import { filterableStates } from '../../domain/workflow';
 import { AnyStateMark, CATEGORY_OPTIONS } from '../work-items/selectOptionMarks';
 import { stateFilterChoices, stateKeyOfValue } from '../work-items/stateChoices';
+import { joinChoices } from '../../domain/listText';
 
 /*
  * 「我的工作」工具列上各個下拉的選項（internal/HANDOFF-my-work-views.md 5.1）。選項的文字帶出意思
@@ -50,8 +52,8 @@ function startingGroup(options: readonly SelectOption[], prefix: string): Select
 export function statusOptions(filters: MyWorkFilters, detail: ProjectDetail | undefined): SelectOption[] {
   const states = detail === undefined ? [] : stateFilterChoices(detail.blueprint, filters.type).options;
   const options: SelectOption[] = [
-    { value: OPEN_VALUE, label: '未結束的狀態', leading: <AnyStateMark /> },
-    { value: ALL_VALUE, label: '所有狀態', leading: <AnyStateMark /> },
+    { value: OPEN_VALUE, label: t`未結束的狀態`, leading: <AnyStateMark /> },
+    { value: ALL_VALUE, label: t`所有狀態`, leading: <AnyStateMark /> },
     ...startingGroup(CATEGORY_OPTIONS, CATEGORY_PREFIX),
     ...startingGroup(states, STATE_PREFIX),
   ];
@@ -70,9 +72,9 @@ export function typeOptions(
 ): SelectOption[] {
   const choices =
     filters.project === null
-      ? (summaries ?? []).map((summary) => ({ value: summary.key, label: summary.names.join('／') }))
+      ? (summaries ?? []).map((summary) => ({ value: summary.key, label: joinChoices(summary.names) }))
       : (detail?.blueprint.itemTypes ?? []).map((itemType) => ({ value: itemType.key, label: itemType.name }));
-  const options = [{ value: '', label: '所有類型' }, ...choices];
+  const options = [{ value: '', label: t`所有類型` }, ...choices];
   const { type } = filters;
   return type === null || options.some((option) => option.value === type) ? options : [...options, { value: type, label: type }];
 }
@@ -87,7 +89,7 @@ export function projectOptions(projects: readonly Project[] | undefined, current
   const choices = (projects ?? [])
     .filter((project) => project.archivedAt === null)
     .map((project) => ({ value: project.key, label: project.name, keywords: [project.key] }));
-  const options = [{ value: '', label: '所有專案' }, ...choices];
+  const options = [{ value: '', label: t`所有專案` }, ...choices];
   return current === null || options.some((option) => option.value === current) ? options : [...options, { value: current, label: current }];
 }
 

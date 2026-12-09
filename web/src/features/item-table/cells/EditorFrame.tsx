@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Icon } from '../../../components/Icon/Icon';
 import { focusableIn } from '../../../lib/focusable';
@@ -41,7 +42,7 @@ export function EditorFrame({ isSaving, problem, problemId, children }: EditorFr
       {/* 一進入編輯就掛著、只換字：和文字同時插進去的 live region 多數報讀軟體不唸。外框不標 aria-busy（會壓住裡面的
           live region），送出中由編輯器自己標（下拉、日期的 aria-busy，輸入框的唯讀）。 */}
       <span role="status" className={styles.saving}>
-        {isSaving ? '儲存中…' : ''}
+        {isSaving ? t`儲存中…` : ''}
       </span>
       {hasProblem && (
         <div id={problemId} role="alert" className={styles.problem}>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ItemProgress } from '../../api/planning';
 import styles from './Planning.module.css';
 
@@ -13,19 +14,21 @@ interface ProgressMeterProps {
  * 取消的項目不算進分母（它們不用做，算進去 100% 永遠到不了），另外寫「・取消 N」；沒有項目、或全部取消時沒有東西要做，不畫條。
  */
 export function ProgressMeter({ name, progress }: ProgressMeterProps) {
-  if (progress.total === 0) return <p className={styles.noItems}>還沒有項目</p>;
+  if (progress.total === 0) return <p className={styles.noItems}>{t`還沒有項目`}</p>;
   const planned = progress.total - progress.canceled;
-  if (planned === 0) return <p className={styles.noItems}>全部取消</p>;
-  const canceled = progress.canceled > 0 ? `・取消 ${String(progress.canceled)}` : '';
-  const counts = `完成 ${String(progress.done)}／${String(planned)}${canceled}`;
+  if (planned === 0) return <p className={styles.noItems}>{t`全部取消`}</p>;
+  const { done, canceled } = progress;
+  const counts = canceled > 0 ? t`完成 ${done}／${planned}・取消 ${canceled}` : t`完成 ${done}／${planned}`;
+  const estimateDone = progress.estimateDone ?? 0;
+  const estimateTotal = progress.estimateTotal ?? 0;
   const hasEstimate = progress.estimateTotal !== null;
   return (
     <div className={styles.progress}>
       <p className={styles.counts}>
         <span>{counts}</span>
-        {hasEstimate && <span>{`估計 ${String(progress.estimateDone ?? 0)}／${String(progress.estimateTotal)}`}</span>}
+        {hasEstimate && <span>{t`估計 ${estimateDone}／${estimateTotal}`}</span>}
       </p>
-      <progress className={styles.track} aria-label={`${name} 的完成進度`} aria-valuetext={counts} max={planned} value={progress.done} />
+      <progress className={styles.track} aria-label={t`${name} 的完成進度`} aria-valuetext={counts} max={planned} value={progress.done} />
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { msg, t } from '@lingui/core/macro';
+import { lazyLabels } from '../../i18n/lazyLabels';
 import { Button } from '../../components/Button/Button';
 import { SelectField } from '../../components/Field/Field';
 import { hasActiveBoardFilters, type FilteredView } from '../../domain/projectView';
@@ -28,7 +30,7 @@ function WorkflowField({ board, isToolbar }: { readonly board: BoardFilterState;
   return (
     <SelectField
       {...toolbarFilterProps(isToolbar)}
-      label="流程"
+      label={t`流程`}
       value={workflow?.key ?? ''}
       options={workflows.map((candidate) => ({ value: candidate.key, label: candidate.name }))}
       onChange={(key) => {
@@ -74,7 +76,7 @@ function ClearButton({ board, isToolbar }: { readonly board: BoardFilterState; r
   }
   return (
     <Button variant={isToolbar ? 'ghost' : 'secondary'} size="sm" onClick={board.clearFilters}>
-      清除條件
+      {t`清除條件`}
     </Button>
   );
 }
@@ -94,11 +96,11 @@ function activeBoardFilterCount(board: BoardFilterState): number {
   ].filter(Boolean).length + Object.keys(board.filters.fields).length;
 }
 
-const GROUP_LABELS: Readonly<Record<FilteredView, string>> = {
-  board: '篩選看板',
-  calendar: '篩選行事曆',
-  timeline: '篩選時間軸',
-};
+const GROUP_LABELS = lazyLabels<FilteredView>({
+  board: msg`篩選看板`,
+  calendar: msg`篩選行事曆`,
+  timeline: msg`篩選時間軸`,
+});
 
 /**
  * 看板在頁面工具列上的控制項（接在檢視的分頁後面，和表格同一個位置）：寬螢幕整排篩選，

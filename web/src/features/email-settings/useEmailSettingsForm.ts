@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
 import { useRef, useState, type RefObject } from 'react';
 import { useSaveEmailSettings, useSendTestEmail, type EmailProvider, type EmailSettings, type SmtpSecurity } from '../../api/emailSettings';
 import { isApiError } from '../../api/http';
@@ -15,8 +17,8 @@ import {
 } from './emailSettingsDraft';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
-const SAVE_RATE_LIMITED = '請求太頻繁，請稍後再試。';
-const TEST_RATE_LIMITED = '測試信寄得太頻繁，請稍後再試。';
+const SAVE_RATE_LIMITED = msg`請求太頻繁，請稍後再試。`;
+const TEST_RATE_LIMITED = msg`測試信寄得太頻繁，請稍後再試。`;
 
 function mappingFor(provider: EmailDraft['provider']): FieldMapping<EmailField> {
   return {
@@ -104,12 +106,12 @@ export function useEmailSettingsForm(settings: EmailSettings, context: DraftCont
   const saveMutation = useSaveEmailSettings();
   const testMutation = useSendTestEmail();
   const isBusy = saveMutation.isPending || testMutation.isPending;
-  const guard = useUnsavedChangesGuard(state.hasChanges, '離開這一頁的話，寄信設定的修改會不見。');
+  const guard = useUnsavedChangesGuard(state.hasChanges, t`離開這一頁的話，寄信設定的修改會不見。`);
 
-  function fail(error: unknown, rateLimitedMessage: string) {
+  function fail(error: unknown, rateLimitedMessage: MessageDescriptor) {
     const mapped = mapApiErrorToFields(error, mappingFor(state.draft.provider));
     const isRateLimited = isApiError(error) && error.status === HTTP_TOO_MANY_REQUESTS;
-    state.show(mapped.fieldErrors, isRateLimited ? rateLimitedMessage : mapped.formError, null);
+    state.show(mapped.fieldErrors, isRateLimited ? i18n._(rateLimitedMessage) : mapped.formError, null);
   }
 
   return {
@@ -125,7 +127,7 @@ export function useEmailSettingsForm(settings: EmailSettings, context: DraftCont
       saveMutation.mutate(toInput(state.draft), {
         onSuccess: (saved) => {
           state.reset(saved);
-          state.show({}, null, '已儲存。');
+          state.show({}, null, t`已儲存。`);
         },
         onError: (error) => {
           fail(error, SAVE_RATE_LIMITED);
@@ -137,7 +139,7 @@ export function useEmailSettingsForm(settings: EmailSettings, context: DraftCont
       state.show({}, null, null);
       testMutation.mutate(toInput(state.draft), {
         onSuccess: ({ sentTo }) => {
-          state.show({}, null, `已經寄到 ${sentTo}，請到信箱確認。`);
+          state.show({}, null, t`已經寄到 ${sentTo}，請到信箱確認。`);
         },
         onError: (error) => {
           fail(error, TEST_RATE_LIMITED);

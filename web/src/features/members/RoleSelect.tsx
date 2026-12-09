@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { errorMessage } from '../../api/http';
 import type { Member } from '../../api/types';
@@ -19,6 +21,7 @@ export interface RoleSelectProps extends MemberFeedback {
  * 後端的角色變了（重新讀到專案內容），選單跟著換。
  */
 function useRoleDraft({ projectKey, member, options, onSaved, onFailed }: RoleSelectProps) {
+  const { t } = useLingui();
   const mutation = useSetMemberRole(projectKey);
   const [draft, setDraft] = useState(member.role);
   const [syncedRole, setSyncedRole] = useState(member.role);
@@ -34,7 +37,8 @@ function useRoleDraft({ projectKey, member, options, onSaved, onFailed }: RoleSe
       { personId: member.personId, role },
       {
         onSuccess: () => {
-          onSaved(`已把「${member.displayName}」的角色改成「${label}」。`);
+          const name = member.displayName;
+          onSaved(t`已把「${name}」的角色改成「${label}」。`);
         },
         onError: (error) => {
           setDraft(member.role);
@@ -51,11 +55,11 @@ function useRoleDraft({ projectKey, member, options, onSaved, onFailed }: RoleSe
  * 最後一位管理員時，管理員以外的角色是不能選的選項（規範 7.3）。選項裡的原因是短語：完整的句子
  * （LAST_ADMIN_REASON）每個選項都寫一次太長，只放在表格下面那一段，選單用 aria-describedby 連過去。
  */
-const LAST_ADMIN_OPTION_REASON = '最後一位管理員不能換角色';
 
 function roleSelectOptions(options: readonly RoleOption[], isLocked: boolean): SelectOption[] {
+  const reason = t`最後一位管理員不能換角色`;
   return options.map((option) =>
-    isLocked && option.value !== 'admin' ? { ...option, disabledReason: LAST_ADMIN_OPTION_REASON } : option,
+    isLocked && option.value !== 'admin' ? { ...option, disabledReason: reason } : option,
   );
 }
 
@@ -65,11 +69,13 @@ function roleSelectOptions(options: readonly RoleOption[], isLocked: boolean): S
  * 最後一位管理員的原因兩邊都有：選項裡（不能選的那幾個，短語）與表格下面那一段（完整的句子，選單用 aria-describedby 連過去）。
  */
 export function RoleSelect(props: RoleSelectProps) {
+  const { t } = useLingui();
   const { member, options, lockedReasonId } = props;
+  const name = member.displayName;
   const { draft, save, isPending } = useRoleDraft(props);
   return (
     <SelectField
-      label={`${member.displayName}的角色`}
+      label={t`${name}的角色`}
       isLabelHidden
       size="sm"
       className={styles.roleField}

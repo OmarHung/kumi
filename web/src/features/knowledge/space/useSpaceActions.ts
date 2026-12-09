@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { t } from '@lingui/core/macro';
 import { useNavigate } from 'react-router';
 import { createPage, deletePage, movePage } from '../../../api/knowledge';
 import type { KnowledgePage, KnowledgePageDeletion, KnowledgePageNode, KnowledgePageTree } from '../../../api/knowledgeTypes';
@@ -122,7 +123,8 @@ function useDeletePage(spaceKey: string, model: TreeModel, currentNumber: number
       const tree = queryClient.getQueryData<KnowledgePageTree>(treeKey);
       if (tree !== undefined) queryClient.setQueryData(treeKey, withoutSubtree(tree, model, node));
       void queryClient.invalidateQueries({ queryKey: queryKeys.knowledgeSpace(spaceKey) });
-      const notice = `已把「${node.title}」放進垃圾桶。`;
+      const pageTitle = node.title;
+      const notice = t`已把「${pageTitle}」放進垃圾桶。`;
       const destination = destinationAfterDelete(spaceKey, model, node, currentNumber);
       if (destination === null) {
         forgetDeletedPages(queryClient, spaceKey, model, node);

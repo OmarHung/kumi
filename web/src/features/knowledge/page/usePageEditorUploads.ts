@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { t } from '@lingui/core/macro';
 import { ATTACHMENT_MAX_BYTES, uploadFile, type UploadOptions } from '../../../api/attachments';
 import { pageAttachmentUploadUrl } from '../../../api/knowledge';
 import type { KnowledgeAttachment } from '../../../api/knowledgeTypes';
 import { queryKeys } from '../../../api/queryKeys';
 import { useEditorUploads, type EditorUploads } from '../../attachments/useEditorUploads';
 
+// i18n-ignore：只剩測試在用的原文；畫面上的說明在 usePageEditorUploads 裡用 t 取
 export const NO_PAGE_UPLOAD_PERMISSION = '你不能在這一頁上傳檔案';
 
 interface PageEditorUploadsOptions {
@@ -33,5 +35,5 @@ export function usePageEditorUploads({ spaceKey, pageNumber, canUpload, ...rest 
   const onUploaded = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.knowledgePageAttachments(spaceKey, pageNumber), exact: true });
   }, [queryClient, spaceKey, pageNumber]);
-  return useEditorUploads({ ...rest, upload, canUpload, onUploaded, noPermissionMessage: NO_PAGE_UPLOAD_PERMISSION, maxBytes: ATTACHMENT_MAX_BYTES });
+  return useEditorUploads({ ...rest, upload, canUpload, onUploaded, noPermissionMessage: t`你不能在這一頁上傳檔案`, maxBytes: ATTACHMENT_MAX_BYTES });
 }

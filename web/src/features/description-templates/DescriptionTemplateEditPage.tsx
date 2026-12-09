@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useDescriptionTemplates } from '../../api/projectDescription';
@@ -19,25 +20,26 @@ const BLANK: DescriptionTemplateInput = { name: '', body: '', isDefault: false }
  * 麵包屑的每一段都該是名字對得上的一頁，連到「我的帳號」會讓人意外；要回設定中心，從「說明格式」那一段回清單，
  * 清單頁就在設定中心裡。和設定中心各頁頁列上沒有連結的「設定」同一個寫法。
  */
-const CRUMBS: readonly Crumb[] = [{ label: '設定' }, { label: '說明格式', to: TEMPLATES_PATH }];
-
 function Frame({ title, children }: { readonly title: string; readonly children: ReactNode }) {
+  const { t } = useLingui();
+  const crumbs: readonly Crumb[] = [{ label: t`設定` }, { label: t`說明格式`, to: TEMPLATES_PATH }];
   return (
-    <PageLayout variant="reading" bar={<PageBar title={title} crumbs={CRUMBS} />}>
+    <PageLayout variant="reading" bar={<PageBar title={title} crumbs={crumbs} />}>
       {children}
     </PageLayout>
   );
 }
 
 function NotFound() {
+  const { t } = useLingui();
   const back = (
     <Link to={TEMPLATES_PATH} className={buttonClassName('secondary')}>
-      回到說明格式
+      {t`回到說明格式`}
     </Link>
   );
   return (
-    <EmptyState title="找不到這個說明格式" action={back}>
-      它可能已經被刪掉，或是內建的格式（內建的不能改，可以複製一份來改）。
+    <EmptyState title={t`找不到這個說明格式`} action={back}>
+      {t`它可能已經被刪掉，或是內建的格式（內建的不能改，可以複製一份來改）。`}
     </EmptyState>
   );
 }
@@ -65,20 +67,21 @@ function NewTemplate({ from, list }: { readonly from: string | null; readonly li
  * 沒有單一格式的端點，從清單裡找；空白的新增不必等清單。
  */
 export function DescriptionTemplateEditPage() {
+  const { t } = useLingui();
   const user = useCurrentUser();
   const { id } = useParams();
   const from = useSearchParams()[0].get('from');
   const templates = useDescriptionTemplates();
-  const title = id === undefined ? '新增格式' : '編輯格式';
+  const title = id === undefined ? t`新增格式` : t`編輯格式`;
   const needsList = id !== undefined || from !== null;
   if (!isOrganizationAdmin(user)) {
-    return <Frame title={title}><NoPermission message="只有組織的擁有者與管理員可以管理說明格式。" /></Frame>;
+    return <Frame title={title}><NoPermission message={t`只有組織的擁有者與管理員可以管理說明格式。`} /></Frame>;
   }
-  if (needsList && templates.isPending) return <Frame title={title}><LoadingState label="正在載入說明格式…" /></Frame>;
+  if (needsList && templates.isPending) return <Frame title={title}><LoadingState label={t`正在載入說明格式…`} /></Frame>;
   if (needsList && templates.isLoadingError) {
     return (
       <Frame title={title}>
-        <ErrorState error={templates.error} title="說明格式載入失敗" onRetry={() => { void templates.refetch(); }} />
+        <ErrorState error={templates.error} title={t`說明格式載入失敗`} onRetry={() => { void templates.refetch(); }} />
       </Frame>
     );
   }

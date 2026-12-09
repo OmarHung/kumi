@@ -46,6 +46,7 @@ export function ProjectTableProvider({ value, children }: ProjectTableProviderPr
 export function useProjectTable(): ProjectTableContextValue {
   const value = use(ProjectTableContext);
   if (value === null) {
+    // i18n-ignore：開發時的錯誤，不給使用者看
     throw new Error('useProjectTable 只能用在專案的表格裡。');
   }
   return value;

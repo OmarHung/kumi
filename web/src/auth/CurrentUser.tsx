@@ -19,7 +19,7 @@ export function CurrentUserProvider({ user, children }: CurrentUserProviderProps
 export function useCurrentUser(): SessionUser {
   const user = use(CurrentUserContext);
   if (user === null) {
-    throw new Error('useCurrentUser 只能用在登入後的畫面裡。');
+    throw new Error('useCurrentUser 只能用在登入後的畫面裡。'); // i18n-ignore：開發者看的程式錯誤，不會出現在畫面上
   }
   return user;
 }

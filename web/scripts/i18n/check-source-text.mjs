@@ -1,5 +1,5 @@
 // 防止新的中文字串不經翻譯就加進程式的棘輪（internal/HANDOFF-i18n-0.md 第 4.3 節）。npm run lint 會跑：只用 Node 內建的模組與已裝的 typescript。
-// 用 TypeScript 的剖析器數每個檔案裡含中文的字串常值、樣板字串、JSX 文字；包在 Lingui macro 裡的不算，註解不算。
+// 用 TypeScript 的剖析器數每個檔案裡含中文的字串常值、樣板字串、JSX 文字（只有全形分隔符號的也算）；包在 Lingui macro 裡的不算，註解不算。
 // 和 source-text-baseline.json（每個檔案的數量）比：任何檔案比基準多、或基準裡沒有的檔案出現中文就失敗；
 // 比基準少也失敗：基準永遠貼著現況，才擋得住「清掉幾處、又加回幾處」。抽字串後用 --update 照實重寫，審查時看差異（只該變少）。
 // 同一行或上一行的註解寫了「i18n-ignore：原因」的不算（資料、協定用的中文）；沒寫原因不算數。
@@ -13,6 +13,8 @@ import ts from 'typescript';
 
 const BASELINE_FILE = 'scripts/i18n/source-text-baseline.json';
 const HAN = /\p{Script=Han}/u;
+// 只有全形分隔符號的字串（names.join('、')）：沒有漢字，但一樣是要翻的介面文字，該用 domain/listText.ts。
+const SEPARATOR_ONLY = /^\s*[、；。／]+\s*$/u;
 
 // 這些檔案與資料夾裡的中文不用翻譯：測試、語系檔、語系的名稱（要用那個語言自己的寫法）、元件展示頁（之後再決定）。
 const EXCLUDED_PREFIXES = ['src/test/', 'src/locales/', 'src/features/design/'];
@@ -21,6 +23,8 @@ const EXCLUDED_FILES = new Set(['src/i18n/locales.ts']);
 // Lingui 的 macro：函式與標籤（t`…`、t({ message })、t(i18n)`…`、plural(…)）和 JSX 元件。
 const MACRO_FUNCTIONS = new Set(['t', 'msg', 'defineMessage', 'plural', 'select', 'selectOrdinal']);
 const MACRO_COMPONENTS = new Set(['Trans', 'Plural', 'Select', 'SelectOrdinal']);
+// JSX 的 macro 只認從這些模組匯入的：專案自己也有 Select 元件，只看名稱會把它底下的中文全部略過。
+const MACRO_MODULES = new Set(['@lingui/react/macro', '@lingui/macro']);
 // 呼叫的當下就翻譯的 macro（msg、defineMessage 只是定義，不算）。
 const EAGER_MACROS = new Set(['t', 'plural', 'select', 'selectOrdinal']);
 // 註解裡的「i18n-ignore：原因」或「i18n-ignore: 原因」；冒號後面要有字。
@@ -42,11 +46,27 @@ function calleeName(expression) {
   return null;
 }
 
-function isMacroNode(node) {
+/** 這個檔案裡指到 Lingui JSX macro 的本地名稱（含 import { Trans as T } 這種改名）。 */
+function macroComponentsOf(file) {
+  const names = new Set();
+  for (const statement of file.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    if (!MACRO_MODULES.has(statement.moduleSpecifier.text)) continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    for (const element of bindings.elements) {
+      const imported = (element.propertyName ?? element.name).text;
+      if (MACRO_COMPONENTS.has(imported)) names.add(element.name.text);
+    }
+  }
+  return names;
+}
+
+function isMacroNode(node, macroComponents) {
   if (ts.isTaggedTemplateExpression(node)) return MACRO_FUNCTIONS.has(calleeName(node.tag) ?? '');
   if (ts.isCallExpression(node)) return MACRO_FUNCTIONS.has(calleeName(node.expression) ?? '');
-  if (ts.isJsxElement(node)) return MACRO_COMPONENTS.has(node.openingElement.tagName.getText());
-  if (ts.isJsxSelfClosingElement(node)) return MACRO_COMPONENTS.has(node.tagName.getText());
+  if (ts.isJsxElement(node)) return macroComponents.has(node.openingElement.tagName.getText());
+  if (ts.isJsxSelfClosingElement(node)) return macroComponents.has(node.tagName.getText());
   return false;
 }
 
@@ -83,11 +103,12 @@ function ignoredLines(source) {
 export function findChineseText(path, source) {
   const file = parse(path, source);
   const ignored = ignoredLines(source);
+  const macroComponents = macroComponentsOf(file);
   const found = [];
   const visit = (node) => {
-    if (isMacroNode(node)) return;
+    if (isMacroNode(node, macroComponents)) return;
     const text = textOf(node);
-    if (text !== null && HAN.test(text) && !ignored.has(lineOf(file, node))) {
+    if (text !== null && (HAN.test(text) || SEPARATOR_ONLY.test(text)) && !ignored.has(lineOf(file, node))) {
       found.push({ line: lineOf(file, node), text: text.trim() });
       // 樣板字串的 ${…} 裡面還可能有別的字串，繼續往下走。
     }

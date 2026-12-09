@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import { buttonClassName } from '../../components/Button/Button';
 import { StatusPage } from '../../components/StatusPage/StatusPage';
@@ -18,10 +19,10 @@ interface NotFoundProps {
  */
 export function NotFoundPage({
   code = '404',
-  title = '找不到這個頁面',
-  message = '網址可能打錯了，或是頁面已經不存在。',
+  title = t`找不到這個頁面`,
+  message = t`網址可能打錯了，或是頁面已經不存在。`,
   backTo = '/my-work',
-  backLabel = '回到我的工作',
+  backLabel = t`回到我的工作`,
 }: NotFoundProps) {
   return (
     <StatusPage title={title}>

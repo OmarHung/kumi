@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { Ref } from 'react';
 import { Button } from '../../components/Button/Button';
 import { useSearchParams } from 'react-router';
@@ -45,6 +46,7 @@ type TableToolbarEndProps = Pick<MyWorkToolbarProps, 'message' | 'widthStore' | 
  * 窄螢幕的分組與排序收在「篩選」裡；窄螢幕是清單，沒有欄的順序與欄寬。
  */
 function TableToolbarEnd({ message, widthStore, orderStore, onResetWidths }: TableToolbarEndProps) {
+  const { t } = useLingui();
   const isCompact = useIsCompact();
   const [searchParams] = useSearchParams();
   // 只看已經記住的（拖曳中的暫時值不算）：拖到一半按鈕不會冒出來。
@@ -55,7 +57,7 @@ function TableToolbarEnd({ message, widthStore, orderStore, onResetWidths }: Tab
       {!isCompact && <MyWorkColumnOrderPicker orderStore={orderStore} showProject={groupingOf(searchParams) !== 'project'} showAssignee={myWorkMineOf(searchParams) === 'created'} />}
       {hasCustomWidths && !isCompact && (
         <Button variant="ghost" size="sm" onClick={onResetWidths}>
-          重設欄寬
+          {t`重設欄寬`}
         </Button>
       )}
       <p role="status" className={styles.settledStatus}>

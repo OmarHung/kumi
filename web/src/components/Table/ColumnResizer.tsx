@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { cx } from '../../lib/cx';
 import { isComposingKey } from '../../lib/keyboard';
@@ -147,7 +148,7 @@ function ColumnResizer({ label, resize }: { readonly label: string; readonly res
       role="separator"
       aria-hidden="true"
       aria-orientation="vertical"
-      aria-label={`調整「${label}」欄寬`}
+      aria-label={t`調整「${label}」欄寬`}
       aria-valuenow={resize.valueNow}
       aria-valuemin={Math.round(resize.min)}
       aria-valuemax={Math.round(resize.max)}

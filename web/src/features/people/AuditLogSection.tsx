@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId } from 'react';
 import { useAuditEvents, type AuditEvent, type AuditPersonRef } from '../../api/audit';
 import { Badge } from '../../components/Badge/Badge';
@@ -13,8 +14,6 @@ import { AUDIT_OUTCOME_LABELS, auditActionText } from './auditText';
 import styles from './AuditLog.module.css';
 
 const SKELETON_ROWS = 4;
-/** 紀錄裡的人已經不在組織（名字是 null）時顯示的字。 */
-const PERSON_GONE_LABEL = '（已不在組織）';
 
 /** 各頁接起來；重抓時邊界上可能重複，以編號去重（留先出現的）。 */
 function flatten(pages: readonly { readonly items: readonly AuditEvent[] }[]): readonly AuditEvent[] {
@@ -37,8 +36,9 @@ function Time({ at }: { readonly at: string }) {
 }
 
 function Person({ person, emptyLabel }: { readonly person: AuditPersonRef | null; readonly emptyLabel: string }) {
+  const { t } = useLingui();
   if (person === null) return <EmptyValue label={emptyLabel} />;
-  return person.displayName === null ? <span className={styles.gone}>{PERSON_GONE_LABEL}</span> : <>{person.displayName}</>;
+  return person.displayName === null ? <span className={styles.gone}>{t`（已不在組織）`}</span> : <>{person.displayName}</>;
 }
 
 /** 失敗要看得出來（文字加警示的標籤，不只靠顏色）；成功就是一般的字。 */
@@ -48,22 +48,24 @@ function Outcome({ event }: { readonly event: AuditEvent }) {
 }
 
 function Address({ value }: { readonly value: string | null }) {
-  return value === null ? <EmptyValue label="沒有來源位址" /> : <span className={styles.address}>{value}</span>;
+  const { t } = useLingui();
+  return value === null ? <EmptyValue label={t`沒有來源位址`} /> : <span className={styles.address}>{value}</span>;
 }
 
 function AuditTable({ events }: { readonly events: readonly AuditEvent[] }) {
+  const { t } = useLingui();
   return (
-    <TableScroll label="稽核紀錄">
+    <TableScroll label={t`稽核紀錄`}>
       <table className={tableStyles.table}>
-        <caption className="visually-hidden">稽核紀錄</caption>
+        <caption className="visually-hidden">{t`稽核紀錄`}</caption>
         <thead>
           <tr>
-            <th scope="col">時間</th>
-            <th scope="col">做的人</th>
-            <th scope="col">對象</th>
-            <th scope="col">動作</th>
-            <th scope="col">結果</th>
-            <th scope="col">來源位址</th>
+            <th scope="col">{t`時間`}</th>
+            <th scope="col">{t`做的人`}</th>
+            <th scope="col">{t`對象`}</th>
+            <th scope="col">{t`動作`}</th>
+            <th scope="col">{t`結果`}</th>
+            <th scope="col">{t`來源位址`}</th>
           </tr>
         </thead>
         <tbody>
@@ -73,10 +75,10 @@ function AuditTable({ events }: { readonly events: readonly AuditEvent[] }) {
                 <Time at={event.occurredAt} />
               </td>
               <td>
-                <Person person={event.actor} emptyLabel="沒有做的人" />
+                <Person person={event.actor} emptyLabel={t`沒有做的人`} />
               </td>
               <td>
-                <Person person={event.target} emptyLabel="沒有對象" />
+                <Person person={event.target} emptyLabel={t`沒有對象`} />
               </td>
               <td className={tableStyles.primaryCell}>{auditActionText(event)}</td>
               <td className={tableStyles.nowrap}>
@@ -95,18 +97,19 @@ function AuditTable({ events }: { readonly events: readonly AuditEvent[] }) {
 
 /** 窄螢幕：一筆兩行，第一行是動作，第二行是時間、人、結果與來源位址。 */
 function AuditList({ events }: { readonly events: readonly AuditEvent[] }) {
+  const { t } = useLingui();
   return (
-    <List label="稽核紀錄">
+    <List label={t`稽核紀錄`}>
       {events.map((event) => (
         <ListRow
           key={event.eventId}
           title={auditActionText(event)}
           meta={[
-            { key: 'time', label: '時間', content: <Time at={event.occurredAt} /> },
-            { key: 'actor', label: '做的人', content: <Person person={event.actor} emptyLabel="沒有做的人" /> },
-            ...(event.target === null ? [] : [{ key: 'target', label: '對象', content: <Person person={event.target} emptyLabel="沒有對象" /> }]),
-            { key: 'outcome', label: '結果', content: <Outcome event={event} /> },
-            ...(event.sourceAddress === null ? [] : [{ key: 'address', label: '來源位址', content: <Address value={event.sourceAddress} /> }]),
+            { key: 'time', label: t`時間`, content: <Time at={event.occurredAt} /> },
+            { key: 'actor', label: t`做的人`, content: <Person person={event.actor} emptyLabel={t`沒有做的人`} /> },
+            ...(event.target === null ? [] : [{ key: 'target', label: t`對象`, content: <Person person={event.target} emptyLabel={t`沒有對象`} /> }]),
+            { key: 'outcome', label: t`結果`, content: <Outcome event={event} /> },
+            ...(event.sourceAddress === null ? [] : [{ key: 'address', label: t`來源位址`, content: <Address value={event.sourceAddress} /> }]),
           ]}
         />
       ))}
@@ -119,6 +122,7 @@ function AuditList({ events }: { readonly events: readonly AuditEvent[] }) {
  * 只有組織的擁有者看得到：呼叫端不給別的角色這個區塊，所以其他角色不會發出請求；真正的權限由伺服器檢查。
  */
 export function AuditLogSection() {
+  const { t } = useLingui();
   const headingId = useId();
   const result = useAuditEvents(true);
   const isCompact = useIsCompact();
@@ -127,20 +131,20 @@ export function AuditLogSection() {
   return (
     <section className={styles.section} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles.heading}>
-        稽核紀錄
+        {t`稽核紀錄`}
       </h2>
-      <p className={styles.note}>只有擁有者看得到，保留最近 400 天。</p>
-      {result.isPending && <Skeleton label="正在載入稽核紀錄…" rows={SKELETON_ROWS} />}
+      <p className={styles.note}>{t`只有擁有者看得到，保留最近 400 天。`}</p>
+      {result.isPending && <Skeleton label={t`正在載入稽核紀錄…`} rows={SKELETON_ROWS} />}
       {result.isError && events.length === 0 && (
         <ErrorState
           error={result.error}
-          title="無法載入稽核紀錄"
+          title={t`無法載入稽核紀錄`}
           onRetry={() => {
             void result.refetch();
           }}
         />
       )}
-      {result.isSuccess && events.length === 0 && <EmptyState title="還沒有稽核紀錄" />}
+      {result.isSuccess && events.length === 0 && <EmptyState title={t`還沒有稽核紀錄`} />}
       {events.length > 0 && (isCompact ? <AuditList events={events} /> : <AuditTable events={events} />)}
       {events.length > 0 && <Footer result={result} count={events.length} />}
     </section>
@@ -154,10 +158,11 @@ interface FooterProps {
 
 /** 「載入更多」：載入中用 aria-disabled 而不是 disabled，有焦點的按鈕一停用焦點就掉回頁面本體。 */
 function Footer({ result, count }: FooterProps) {
+  const { t } = useLingui();
   const isFetching = result.isFetchingNextPage;
   return (
     <div className={styles.footer}>
-      <span>已載入 {count} 筆</span>
+      <span>{t`已載入 ${count} 筆`}</span>
       {result.hasNextPage && (
         <Button
           size="sm"
@@ -166,10 +171,10 @@ function Footer({ result, count }: FooterProps) {
             if (!isFetching) void result.fetchNextPage();
           }}
         >
-          {isFetching ? '載入中…' : '載入更多'}
+          {isFetching ? t`載入中…` : t`載入更多`}
         </Button>
       )}
-      {result.isFetchNextPageError && <span role="alert">載入更多失敗，請再試一次。</span>}
+      {result.isFetchNextPageError && <span role="alert">{t`載入更多失敗，請再試一次。`}</span>}
     </div>
   );
 }

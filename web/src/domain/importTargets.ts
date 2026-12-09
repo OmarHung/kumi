@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectBlueprint } from '../api/blueprint';
 
 /**
@@ -29,20 +30,23 @@ export interface ImportTargetOption {
   readonly aliases: readonly string[];
 }
 
-const CORE_TARGETS: readonly ImportTargetOption[] = [
-  { id: 'title', label: '標題', aliases: ['title', 'name', '名稱'] },
-  { id: 'type', label: '類型', aliases: ['type', 'itemtype', '種類'] },
-  { id: 'state', label: '狀態', aliases: ['status', 'state'] },
-  { id: 'assignee', label: '負責人', aliases: ['assignee', 'owner', 'assignedto', '指派', '指派給'] },
-  { id: 'priority', label: '優先度', aliases: ['priority', '優先級', '優先順序'] },
-  { id: 'startDate', label: '開始日', aliases: ['start', 'startdate', '開始', '開始日期'] },
-  { id: 'dueDate', label: '到期日', aliases: ['due', 'duedate', 'deadline', '到期', '截止日', '截止日期', '到期日期'] },
-  { id: 'estimate', label: '估計', aliases: ['estimate', 'estimation', '估算', '預估'] },
-  { id: 'parent', label: '上層項目（編號）', aliases: ['parent', 'parentkey', 'parentid', '上層', '上層項目'] },
-  { id: 'description', label: '說明', aliases: ['description', 'desc', '描述', '內容'] },
-  { id: 'cycle', label: '週期', aliases: ['cycle', 'sprint', '衝刺'] },
-  { id: 'milestone', label: '里程碑', aliases: ['milestone'] },
-];
+/** 標題列的別名是資料（比對檔案裡的欄位名稱），不翻譯。 */
+function coreTargets(): readonly ImportTargetOption[] {
+  return [
+    { id: 'title', label: t`標題`, aliases: ['title', 'name', '名稱'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'type', label: t({ message: '類型', comment: '項目類型' }), aliases: ['type', 'itemtype', '種類'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'state', label: t({ message: '狀態', comment: '項目的狀態' }), aliases: ['status', 'state'] },
+    { id: 'assignee', label: t`負責人`, aliases: ['assignee', 'owner', 'assignedto', '指派', '指派給'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'priority', label: t`優先度`, aliases: ['priority', '優先級', '優先順序'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'startDate', label: t`開始日`, aliases: ['start', 'startdate', '開始', '開始日期'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'dueDate', label: t`到期日`, aliases: ['due', 'duedate', 'deadline', '到期', '截止日', '截止日期', '到期日期'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'estimate', label: t`估計`, aliases: ['estimate', 'estimation', '估算', '預估'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'parent', label: t`上層項目（編號）`, aliases: ['parent', 'parentkey', 'parentid', '上層', '上層項目'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'description', label: t`說明`, aliases: ['description', 'desc', '描述', '內容'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'cycle', label: t`週期`, aliases: ['cycle', 'sprint', '衝刺'] }, // i18n-ignore：比對標題列用的別名
+    { id: 'milestone', label: t`里程碑`, aliases: ['milestone'] },
+  ];
+}
 
 /** 比對標題用：不分大小寫、全形半形、空白、底線與連字號。 */
 export function normalizeHeader(text: string): string {
@@ -58,7 +62,7 @@ export function importTargets(blueprint: ProjectBlueprint): readonly ImportTarge
   const custom = blueprint.fields.map(
     (field): ImportTargetOption => ({ id: customTargetId(field.key), label: field.name, aliases: [field.key] }),
   );
-  return [...CORE_TARGETS, ...custom];
+  return [...coreTargets(), ...custom];
 }
 
 function matches(option: ImportTargetOption, header: string): boolean {

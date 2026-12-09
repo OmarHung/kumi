@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { SelectField } from '../../components/Field/Field';
 import type { MyWorkFilters } from '../../domain/myWorkView';
 import { cycleOptions, milestoneOptions, planningVisibility } from '../item-table/planningOptions';
@@ -27,11 +28,12 @@ export function useMilestoneFilterVisible(filters: MyWorkFilters, isEnabled: boo
 
 /** 週期：一直都在。所有週期、目前的週期、沒有週期；選了專案時再列那個專案的每一個。 */
 export function MyWorkCycleField({ filters, onChange, isToolbar }: PlanningFieldProps) {
+  const { t } = useLingui();
   const { cycles, isCyclesPending, isCyclesFailed } = useProjectPlanning(filters.project);
   return (
     <SelectField
       {...toolbarFilterProps(isToolbar)}
-      label="週期"
+      label={t`週期`}
       value={filters.cycle ?? ''}
       options={cycleOptions(filters.project === null ? [] : cycles, filters.cycle, { isPending: isCyclesPending, isFailed: isCyclesFailed })}
       onChange={(next) => {
@@ -43,11 +45,12 @@ export function MyWorkCycleField({ filters, onChange, isToolbar }: PlanningField
 
 /** 里程碑：選了專案才有。所有里程碑、沒有里程碑，再來是那個專案的每一個。 */
 export function MyWorkMilestoneField({ filters, onChange, isToolbar }: PlanningFieldProps) {
+  const { t } = useLingui();
   const { milestones, isMilestonesPending, isMilestonesFailed } = useProjectPlanning(filters.project);
   return (
     <SelectField
       {...toolbarFilterProps(isToolbar)}
-      label="里程碑"
+      label={t`里程碑`}
       value={filters.milestone ?? ''}
       options={milestoneOptions(milestones, filters.milestone, { isPending: isMilestonesPending, isFailed: isMilestonesFailed })}
       onChange={(next) => {

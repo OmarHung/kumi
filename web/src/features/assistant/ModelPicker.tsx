@@ -1,10 +1,10 @@
+import { t } from '@lingui/core/macro';
 import type { AiConnectionOption, AiEffort, AiOptions, AiSelection } from '../../api/aiTypes';
 import { Select, type SelectOption } from '../../components/Select/Select';
-import { DEFAULT_EFFORT_LABEL, effortLabel } from '../ai/aiLabels';
+import { defaultEffortLabel, effortLabel } from '../ai/aiLabels';
 import { findModel, withModel } from './selection';
 
 const SEPARATOR = '|';
-const PERSONAL_SUFFIX = '（我的）';
 export const DEFAULT_EFFORT_VALUE = '';
 
 interface ModelPickerProps {
@@ -15,7 +15,8 @@ interface ModelPickerProps {
 
 /** 自己的連線在組名後面加「（我的）」：和組織的同名時分得出來，也提醒費用算在自己的帳號。 */
 export function groupName(connection: AiConnectionOption): string {
-  return connection.personal ? `${connection.name}${PERSONAL_SUFFIX}` : connection.name;
+  const name = connection.name;
+  return connection.personal ? t`${name}（我的）` : name;
 }
 
 /** 依連線分組（組名是連線名稱）；只有一個連線時不分組。選項的值是「連線編號|模型代號」：連線編號是固定長度的編號，不含 |。 */
@@ -34,7 +35,9 @@ function modelOptions(options: AiOptions): readonly SelectOption[] {
 
 /** 「預設」：知道實際用哪一級時寫「預設（中）」。 */
 export function defaultLabel(defaultEffort: AiEffort | null): string {
-  return defaultEffort === null ? DEFAULT_EFFORT_LABEL : `${DEFAULT_EFFORT_LABEL}（${effortLabel(defaultEffort)}）`;
+  if (defaultEffort === null) return defaultEffortLabel();
+  const effort = effortLabel(defaultEffort);
+  return t`預設（${effort}）`;
 }
 
 function effortOptions(efforts: readonly AiEffort[], defaultEffort: AiEffort | null): readonly SelectOption[] {
@@ -51,7 +54,7 @@ export function ModelPicker({ options, selection, onChange }: ModelPickerProps) 
   return (
     <>
       <Select
-        aria-label="模型"
+        aria-label={t`模型`}
         size="sm"
         width="content"
         value={`${selection.connectionId}${SEPARATOR}${selection.model}`}
@@ -63,7 +66,7 @@ export function ModelPicker({ options, selection, onChange }: ModelPickerProps) 
       />
       {efforts.length > 0 && (
         <Select
-          aria-label="思考深度"
+          aria-label={t`思考深度`}
           size="sm"
           width="content"
           value={selection.effort ?? DEFAULT_EFFORT_VALUE}

@@ -4,7 +4,7 @@ import { commented, created, deletedComment, migrated, transitioned, updated } f
 import { simpleTasksBlueprint } from '../test/blueprints';
 import { memberAsEditor, ownerAsAdmin } from '../test/fixtures';
 import { cycleOf, milestoneOf } from '../test/planning';
-import { activityAnnouncement, changeText, describeChange, UNKNOWN_PERSON } from './activity';
+import { activityAnnouncement, changeText, describeChange, unknownPerson } from './activity';
 
 const SPRINT_2 = '0190a000-0000-7000-8000-0000000000d2';
 const SPRINT_3 = '0190a000-0000-7000-8000-0000000000d3';
@@ -63,7 +63,7 @@ describe('一個欄位的修改', () => {
     ['清掉值', 'due_date', '2026-11-20', null, '清除了「到期日」（原本是 2026/11/20）'],
     ['標題', 'title', '舊標題', '新標題', '把「標題」從 舊標題 改成 新標題'],
     ['負責人用成員名稱', 'assignee', ownerAsAdmin.personId, memberAsEditor.personId, '把「負責人」從 範例使用者 改成 範例成員'],
-    ['查不到的人用替代文字', 'assignee', 'someone-else', null, `清除了「負責人」（原本是 ${UNKNOWN_PERSON}）`],
+    ['查不到的人用替代文字', 'assignee', 'someone-else', null, `清除了「負責人」（原本是 ${unknownPerson()}）`],
     ['優先度用中文，none 算沒有值', 'priority', 'none', 'high', '把「優先度」設為 高'],
     ['優先度改回未設定是清掉', 'priority', 'urgent', 'none', '清除了「優先度」（原本是 緊急）'],
     ['估計照數字的寫法', 'estimate', 1234.5, 2, '把「估計」從 1,234.5 改成 2'],
@@ -72,7 +72,7 @@ describe('一個欄位的修改', () => {
     ['單選用選項名稱', 'category', 'feature', 'bug', '把「分類」從 新功能 改成 錯誤'],
     ['多選用選項名稱', 'tags', ['frontend'], ['frontend', 'docs'], '把「標籤」從 前端 改成 前端、文件'],
     ['成員欄位用成員名稱', 'reviewer', null, memberAsEditor.personId, '把「審查者」設為 範例成員'],
-    ['成員欄位查不到的人', 'reviewer', null, 'someone-else', `把「審查者」設為 ${UNKNOWN_PERSON}`],
+    ['成員欄位查不到的人', 'reviewer', null, 'someone-else', `把「審查者」設為 ${unknownPerson()}`],
     ['金額欄位帶幣別', 'budget', null, 1500, '把「預算」設為 $1,500'],
     ['長文字只說有改', 'notes', null, null, '修改了「備註」'],
     ['勾選', 'blocked', null, true, '勾選了「卡住了」'],

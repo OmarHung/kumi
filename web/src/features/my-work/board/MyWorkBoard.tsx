@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { DndContext, DragOverlay, type CollisionDetection } from '@dnd-kit/core';
 import { useCallback, useMemo, useState } from 'react';
 import type { StateCategory } from '../../../api/blueprint';
@@ -58,13 +59,20 @@ function moveStatusText(moves: MyWorkBoardMoves, projects: ReadonlyMap<string, P
     return (detail === undefined ? undefined : findState(detail.blueprint, item.type, state)?.name) ?? STATE_CATEGORY_LABELS[item.stateCategory];
   };
   const latest = moves.pending.at(-1);
-  if (latest !== undefined) return `正在把 ${latest.item.key} 移到「${name(latest.item, latest.to)}」…`;
-  return moves.landed === null ? '' : `已把 ${moves.landed.key} 移到「${name(moves.landed, moves.landed.state)}」。`;
+  if (latest !== undefined) {
+    const itemKey = latest.item.key;
+    const stateName = name(latest.item, latest.to);
+    return t`正在把 ${itemKey} 移到「${stateName}」…`;
+  }
+  if (moves.landed === null) return '';
+  const itemKey = moves.landed.key;
+  const stateName = name(moves.landed, moves.landed.state);
+  return t`已把 ${itemKey} 移到「${stateName}」。`;
 }
 
 function emptyTextOf(filters: MyWorkFilters, category: StateCategory): string {
-  if (filters.status.kind === 'open' && category === 'done') return '把卡片放到這裡，就是完成了。';
-  return hasActiveMyWorkFilters(filters) ? '沒有符合條件的項目' : '這一欄沒有項目';
+  if (filters.status.kind === 'open' && category === 'done') return t`把卡片放到這裡，就是完成了。`;
+  return hasActiveMyWorkFilters(filters) ? t`沒有符合條件的項目` : t`這一欄沒有項目`;
 }
 
 /** 拖到類別、有好幾個走得到的狀態時的選單，與其他移動共用的「開始移動就收起選單」。 */
@@ -103,7 +111,8 @@ function useDropHandler({ projects, moves, openPicker }: DropHandlerArgs) {
         break;
       case 'empty': {
         const label = STATE_CATEGORY_LABELS[category];
-        moves.explain(item, label, `「${detail.project.name}」的流程沒有「${label}」的狀態。`);
+        const projectName = detail.project.name;
+        moves.explain(item, label, t`「${projectName}」的流程沒有「${label}」的狀態。`);
         break;
       }
       case 'ignore':
@@ -221,7 +230,7 @@ function MyWorkBoardData({ filters, todayDate, conditions, focusFallback = NO_FA
     },
   };
   if (result.isError && result.data === undefined) {
-    return <ErrorState error={result.error} title="「我的工作」載入失敗" onRetry={() => { void result.refetch(); }} />;
+    return <ErrorState error={result.error} title={t`「我的工作」載入失敗`} onRetry={() => { void result.refetch(); }} />;
   }
   const fillDetail = moves.fill === null ? undefined : projects.get(moves.fill.item.projectKey);
   return (
@@ -235,7 +244,7 @@ function MyWorkBoardData({ filters, todayDate, conditions, focusFallback = NO_FA
         <p role="status" className={boardStyles.moveStatus}>
           {moveStatusText(moves, projects)}
         </p>
-        <RefetchErrorNotice query={result} message="無法更新我的工作，看板上可能是舊的。" />
+        <RefetchErrorNotice query={result} message={t`無法更新我的工作，看板上可能是舊的。`} />
         <Lanes filters={filters} items={items} projects={projects} moves={moves} drag={drag} data={data} />
         <BoardFooter result={result} items={items} />
       </div>

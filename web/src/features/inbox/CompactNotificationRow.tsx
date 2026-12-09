@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { Link, type To } from 'react-router';
 import styles from './CompactNotificationRow.module.css';
 
@@ -28,6 +29,7 @@ interface CompactNotificationRowProps {
  * 未讀：小圓點只是裝飾，報讀軟體靠名稱最前面看不見的「未讀：」（和寬螢幕同一個做法，不只靠顏色）。
  */
 export function CompactNotificationRow(props: CompactNotificationRowProps) {
+  const { t } = useLingui();
   const { to, linkState, isContentStart, isUnread, onLinkClick, onLinkAuxClick, leading, what, time, title, excerpt, where } = props;
   return (
     <li className={styles.row} data-content-start={isContentStart || undefined}>
@@ -36,7 +38,7 @@ export function CompactNotificationRow(props: CompactNotificationRowProps) {
         <span className={styles.leading}>{leading}</span>
         <span className={styles.body}>
           <span className={styles.head}>
-            {isUnread && <span className="visually-hidden">未讀：</span>}
+            {isUnread && <span className="visually-hidden">{t`未讀：`}</span>}
             <span className={styles.what}>{what}</span> <span className={styles.time}>{time}</span>
           </span>{' '}
           <span className={styles.title} data-unread={isUnread} title={title}>

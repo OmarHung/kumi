@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { LoadingState } from '../../components/StatusViews/StatusViews';
@@ -58,6 +59,7 @@ function useIsParentHidden(parentKey: string | null): boolean {
 }
 
 function ParentRow({ item }: { readonly item: ItemDetail }) {
+  const { t } = useLingui();
   const { detail } = useProjectTable();
   const { parentKey } = item;
   const isParentHidden = useIsParentHidden(parentKey);
@@ -70,18 +72,18 @@ function ParentRow({ item }: { readonly item: ItemDetail }) {
     <span className={styles.plain}>{parentKey}</span>
   );
   return (
-    <FieldRow label="上層項目" isWide>
+    <FieldRow label={t`上層項目`} isWide>
       <div className={styles.withLink}>
         {value}
-        {isParentHidden && <span className={styles.hiddenNote}>（你看不到這個項目）</span>}
+        {isParentHidden && <span className={styles.hiddenNote}>{t`（你看不到這個項目）`}</span>}
         {parentKey !== null && !isParentHidden && (
           <Link
             to={itemPagePath(item.projectKey, parentKey)}
             className={styles.link}
-            aria-label={`開啟上層項目 ${parentKey}`}
+            aria-label={t`開啟上層項目 ${parentKey}`}
             onClick={panelLink.onClick}
           >
-            開啟
+            {t({ message: '開啟', context: '連結' })}
           </Link>
         )}
       </div>
@@ -91,16 +93,17 @@ function ParentRow({ item }: { readonly item: ItemDetail }) {
 
 /** 週期與里程碑。專案還沒有週期（里程碑）時不佔位子；項目指著已經刪除的那種資料時照樣顯示，才看得到、改得掉。 */
 function PlanningRows({ item }: { readonly item: ItemDetail }) {
+  const { t } = useLingui();
   const { cycles, milestones } = usePlanning(item.projectKey);
   return (
     <>
       {(cycles.length > 0 || item.cycleId !== null) && (
-        <FieldRow label="週期">
+        <FieldRow label={t`週期`}>
           <CycleCell item={item} />
         </FieldRow>
       )}
       {(milestones.length > 0 || item.milestoneId !== null) && (
-        <FieldRow label="里程碑">
+        <FieldRow label={t`里程碑`}>
           <MilestoneCell item={item} />
         </FieldRow>
       )}
@@ -122,33 +125,34 @@ function customFields(item: ItemDetail, detail: ProjectDetail): FieldDefinition[
 
 /** 欄位那一列一列（狀態、核心欄位、週期與里程碑、這個類型的自訂欄位）。 */
 function FieldList({ item, sites }: { readonly item: ItemDetail; readonly sites: ItemSitesRowData | null }) {
+  const { t } = useLingui();
   const { detail } = useProjectTable();
   const leaveWhenHidden = useLeaveWhenHidden();
   const showsParent = typeAllowsParent(detail.blueprint, item.type) || item.parentKey !== null;
   return (
     <dl className={styles.list}>
-      <FieldRow label="狀態">
+      <FieldRow label={t`狀態`}>
         <StateCell item={item} />
       </FieldRow>
-      <FieldRow label="類型">
+      <FieldRow label={t`類型`}>
         <TypeCell item={item} />
       </FieldRow>
-      <FieldRow label="負責人">
+      <FieldRow label={t`負責人`}>
         <AssigneeCell item={item} onAssigned={leaveWhenHidden} />
       </FieldRow>
-      <FieldRow label="建立者">
+      <FieldRow label={t`建立者`}>
         <CreatedByCell item={item} />
       </FieldRow>
-      <FieldRow label="優先度">
+      <FieldRow label={t`優先度`}>
         <PriorityCell item={item} />
       </FieldRow>
-      <FieldRow label="開始日">
+      <FieldRow label={t`開始日`}>
         <DateCell item={item} field="startDate" />
       </FieldRow>
-      <FieldRow label="到期日">
+      <FieldRow label={t`到期日`}>
         <DateCell item={item} field="dueDate" />
       </FieldRow>
-      <FieldRow label="估計">
+      <FieldRow label={t`估計`}>
         <EstimateCell item={item} />
       </FieldRow>
       {showsParent && <ParentRow item={item} />}
@@ -159,7 +163,7 @@ function FieldList({ item, sites }: { readonly item: ItemDetail; readonly sites:
         </FieldRow>
       ))}
       {sites !== null && (
-        <FieldRow label="網站" isWide>
+        <FieldRow label={t`網站`} isWide>
           <ItemSitesValue item={item} row={sites} />
         </FieldRow>
       )}
@@ -175,13 +179,14 @@ function FieldList({ item, sites }: { readonly item: ItemDetail; readonly sites:
  * 載入後才出現會把下面往下推。「網站」列（組織的網站清單加這個項目連的網站）也一樣，兩個查詢載入完才一起畫。
  */
 export function ItemFieldsPanel({ item }: { readonly item: ItemDetail }) {
+  const { t } = useLingui();
   const headingId = useId();
   const planning = usePlanning(item.projectKey);
   const sites = useItemSitesRow(item);
   return (
     <section className={styles.panel} aria-labelledby={headingId} data-content-start>
       <SectionHeading id={headingId} className={styles.heading}>
-        欄位
+        {t`欄位`}
       </SectionHeading>
       {planning.isPending || sites.isPending ? <LoadingState /> : <FieldList item={item} sites={sites.row} />}
     </section>

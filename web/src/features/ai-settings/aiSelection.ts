@@ -1,5 +1,5 @@
 import type { AiConnection, AiEffort, AiSelection } from '../../api/aiTypes';
-import { DEFAULT_EFFORT_LABEL, effortLabel } from '../ai/aiLabels';
+import { defaultEffortLabel, effortLabel } from '../ai/aiLabels';
 
 /** 預設的「模型」選單的一個選項：開放給成員的模型（連線＋模型代號決定是哪一個）。 */
 export interface ModelChoice {
@@ -39,7 +39,7 @@ export function findChoice(choices: readonly ModelChoice[], selection: AiSelecti
 /** 思考深度的選項：「預設」（不指定）加這個模型能選的，由淺到深。 */
 export function effortOptions(choice: ModelChoice | undefined): readonly { readonly value: string; readonly label: string }[] {
   const efforts = choice?.efforts ?? [];
-  return [{ value: '', label: DEFAULT_EFFORT_LABEL }, ...efforts.map((effort) => ({ value: effort, label: effortLabel(effort) }))];
+  return [{ value: '', label: defaultEffortLabel() }, ...efforts.map((effort) => ({ value: effort, label: effortLabel(effort) }))];
 }
 
 /** 換了模型：原本的思考深度新的模型也能選就留著，不能選就回到「預設」。 */

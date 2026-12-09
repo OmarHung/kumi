@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Cycle, Milestone } from '../../api/planning';
 import type { CalendarDate, Item } from '../../api/types';
 import { assigneeNote } from '../../domain/assigneeNote';
@@ -46,7 +47,7 @@ function rowOf(item: Item, window: TimelineWindow, todayDate: CalendarDate, isAs
     isOverdue: overdue,
     range,
     title,
-    name: `${title}${overdue ? '，已過期' : ''}`,
+    name: overdue ? t`${title}，已過期` : title,
   };
 }
 
@@ -79,9 +80,10 @@ export function monthCells(window: TimelineWindow): readonly HeaderCell[] {
   for (let col = 0; col < window.days; ) {
     const day = addDays(window.from, col);
     const [year = '', month = ''] = day.split('-');
+    const monthText = String(Number(month));
     const next = firstOfNextMonth(day);
     const span = Math.min(daysBetween(day, next), window.days - col);
-    cells.push({ key: `${year}-${month}`, label: `${year} 年 ${String(Number(month))} 月`, col, span, isToday: false });
+    cells.push({ key: `${year}-${month}`, label: t`${year} 年 ${monthText} 月`, col, span, isToday: false });
     col += span;
   }
   return cells;

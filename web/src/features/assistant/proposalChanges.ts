@@ -1,14 +1,17 @@
+import { msg, t } from '@lingui/core/macro';
 import type { ItemFieldChange } from '../../api/aiTypes';
 import type { FieldValue, ItemDetail, Member, Priority, ProjectDetail } from '../../api/types';
 import type { Cycle, Milestone } from '../../api/planning';
 import { findState, itemTypeName } from '../../domain/blueprint';
 import { formatDate } from '../../domain/dates';
-import { fieldDefinition, formatFieldValue, formatNumber, NOT_A_MEMBER } from '../../domain/fields';
+import { fieldDefinition, formatFieldValue, formatNumber, notAMember } from '../../domain/fields';
 import { PRIORITY_LABELS } from '../../domain/labels';
+import { lazyLabels } from '../../i18n/lazyLabels';
+import { joinNames } from '../../domain/listText';
 
 /** 現在的值：負責人用項目自己帶的名字（對方已經不是成員也查得到），其他欄位照 coreText。 */
 function currentCoreText(field: string, item: ItemDetail, context: Context): string {
-  if (field === 'assignee') return item.assignee?.displayName ?? EMPTY_VALUE;
+  if (field === 'assignee') return item.assignee?.displayName ?? emptyValue();
   return coreText(field, currentCore(field, item), context);
 }
 
@@ -35,29 +38,35 @@ export type ChangeRow =
       readonly members: readonly Member[] | undefined;
     };
 
-export const EMPTY_VALUE = '（空）';
-export const CLEARED_VALUE = '（清掉）';
+export function emptyValue(): string {
+  return t`（空）`;
+}
+export function clearedValue(): string {
+  return t`（清掉）`;
+}
 
-const CORE_LABELS: Readonly<Record<string, string>> = {
-  title: '標題',
-  description: '說明',
-  status: '狀態',
-  assignee: '負責人',
-  type: '類型',
-  parentKey: '上層',
-  cycleId: '週期',
-  milestoneId: '里程碑',
-  priority: '優先度',
-  startDate: '開始日',
-  dueDate: '到期日',
-  estimate: '估計',
-  following: '關注狀態',
-};
+const CORE_LABELS = lazyLabels<string>({
+  title: msg`標題`,
+  description: msg`說明`,
+  status: msg({ message: '狀態', comment: '項目的狀態欄位' }),
+  assignee: msg`負責人`,
+  type: msg({ message: '類型', comment: '項目的類型欄位' }),
+  parentKey: msg({ message: '上層', comment: '上層項目' }),
+  cycleId: msg`週期`,
+  milestoneId: msg`里程碑`,
+  priority: msg`優先度`,
+  startDate: msg`開始日`,
+  dueDate: msg`到期日`,
+  estimate: msg`估計`,
+  following: msg`關注狀態`,
+});
+
+/** 欄位的名稱；不認得的欄位照原名。 */
+function coreLabel(field: string): string {
+  return Object.hasOwn(CORE_LABELS, field) ? (CORE_LABELS[field] ?? field) : field;
+}
 
 const CUSTOM_PREFIX = 'fields.';
-const MOVE_TO_TOP = '移到最上層';
-const TOP_LEVEL = '最上層';
-const TYPE_CHANGE_NOTE = '狀態可能會變';
 
 /** 週期與里程碑的名稱；還沒讀到或讀不到時清單是 undefined（不把編號當值顯示），讀不到時另外標 failed。 */
 export interface PlanningNames {
@@ -83,7 +92,7 @@ function isPriority(value: unknown): value is Priority {
 }
 
 function personName(personId: unknown, members: readonly Member[]): string {
-  return members.find((member) => member.personId === personId)?.displayName ?? NOT_A_MEMBER;
+  return members.find((member) => member.personId === personId)?.displayName ?? notAMember();
 }
 
 function priorityText(value: unknown): string {
@@ -101,22 +110,20 @@ function stateText(context: Context, key: unknown): string {
   return findState(detail.blueprint, item.type, stateKey)?.name ?? stateKey;
 }
 
-const LOADING_NAME = '（讀取中）';
-
 /** 名單還沒讀到寫「（讀取中）」、讀不到寫「（讀不到名稱）」；讀到了卻沒有這一筆是已經刪除的週期或里程碑。 */
 function planningName(
   list: readonly { readonly id: string; readonly name: string }[] | undefined,
   failed: boolean | undefined,
   id: unknown,
-  noun: string,
+  kind: 'cycle' | 'milestone',
 ): string {
-  if (list === undefined) return failed === true ? '（讀不到名稱）' : LOADING_NAME;
-  return list.find((entry) => entry.id === id)?.name ?? `（已刪除的${noun}）`;
+  if (list === undefined) return failed === true ? t`（讀不到名稱）` : t`（讀取中）`;
+  return list.find((entry) => entry.id === id)?.name ?? (kind === 'cycle' ? t`（已刪除的週期）` : t`（已刪除的里程碑）`);
 }
 
 /** 核心欄位的值（建議的，或項目現在的）轉成人看得懂的字。 */
 function coreText(field: string, value: unknown, context: Context): string {
-  if (value === null || value === undefined) return EMPTY_VALUE;
+  if (value === null || value === undefined) return emptyValue();
   switch (field) {
     case 'status':
       return stateText(context, value);
@@ -127,9 +134,9 @@ function coreText(field: string, value: unknown, context: Context): string {
     case 'parentKey':
       return plain(value);
     case 'cycleId':
-      return planningName(context.planning.cycles, context.planning.cyclesFailed, value, '週期');
+      return planningName(context.planning.cycles, context.planning.cyclesFailed, value, 'cycle');
     case 'milestoneId':
-      return planningName(context.planning.milestones, context.planning.milestonesFailed, value, '里程碑');
+      return planningName(context.planning.milestones, context.planning.milestonesFailed, value, 'milestone');
     case 'priority':
       return priorityText(value);
     case 'startDate':
@@ -138,7 +145,7 @@ function coreText(field: string, value: unknown, context: Context): string {
     case 'estimate':
       return typeof value === 'number' ? formatNumber(value) : plain(value);
     case 'following':
-      return value === true ? '開始關注' : value === false ? '取消關注' : plain(value);
+      return value === true ? t`開始關注` : value === false ? t`取消關注` : plain(value);
     default:
       return plain(value);
   }
@@ -174,7 +181,7 @@ function currentCore(field: string, item: ItemDetail): unknown {
 }
 
 function customText(key: string, value: unknown, context: Context): string {
-  if (value === null || value === undefined) return EMPTY_VALUE;
+  if (value === null || value === undefined) return emptyValue();
   const definition = context.detail === undefined ? undefined : fieldDefinition(context.detail.blueprint, key);
   // 值的型別對不上藍圖時（套用時工作引擎才會擋）照原文顯示。
   if (definition === undefined) return plain(value);
@@ -186,14 +193,14 @@ function rowFor(change: ItemFieldChange, context: Context): ChangeRow {
   const { item } = context;
   if (field === 'description' && (typeof value !== 'string' || value.trim() === '')) {
     // 清空說明：不能寫成「改成新的內容」，人看不出按下去會清掉。
-    return { kind: 'value', field, label: CORE_LABELS.description ?? field, before: null, after: CLEARED_VALUE };
+    return { kind: 'value', field, label: coreLabel('description'), before: null, after: clearedValue() };
   }
   if (field === 'description') {
     const before = item === undefined ? undefined : (item.description ?? '');
     return {
       kind: 'description',
       field,
-      label: CORE_LABELS.description ?? field,
+      label: coreLabel('description'),
       text: typeof value === 'string' ? value : null,
       before,
       members: context.detail?.members,
@@ -207,29 +214,29 @@ function rowFor(change: ItemFieldChange, context: Context): ChangeRow {
       field,
       label: definition?.name ?? key,
       before: item === undefined ? null : customText(key, item.fields[key], context),
-      after: value === null ? CLEARED_VALUE : customText(key, value, context),
+      after: value === null ? clearedValue() : customText(key, value, context),
     };
   }
   if (field === 'following') {
     // 現在有沒有關注不在項目的內容裡，不寫「之前」。
-    return { kind: 'value', field, label: CORE_LABELS.following ?? field, before: null, after: coreText(field, value, context) };
+    return { kind: 'value', field, label: coreLabel('following'), before: null, after: coreText(field, value, context) };
   }
   if (field === 'parentKey') {
     return {
       kind: 'value',
       field,
-      label: CORE_LABELS.parentKey ?? field,
-      before: item === undefined ? null : (item.parentKey ?? TOP_LEVEL),
-      after: value === null ? MOVE_TO_TOP : plain(value),
+      label: coreLabel('parentKey'),
+      before: item === undefined ? null : (item.parentKey ?? t`最上層`),
+      after: value === null ? t`移到最上層` : plain(value),
     };
   }
   return {
     kind: 'value',
     field,
-    label: CORE_LABELS[field] ?? field,
+    label: coreLabel(field),
     before: item === undefined ? null : currentCoreText(field, item, context),
-    after: value === null ? CLEARED_VALUE : coreText(field, value, context),
-    ...(field === 'type' ? { note: TYPE_CHANGE_NOTE } : {}),
+    after: value === null ? clearedValue() : coreText(field, value, context),
+    ...(field === 'type' ? { note: t`狀態可能會變` } : {}),
   };
 }
 
@@ -247,5 +254,5 @@ export function changeRows(
 /** 已處理的卡片只列欄位名稱：「標題、狀態、留言」。 */
 export function changedLabels(changes: readonly ItemFieldChange[], detail: ProjectDetail | undefined, hasComment: boolean): string {
   const labels = changeRows(changes, detail, undefined).map((row) => row.label);
-  return (hasComment ? [...labels, '留言'] : labels).join('、');
+  return joinNames(hasComment ? [...labels, t`留言`] : labels);
 }

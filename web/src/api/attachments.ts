@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { ApiError, apiRequest, ClientErrorCodes, networkError, requestHeaders, unwrapResponse } from './http';
 import { itemResourcePath } from './items';
 import type { Instant, PersonRef } from './types';
@@ -54,7 +55,10 @@ export interface UploadOptions {
 
 const HTTP_TOO_LARGE = 413;
 const TOO_LARGE_CODE = 'attachment.too_large';
-const TOO_LARGE_MESSAGE = `檔案超過 ${String(ATTACHMENT_MAX_BYTES / (1024 * 1024))} MB，無法上傳。`;
+function tooLargeMessage(): string {
+  const megabytes = ATTACHMENT_MAX_BYTES / (1024 * 1024);
+  return t`檔案超過 ${megabytes} MB，無法上傳。`;
+}
 
 /**
  * 413 常常是前面的代理伺服器擋的，沒有 API 的信封：換成說得出原因的訊息與代碼，
@@ -68,7 +72,7 @@ function explained(error: unknown, tooLargeMessage: string): Error {
 }
 
 function abortError(): DOMException {
-  return new DOMException('上傳已取消。', 'AbortError');
+  return new DOMException(t`上傳已取消。`, 'AbortError');
 }
 
 /**
@@ -80,7 +84,7 @@ function abortError(): DOMException {
  * 不設 Content-Type：瀏覽器要自己帶 multipart 的 boundary。
  */
 export function uploadFile<T>(url: string, file: File, options: UploadOptions = {}): Promise<T> {
-  const { onProgress, signal, tooLargeMessage = TOO_LARGE_MESSAGE } = options;
+  const { onProgress, signal, tooLargeMessage: customTooLargeMessage = tooLargeMessage() } = options;
   return new Promise<T>((resolve, reject) => {
     if (signal?.aborted === true) {
       reject(abortError());
@@ -101,7 +105,7 @@ export function uploadFile<T>(url: string, file: File, options: UploadOptions = 
       try {
         resolve(unwrapResponse(request.status, request.responseText) as T);
       } catch (error) {
-        reject(explained(error, tooLargeMessage));
+        reject(explained(error, customTooLargeMessage));
       }
     });
     request.addEventListener('error', () => {

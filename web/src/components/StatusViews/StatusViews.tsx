@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode, Ref } from 'react';
 import { errorMessage } from '../../api/http';
 import { Button } from '../Button/Button';
@@ -8,7 +9,7 @@ interface LoadingStateProps {
   readonly label?: string;
 }
 
-export function LoadingState({ label = '載入中…' }: LoadingStateProps) {
+export function LoadingState({ label = t`載入中…` }: LoadingStateProps) {
   return (
     <div role="status" className={styles.loading}>
       <span className={styles.spinner} aria-hidden="true" />
@@ -23,14 +24,15 @@ interface ErrorStateProps {
   readonly onRetry?: () => void;
 }
 
-export function ErrorState({ error, title = '載入失敗', onRetry }: ErrorStateProps) {
+export function ErrorState({ error, title, onRetry }: ErrorStateProps) {
+  const shownTitle = title ?? t`載入失敗`;
   const retry = onRetry && (
     <Button size="sm" onClick={onRetry}>
-      重試
+      {t`重試`}
     </Button>
   );
   return (
-    <Notice tone="danger" role="alert" title={title} actions={retry}>
+    <Notice tone="danger" role="alert" title={shownTitle} actions={retry}>
       {errorMessage(error)}
     </Notice>
   );
@@ -63,7 +65,7 @@ export function RefetchErrorNotice({ query, message }: RefetchErrorNoticeProps) 
         void query.refetch();
       }}
     >
-      重試
+      {t`重試`}
     </Button>
   );
   return (

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { lazy, Suspense } from 'react';
 import { useParams } from 'react-router';
 import { LoadingState } from '../components/StatusViews/StatusViews';
@@ -74,7 +75,7 @@ const HelpPage = lazy(() => import('../features/help/HelpPage').then((module) =>
 
 export function LazyHelpPage() {
   return (
-    <Suspense fallback={<StatusPage title="使用說明"><LoadingState label="正在載入使用說明…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`使用說明`}><LoadingState label={t`正在載入使用說明…`} /></StatusPage>}>
       <HelpPage />
     </Suspense>
   );
@@ -85,7 +86,7 @@ const LearnPage = lazy(() => import('../features/learn/LearnPage').then((module)
 
 export function LazyLearnPage() {
   return (
-    <Suspense fallback={<StatusPage title="學習中心"><LoadingState label="正在載入學習中心…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`學習中心`}><LoadingState label={t`正在載入學習中心…`} /></StatusPage>}>
       <LearnPage />
     </Suspense>
   );
@@ -93,7 +94,7 @@ export function LazyLearnPage() {
 
 export function LazySiteListPage() {
   return (
-    <Suspense fallback={<StatusPage title="網站"><LoadingState label="正在載入網站…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`網站`}><LoadingState label={t`正在載入網站…`} /></StatusPage>}>
       <SiteListPage />
     </Suspense>
   );
@@ -101,7 +102,7 @@ export function LazySiteListPage() {
 
 export function LazySitePage() {
   return (
-    <Suspense fallback={<StatusPage title="網站"><LoadingState label="正在載入網站…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`網站`}><LoadingState label={t`正在載入網站…`} /></StatusPage>}>
       <SitePage />
     </Suspense>
   );
@@ -109,7 +110,7 @@ export function LazySitePage() {
 
 export function LazyKnowledgeHomePage() {
   return (
-    <Suspense fallback={<StatusPage title="知識庫"><LoadingState label="正在載入知識庫…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`知識庫`}><LoadingState label={t`正在載入知識庫…`} /></StatusPage>}>
       <KnowledgeHomePage />
     </Suspense>
   );
@@ -117,7 +118,7 @@ export function LazyKnowledgeHomePage() {
 
 export function LazyKnowledgeSpacePage() {
   return (
-    <Suspense fallback={<StatusPage title="知識庫"><LoadingState label="正在載入知識庫…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`知識庫`}><LoadingState label={t`正在載入知識庫…`} /></StatusPage>}>
       <KnowledgeSpacePage />
     </Suspense>
   );
@@ -125,7 +126,7 @@ export function LazyKnowledgeSpacePage() {
 
 export function LazyKnowledgeTrashPage() {
   return (
-    <Suspense fallback={<StatusPage title="垃圾桶"><LoadingState label="正在載入垃圾桶…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`垃圾桶`}><LoadingState label={t`正在載入垃圾桶…`} /></StatusPage>}>
       <KnowledgeTrashPage />
     </Suspense>
   );
@@ -133,7 +134,7 @@ export function LazyKnowledgeTrashPage() {
 
 export function LazyKnowledgeSpaceSettingsPage() {
   return (
-    <Suspense fallback={<StatusPage title="空間設定"><LoadingState label="正在載入空間設定…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`空間設定`}><LoadingState label={t`正在載入空間設定…`} /></StatusPage>}>
       <KnowledgeSpaceSettingsPage />
     </Suspense>
   );
@@ -141,7 +142,7 @@ export function LazyKnowledgeSpaceSettingsPage() {
 
 export function LazyItemImportPage() {
   return (
-    <Suspense fallback={<StatusPage title="匯入項目"><LoadingState label="正在載入匯入項目…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`匯入項目`}><LoadingState label={t`正在載入匯入項目…`} /></StatusPage>}>
       <ItemImportPage />
     </Suspense>
   );
@@ -149,7 +150,7 @@ export function LazyItemImportPage() {
 
 export function LazyDeletedItemsPage() {
   return (
-    <Suspense fallback={<StatusPage title="已刪除的項目"><LoadingState label="正在載入已刪除的項目…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`已刪除的項目`}><LoadingState label={t`正在載入已刪除的項目…`} /></StatusPage>}>
       <DeletedItemsPage />
     </Suspense>
   );
@@ -157,7 +158,7 @@ export function LazyDeletedItemsPage() {
 
 export function LazyPlanningPage() {
   return (
-    <Suspense fallback={<StatusPage title="規劃"><LoadingState label="正在載入規劃…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`規劃`}><LoadingState label={t`正在載入規劃…`} /></StatusPage>}>
       <PlanningPage />
     </Suspense>
   );
@@ -165,7 +166,7 @@ export function LazyPlanningPage() {
 
 export function LazyOrganizationAssistantPage() {
   return (
-    <Suspense fallback={<StatusPage title="AI 助理"><LoadingState label="正在載入 AI 助理…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`AI 助理`}><LoadingState label={t`正在載入 AI 助理…`} /></StatusPage>}>
       <OrganizationAssistantPage />
     </Suspense>
   );
@@ -173,7 +174,7 @@ export function LazyOrganizationAssistantPage() {
 
 export function LazyAssistantPage() {
   return (
-    <Suspense fallback={<StatusPage title="AI 助理"><LoadingState label="正在載入 AI 助理…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`AI 助理`}><LoadingState label={t`正在載入 AI 助理…`} /></StatusPage>}>
       <AssistantPage />
     </Suspense>
   );
@@ -181,7 +182,7 @@ export function LazyAssistantPage() {
 
 export function LazyProjectInfoPage() {
   return (
-    <Suspense fallback={<StatusPage title="資訊"><LoadingState label="正在載入資訊…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`資訊`}><LoadingState label={t`正在載入資訊…`} /></StatusPage>}>
       <ProjectInfoPage />
     </Suspense>
   );
@@ -189,7 +190,7 @@ export function LazyProjectInfoPage() {
 
 export function LazySettingsPage() {
   return (
-    <Suspense fallback={<StatusPage title="設定"><LoadingState label="正在載入設定…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`設定`}><LoadingState label={t`正在載入設定…`} /></StatusPage>}>
       <SettingsPage />
     </Suspense>
   );
@@ -198,7 +199,7 @@ export function LazySettingsPage() {
 export function LazyChangeSetPage() {
   const { number = '' } = useParams();
   return (
-    <Suspense fallback={<StatusPage title={`變更集 #${number}`}><LoadingState label="正在載入變更集…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`變更集 #${number}`}><LoadingState label={t`正在載入變更集…`} /></StatusPage>}>
       <ChangeSetPage />
     </Suspense>
   );
@@ -206,7 +207,7 @@ export function LazyChangeSetPage() {
 
 export function LazyChangeSetListPage() {
   return (
-    <Suspense fallback={<StatusPage title="變更集"><LoadingState label="正在載入變更集…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`變更集`}><LoadingState label={t`正在載入變更集…`} /></StatusPage>}>
       <ChangeSetListPage />
     </Suspense>
   );
@@ -215,7 +216,7 @@ export function LazyChangeSetListPage() {
 
 export function LazyInboxPage() {
   return (
-    <Suspense fallback={<StatusPage title="收件匣"><LoadingState label="正在載入收件匣…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`收件匣`}><LoadingState label={t`正在載入收件匣…`} /></StatusPage>}>
       <InboxPage />
     </Suspense>
   );
@@ -226,7 +227,7 @@ export function LazyInboxPage() {
 
 export function LazyDescriptionTemplateEditPage() {
   return (
-    <Suspense fallback={<StatusPage title="說明格式"><LoadingState label="正在載入說明格式…" /></StatusPage>}>
+    <Suspense fallback={<StatusPage title={t`說明格式`}><LoadingState label={t`正在載入說明格式…`} /></StatusPage>}>
       <DescriptionTemplateEditPage />
     </Suspense>
   );

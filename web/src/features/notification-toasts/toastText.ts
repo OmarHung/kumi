@@ -1,5 +1,6 @@
+import { t } from '@lingui/core/macro';
 import type { Notification } from '../../api/types';
-import { ACCOUNT_NOTICE_LABEL } from '../inbox/accountNoticeText';
+import { accountNoticeLabel } from '../inbox/accountNoticeText';
 import { notificationExcerpt, notificationHeadline } from '../inbox/notificationText';
 import type { ToastMode } from './toastMode';
 
@@ -27,7 +28,7 @@ export function toastHeadline(notification: Notification): string {
 
 /** 第二行：項目的編號與標題；帳號通知是「帳號安全」。報讀也用這一行。 */
 export function toastSubject(notification: Notification): string {
-  return notification.kind === 'account_security' ? ACCOUNT_NOTICE_LABEL : `${notification.itemKey} ${notification.itemTitle}`;
+  return notification.kind === 'account_security' ? accountNoticeLabel() : `${notification.itemKey} ${notification.itemTitle}`;
 }
 
 /** 完整時第三段的內容（留言或提及的摘錄，和收件匣同一種處理）；精簡、沒有內容時是 null。 */
@@ -38,6 +39,8 @@ export function toastExcerpt(notification: Notification, mode: ToastMode): strin
 /** 報讀軟體唸的一句：「新通知：王小明 提及了你，MNT-12 修正登入頁」；完整時接著唸內容，精簡不唸。 */
 export function toastAnnouncement(notification: Notification, mode: ToastMode): string {
   const excerpt = toastExcerpt(notification, mode);
-  const base = `新通知：${toastHeadline(notification)}，${toastSubject(notification)}`;
-  return excerpt === null ? base : `${base}：${excerpt}`;
+  const headline = toastHeadline(notification);
+  const subject = toastSubject(notification);
+  const base = t`新通知：${headline}，${subject}`;
+  return excerpt === null ? base : t`${base}：${excerpt}`;
 }

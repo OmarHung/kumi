@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { SavedView } from '../../api/types';
 import { SaveViewDialog } from './SaveViewDialog';
 import { DeleteViewDialog, UpdateFailedDialog } from './ViewConfirmDialogs';
@@ -24,16 +25,17 @@ interface ViewDialogsProps {
 
 /** 檢視選單開出來的對話框（沒有開著的時候不畫）。送出的結果與關上之後焦點回到哪裡，由呼叫端與 Dialog 處理。 */
 export function ViewDialogs({ dialog, mutations, suggestedName, onSave, onRename, onDelete, onRetryUpdate, onClose }: ViewDialogsProps) {
+  const { t } = useLingui();
   switch (dialog?.kind) {
     case undefined:
       return null;
     case 'save':
       return (
         <SaveViewDialog
-          title="另存成檢視"
-          description="存起來的是目前的版面與條件，只有你看得到；下次一點就套用。"
-          submitLabel="儲存"
-          pendingLabel="儲存中…"
+          title={t`另存成檢視`}
+          description={t`存起來的是目前的版面與條件，只有你看得到；下次一點就套用。`}
+          submitLabel={t`儲存`}
+          pendingLabel={t`儲存中…`}
           initialName={suggestedName}
           isPending={mutations.create.isPending}
           error={mutations.create.error}
@@ -45,10 +47,10 @@ export function ViewDialogs({ dialog, mutations, suggestedName, onSave, onRename
     case 'rename':
       return (
         <SaveViewDialog
-          title="重新命名檢視"
-          description="只改名稱，版面與條件照舊。"
-          submitLabel="儲存"
-          pendingLabel="儲存中…"
+          title={t`重新命名檢視`}
+          description={t`只改名稱，版面與條件照舊。`}
+          submitLabel={t`儲存`}
+          pendingLabel={t`儲存中…`}
           initialName={dialog.view.name}
           isPending={mutations.replace.isPending}
           error={mutations.replace.error}

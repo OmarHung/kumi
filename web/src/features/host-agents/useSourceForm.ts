@@ -4,8 +4,8 @@ import type { HostAgent, HostSource } from '../../api/hostAgentTypes';
 import { useSaveHostSource } from '../../api/hostAgents';
 import { ApiError, isApiError } from '../../api/http';
 import { hasErrors, mapApiErrorToFields, type FieldErrors, type FieldMapping } from '../../lib/formErrors';
-import { engineLabel } from './hostAgentText';
 import {
+  defaultSourceName,
   draftForEngine,
   draftFromSource,
   emptySourceDraft,
@@ -68,7 +68,7 @@ function useSourceDraft({ source, agents, sources }: Omit<FormArgs, 'onSaved'>) 
     // 換了代理：原本的引擎在新的代理上已經有來源時，換成還沒有的那個。
     const taken = takenEngines(agentId, sources);
     const free = taken.includes(engine) ? (['claude_code', 'codex'] as const).find((candidate) => !taken.includes(candidate)) : undefined;
-    setDraft((current) => draftForEngine({ ...current, agentId, engine: free ?? engine }, nextAgent, `主機上的 ${engineLabel(current.engine)}`));
+    setDraft((current) => draftForEngine({ ...current, agentId, engine: free ?? engine }, nextAgent, defaultSourceName(current.engine)));
     setErrors({});
     setFormError(null);
   }

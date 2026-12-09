@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef } from 'react';
 import { Button } from '../../../components/Button/Button';
 import { Icon } from '../../../components/Icon/Icon';
@@ -25,7 +26,7 @@ function toAnswer(draft: DraftAnswer): QuestionAnswer {
 
 function ReadOnlyCard({ questions }: { readonly questions: readonly AssistantQuestion[] }) {
   return (
-    <section className={styles.card} aria-label="助理的問題">
+    <section className={styles.card} aria-label={t`助理的問題`}>
       <ol className={styles.readOnlyList}>
         {questions.map((question, at) => (
           <li key={`${String(at)}-${question.question}`}>
@@ -36,7 +37,7 @@ function ReadOnlyCard({ questions }: { readonly questions: readonly AssistantQue
                   <li key={option.label}>
                     {option.label}
                     {option.description !== undefined && `（${option.description}）`}
-                    {option.label === question.recommended && '　建議'}
+                    {option.label === question.recommended && `\u3000${t`建議`}`}
                   </li>
                 ))}
               </ul>
@@ -84,7 +85,7 @@ function OptionButton({ option, isRecommended, isOn, isMulti, isLocked, onPick }
       <span className={styles.optionBody}>
         <span>
           {option.label}
-          {isRecommended && <span className={styles.recommended}>建議</span>}
+          {isRecommended && <span className={styles.recommended}>{t`建議`}</span>}
         </span>
         {option.description !== undefined && <span className={styles.optionMeta}>{option.description}</span>}
       </span>
@@ -123,14 +124,14 @@ function Pane({ question, draft, isCurrent, isLocked, onChange }: PaneProps) {
               if (!isLocked) onChange(afterToggleOther(draft, isMulti), false);
             }}
           >
-            其他
+            {t`其他`}
           </button>
         </li>
       </ul>
       {draft.isOtherOn && (
         <input
           className={styles.otherInput}
-          aria-label="其他的回答"
+          aria-label={t`其他的回答`}
           value={draft.otherText}
           readOnly={isLocked}
           onChange={(event) => {
@@ -163,15 +164,15 @@ function ActionBar({ index, isLast, isSending, currentDone, canSubmit, onMove, o
           if (!isSending && index > 0) onMove(-1);
         }}
       >
-        上一題
+        {t`上一題`}
       </Button>
       <span className={styles.spacer} />
       <Button size="sm" variant="ghost" aria-disabled={isSending || undefined} onClick={onSkip}>
-        略過
+        {t`略過`}
       </Button>
       {isLast ? (
         <Button variant="primary" size="sm" aria-disabled={isSending || !canSubmit || undefined} onClick={onSubmit}>
-          {isSending ? '送出中…' : '送出回答'}
+          {isSending ? t`送出中…` : t`送出回答`}
         </Button>
       ) : (
         <Button
@@ -182,7 +183,7 @@ function ActionBar({ index, isLast, isSending, currentDone, canSubmit, onMove, o
             if (!isSending && currentDone) onMove(1);
           }}
         >
-          下一題
+          {t`下一題`}
         </Button>
       )}
     </div>
@@ -234,6 +235,8 @@ function Editor({ questions, answering, draftKey }: EditorProps) {
   const [progress, save] = useCardProgress(draftKey, questions.length);
   const { drafts, index } = progress;
   const last = questions.length - 1;
+  const position = index + 1;
+  const total = questions.length;
   const isLast = index === last;
   const { isSending } = answering;
   const currentDone = isAnswered(drafts[index] ?? EMPTY_DRAFT);
@@ -250,9 +253,9 @@ function Editor({ questions, answering, draftKey }: EditorProps) {
     answering.onSubmit(formatAnswers(questions, drafts.map(toAnswer)));
   };
   return (
-    <section className={styles.card} aria-label="助理的問題">
+    <section className={styles.card} aria-label={t`助理的問題`}>
       <p className={styles.progress} aria-live="polite">
-        {questions.length > 1 ? `第 ${String(index + 1)}／${String(questions.length)} 題` : '問題'}
+        {questions.length > 1 ? t`第 ${position}／${total} 題` : t`問題`}
       </p>
       <Panes
         questions={questions}

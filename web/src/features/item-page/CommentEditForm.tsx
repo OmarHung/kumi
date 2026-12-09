@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { editComment } from '../../api/activity';
@@ -11,7 +12,7 @@ import { UploadAwareSubmit } from '../attachments/EditorUploadControls';
 import { cellErrorMessage } from '../item-table/cells/EditableCell';
 import { replaceActivity } from './activityCache';
 import { useCommentAnnouncer } from './commentAnnouncer';
-import { CommentEditorField, SUBMIT_SHORTCUT, useCommentEditorParts } from './CommentEditorField';
+import { CommentEditorField, submitShortcut, useCommentEditorParts } from './CommentEditorField';
 import { isEditDraftWorthKeeping } from './editDraft';
 import { RestoredDraftNotice } from './RestoredDraftNotice';
 import type { EditFinish } from './useCommentEntry';
@@ -38,6 +39,7 @@ function editErrorMessage(error: unknown): string {
  * 儲存時留言已經被刪除了（409 comment.deleted）：關掉編輯器、重抓，畫面變成佔位；草稿留著。
  */
 function useEditSave(itemKey: string, activity: Activity, original: string, onFinish: (reason: EditFinish) => void) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const announce = useCommentAnnouncer();
   const key = draftKey('comment-edit', itemKey, activity.id);
@@ -48,7 +50,7 @@ function useEditSave(itemKey: string, activity: Activity, original: string, onFi
       removeDraft(key);
       await replaceActivity(queryClient, itemKey, saved);
       onFinish('saved');
-      announce('已儲存留言');
+      announce(t`已儲存留言`);
     },
     onError: (error) => {
       if (!isApiError(error) || error.code !== COMMENT_DELETED_CODE) return;
@@ -109,13 +111,16 @@ function useEditState(props: CommentEditFormProps) {
 
 /** 編輯既有的留言：就地換成編輯器（同一個留言編輯器，貼圖、提及、字數、快速鍵都一樣），內容是現在的 Markdown。 */
 export function CommentEditForm(props: CommentEditFormProps) {
+  const { t } = useLingui();
+  const shortcut = submitShortcut();
   const edit = useEditState(props);
   // 一串留言裡可能有好幾個編輯器（回覆），名稱帶作者才分得開。
-  const label = `編輯 ${props.activity.actor.displayName} 的留言`;
+  const authorName = props.activity.actor.displayName;
+  const label = t`編輯 ${authorName} 的留言`;
   const { editorRef, candidates, uploads } = edit;
   return (
     <form className={styles.editForm} aria-label={label} aria-busy={edit.isPending} onSubmit={edit.handleSubmit}>
-      {edit.isRestored && <RestoredDraftNotice target="沒儲存的編輯" onDiscard={edit.discardRestored} />}
+      {edit.isRestored && <RestoredDraftNotice target={t`沒儲存的編輯`} onDiscard={edit.discardRestored} />}
       <CommentEditorField
         editorRef={editorRef}
         candidates={candidates}
@@ -127,18 +132,18 @@ export function CommentEditForm(props: CommentEditFormProps) {
         rows={EDIT_ROWS}
         autoFocus={props.isRestored ? false : 'end'}
         onCancel={edit.cancel}
-        hint={`${SUBMIT_SHORTCUT} 儲存，Esc 取消`}
+        hint={t`${shortcut} 儲存，Esc 取消`}
         onSubmit={edit.save}
         isBusy={edit.isPending}
         error={edit.error}
       />
-      <p className={styles.editNote}>儲存後，舊的內容會留在版本紀錄裡，看得到這個項目的人都看得到。</p>
+      <p className={styles.editNote}>{t`儲存後，舊的內容會留在版本紀錄裡，看得到這個項目的人都看得到。`}</p>
       <div className={styles.editActions}>
         <Button size="sm" disabled={edit.isPending} onClick={edit.cancel}>
-          取消
+          {t`取消`}
         </Button>
         <UploadAwareSubmit isUploading={uploads.isUploading} disabled={!edit.canSave}>
-          {edit.isPending ? '儲存中…' : '儲存'}
+          {edit.isPending ? t`儲存中…` : t`儲存`}
         </UploadAwareSubmit>
       </div>
     </form>

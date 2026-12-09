@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { createPortal } from 'react-dom';
 import { useIsBelowWide, useIsCompact } from '../../lib/useMediaQuery';
 import { BulkNotice } from '../bulk-edit/BulkNotice';
@@ -17,6 +18,7 @@ import styles from './ItemTableView.module.css';
  * 快速新增的位置由結果決定（有表格時併進表格，沒有表格時單獨一列，見 ItemResults），表單只畫一次、畫進搬得動的容器（QuickAddSlot）。
  */
 export function ItemTableView({ table }: { readonly table: ItemTableState }) {
+  const { t } = useLingui();
   const { can, detail } = useProjectTable();
   const isCompact = useIsCompact();
   const isBelowWide = useIsBelowWide();
@@ -25,7 +27,7 @@ export function ItemTableView({ table }: { readonly table: ItemTableState }) {
   const hasFab = can.create && isNarrow;
   const host = useQuickAddHost(can.create && !isNarrow);
   return (
-    <section className={styles.view} aria-label="項目" data-has-fab={hasFab || undefined}>
+    <section className={styles.view} aria-label={t`項目`} data-has-fab={hasFab || undefined}>
       {!isCompact && <BulkNotice projectKey={detail.project.key} bulk={table.bulk} />}
       <ActiveFlags table={table} />
       <ItemResults table={table} quickAddHost={host} />

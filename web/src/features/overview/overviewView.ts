@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+import { lazyLabels } from '../../i18n/lazyLabels';
 import type { OverviewScope, ProjectOverview } from '../../api/overview';
 
 /** 排序：風險（已過期加停滯，由多到少）、專案代號、最近更新。網址的 `sort=`，預設的風險不寫。 */
@@ -5,11 +7,11 @@ export type OverviewSort = 'risk' | 'key' | 'updated';
 
 export const OVERVIEW_SORTS: readonly OverviewSort[] = ['risk', 'key', 'updated'];
 
-export const OVERVIEW_SORT_LABELS: Readonly<Record<OverviewSort, string>> = {
-  risk: '已過期與停滯多的在前',
-  key: '專案代號',
-  updated: '最近更新',
-};
+export const OVERVIEW_SORT_LABELS = lazyLabels<OverviewSort>({
+  risk: msg`已過期與停滯多的在前`,
+  key: msg`專案代號`,
+  updated: msg`最近更新`,
+});
 
 export const DEFAULT_OVERVIEW_SORT: OverviewSort = 'risk';
 export const DEFAULT_OVERVIEW_SCOPE: OverviewScope = 'managed';

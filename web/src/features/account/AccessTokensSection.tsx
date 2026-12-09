@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useRef, useState } from 'react';
 import { useAccessTokens } from '../../api/queries';
 import type { AccessToken } from '../../api/types';
@@ -17,8 +18,9 @@ type TokenDialog = { readonly kind: 'create' } | { readonly kind: 'revoke'; read
 const SKELETON_ROWS = 2;
 
 function TokenContent({ onRevoke }: { readonly onRevoke: (token: AccessToken, opener: HTMLButtonElement) => void }) {
+  const { t } = useLingui();
   const tokens = useAccessTokens();
-  if (tokens.isPending) return <Skeleton label="正在載入存取權杖…" rows={SKELETON_ROWS} />;
+  if (tokens.isPending) return <Skeleton label={t`正在載入存取權杖…`} rows={SKELETON_ROWS} />;
   if (tokens.isLoadingError) {
     const retry = () => {
       void tokens.refetch();
@@ -29,9 +31,9 @@ function TokenContent({ onRevoke }: { readonly onRevoke: (token: AccessToken, op
   const now = tokens.dataUpdatedAt;
   return (
     <>
-      <RefetchErrorNotice query={tokens} message="無法更新存取權杖的清單，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={tokens} message={t`無法更新存取權杖的清單，畫面上可能是舊的。`} />
       {tokens.data.length === 0 ? (
-        <p className={accountStyles.note}>還沒有存取權杖。</p>
+        <p className={accountStyles.note}>{t`還沒有存取權杖。`}</p>
       ) : (
         <AccessTokenList tokens={tokens.data} now={now} onRevoke={onRevoke} />
       )}
@@ -45,6 +47,7 @@ function TokenContent({ onRevoke }: { readonly onRevoke: (token: AccessToken, op
  * 焦點放到「建立存取權杖」。
  */
 export function AccessTokensSection() {
+  const { t } = useLingui();
   const descriptionId = useId();
   const createRef = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<TokenDialog>(null);
@@ -53,7 +56,7 @@ export function AccessTokensSection() {
     setDialog(null);
   };
   return (
-    <SettingsSection id="tokens" title="存取權杖" description="給 CLI 與腳本用的權杖，能做的事不會超過你自己的權限。" descriptionId={descriptionId}>
+    <SettingsSection id="tokens" title={t`存取權杖`} description={t`給 CLI 與腳本用的權杖，能做的事不會超過你自己的權限。`} descriptionId={descriptionId}>
       <Notice tone="info">{revokeNote}</Notice>
       <TokenContent
         onRevoke={(token) => {
@@ -69,7 +72,7 @@ export function AccessTokensSection() {
             setDialog({ kind: 'create' });
           }}
         >
-          建立存取權杖
+          {t`建立存取權杖`}
         </Button>
       </div>
       {dialog?.kind === 'create' && <CreateAccessTokenDialog onClose={close} />}
@@ -78,7 +81,7 @@ export function AccessTokensSection() {
           token={dialog.token}
           onClose={close}
           onRevoked={(wasAlreadyGone) => {
-            setRevokeNote(wasAlreadyGone ? '這把權杖已經撤銷了。' : null);
+            setRevokeNote(wasAlreadyGone ? t`這把權杖已經撤銷了。` : null);
             updateThenFocus(close, [createRef]);
           }}
         />

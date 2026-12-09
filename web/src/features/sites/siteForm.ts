@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { SITE_NAME_MAX, SITE_URL_MAX } from '../../api/sites';
 import type { FieldErrors, FieldMapping } from '../../lib/formErrors';
 
@@ -18,13 +19,15 @@ export const SITE_ERROR_MAPPING: FieldMapping<SiteField> = {
 
 /** 網址是 http 或 https 由伺服器檢查（規則只有一份）；這裡只擋不用送出去就知道的問題。 */
 export function validateSiteUrl(url: string): string | undefined {
-  return url.trim().length > SITE_URL_MAX ? `網址最多 ${String(SITE_URL_MAX)} 個字。` : undefined;
+  const max = SITE_URL_MAX;
+  return url.trim().length > max ? t`網址最多 ${max} 個字。` : undefined;
 }
 
 /** 網址是 http 或 https 由伺服器檢查（規則只有一份）；這裡只擋不用送出去就知道的問題。 */
 export function validateSite(name: string, url: string): FieldErrors<SiteField> {
+  const max = SITE_NAME_MAX;
   return {
-    name: name.trim() === '' ? '請輸入網站名稱。' : name.trim().length > SITE_NAME_MAX ? `名稱最多 ${String(SITE_NAME_MAX)} 個字。` : undefined,
+    name: name.trim() === '' ? t`請輸入網站名稱。` : name.trim().length > max ? t`名稱最多 ${max} 個字。` : undefined,
     url: validateSiteUrl(url),
   };
 }

@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Markdown } from '../../components/Markdown/Markdown';
@@ -40,6 +41,7 @@ function useIsClamped(ref: RefObject<HTMLElement | null>, text: string, isCollap
  * 收回時按鈕跟著往上移，把它捲回看得到的地方，焦點才不會停在畫面外。
  */
 export function CollapsibleText({ text }: { readonly text: string }) {
+  const { t } = useLingui();
   const id = useId();
   const textRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -64,7 +66,7 @@ export function CollapsibleText({ text }: { readonly text: string }) {
       </div>
       {isClamped && (
         <Button ref={toggleRef} size="sm" variant="ghost" aria-controls={id} onClick={toggle}>
-          {isExpanded ? '收起' : '顯示全部'}
+          {isExpanded ? t`收起` : t`顯示全部`}
         </Button>
       )}
     </div>

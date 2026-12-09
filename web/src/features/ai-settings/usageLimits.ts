@@ -1,4 +1,5 @@
-import type { AiUsageLimits } from '../../api/aiTypes';
+import { t } from '@lingui/core/macro';
+import type { AiConnection, AiMonthUsage, AiSettings, AiUsageLimits } from '../../api/aiTypes';
 import { MAX_REQUEST_LIMIT, MAX_TOKEN_LIMIT } from '../host-agents/hostAgentText';
 import { formatNumber } from '../../i18n/format';
 
@@ -40,7 +41,10 @@ function parseLimit(value: string, max: number): number | null | 'invalid' {
   return parsed >= 1 && parsed <= max ? parsed : 'invalid';
 }
 
-const rangeMessage = (max: number) => `填 1 到 ${formatNumber(max)} 的整數，留白是不限`;
+function rangeMessage(max: number): string {
+  const maximum = formatNumber(max);
+  return t`填 1 到 ${maximum} 的整數，留白是不限`;
+}
 
 /** 送出前的檢查（和後端同一套範圍；真正的檢查還是後端）。 */
 export function validateLimits(draft: LimitsDraft): LimitErrors {
@@ -69,8 +73,47 @@ export function sameLimits(a: LimitsDraft, b: LimitsDraft): boolean {
   return LIMIT_FIELDS.every((field) => a[field].trim() === b[field].trim());
 }
 
-/** 「已用 12 / 上限 1,000」；不限時只寫已用。 */
-export function usageText(used: number, limit: number | null, unit: string): string {
-  const base = `這個月已用 ${formatNumber(used)} ${unit}`;
-  return limit === null ? `${base}（不限）` : `${base}，上限 ${formatNumber(limit)} ${unit}`;
+/** 「已用 12 / 上限 1,000」；不限時只寫已用。unit 是算則數還是算 token（單位的位置各語言不同，所以整句分開寫）。 */
+export function usageText(used: number, limit: number | null, unit: 'requests' | 'tokens'): string {
+  const usedText = formatNumber(used);
+  const limitText = limit === null ? '' : formatNumber(limit);
+  if (unit === 'requests') {
+    return limit === null ? t`這個月已用 ${usedText} 則（不限）` : t`這個月已用 ${usedText} 則，上限 ${limitText} 則`;
+  }
+  return limit === null ? t`這個月已用 ${usedText} token（不限）` : t`這個月已用 ${usedText} token，上限 ${limitText} token`;
+}
+
+/** 三個用量上限欄位的名稱。 */
+export function limitLabel(field: LimitField): string {
+  switch (field) {
+    case 'dailyRequestsPerPerson':
+      return t`每人每天最多（則）`;
+    case 'monthlyRequests':
+      return t`全組織每月最多（則）`;
+    case 'monthlyTokens':
+      return t`全組織每月 token 上限`;
+  }
+}
+
+/** 欄位下面的說明：這個月已用多少（token 那一欄多一句擋的時機）。 */
+export function limitHint(field: LimitField, settings: AiSettings): string {
+  const usage: AiMonthUsage = settings.monthUsage;
+  switch (field) {
+    case 'dailyRequestsPerPerson':
+      return t`依組織的時區算一天`;
+    case 'monthlyRequests':
+      return usageText(usage.requests, settings.limits.monthlyRequests, 'requests');
+    case 'monthlyTokens': {
+      const used = usageText(usage.tokens, settings.limits.monthlyTokens, 'tokens');
+      return t`${used}；到了上限之後的下一則才擋`;
+    }
+  }
+}
+
+/** 連線卡片上的「本月」用量一行。 */
+export function connectionUsageText(usage: AiConnection['usage']): string {
+  const replies = formatNumber(usage.replies);
+  const inputTokens = formatNumber(usage.inputTokens);
+  const outputTokens = formatNumber(usage.outputTokens);
+  return t`本月 ${replies} 則回覆 · 輸入 ${inputTokens} · 輸出 ${outputTokens} token`;
 }

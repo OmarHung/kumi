@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import { Icon } from '../../components/Icon/Icon';
@@ -24,17 +25,17 @@ export function ItemTypesSection() {
     <section className={styles.section} aria-labelledby={headingId} data-content-start>
       <div className={styles.sectionHeader}>
         <h2 id={headingId} tabIndex={-1} className={styles.sectionTitle}>
-          類型
+          {t({ message: `類型`, context: `項目類型` })}
         </h2>
-        <p className={styles.sectionHint}>每種類型用一個流程；上層決定這種項目可以掛在哪些類型底下。還有這種項目的類型刪不掉，要先在項目頁刪除那些項目或改成別的類型。</p>
+        <p className={styles.sectionHint}>{t`每種類型用一個流程；上層決定這種項目可以掛在哪些類型底下。還有這種項目的類型刪不掉，要先在項目頁刪除那些項目或改成別的類型。`}</p>
       </div>
-      <ul className={styles.list} aria-label="類型">
+      <ul className={styles.list} aria-label={t({ message: `類型`, context: `項目類型` })}>
         {editor.draft.itemTypes.map((type) => (
           <ItemTypeRow key={type.key} type={type} addButtonId={addButtonId} />
         ))}
       </ul>
       {removed.length > 0 && (
-        <ul className={styles.list} aria-label="要刪除的類型">
+        <ul className={styles.list} aria-label={t`要刪除的類型`}>
           {removed.map((type) => (
             <RemovedItemTypeRow key={type.key} type={type} />
           ))}
@@ -43,7 +44,7 @@ export function ItemTypesSection() {
       {editor.canEdit && (
         <Button id={addButtonId} size="sm" className={styles.addButton} onClick={() => { setIsAdding(true); }}>
           <Icon name="add" />
-          新增類型
+          {t`新增類型`}
         </Button>
       )}
       {isAdding && <AddItemTypeDialog onClose={() => { setIsAdding(false); }} />}

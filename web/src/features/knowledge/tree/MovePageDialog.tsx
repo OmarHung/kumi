@@ -1,4 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
+import { msg, t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
+import { lazyLabels } from '../../../i18n/lazyLabels';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { errorMessage } from '../../../api/http';
 import type { KnowledgePageNode, KnowledgePageTree } from '../../../api/knowledgeTypes';
@@ -13,11 +16,11 @@ import styles from './MovePageDialog.module.css';
 const ROOT = 'root';
 const END = 'end';
 
-const BLOCK_REASON: Readonly<Record<MoveBlock, string>> = {
-  self: '自己',
-  inside: '在這一頁底下',
-  too_deep: '會超過 10 層',
-};
+const BLOCK_REASON = lazyLabels<MoveBlock>({
+  self: msg`自己`,
+  inside: msg`在這一頁底下`,
+  too_deep: msg`會超過 10 層`,
+});
 
 type MoveMutation = UseMutationResult<KnowledgePageTree, Error, { readonly pageNumber: number; readonly plan: MovePlan }>;
 
@@ -33,14 +36,18 @@ function parentOptions(model: TreeModel, node: KnowledgePageNode): readonly Sele
     const block = moveBlock(model, node, page.number);
     return { value: String(page.number), label: pathTitle(model, page), disabledReason: block === null ? undefined : BLOCK_REASON[block] };
   });
-  return [{ value: ROOT, label: '（最上層）' }, ...pages];
+  return [{ value: ROOT, label: t`（最上層）` }, ...pages];
 }
 
 /** 這個上層底下除了自己以外的頁面，各一個「放在它前面」，最後一個是「放在最後」。 */
 function positionOptions(model: TreeModel, node: KnowledgePageNode, parentValue: string): readonly SelectOption[] {
   const parent = parentValue === ROOT ? null : (model.nodeOf(Number(parentValue)) ?? null);
   const siblings = model.childrenOf(parent).filter((sibling) => sibling.number !== node.number);
-  return [...siblings.map((sibling): SelectOption => ({ value: String(sibling.number), label: `放在「${sibling.title}」前面` })), { value: END, label: '放在最後' }];
+  const beforeOptions = siblings.map((sibling): SelectOption => {
+    const siblingTitle = sibling.title;
+    return { value: String(sibling.number), label: t`放在「${siblingTitle}」前面` };
+  });
+  return [...beforeOptions, { value: END, label: t`放在最後` }];
 }
 
 function initialChoice(model: TreeModel, node: KnowledgePageNode) {
@@ -55,6 +62,8 @@ function initialChoice(model: TreeModel, node: KnowledgePageNode) {
  * 沒換位置就送出只是關掉，不送請求。
  */
 export function MovePageDialog({ node, model, move, onClose }: MovePageDialogProps) {
+  const { t } = useLingui();
+  const pageTitle = node.title;
   const [choice, setChoice] = useState(() => initialChoice(model, node));
   const positions = positionOptions(model, node, choice.parent);
 
@@ -73,10 +82,10 @@ export function MovePageDialog({ node, model, move, onClose }: MovePageDialogPro
   }
 
   return (
-    <Dialog title={`搬移「${node.title}」`} onClose={move.isPending ? () => undefined : onClose}>
+    <Dialog title={t`搬移「${pageTitle}」`} onClose={move.isPending ? () => undefined : onClose}>
       <form className={styles.form} onSubmit={handleSubmit}>
         <SelectField
-          label="上層頁面"
+          label={t`上層頁面`}
           value={choice.parent}
           options={parentOptions(model, node)}
           onChange={(parent) => {
@@ -84,7 +93,7 @@ export function MovePageDialog({ node, model, move, onClose }: MovePageDialogPro
           }}
         />
         <SelectField
-          label="位置"
+          label={t`位置`}
           value={choice.before}
           options={positions}
           onChange={(before) => {
@@ -92,7 +101,7 @@ export function MovePageDialog({ node, model, move, onClose }: MovePageDialogPro
           }}
         />
         <FormAlert message={move.isError ? errorMessage(move.error) : null} />
-        <DialogFormActions submitLabel="搬移" pendingLabel="搬移中…" isPending={move.isPending} onCancel={onClose} />
+        <DialogFormActions submitLabel={t`搬移`} pendingLabel={t`搬移中…`} isPending={move.isPending} onCancel={onClose} />
       </form>
     </Dialog>
   );

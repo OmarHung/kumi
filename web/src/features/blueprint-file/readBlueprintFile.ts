@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { BlueprintFile } from '../../api/types';
 import { formatFileSize } from '../../domain/importSummary';
 
@@ -28,8 +29,6 @@ function fail(message: string): BlueprintReadOutcome {
   return { ok: false, message };
 }
 
-const NOT_UTF8 = '檔案不是 UTF-8 文字，請另存成 UTF-8 再選一次。';
-
 /** 嚴格的 UTF-8：壞掉的位元組不悄悄換成 �（那會讓伺服器看到和使用者的檔案不同的內容）。開頭的 BOM 由解碼器拿掉。 */
 async function readUtf8(file: File): Promise<string | null> {
   try {
@@ -43,16 +42,17 @@ async function readUtf8(file: File): Promise<string | null> {
 /** 讀成文字交給伺服器驗證（內容對不對只有伺服器的一份規則）；這裡只擋副檔名、大小、不是 UTF-8 與讀不到。 */
 export async function readBlueprintFile(file: File): Promise<BlueprintReadOutcome> {
   const format = blueprintFormatOf(file.name);
-  if (format === null) return fail('只能選 .yaml、.yml 或 .json 的藍圖檔。');
-  if (file.size === 0) return fail('這個檔案是空的。');
+  if (format === null) return fail(t`只能選 .yaml、.yml 或 .json 的藍圖檔。`);
+  if (file.size === 0) return fail(t`這個檔案是空的。`);
   if (file.size > BLUEPRINT_FILE_MAX_BYTES) {
-    return fail(`檔案是 ${formatFileSize(file.size)}，超過上限 1 MB，不像是藍圖檔。`);
+    const fileSize = formatFileSize(file.size);
+    return fail(t`檔案是 ${fileSize}，超過上限 1 MB，不像是藍圖檔。`);
   }
   try {
     const text = await readUtf8(file);
-    if (text === null) return fail(NOT_UTF8);
+    if (text === null) return fail(t`檔案不是 UTF-8 文字，請另存成 UTF-8 再選一次。`);
     return { ok: true, file: { name: file.name, size: file.size, lastModified: file.lastModified, blueprint: { text, format } } };
   } catch {
-    return fail('讀不到這個檔案的內容，請確認檔案沒有被其他程式鎖住，再選一次。');
+    return fail(t`讀不到這個檔案的內容，請確認檔案沒有被其他程式鎖住，再選一次。`);
   }
 }

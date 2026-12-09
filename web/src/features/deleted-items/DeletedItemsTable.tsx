@@ -2,9 +2,10 @@ import type { ProjectBlueprint } from '../../api/blueprint';
 import type { DeletedItemSummary } from '../../api/itemRecovery';
 import { TableScroll, tableStyles } from '../../components/Table/Table';
 import { formatInstant, formatRelativeTime } from '../../domain/time';
-import { deletedItemTypeLabel, UNKNOWN_DELETER } from './deletedItemRows';
+import { deletedItemTypeLabel, unknownDeleter } from './deletedItemRows';
 import { RestoreButton } from './RestoreButton';
 import styles from './DeletedItems.module.css';
+import { t } from '@lingui/core/macro';
 
 export interface DeletedItemsListProps {
   readonly blueprint: ProjectBlueprint;
@@ -39,7 +40,7 @@ function DeletedItemRow({ item, blueprint, now, canRestore, pendingKeys, onResto
       <td className={tableStyles.primaryCell}>{item.title}</td>
       <td className={tableStyles.nowrap}>{deletedItemTypeLabel(blueprint, item)}</td>
       <td className={item.deletedBy === null ? tableStyles.muted : tableStyles.nowrap}>
-        {item.deletedBy?.displayName ?? UNKNOWN_DELETER}
+        {item.deletedBy?.displayName ?? unknownDeleter()}
       </td>
       <td className={tableStyles.nowrap}>
         <DeletedAt item={item} now={now} />
@@ -56,19 +57,19 @@ function DeletedItemRow({ item, blueprint, now, canRestore, pendingKeys, onResto
 /** 寬螢幕：編號（等寬）、標題、類型、刪除的人、刪除時間、最右一顆「復原」。 */
 export function DeletedItemsTable({ items, ...rest }: DeletedItemsListProps) {
   return (
-    <TableScroll label="已刪除的項目" layout="page">
+    <TableScroll label={t`已刪除的項目`} layout="page">
       <table className={tableStyles.table}>
-        <caption className="visually-hidden">已刪除的項目</caption>
+        <caption className="visually-hidden">{t`已刪除的項目`}</caption>
         <thead>
           <tr>
-            <th scope="col">編號</th>
-            <th scope="col">標題</th>
-            <th scope="col">類型</th>
-            <th scope="col">刪除的人</th>
-            <th scope="col">刪除時間</th>
+            <th scope="col">{t`編號`}</th>
+            <th scope="col">{t`標題`}</th>
+            <th scope="col">{t`類型`}</th>
+            <th scope="col">{t`刪除的人`}</th>
+            <th scope="col">{t`刪除時間`}</th>
             {rest.canRestore && (
               <th scope="col">
-                <span className="visually-hidden">動作</span>
+                <span className="visually-hidden">{t`動作`}</span>
               </th>
             )}
           </tr>

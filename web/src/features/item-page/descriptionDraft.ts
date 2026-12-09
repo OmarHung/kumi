@@ -1,17 +1,22 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useDraft } from '../../lib/useDraft';
 import type { OutdatedDraft } from './RestoredDraftNotice';
 
-const OUTDATED_DRAFT: OutdatedDraft = {
-  message: '說明在你離開之後被別人改過；這是你上次沒送出的內容，儲存會蓋掉新的說明。',
-  discardText: '看伺服器上的內容',
-};
+function outdatedDraft(): OutdatedDraft {
+  return {
+    message: t`說明在你離開之後被別人改過；這是你上次沒送出的內容，儲存會蓋掉新的說明。`,
+    discardText: t`看伺服器上的內容`,
+  };
+}
 
 // 記了版本的草稿（網站說明）儲存時會被伺服器擋成衝突、讓人選，不會直接蓋掉：提示不能說「會蓋掉」。
-const OUTDATED_CHECKED_DRAFT: OutdatedDraft = {
-  message: '說明在你離開之後被別人改過；這是你上次沒送出的內容。儲存時會先問你要看新的內容，還是用你的版本覆蓋。',
-  discardText: '看伺服器上的內容',
-};
+function outdatedCheckedDraft(): OutdatedDraft {
+  return {
+    message: t`說明在你離開之後被別人改過；這是你上次沒送出的內容。儲存時會先問你要看新的內容，還是用你的版本覆蓋。`,
+    discardText: t`看伺服器上的內容`,
+  };
+}
 
 /**
  * 說明的草稿（項目的說明、專案的說明共用）：只在和伺服器上的內容不同時才存，連同打草稿時伺服器上的說明（base）一起存（lib/useDraft.ts 的 withBase）。
@@ -31,7 +36,7 @@ export function useServerBasedDraft(key: string, server: string, serverRevision?
   return {
     restored: stored.restored,
     isRestored: stored.isRestored,
-    outdated: isOutdated ? (remembersRevision && stored.restoredRevision !== undefined ? OUTDATED_CHECKED_DRAFT : OUTDATED_DRAFT) : null,
+    outdated: isOutdated ? (remembersRevision && stored.restoredRevision !== undefined ? outdatedCheckedDraft() : outdatedDraft()) : null,
     save: (value: string) => {
       stored.save(value, base, remembersRevision ? revision : undefined);
     },

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { DndContext, DragOverlay, type CollisionDetection } from '@dnd-kit/core';
 import { useCallback, useMemo, useState } from 'react';
 import type { Workflow } from '../../api/blueprint';
@@ -36,9 +37,14 @@ function useMoveStatus(pending: readonly BoardMove[], landed: Item | null): stri
   const name = (item: Item, state: string) => stateLabel(detail.blueprint, item.type, state, item.stateCategory);
   const latest = pending.at(-1);
   if (latest !== undefined) {
-    return `正在把 ${latest.item.key} 移到「${name(latest.item, latest.to)}」…`;
+    const itemKey = latest.item.key;
+    const stateName = name(latest.item, latest.to);
+    return t`正在把 ${itemKey} 移到「${stateName}」…`;
   }
-  return landed === null ? '' : `已把 ${landed.key} 移到「${name(landed, landed.state)}」。`;
+  if (landed === null) return '';
+  const itemKey = landed.key;
+  const stateName = name(landed, landed.state);
+  return t`已把 ${itemKey} 移到「${stateName}」。`;
 }
 
 interface WorkflowBoardProps {

@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import { t } from '@lingui/core/macro';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { Member } from '../../api/types';
 import { mentionEmptyId, mentionOptionId } from '../item-page/mentions/MentionList';
@@ -14,7 +15,8 @@ export interface MentionAria {
 
 function announcementFor(count: number | null): string {
   if (count === null) return '';
-  return count === 0 ? '沒有符合的成員' : `${String(count)} 位成員可以提及，用上下鍵選擇，Enter 確定`;
+  if (count === 0) return t`沒有符合的成員`;
+  return t`${count} 位成員可以提及，用上下鍵選擇，Enter 確定`;
 }
 
 interface MentionOptions {

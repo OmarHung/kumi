@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FieldDefinition, ProjectBlueprint } from '../../api/blueprint';
 import { IconButton } from '../../components/IconButton/IconButton';
 import { Notice } from '../../components/Notice/Notice';
@@ -14,6 +15,7 @@ import { elementId, issueBinding, useSettingsEditor, type SettingsEditorValue } 
 import { TypeChecklist, typeNames } from './TypeChecklist';
 import controls from './SettingsControls.module.css';
 import styles from './Settings.module.css';
+import { listSeparator } from '../../domain/listText';
 
 function fieldTarget(field: string) {
   return { kind: 'field', field } as const;
@@ -21,7 +23,8 @@ function fieldTarget(field: string) {
 
 function typeText(field: FieldDefinition): string {
   const type = FIELD_TYPE_LABELS[field.type];
-  return field.type === 'currency' && field.currency !== undefined ? `${type}（${field.currency}）` : type;
+  const currency = field.currency;
+  return field.type === 'currency' && currency !== undefined ? t`${type}（${currency}）` : type;
 }
 
 function isSelect(field: FieldDefinition): boolean {
@@ -46,7 +49,7 @@ function FieldName({ field, label }: { readonly field: FieldDraft; readonly labe
   return (
     <input
       className={controls.input}
-      aria-label={`${label}的名稱`}
+      aria-label={t`${label}的名稱`}
       value={field.name}
       aria-invalid={binding.isInvalid || undefined}
       aria-describedby={binding.describedBy}
@@ -62,20 +65,29 @@ function FieldName({ field, label }: { readonly field: FieldDraft; readonly labe
 function detachReminder(base: ProjectBlueprint, draft: SettingsDraft, field: FieldDraft): string {
   const conflicts = detachConflicts(draft, field);
   const workflows = [...new Set(conflicts.map((conflict) => conflict.workflow))];
+  const separator = listSeparator();
   const parts = workflows.map((workflow) => {
     const types = conflicts
       .filter((conflict) => conflict.workflow === workflow)
-      .map((conflict) => `「${draft.itemTypes.find((type) => type.key === conflict.itemType)?.name ?? conflict.itemType}」`);
-    return `${types.join('、')}用的「${base.workflows.find((candidate) => candidate.key === workflow)?.name ?? workflow}」`;
+      .map((conflict) => {
+        const typeName = draft.itemTypes.find((type) => type.key === conflict.itemType)?.name ?? conflict.itemType;
+        return t`「${typeName}」`;
+      })
+      .join(separator);
+    const workflowName = base.workflows.find((candidate) => candidate.key === workflow)?.name ?? workflow;
+    return t`${types}用的「${workflowName}」`;
   });
-  return parts.length === 0 ? '' : `${parts.join('、')}有轉換要求先填這個欄位：取消套用之後，送出會被伺服器擋下。`;
+  if (parts.length === 0) return '';
+  const subjects = parts.join(separator);
+  return t`${subjects}有轉換要求先填這個欄位：取消套用之後，送出會被伺服器擋下。`;
 }
 
 /** 套用到哪些類型；提醒放在一直掛著的即時區域，取消勾選時螢幕報讀器會唸出來。 */
 function FieldTypes({ field, label }: { readonly field: FieldDraft; readonly label: string }) {
   const editor = useSettingsEditor();
   if (!editor.canEdit) {
-    return <p className={styles.note}>套用到：{typeNames(editor.draft.itemTypes, field.appliesTo)}</p>;
+    const names = typeNames(editor.draft.itemTypes, field.appliesTo);
+    return <p className={styles.note}>{t`套用到：${names}`}</p>;
   }
   const reminderId = elementId(editor.idPrefix, fieldTarget(field.key), 'detach');
   const reminder = detachReminder(editor.base, editor.draft, field);
@@ -83,7 +95,7 @@ function FieldTypes({ field, label }: { readonly field: FieldDraft; readonly lab
     <>
       <TypeChecklist
         types={editor.draft.itemTypes}
-        legend={`${label}套用到的類型`}
+        legend={t`${label}套用到的類型`}
         value={field.appliesTo}
         describedBy={reminder === '' ? undefined : reminderId}
         onChange={(next) => { editor.update((draft) => setFieldTypes(draft, field.key, next)); }}
@@ -101,7 +113,8 @@ export function FieldRow({ field, addButtonId }: FieldRowProps) {
   const target = fieldTarget(field.key);
   const status = fieldStatus(editor.base, editor.draft, field.key);
   const original = editor.base.fields.find((candidate) => candidate.key === field.key);
-  const label = `「${original?.name ?? field.key}」`;
+  const fieldName = original?.name ?? field.key;
+  const label = t`「${fieldName}」`;
   const remove = () => {
     changeThenFocus(editor, (draft) => removeField(editor.base, draft, field.key), [elementId(editor.idPrefix, target, 'restore'), addButtonId]);
   };
@@ -117,7 +130,7 @@ export function FieldRow({ field, addButtonId }: FieldRowProps) {
       </div>
       {editor.canEdit && (
         <div className={styles.actions}>
-          <IconButton id={elementId(editor.idPrefix, target, 'delete')} icon="delete" size="sm" label={`刪除${label}`} onClick={remove} />
+          <IconButton id={elementId(editor.idPrefix, target, 'delete')} icon="delete" size="sm" label={t`刪除${label}`} onClick={remove} />
         </div>
       )}
       <FieldTypes field={field} label={label} />
@@ -131,10 +144,11 @@ export function FieldRow({ field, addButtonId }: FieldRowProps) {
 export function RemovedFieldRow({ field }: { readonly field: FieldDefinition }) {
   const editor = useSettingsEditor();
   const target = fieldTarget(field.key);
-  const references = fieldReferences(editor.draft, field.key);
   const automation = fieldAutomationReminder(editor.base, field.key);
   const noteId = elementId(editor.idPrefix, target, 'removal');
   const automationId = elementId(editor.idPrefix, target, 'automation');
+  const fieldName = field.name;
+  const references = fieldReferences(editor.draft, field.key).join(listSeparator());
   const restore = () => {
     changeThenFocus(editor, (draft) => restoreField(editor.base, draft, field.key), [elementId(editor.idPrefix, target, 'delete')]);
   };
@@ -154,14 +168,14 @@ export function RemovedFieldRow({ field }: { readonly field: FieldDefinition }) 
           id={elementId(editor.idPrefix, target, 'restore')}
           icon="restore"
           size="sm"
-          label={`復原「${field.name}」`}
+          label={t`復原「${fieldName}」`}
           aria-describedby={automation === '' ? noteId : `${noteId} ${automationId}`}
           onClick={restore}
         />
       </div>
       <p id={noteId} className={styles.note}>
-        套用後，項目裡這個欄位的值會封存起來，畫面上不再顯示。
-        {references.length > 0 && `也會從${references.join('、')}拿掉。`}
+        {t`套用後，項目裡這個欄位的值會封存起來，畫面上不再顯示。`}
+        {references !== '' && t`也會從${references}拿掉。`}
       </p>
       {automation !== '' && (
         <Notice id={automationId} tone="warning" role="none" className={styles.rowNotice}>

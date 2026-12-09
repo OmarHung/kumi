@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { PageBar } from '../../components/PageBar/PageBar';
@@ -31,6 +32,8 @@ interface BookPageProps<K extends string> {
  * 裡面提到的頁面直接連到那一頁，標題也是頁面真正的結構。
  */
 export function BookPage<K extends string>({ book, chapters }: BookPageProps<K>) {
+  const { t } = useLingui();
+  const bookLabel = book.label;
   const { chapter: segment } = useParams();
   const { pathname, hash } = useLocation();
   useScrollTopOnChapterChange(pathname, hash);
@@ -38,7 +41,7 @@ export function BookPage<K extends string>({ book, chapters }: BookPageProps<K>)
   const chapter = book.find(segment);
 
   if (chapter === undefined) {
-    return <NotFoundPage title="找不到這一章" message="網址可能打錯了，或是這一章已經改名。" backTo={book.path} backLabel={`回到${book.label}`} />;
+    return <NotFoundPage title={t`找不到這一章`} message={t`網址可能打錯了，或是這一章已經改名。`} backTo={book.path} backLabel={t`回到${bookLabel}`} />;
   }
 
   return (
@@ -46,7 +49,7 @@ export function BookPage<K extends string>({ book, chapters }: BookPageProps<K>)
       variant="reading"
       bar={<PageBar title={chapter.label} documentTitle={`${chapter.label} · ${book.label}`} crumbs={[{ label: book.label }]} />}
       toolbar={
-        isBelowWide ? <SubNavSelect label={book.label} selectLabel={`${book.label}的章節`} groups={book.groups} currentKey={chapter.key} /> : undefined
+        isBelowWide ? <SubNavSelect label={book.label} selectLabel={t`${bookLabel}的章節`} groups={book.groups} currentKey={chapter.key} /> : undefined
       }
     >
       <div className={styles.help} data-has-nav={!isBelowWide}>

@@ -12,6 +12,7 @@ import {
   type PointerSensorOptions,
 } from '@dnd-kit/core';
 import { useState } from 'react';
+import { t } from '@lingui/core/macro';
 import { CardPointerSensor } from '../../board/boardDnd';
 import { dropZoneOf, planDrop, type DropZone, type MovePlan } from './treeDrop';
 import type { TreeModel } from './treeModel';
@@ -27,8 +28,11 @@ export interface DropHover {
   readonly plan: MovePlan | null;
 }
 
+// 用 getter：讀的時候才翻譯（模組載入時還不知道語系）。
 export const TREE_INSTRUCTIONS: ScreenReaderInstructions = {
-  draggable: '用滑鼠拖曳頁面，或用手指按住頁面一下再拖，放在另一頁的上面、下面或中間就會搬過去。用鍵盤時，請用頁面的「更多」選單裡的「搬移…」。',
+  get draggable() {
+    return t`用滑鼠拖曳頁面，或用手指按住頁面一下再拖，放在另一頁的上面、下面或中間就會搬過去。用鍵盤時，請用頁面的「更多」選單裡的「搬移…」。`;
+  },
 };
 
 function pointerY(event: Event | null): number | null {
@@ -41,31 +45,44 @@ function pointerY(event: Event | null): number | null {
   return null;
 }
 
-const ZONE_TEXT: Readonly<Record<DropZone, string>> = { before: '前面', inside: '裡面', after: '後面' };
-
 /** 搬完的結果，給樹上的即時區域唸（拖曳放下、對話框以外沒有別的地方說）。 */
 export function moveSummary(model: TreeModel, movedNumber: number, plan: MovePlan): string {
-  const title = model.nodeOf(movedNumber)?.title ?? '頁面';
+  const title = model.nodeOf(movedNumber)?.title ?? t`頁面`;
   const parent = plan.parentNumber === null ? undefined : model.nodeOf(plan.parentNumber);
-  return `已把「${title}」搬到${parent === undefined ? '最上層' : `「${parent.title}」底下`}。`;
+  if (parent === undefined) return t`已把「${title}」搬到最上層。`;
+  const parentTitle = parent.title;
+  return t`已把「${title}」搬到「${parentTitle}」底下。`;
 }
 
 export function treeAnnouncements(model: TreeModel, hoverOf: () => DropHover | null): Announcements {
-  const titleOf = (id: string | number) => `「${model.nodeOf(Number(id))?.title ?? '頁面'}」`;
+  const titleOf = (id: string | number) => model.nodeOf(Number(id))?.title ?? t`頁面`;
   return {
-    onDragStart: ({ active }) => `開始拖曳 ${titleOf(active.id)}。`,
+    onDragStart: ({ active }) => {
+      const title = titleOf(active.id);
+      return t`開始拖曳「${title}」。`;
+    },
     onDragOver: ({ active, over }) => {
-      if (over === null) return `${titleOf(active.id)} 不在任何頁面上。`;
+      const title = titleOf(active.id);
+      if (over === null) return t`「${title}」不在任何頁面上。`;
+      const target = titleOf(over.id);
       const hover = hoverOf();
-      if (hover === null || hover.plan === null) return `${titleOf(active.id)} 在 ${titleOf(over.id)} 上，這裡不能放。`;
-      return `${titleOf(active.id)} 會放在 ${titleOf(over.id)} 的${ZONE_TEXT[hover.zone]}。`;
+      if (hover === null || hover.plan === null) return t`「${title}」在「${target}」上，這裡不能放。`;
+      if (hover.zone === 'before') return t`「${title}」會放在「${target}」的前面。`;
+      if (hover.zone === 'inside') return t`「${title}」會放在「${target}」的裡面。`;
+      return t`「${title}」會放在「${target}」的後面。`;
     },
     // 真的要搬時回空字串：結果由樹上的即時區域唸（moveSummary），不重複；放在不能放的位置要自己說，不然什麼都沒聽到。
     onDragEnd: ({ active, over }) => {
-      if (over === null) return `${titleOf(active.id)} 放回原處，沒有搬移。`;
-      return hoverOf()?.plan == null ? '這裡不能放，沒有搬移。' : '';
+      if (over === null) {
+        const title = titleOf(active.id);
+        return t`「${title}」放回原處，沒有搬移。`;
+      }
+      return hoverOf()?.plan == null ? t`這裡不能放，沒有搬移。` : '';
     },
-    onDragCancel: ({ active }) => `取消拖曳，${titleOf(active.id)} 放回原處。`,
+    onDragCancel: ({ active }) => {
+      const title = titleOf(active.id);
+      return t`取消拖曳，「${title}」放回原處。`;
+    },
   };
 }
 

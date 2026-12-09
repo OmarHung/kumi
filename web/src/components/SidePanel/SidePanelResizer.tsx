@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { KeyboardEvent } from 'react';
 import { resizeKeyTarget } from '../../lib/resizeKeys';
 import { useDragResize, type DragTarget } from '../../lib/useDragResize';
@@ -31,6 +32,7 @@ interface SidePanelResizerProps {
  * 點兩下回到預設寬度。
  */
 export function SidePanelResizer({ api, controls }: SidePanelResizerProps) {
+  const width = api.width;
   const { isDragging, ...pointerHandlers } = useDragResize(dragTargetOf(api));
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // 把手在面板的開頭那一邊（從左到右是左緣）：往開頭按是加寬（lib/resizeKeys.ts）。
@@ -47,10 +49,10 @@ export function SidePanelResizer({ api, controls }: SidePanelResizerProps) {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="調整面板寬度"
+      aria-label={t`調整面板寬度`}
       aria-controls={controls}
       aria-valuenow={api.width}
-      aria-valuetext={`${api.width} 像素`}
+      aria-valuetext={t`${width} 像素`}
       aria-valuemin={Math.round(api.min)}
       aria-valuemax={api.max === null ? undefined : Math.round(api.max)}
       tabIndex={0}

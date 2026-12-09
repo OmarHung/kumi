@@ -1,9 +1,10 @@
+import { useLingui } from '@lingui/react/macro';
 import { useId, type Ref } from 'react';
 import { FieldErrorText, FieldHintText, FieldShell, TextField, fieldControlClassName } from '../../components/Field/Field';
 import { preventComposingSubmit } from '../../lib/keyboard';
 import type { FieldErrors } from '../../lib/formErrors';
 import styles from './ProjectIdentityFields.module.css';
-import { PROJECT_KEY_HINT, PROJECT_KEY_MAX_LENGTH, type ProjectField } from './projectForm';
+import { projectKeyHint, PROJECT_KEY_MAX_LENGTH, type ProjectField } from './projectForm';
 
 interface ProjectIdentityFieldsProps {
   readonly keyRef: Ref<HTMLInputElement>;
@@ -26,8 +27,9 @@ interface ProjectKeyFieldProps {
 
 /** 代號輸入框：一律轉成大寫（格式只接受大寫）；自己畫控制項，錯誤與說明不放在窄欄裡。 */
 function ProjectKeyField({ inputRef, value, error, hintId, errorId, onChange }: ProjectKeyFieldProps) {
+  const { t } = useLingui();
   return (
-    <FieldShell label="代號" describedBy={error === undefined ? hintId : `${hintId} ${errorId}`}>
+    <FieldShell label={t`代號`} describedBy={error === undefined ? hintId : `${hintId} ${errorId}`}>
       {(control) => (
         <input
           ref={inputRef}
@@ -62,6 +64,7 @@ export function ProjectIdentityFields({
   errors,
   onChange,
 }: ProjectIdentityFieldsProps) {
+  const { t } = useLingui();
   const hintId = useId();
   const errorId = useId();
   const keyError = errors.key;
@@ -79,7 +82,7 @@ export function ProjectIdentityFields({
       />
       <TextField
         ref={nameRef}
-        label="名稱"
+        label={t`名稱`}
         value={name}
         autoComplete="off"
         error={errors.name}
@@ -93,7 +96,7 @@ export function ProjectIdentityFields({
         </div>
       )}
       <div className={styles.fullRow}>
-        <FieldHintText id={hintId}>{PROJECT_KEY_HINT}</FieldHintText>
+        <FieldHintText id={hintId}>{projectKeyHint()}</FieldHintText>
       </div>
     </div>
   );

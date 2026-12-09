@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ProjectDetail } from '../../../api/types';
 import { errorMessage } from '../../../api/http';
 import { Notice } from '../../../components/Notice/Notice';
@@ -43,6 +44,8 @@ export function MyWorkMoveProblems({ problems, projects, onDismiss, focusFallbac
         const { item, to, label, error } = problem;
         const detail = projects.get(item.projectKey);
         const from = stateLabel(detail?.blueprint, item.type, item.state, item.stateCategory);
+        const itemKey = item.key;
+        const itemTitle = item.title;
         const target = label ?? (detail === undefined ? to : (findState(detail.blueprint, item.type, to)?.name ?? to));
         return (
           // 外層記著是哪一張卡片的說明：「知道了」之後找焦點的去處用。
@@ -50,8 +53,8 @@ export function MyWorkMoveProblems({ problems, projects, onDismiss, focusFallbac
             <Notice
               tone="danger"
               role="alert"
-              title={`${item.key}「${item.title}」沒有移到「${target}」，留在「${from}」。`}
-              dismissLabel={`知道了（${item.key}）`}
+              title={t`${itemKey}「${itemTitle}」沒有移到「${target}」，留在「${from}」。`}
+              dismissLabel={t`知道了（${itemKey}）`}
               onDismiss={() => {
                 dismissKeepingFocus(item.key, onDismiss, focusFallback);
               }}

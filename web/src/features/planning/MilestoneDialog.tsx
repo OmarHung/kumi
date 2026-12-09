@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useRef } from 'react';
 import type { MilestoneDraft } from '../../api/planning';
 import { DateField } from '../../components/DatePicker/DateField';
@@ -30,6 +31,8 @@ function normalizeMilestone(draft: MilestoneDraft): MilestoneDraft {
 
 /** 新增與編輯里程碑共用：名稱、到期日、說明（可以不填）。 */
 export function MilestoneDialog({ title, submitLabel, initial, isPending, error, onSubmit, onEdit, onClose }: MilestoneDialogProps) {
+  const { t } = useLingui();
+  const descriptionMax = formatNumber(MILESTONE_DESCRIPTION_MAX);
   const nameRef = useRef<HTMLInputElement>(null);
   const form = usePlanningForm({ nameRef, initial, mapping: MAPPING, validate: validateMilestone, normalize: normalizeMilestone, error, onSubmit, onEdit });
   const close = isPending ? () => undefined : onClose;
@@ -39,15 +42,15 @@ export function MilestoneDialog({ title, submitLabel, initial, isPending, error,
       <form className={styles.form} noValidate onSubmit={form.handleSubmit}>
         <TextField
           ref={nameRef}
-          label="名稱"
+          label={t`名稱`}
           value={form.draft.name}
           error={form.errorOf('name')}
           onChange={(event) => {
             form.change({ name: event.target.value });
           }}
         />
-        <DateField label="到期日" value={form.draft.dueDate} error={form.errorOf('dueDate')} onChange={(dueDate) => { form.change({ dueDate }); }} />
-        <FieldShell label="說明" hint={`可以不填，最多 ${formatNumber(MILESTONE_DESCRIPTION_MAX)} 個字。`} error={descriptionError}>
+        <DateField label={t`到期日`} value={form.draft.dueDate} error={form.errorOf('dueDate')} onChange={(dueDate) => { form.change({ dueDate }); }} />
+        <FieldShell label={t`說明`} hint={t`可以不填，最多 ${descriptionMax} 個字。`} error={descriptionError}>
           {(control) => (
             <textarea
               id={control.id}
@@ -63,7 +66,7 @@ export function MilestoneDialog({ title, submitLabel, initial, isPending, error,
           )}
         </FieldShell>
         <FormAlert message={form.formError} />
-        <DialogFormActions submitLabel={submitLabel} pendingLabel="送出中…" isPending={isPending} keepsFocusWhilePending onCancel={close} />
+        <DialogFormActions submitLabel={submitLabel} pendingLabel={t`送出中…`} isPending={isPending} keepsFocusWhilePending onCancel={close} />
       </form>
     </Dialog>
   );

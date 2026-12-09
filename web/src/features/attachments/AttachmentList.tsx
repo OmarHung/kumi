@@ -4,6 +4,7 @@ import { List } from '../../components/List/List';
 import { AttachmentRow, UploadRow } from './AttachmentRows';
 import type { UploadEntry } from './useUploadQueue';
 import styles from './AttachmentSection.module.css';
+import { t } from '@lingui/core/macro';
 
 export type AttachmentRowData =
   | { readonly kind: 'attachment'; readonly id: string; readonly attachment: Attachment }
@@ -37,11 +38,11 @@ export interface AttachmentListProps {
 /** 一個附件（或一個上傳）一列；沒有任何一列時說「還沒有附件」，能上傳的人多一句怎麼上傳。 */
 export function AttachmentList({ rows, listRef, now, canManage, onDelete, onCancelUpload, onRetryUpload }: AttachmentListProps) {
   if (rows.length === 0) {
-    return <p className={styles.empty}>{canManage ? '還沒有附件。把檔案拖進來，或按「上傳檔案」。' : '還沒有附件。'}</p>;
+    return <p className={styles.empty}>{canManage ? t`還沒有附件。把檔案拖進來，或按「上傳檔案」。` : t`還沒有附件。`}</p>;
   }
   return (
     <div ref={listRef}>
-      <List label="附件">
+      <List label={t({ message: '附件', context: '清單名稱' })}>
         {rows.map((row) =>
           row.kind === 'attachment' ? (
             <AttachmentRow key={row.id} attachment={row.attachment} now={now} onDelete={canManage ? onDelete : null} />

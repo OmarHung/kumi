@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { isApiError } from '../../../api/http';
 import { knowledgeAttachmentContentUrl } from '../../../api/knowledge';
@@ -64,10 +65,11 @@ interface PageHeadProps {
  * 留著空的一列會把輸入框往下推（編輯不推動版面，docs/design/08-interaction.md 8.3）。
  */
 function PageHead({ title, isEditing, canEdit, headingRef, entryRef, onStart }: PageHeadProps) {
+  const { t } = useLingui();
   if (isEditing) {
     return (
       <h1 ref={headingRef} tabIndex={-1} className="visually-hidden" data-content-start>
-        {`編輯「${title}」`}
+        {t`編輯「${title}」`}
       </h1>
     );
   }
@@ -79,7 +81,7 @@ function PageHead({ title, isEditing, canEdit, headingRef, entryRef, onStart }: 
       {canEdit && (
         <Button ref={entryRef} size="sm" onClick={onStart}>
           <Icon name="edit" />
-          編輯
+          {t`編輯`}
         </Button>
       )}
     </div>
@@ -87,6 +89,7 @@ function PageHead({ title, isEditing, canEdit, headingRef, entryRef, onStart }: 
 }
 
 function PageContent({ page, headingRef }: PageContentProps) {
+  const { t } = useLingui();
   const entryRef = useRef<HTMLButtonElement>(null);
   const [isRestrictionOpen, setIsRestrictionOpen] = useState(false);
   const canEdit = page.myPermissions.canEdit;
@@ -94,7 +97,7 @@ function PageContent({ page, headingRef }: PageContentProps) {
   // 剛新增的頁面（樹上的輸入框建立之後）直接進編輯；沒有 canEdit 的人（權限剛被拿掉）不還原：存著的草稿留在分頁裡。
   const editor = usePageEditor(page, entryRef, startsEditing && canEdit);
   const isEditing = canEdit && editor.draft !== null;
-  const { dialog } = useUnsavedChangesGuard(isEditing && editor.hasChanges, '離開這一頁的話，標題與內容的修改會不見。');
+  const { dialog } = useUnsavedChangesGuard(isEditing && editor.hasChanges, t`離開這一頁的話，標題與內容的修改會不見。`);
 
   return (
     <article className={styles.page} aria-label={page.title}>
@@ -137,15 +140,16 @@ function PageContent({ page, headingRef }: PageContentProps) {
 }
 
 function PageBody({ page, canEdit, onStart }: { readonly page: KnowledgePage; readonly canEdit: boolean; readonly onStart: () => void }) {
+  const { t } = useLingui();
   if (page.body !== '') return <Markdown text={page.body} mentionNames={NO_MENTIONS} attachmentUrl={knowledgeAttachmentContentUrl} />;
-  if (!canEdit) return <p className={styles.empty}>這一頁還沒有內容。</p>;
+  if (!canEdit) return <p className={styles.empty}>{t`這一頁還沒有內容。`}</p>;
   return (
     <button type="button" className={styles.add} onClick={onStart}>
       <span className={styles.addLabel}>
         <Icon name="add" />
-        開始寫這一頁
+        {t`開始寫這一頁`}
       </span>
-      <span className={styles.addHint}>寫下想讓同事找得到的內容。</span>
+      <span className={styles.addHint}>{t`寫下想讓同事找得到的內容。`}</span>
     </button>
   );
 }
@@ -158,14 +162,15 @@ interface KnowledgePageViewProps {
 
 /** 找不到（網址上的編號不合格、頁面不存在、或看不到）：左邊的樹照舊，這裡說明並回到空間首頁。 */
 export function PageNotFound({ spaceKey, headingRef }: { readonly spaceKey: string; readonly headingRef: RefObject<HTMLHeadingElement | null> }) {
+  const { t } = useLingui();
   return (
     <section className={styles.page} data-content-start>
       <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
-        找不到這一頁
+        {t`找不到這一頁`}
       </h1>
-      <p className={styles.empty}>這一頁可能已經被刪除、搬走，或是你沒有權限看它。</p>
+      <p className={styles.empty}>{t`這一頁可能已經被刪除、搬走，或是你沒有權限看它。`}</p>
       <p>
-        <Link to={knowledgeSpaceUrl(spaceKey)}>回到空間首頁</Link>
+        <Link to={knowledgeSpaceUrl(spaceKey)}>{t`回到空間首頁`}</Link>
       </p>
     </section>
   );
@@ -173,8 +178,9 @@ export function PageNotFound({ spaceKey, headingRef }: { readonly spaceKey: stri
 
 /** 一頁：載入、失敗、找不到、看、編輯。換了頁就重新掛上（草稿與編輯中的狀態跟著頁面）。 */
 export function KnowledgePageView({ spaceKey, pageNumber, headingRef }: KnowledgePageViewProps) {
+  const { t } = useLingui();
   const query = useKnowledgePage(spaceKey, pageNumber);
-  if (query.isPending) return <LoadingState label="正在載入頁面…" />;
+  if (query.isPending) return <LoadingState label={t`正在載入頁面…`} />;
   // 手上有舊資料、重抓時才說找不到（別人刪了它）：舊內容不能再看、更不能再編輯。
   if (query.isError && isPageGone(query.error)) return <PageNotFound spaceKey={spaceKey} headingRef={headingRef} />;
   if (query.isLoadingError) {
@@ -182,7 +188,7 @@ export function KnowledgePageView({ spaceKey, pageNumber, headingRef }: Knowledg
     return (
       <ErrorState
         error={query.error}
-        title="頁面載入失敗"
+        title={t`頁面載入失敗`}
         onRetry={() => {
           void query.refetch();
         }}
@@ -191,7 +197,7 @@ export function KnowledgePageView({ spaceKey, pageNumber, headingRef }: Knowledg
   }
   return (
     <>
-      <RefetchErrorNotice query={query} message="無法更新這一頁的最新內容，畫面上可能是舊的。" />
+      <RefetchErrorNotice query={query} message={t`無法更新這一頁的最新內容，畫面上可能是舊的。`} />
       <PageContent key={pageNumber} page={query.data} headingRef={headingRef} />
     </>
   );

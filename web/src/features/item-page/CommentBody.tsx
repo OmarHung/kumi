@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, type RefObject } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { restoreComment } from '../../api/activity';
@@ -28,12 +30,14 @@ interface CardProps extends BodyProps {
 /** 刪除的人不是作者（管理專案的人刪的）要說是誰刪的；作者自己刪的只說已刪除。 */
 export function deletedText(activity: Activity): string {
   const { deletedBy } = activity;
-  if (deletedBy === null || deletedBy.personId === activity.actor.personId) return '這則留言已刪除。';
-  return `這則留言已由 ${deletedBy.displayName} 刪除。`;
+  if (deletedBy === null || deletedBy.personId === activity.actor.personId) return t`這則留言已刪除。`;
+  const deleterName = deletedBy.displayName;
+  return t`這則留言已由 ${deleterName} 刪除。`;
 }
 
 /** 復原：一按就復原、不另外確認；成功用回傳的活動換掉那一筆，焦點放到復原的留言上，失敗把伺服器的訊息放在那一行。 */
 function RestoreButton({ itemKey, activity, control }: BodyProps) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const announce = useCommentAnnouncer();
   const restore = useMutation({
@@ -41,10 +45,11 @@ function RestoreButton({ itemKey, activity, control }: BodyProps) {
     onSuccess: async (restored) => {
       control.requestBodyFocus();
       await replaceActivity(queryClient, itemKey, restored);
-      announce('已復原留言');
+      announce(t`已復原留言`);
     },
   });
-  const name = `復原 ${activity.actor.displayName} 的留言`;
+  const authorName = activity.actor.displayName;
+  const name = t`復原 ${authorName} 的留言`;
   return (
     <>
       <Button
@@ -54,12 +59,12 @@ function RestoreButton({ itemKey, activity, control }: BodyProps) {
         aria-disabled={restore.isPending || undefined}
         // 送出中名稱跟著變、也標 aria-busy：按鈕留著焦點，報讀軟體才聽得到「進行中」。
         aria-busy={restore.isPending || undefined}
-        aria-label={restore.isPending ? `${name}（復原中）` : name}
+        aria-label={restore.isPending ? t`${name}（復原中）` : name}
         onClick={() => {
           if (!restore.isPending) restore.mutate();
         }}
       >
-        {restore.isPending ? '復原中…' : '復原'}
+        {restore.isPending ? t`復原中…` : t({ message: '復原', context: '留言的復原按鈕' })}
       </Button>
       {restore.isError && (
         <span role="alert" className={styles.restoreError}>

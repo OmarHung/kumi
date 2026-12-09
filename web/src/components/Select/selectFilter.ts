@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState } from 'react';
 import type { SelectOption } from './Select';
 
@@ -48,7 +49,7 @@ export function filterOptions(options: readonly SelectOption[], query: string): 
 export function filterStatus(options: readonly SelectOption[], query: string): string {
   if (normalized(query) === '') return '';
   const count = filterOptions(options, query).length;
-  return count === 0 ? '沒有符合的選項' : `${String(count)} 個符合`;
+  return count === 0 ? t`沒有符合的選項` : t`${count} 個符合`;
 }
 
 export interface FilterQuery {

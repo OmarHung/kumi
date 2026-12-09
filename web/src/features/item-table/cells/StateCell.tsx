@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { Item } from '../../../api/types';
 import { stateLabel, workflowForType } from '../../../domain/blueprint';
@@ -14,6 +15,7 @@ import { TransitionProblem } from './TransitionProblem';
 import type { FillRequest } from './useFillSubmit';
 import { UNCHANGED, type SaveCommand } from './useItemCommand';
 import styles from './Cells.module.css';
+import { listSeparator } from '../../../domain/listText';
 
 /**
  * 補填對話框的開關，以及補填完成後要唸的結果（null：還沒開過，status 區域不必掛著）。
@@ -42,9 +44,10 @@ function useStateFill(item: Item) {
       setRequest(null);
     },
     finish: (moved: Item, filled: readonly string[]) => {
-      const names = filled.map((name) => `「${name}」`).join('、');
+      const names = filled.map((name) => t`「${name}」`).join(listSeparator());
+      const movedKey = moved.key;
       const state = stateLabel(detail.blueprint, moved.type, moved.state, moved.stateCategory);
-      const message = `已填好${names}，${moved.key} 已移到「${state}」。`;
+      const message = t`已填好${names}，${movedKey} 已移到「${state}」。`;
       setRequest(null);
       if (announceToPage === null) setAnnouncement(message);
       else announceToPage({ item: moved, message });
@@ -64,14 +67,14 @@ export function StateCell({ item }: { readonly item: Item }) {
   const reachable = workflow ? reachableStates(workflow, item.state) : [];
   // 每一個選項前面是狀態類別的形狀（規範 7.3），目前的狀態也是。
   const options = [
-    stateOption({ key: item.state, name: `${label}（目前）`, category: item.stateCategory }),
+    stateOption({ key: item.state, name: t`${label}（目前）`, category: item.stateCategory }),
     ...stateOptions(reachable),
   ];
   return (
     <>
       <EditableCell
         item={item}
-        label="狀態"
+        label={t({ message: '狀態', context: '欄位名稱：項目的狀態' })}
         text={label}
         canEdit={can.transition}
         errorPaths={['state']}
@@ -80,7 +83,7 @@ export function StateCell({ item }: { readonly item: Item }) {
         renderEditor={(api) => (
           <>
             <SelectEditor api={api} options={options} />
-            {reachable.length === 0 && <span className={styles.hint}>從這個狀態不能再轉到別的狀態。</span>}
+            {reachable.length === 0 && <span className={styles.hint}>{t`從這個狀態不能再轉到別的狀態。`}</span>}
           </>
         )}
         renderError={(error, attempted) => (

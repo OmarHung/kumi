@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import type { SubmitEvent } from 'react';
 import { useTemplates } from '../../api/queries';
 import { Dialog, DialogFormActions } from '../../components/Dialog/Dialog';
@@ -21,6 +22,7 @@ interface FormBodyProps {
 }
 
 function NewProjectFormBody({ form, templates, format, onCancel }: FormBodyProps) {
+  const { t } = useLingui();
   const { create, source, examples } = form;
   const { keyRef, nameRef, templateRef, fileRef, copyRef, descriptionRef } = create;
   return (
@@ -61,8 +63,7 @@ function NewProjectFormBody({ form, templates, format, onCancel }: FormBodyProps
         onChosen={() => { create.clearError('description'); }}
       />
       <DialogFormActions
-        submitLabel="建立"
-        pendingLabel="建立中…"
+        submitLabel={t`建立`} pendingLabel={t`建立中…`}
         isPending={create.isPending}
         // 說明格式還在讀的時候先不送：送出去才知道預設是哪一份就來不及了。
         canSubmit={templates.isSuccess && !format.templates.isPending}
@@ -77,13 +78,14 @@ function NewProjectFormBody({ form, templates, format, onCancel }: FormBodyProps
  * 成功後直接進到那個專案。
  */
 export function NewProjectDialog({ onClose }: NewProjectDialogProps) {
+  const { t } = useLingui();
   const templates = useTemplates();
   const format = useDescriptionFormat();
   const form = useNewProjectForm(templates, format);
   // 送出中不讓 Esc 或「取消」關掉，結果才不會沒人看到。
   const close = form.create.isPending ? () => undefined : onClose;
   return (
-    <Dialog title="新增專案" description="你會成為這個專案的管理員。" onClose={close}>
+    <Dialog title={t`新增專案`} description={t`你會成為這個專案的管理員。`} onClose={close}>
       <NewProjectFormBody form={form} templates={templates} format={format} onCancel={close} />
     </Dialog>
   );

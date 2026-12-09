@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type SubmitEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { KNOWLEDGE_PAGE_TITLE_MAX } from '../../../api/knowledge';
 import { TextField } from '../../../components/Field/Field';
 import styles from './PageTree.module.css';
@@ -13,13 +14,12 @@ interface NewPageInputProps {
   readonly onCancel: () => void;
 }
 
-const EMPTY_TITLE_MESSAGE = '請輸入頁面的標題。';
-
 /**
  * 在樹上新增頁面的輸入框（docs/design/08-interaction.md 8.3「新增頁面」）：Enter 建立並打開那一頁、Esc 取消。
  * 送出中輸入框唯讀（焦點留得住）、再按 Enter 不會重送；什麼都沒打就離開輸入框當成取消，不留一個空的輸入框在樹上。
  */
 export function NewPageInput({ level, isPending, error, onSubmit, onCancel }: NewPageInputProps) {
+  const { t } = useLingui();
   const [title, setTitle] = useState('');
   const [emptyError, setEmptyError] = useState(false);
 
@@ -44,15 +44,15 @@ export function NewPageInput({ level, isPending, error, onSubmit, onCancel }: Ne
     <li role="none" className={styles.newItem} data-level={level}>
       <form className={styles.newForm} aria-busy={isPending} onSubmit={handleSubmit}>
         <TextField
-          label="新頁面的標題"
+          label={t`新頁面的標題`}
           isLabelHidden
           size="sm"
           autoFocus
           value={title}
-          placeholder="頁面標題，按 Enter 建立"
+          placeholder={t`頁面標題，按 Enter 建立`}
           maxLength={KNOWLEDGE_PAGE_TITLE_MAX}
           readOnly={isPending}
-          error={error ?? (emptyError ? EMPTY_TITLE_MESSAGE : undefined)}
+          error={error ?? (emptyError ? t`請輸入頁面的標題。` : undefined)}
           onChange={(event) => {
             setTitle(event.target.value);
             setEmptyError(false);

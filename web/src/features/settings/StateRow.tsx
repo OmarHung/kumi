@@ -1,3 +1,5 @@
+import { ph } from '@lingui/core/macro';
+import { useLingui, Trans } from '@lingui/react/macro';
 import type { StateCategory, WorkflowState } from '../../api/blueprint';
 import { Badge } from '../../components/Badge/Badge';
 import { IconButton } from '../../components/IconButton/IconButton';
@@ -35,8 +37,9 @@ interface StateRowProps {
 }
 
 function StateActions({ workflowKey, state, index, count, addButtonId }: StateRowProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
-  const name = `「${originalName(editor, workflowKey, state)}」`;
+  const name = originalName(editor, workflowKey, state);
   const target = stateTarget(workflowKey, state.key);
   const upId = elementId(editor.idPrefix, target, 'up');
   const downId = elementId(editor.idPrefix, target, 'down');
@@ -52,9 +55,9 @@ function StateActions({ workflowKey, state, index, count, addButtonId }: StateRo
   };
   return (
     <div className={styles.actions}>
-      <IconButton id={upId} icon="arrowUp" size="sm" disabled={index === 0} label={`把${name}往上移`} onClick={() => { move(-1); }} />
-      <IconButton id={downId} icon="arrowDown" size="sm" disabled={index === count - 1} label={`把${name}往下移`} onClick={() => { move(1); }} />
-      <IconButton id={elementId(editor.idPrefix, target, 'delete')} icon="delete" size="sm" label={`刪除${name}`} onClick={remove} />
+      <IconButton id={upId} icon="arrowUp" size="sm" disabled={index === 0} label={t`把「${name}」往上移`} onClick={() => { move(-1); }} />
+      <IconButton id={downId} icon="arrowDown" size="sm" disabled={index === count - 1} label={t`把「${name}」往下移`} onClick={() => { move(1); }} />
+      <IconButton id={elementId(editor.idPrefix, target, 'delete')} icon="delete" size="sm" label={t`刪除「${name}」`} onClick={remove} />
     </div>
   );
 }
@@ -69,6 +72,7 @@ function useStateChange({ workflowKey, state }: StateFieldProps) {
 }
 
 function StateName({ workflowKey, state }: StateFieldProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   const change = useStateChange({ workflowKey, state });
   const binding = issueBinding(editor, stateTarget(workflowKey, state.key));
@@ -78,7 +82,7 @@ function StateName({ workflowKey, state }: StateFieldProps) {
   return (
     <input
       className={controls.input}
-      aria-label={`「${originalName(editor, workflowKey, state)}」的名稱`}
+      aria-label={t`「${ph({ stateName: originalName(editor, workflowKey, state) })}」的名稱`}
       value={state.name}
       aria-invalid={binding.isInvalid || undefined}
       aria-describedby={binding.describedBy}
@@ -88,12 +92,14 @@ function StateName({ workflowKey, state }: StateFieldProps) {
 }
 
 function StateCategoryField({ workflowKey, state }: StateFieldProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   const change = useStateChange({ workflowKey, state });
   if (!editor.canEdit) {
     return <span className={styles.category}>{STATE_CATEGORY_LABELS[state.category]}</span>;
   }
-  const label = `「${originalName(editor, workflowKey, state)}」的類別`;
+  const stateName = originalName(editor, workflowKey, state);
+  const label = t`「${stateName}」的類別`;
   return (
     <Select
       size="sm"
@@ -123,7 +129,7 @@ export function StateRow(props: StateRowProps) {
         <span className={styles.details}>
           <StateCategoryField workflowKey={workflowKey} state={state} />
           <span className={styles.key}>{state.key}</span>
-          {index === 0 && <Badge>起始</Badge>}
+          {index === 0 && <Badge><Trans>起始</Trans></Badge>}
           <StatusBadge status={status} />
         </span>
       </div>
@@ -150,8 +156,10 @@ interface MoveSelectProps extends RemovedStateRowProps {
  * 還沒選時按鈕上是灰字的「選擇狀態」（placeholder，和類型換流程的搬移同一種做法）：必選，選了之後只能換成別的狀態。
  */
 function RemovedStateMove({ workflowKey, entry, automationId }: MoveSelectProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   const { state, to } = entry;
+  const stateName = state.name;
   const target = stateTarget(workflowKey, state.key);
   const id = elementId(editor.idPrefix, target, 'move');
   const binding = issueBinding(editor, target);
@@ -159,14 +167,14 @@ function RemovedStateMove({ workflowKey, entry, automationId }: MoveSelectProps)
   const describedBy = [automationId, binding.describedBy ?? ''].filter((part) => part !== '').join(' ');
   return (
     <span className={styles.moveField}>
-      <label htmlFor={id}>項目搬到</label>
+      <label htmlFor={id}><Trans>項目搬到</Trans></label>
       <Select
         id={id}
         size="sm"
         width="content"
-        aria-label={`停在「${state.name}」的項目搬到`}
+        aria-label={t`停在「${stateName}」的項目搬到`}
         value={to}
-        placeholder="選擇狀態"
+        placeholder={t`選擇狀態`}
         options={stateOptions(remaining, displayName)}
         aria-invalid={binding.isInvalid || undefined}
         aria-describedby={describedBy === '' ? undefined : describedBy}
@@ -178,8 +186,10 @@ function RemovedStateMove({ workflowKey, entry, automationId }: MoveSelectProps)
 
 /** 要刪除的狀態：選停在這裡的項目搬去哪裡（同一個流程裡還在的狀態），或復原。 */
 export function RemovedStateRow({ workflowKey, entry }: RemovedStateRowProps) {
+  const { t } = useLingui();
   const editor = useSettingsEditor();
   const { state } = entry;
+  const stateName = state.name;
   const target = stateTarget(workflowKey, state.key);
   const automation = stateAutomationReminder(editor.base, editor.draft, state.key);
   const automationId = elementId(editor.idPrefix, target, 'automation');
@@ -198,7 +208,7 @@ export function RemovedStateRow({ workflowKey, entry }: RemovedStateRowProps) {
         </span>
       </div>
       <div className={styles.actions}>
-        <IconButton icon="restore" size="sm" label={`復原「${state.name}」`} onClick={restore} />
+        <IconButton icon="restore" size="sm" label={t`復原「${stateName}」`} onClick={restore} />
       </div>
       {automation !== '' && (
         <Notice id={automationId} tone="warning" role="none" className={styles.rowNotice}>

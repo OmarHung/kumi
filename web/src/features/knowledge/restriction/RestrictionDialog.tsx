@@ -1,4 +1,6 @@
+import { ph } from '@lingui/core/macro';
 import { useRef, useState, type SubmitEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { Link } from 'react-router';
 import { errorMessage, isApiError } from '../../../api/http';
 import type { KnowledgePageRestriction } from '../../../api/knowledgeTypes';
@@ -17,10 +19,7 @@ import { RestrictionPeopleList } from './RestrictionPeopleList';
 import { candidatesOf, isSameList, problemsOf, withSelfFirst } from './restrictionPeople';
 import { useIsSavingRestriction, useProjectMemberIds, useRestrictionQuery, useSaveRestriction } from './useRestriction';
 import styles from './RestrictionDialog.module.css';
-
-const ORGANIZATION_EXPLANATION = '只有名單上的人看得到這一頁與底下的頁面；組織管理員一律看得到。';
-const PROJECT_EXPLANATION = '只有名單上的人看得到這一頁與底下的頁面；組織管理員與這個專案的管理者一律看得到。';
-const NO_RECORD = '（沒有紀錄，只有管理者能放寬）';
+import { listSeparator } from '../../../domain/listText';
 
 export interface RestrictionDialogProps {
   readonly spaceKey: string;
@@ -34,14 +33,15 @@ export interface RestrictionDialogProps {
 }
 
 function InheritedNote({ spaceKey, ancestors, onNavigate }: { readonly spaceKey: string; readonly ancestors: KnowledgePageRestriction['restrictedAncestors']; readonly onNavigate: () => void }) {
+  const { t } = useLingui();
   if (ancestors.length === 0) return null;
   return (
     <p className={styles.note}>
-      上層也有限制，要同時在每一份名單裡才看得到：
+      {t`上層也有限制，要同時在每一份名單裡才看得到：`}
       {ancestors.map((ancestor, index) => (
         <span key={ancestor.id}>
-          {index > 0 && '、'}
-          <Link to={knowledgePageUrl(spaceKey, ancestor.number)} onClick={onNavigate}>{`「${ancestor.title}」`}</Link>
+          {index > 0 && listSeparator()}
+          <Link to={knowledgePageUrl(spaceKey, ancestor.number)} onClick={onNavigate}>{t`「${ph({ pageTitle: ancestor.title })}」`}</Link>
         </span>
       ))}
     </p>
@@ -98,33 +98,36 @@ function usePeopleEditing(props: RestrictionFormProps, state: DraftState) {
 }
 
 function FormActions({ canEdit, state, onClose }: { readonly canEdit: boolean; readonly state: DraftState; readonly onClose: () => void }) {
+  const { t } = useLingui();
   const { draft, change, self, isChanged, save } = state;
   if (!canEdit) {
     return (
       <DialogActions>
-        <Button onClick={onClose}>關閉</Button>
+        <Button onClick={onClose}>{t({ message: '關閉', context: '對話框的按鈕' })}</Button>
       </DialogActions>
     );
   }
   if (draft === null) {
     return (
       <DialogActions>
-        <Button onClick={onClose}>關閉</Button>
+        <Button onClick={onClose}>{t({ message: '關閉', context: '對話框的按鈕' })}</Button>
         <Button variant="primary" onClick={() => { change([self]); }}>
           <Icon name={RESTRICTED_ICON} />
-          限制這一頁
+          {t`限制這一頁`}
         </Button>
       </DialogActions>
     );
   }
-  return <DialogFormActions submitLabel="儲存" pendingLabel="儲存中…" isPending={save.isPending} canSubmit={isChanged} onCancel={onClose} />;
+  return <DialogFormActions submitLabel={t`儲存`} pendingLabel={t`儲存中…`} isPending={save.isPending} canSubmit={isChanged} onCancel={onClose} />;
 }
 
 function RestrictionForm(props: RestrictionFormProps) {
+  const { t } = useLingui();
   const { data, spaceKey, canEdit, onClose } = props;
   const state = useRestrictionDraft(props);
   const { self, draft, submit, isChanged, save, sent, pickerRef } = state;
   const editing = usePeopleEditing(props, state);
+  const restrictedByName = data.restrictedBy?.displayName ?? null;
   const problems = save.isError
     ? problemsOf(isApiError(save.error) ? save.error.details : [], errorMessage(save.error), sent)
     : { byPerson: new Map<string, string>(), general: null };
@@ -139,9 +142,9 @@ function RestrictionForm(props: RestrictionFormProps) {
   return (
     <form className={styles.form} noValidate aria-busy={save.isPending} onSubmit={handleSubmit}>
       <InheritedNote spaceKey={spaceKey} ancestors={data.restrictedAncestors} onNavigate={onClose} />
-      {data.people !== null && <p className={styles.note}>{`設定的人：${data.restrictedBy?.displayName ?? NO_RECORD}`}</p>}
+      {data.people !== null && <p className={styles.note}>{restrictedByName === null ? t`設定的人：（沒有紀錄，只有管理者能放寬）` : t`設定的人：${restrictedByName}`}</p>}
       {shown === null ? (
-        <p className={styles.note}>{canEdit ? '這一頁沒有自己的名單，看得到空間的人都看得到（上層有限制的話照上層）。' : '這一頁沒有自己的名單。'}</p>
+        <p className={styles.note}>{canEdit ? t`這一頁沒有自己的名單，看得到空間的人都看得到（上層有限制的話照上層）。` : t`這一頁沒有自己的名單。`}</p>
       ) : (
         <RestrictionPeopleList
           people={shown}
@@ -168,19 +171,20 @@ function RestrictionForm(props: RestrictionFormProps) {
  * 打開時讀最新的名單；沒有 canEdit 時只看名單。送出中不能關。
  */
 export function RestrictionDialog(props: RestrictionDialogProps) {
+  const { t } = useLingui();
   const { spaceKey, pageNumber, pageTitle, onClose } = props;
   const query = useRestrictionQuery(spaceKey, pageNumber);
   // 儲存中不能關（和搬移、新增空間的對話框一樣）：關掉了就看不到結果，失敗也無處說。
   const isSaving = useIsSavingRestriction(spaceKey, pageNumber);
   return (
-    <Dialog title={`限制「${pageTitle}」`} description={props.projectKey === null ? ORGANIZATION_EXPLANATION : PROJECT_EXPLANATION} onClose={isSaving ? () => undefined : onClose}>
+    <Dialog title={t`限制「${pageTitle}」`} description={props.projectKey === null ? t`只有名單上的人看得到這一頁與底下的頁面；組織管理員一律看得到。` : t`只有名單上的人看得到這一頁與底下的頁面；組織管理員與這個專案的管理者一律看得到。`} onClose={isSaving ? () => undefined : onClose}>
       {query.isPending ? (
-        <LoadingState label="正在載入名單…" />
+        <LoadingState label={t`正在載入名單…`} />
       ) : query.isError ? (
         <>
-          <ErrorState error={query.error} title="名單載入失敗" onRetry={() => { void query.refetch(); }} />
+          <ErrorState error={query.error} title={t`名單載入失敗`} onRetry={() => { void query.refetch(); }} />
           <DialogActions>
-            <Button onClick={onClose}>關閉</Button>
+            <Button onClick={onClose}>{t({ message: '關閉', context: '對話框的按鈕' })}</Button>
           </DialogActions>
         </>
       ) : (

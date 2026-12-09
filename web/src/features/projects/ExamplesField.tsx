@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import type { Template } from '../../api/types';
 import { CheckboxField } from '../../components/CheckboxField/CheckboxField';
@@ -17,13 +18,14 @@ interface ExamplesFieldProps {
 
 /** 模板有範例（exampleCount > 0）才出現。 */
 export function ExamplesField({ exampleCount, isChecked, onChange }: ExamplesFieldProps) {
+  const { t } = useLingui();
   if (exampleCount === 0) {
     return null;
   }
   return (
     <CheckboxField
-      label={`附上範例項目（${String(exampleCount)} 筆）`}
-      hint="放幾筆示範用的項目，第一筆說明這個專案怎麼用；之後可以逐筆刪掉。"
+      label={t`附上範例項目（${exampleCount} 筆）`}
+      hint={t`放幾筆示範用的項目，第一筆說明這個專案怎麼用；之後可以逐筆刪掉。`}
       checked={isChecked}
       onChange={(event) => {
         onChange(event.target.checked);

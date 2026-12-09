@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link, useSearchParams } from 'react-router';
 import type { CalendarDate } from '../../api/types';
 import { buttonClassName } from '../../components/Button/Button';
@@ -7,10 +8,12 @@ import { useWeekStart } from '../../lib/weekStart';
 import { defaultFrom, formatRangeIn, timelineParams, type TimelinePosition, type TimelineScale, type TimelineWindow } from './timelineRange';
 import styles from './Timeline.module.css';
 
-const SCALES: readonly { readonly scale: TimelineScale; readonly label: string }[] = [
-  { scale: 'week', label: '週' },
-  { scale: 'month', label: '月' },
-];
+function scaleOptions(): readonly { readonly scale: TimelineScale; readonly label: string }[] {
+  return [
+    { scale: 'week', label: t`週` },
+    { scale: 'month', label: t`月` },
+  ];
+}
 
 interface TimelineControlsProps {
   readonly window: TimelineWindow;
@@ -33,13 +36,15 @@ export function TimelineControls({ window, todayDate, stepDays, layout }: Timeli
   const nav = (
     <div className={styles.nav}>
       <Link replace to={to({ scale: window.scale, from: addDays(window.from, -stepDays) })} className={buttonClassName('secondary', 'sm')}>
-        <span aria-hidden="true">‹ </span>往前
+        <span aria-hidden="true">‹ </span>
+        {t`往前`}
       </Link>
       <Link replace to={to({ scale: window.scale, from: defaultFrom(todayDate, weekStart) })} className={buttonClassName('secondary', 'sm')}>
-        今天
+        {t`今天`}
       </Link>
       <Link replace to={to({ scale: window.scale, from: addDays(window.from, stepDays) })} className={buttonClassName('secondary', 'sm')}>
-        往後<span aria-hidden="true"> ›</span>
+        {t`往後`}
+        <span aria-hidden="true"> ›</span>
       </Link>
     </div>
   );
@@ -55,7 +60,7 @@ export function TimelineControls({ window, todayDate, stepDays, layout }: Timeli
       </div>
     );
   }
-  const tabs = SCALES.map(({ scale, label }) => ({
+  const tabs = scaleOptions().map(({ scale, label }) => ({
     key: scale,
     label,
     to: to({ scale, from: window.from }),
@@ -65,7 +70,7 @@ export function TimelineControls({ window, todayDate, stepDays, layout }: Timeli
     <>
       {nav}
       <div className={styles.scaleRow}>
-        <NavTabs label="刻度" tabs={tabs} />
+        <NavTabs label={t`刻度`} tabs={tabs} />
         <span className={styles.range} aria-hidden="true">{`${formatDate(window.from)}～${formatDate(window.to)}`}</span>
       </div>
     </>

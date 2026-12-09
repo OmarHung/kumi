@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Active, Announcements, Over, ScreenReaderInstructions } from '@dnd-kit/core';
 import { cardOf, type DropTarget } from './boardDnd';
 
@@ -37,29 +38,44 @@ export function groupDropTarget(
 
 function cardName(active: Pick<Active, 'data'>): string {
   const item = cardOf(active);
-  return item === undefined ? '卡片' : `${item.key}「${item.title}」`;
+  if (item === undefined) return t({ message: `卡片`, context: '拖曳時唸出的卡片名稱' });
+  const itemKey = item.key;
+  const itemTitle = item.title;
+  return t`${itemKey}「${itemTitle}」`;
 }
 
 /** 拖曳時唸給螢幕閱讀器聽的話；groupName 是「負責人」或欄位的名稱。 */
 export function groupAnnouncements(groupName: string, isDropped: (active: Pick<Active, 'data'>, over: Pick<Over, 'data'> | null) => boolean): Announcements {
   return {
-    onDragStart: ({ active }) => `開始拖曳 ${cardName(active)}。`,
+    onDragStart: ({ active }) => {
+      const name = cardName(active);
+      return t`開始拖曳 ${name}。`;
+    },
     onDragOver: ({ active, over }) => {
       const column = groupColumnOf(over);
+      const name = cardName(active);
       if (column === undefined) {
-        return `${cardName(active)} 不在任何一欄上。`;
+        return t`${name} 不在任何一欄上。`;
       }
-      const note = column.blockedReason === null ? '' : `，放不進去：${column.blockedReason}`;
-      return `${cardName(active)} 在「${column.name}」欄上${note}。`;
+      const columnName = column.name;
+      const reason = column.blockedReason;
+      return reason === null ? t`${name} 在「${columnName}」欄上。` : t`${name} 在「${columnName}」欄上，放不進去：${reason}。`;
     },
     // 真的要送出時回空字串（理由同 BOARD_ANNOUNCEMENTS）：送出中、成功、被擋下來由看板的 status 與 alert 唸。
-    onDragEnd: ({ active, over }) => (isDropped(active, over) ? '' : `${cardName(active)} 放回原處，${groupName}沒有改。`),
-    onDragCancel: ({ active }) => `取消拖曳，${cardName(active)} 放回原處。`,
+    onDragEnd: ({ active, over }) => {
+      if (isDropped(active, over)) return '';
+      const name = cardName(active);
+      return t`${name} 放回原處，${groupName}沒有改。`;
+    },
+    onDragCancel: ({ active }) => {
+      const name = cardName(active);
+      return t`取消拖曳，${name} 放回原處。`;
+    },
   };
 }
 
 export function groupInstructions(groupName: string): ScreenReaderInstructions {
   return {
-    draggable: `用滑鼠拖曳卡片，或用手指按住卡片一下再拖，放到別的${groupName}欄就會修改。用鍵盤時，請用卡片上的「移到…」選單。`,
+    draggable: t`用滑鼠拖曳卡片，或用手指按住卡片一下再拖，放到別的${groupName}欄就會修改。用鍵盤時，請用卡片上的「移到…」選單。`,
   };
 }

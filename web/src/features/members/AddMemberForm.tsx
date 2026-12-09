@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useId, useRef, useState, type RefObject, type SubmitEvent } from 'react';
 import { errorMessage } from '../../api/http';
 import { usePeople } from '../../api/queries';
@@ -25,9 +27,8 @@ const ERROR_MAPPING: FieldMapping<AddMemberField> = {
 /** 新成員預設是編輯者：能新增、修改、改狀態，是最常見的需求。 */
 const DEFAULT_ROLE = 'editor';
 
-const NO_ONE_LEFT = '組織裡的人都已經是成員了。';
-
 function useAddMember(detail: ProjectDetail, onSaved: MemberFeedback['onSaved']) {
+  const { t } = useLingui();
   const mutation = useSetMemberRole(detail.project.key);
   const [errors, setErrors] = useState<FieldErrors<AddMemberField>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -35,7 +36,7 @@ function useAddMember(detail: ProjectDetail, onSaved: MemberFeedback['onSaved'])
   function add(person: Person | undefined, role: RoleOption, onAdded: () => void) {
     setFormError(null);
     if (person === undefined) {
-      setErrors({ person: '請選擇要加入的人。' });
+      setErrors({ person: t`請選擇要加入的人。` });
       return;
     }
     setErrors({});
@@ -44,7 +45,9 @@ function useAddMember(detail: ProjectDetail, onSaved: MemberFeedback['onSaved'])
       {
         onSuccess: () => {
           onAdded();
-          onSaved(`已加入${person.displayName}（${role.label}）。`);
+          const name = person.displayName;
+          const roleName = role.label;
+          onSaved(t`已加入${name}（${roleName}）。`);
         },
         onError: (error) => {
           const mapped = mapApiErrorToFields(error, ERROR_MAPPING);
@@ -67,10 +70,10 @@ function personLabel(person: Person): string {
  * 不必多說；其他人說要找誰。人員頁不一定看得到（訪客），而且看得到也不能新增，所以只給文字、不給連結。
  */
 function personHint(noOneLeft: boolean, canCreatePeople: boolean): string | undefined {
-  if (canCreatePeople) return noOneLeft ? NO_ONE_LEFT : undefined;
+  if (canCreatePeople) return noOneLeft ? t`組織裡的人都已經是成員了。` : undefined;
   return noOneLeft
-    ? `${NO_ONE_LEFT}要加別人，請組織的管理員先到「人員」新增。`
-    : '要加的人不在清單裡？請組織的管理員先到「人員」新增。';
+    ? t`組織裡的人都已經是成員了。要加別人，請組織的管理員先到「人員」新增。`
+    : t`要加的人不在清單裡？請組織的管理員先到「人員」新增。`;
 }
 
 /** 「新增人員…」就地展開的表單開著沒有。建好之後選起來、焦點回到人員選單；取消時回到「新增人員…」。 */
@@ -103,10 +106,11 @@ type NewPersonToggle = ReturnType<typeof useNewPersonToggle>;
 
 /** 人員選單下面的「新增人員…」：就地展開的表單開著時 aria-expanded，並用 aria-controls 指過去。 */
 function NewPersonButton({ toggle }: { readonly toggle: NewPersonToggle }) {
+  const { t } = useLingui();
   const { toggleRef, isOpen, formId } = toggle;
   return (
     <Button ref={toggleRef} size="sm" variant="ghost" className={styles.newPersonToggle} aria-expanded={isOpen} aria-controls={isOpen ? formId : undefined} onClick={toggle.toggle}>
-      新增人員…
+      {t`新增人員…`}
     </Button>
   );
 }
@@ -140,12 +144,13 @@ function personOptions(candidates: readonly Person[]): SelectOption[] {
  * 停用、灰字「載入中…」，打開也沒有東西可以選。
  */
 function PersonSelect({ selectRef, value, candidates, isLoading, hint, error, onChange }: PersonSelectProps) {
+  const { t } = useLingui();
   return (
     <SelectField
       ref={selectRef}
-      label="人員"
+      label={t({ message: '人員', context: '新增成員時選一個人的欄位' })}
       value={value}
-      placeholder={isLoading ? '載入中…' : '選擇人員'}
+      placeholder={isLoading ? t`載入中…` : t`選擇人員`}
       disabled={isLoading}
       options={personOptions(candidates)}
       error={error}
@@ -162,6 +167,7 @@ interface AddMemberFormProps {
 
 /** 加入成員的欄位：挑的人、角色，以及組織的管理員建好新的人之後把他選起來。 */
 function useAddMemberForm({ detail, onSaved }: AddMemberFormProps, personSelectRef: RefObject<HTMLButtonElement | null>) {
+  const { t } = useLingui();
   const people = usePeople();
   const adding = useAddMember(detail, onSaved);
   const [personId, setPersonId] = useState('');
@@ -178,7 +184,8 @@ function useAddMemberForm({ detail, onSaved }: AddMemberFormProps, personSelectR
   };
   const newPerson = useNewPersonToggle(personSelectRef, (person) => {
     choosePerson(person.personId);
-    onSaved(`已新增人員「${person.displayName}」，選好角色後按「加入」。`);
+    const name = person.displayName;
+    onSaved(t`已新增人員「${name}」，選好角色後按「加入」。`);
   });
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -196,6 +203,7 @@ function useAddMemberForm({ detail, onSaved }: AddMemberFormProps, personSelectR
 
 /** 從組織的人員裡挑還不是成員的人，指定角色後加進專案。要的人還不在組織裡時，組織的管理員可以當場新增。 */
 export function AddMemberForm(props: AddMemberFormProps) {
+  const { t } = useLingui();
   const canCreatePeople = isOrganizationAdmin(useCurrentUser());
   const personSelectRef = useRef<HTMLButtonElement>(null);
   const { people, adding, personId, choosePerson, role, setRole, options, candidates, newPerson, handleSubmit } = useAddMemberForm(props, personSelectRef);
@@ -207,15 +215,15 @@ export function AddMemberForm(props: AddMemberFormProps) {
   const hint = personHint(people.isSuccess && candidates.length === 0, canCreatePeople);
   return (
     <div className={styles.addSection}>
-      <form className={styles.addForm} aria-label="加入成員" noValidate onSubmit={handleSubmit}>
-        <h3 className={styles.subheading}>加入成員</h3>
+      <form className={styles.addForm} aria-label={t`加入成員`} noValidate onSubmit={handleSubmit}>
+        <h3 className={styles.subheading}>{t`加入成員`}</h3>
         <FormAlert message={adding.formError} />
         <div className={styles.addRow}>
           <PersonSelect selectRef={personSelectRef} value={personId} candidates={candidates} isLoading={people.isPending} hint={hint} error={adding.errors.person} onChange={choosePerson} />
-          <SelectField label="角色" hint={roleDescription(role)} value={role} options={options} error={adding.errors.role} onChange={setRole} />
+          <SelectField label={t`角色`} hint={roleDescription(role)} value={role} options={options} error={adding.errors.role} onChange={setRole} />
           {/* 送出中停用但停得到（aria-disabled）：用 disabled 的話，按下的按鈕一停用焦點就掉回頁面本體，Esc 也關不掉對話框。 */}
           <Button type="submit" variant="primary" className={styles.addButton} aria-disabled={adding.isPending || undefined}>
-            {adding.isPending ? '加入中…' : '加入'}
+            {adding.isPending ? t`加入中…` : t`加入`}
           </Button>
         </div>
         {canCreatePeople && <NewPersonButton toggle={newPerson} />}

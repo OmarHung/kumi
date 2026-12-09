@@ -2,6 +2,7 @@ import { errorMessage } from '../../api/http';
 import { Button } from '../../components/Button/Button';
 import type { useDeletedItemPages } from './useDeletedItemPages';
 import styles from './DeletedItems.module.css';
+import { t } from '@lingui/core/macro';
 
 interface DeletedItemsFooterProps {
   readonly result: ReturnType<typeof useDeletedItemPages>;
@@ -13,10 +14,12 @@ interface DeletedItemsFooterProps {
  * 載入中標 aria-disabled（不用 disabled）：用鍵盤按的，焦點留在按鈕上。
  */
 export function DeletedItemsFooter({ result, count }: DeletedItemsFooterProps) {
+  const loadedCount = count;
+  const errorText = result.isFetchNextPageError ? errorMessage(result.error) : '';
   return (
     <div className={styles.footer}>
       <p role="status" className={styles.count}>
-        {`已載入 ${String(count)} 個項目`}
+        {t`已載入 ${loadedCount} 個項目`}
       </p>
       {result.hasNextPage && (
         <Button
@@ -26,12 +29,12 @@ export function DeletedItemsFooter({ result, count }: DeletedItemsFooterProps) {
             if (!result.isFetching) void result.fetchNextPage();
           }}
         >
-          {result.isFetchingNextPage ? '載入中…' : '載入更多'}
+          {result.isFetchingNextPage ? t`載入中…` : t`載入更多`}
         </Button>
       )}
       {result.isFetchNextPageError && (
         <p role="alert" className={styles.loadError}>
-          載入更多失敗：{errorMessage(result.error)}
+          {t`載入更多失敗：${errorText}`}
         </p>
       )}
     </div>

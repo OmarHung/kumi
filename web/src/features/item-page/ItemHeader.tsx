@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro';
 import type { Ref } from 'react';
 import { Link } from 'react-router';
 import type { ItemDetail } from '../../api/types';
@@ -35,6 +36,8 @@ interface ItemHeaderProps {
  * 位置在頁列上（itemCrumbs），改類型與刪除在頁列（面板是標題列）的「更多動作」（ItemActions）。
  */
 export function ItemHeader({ item, headingLevel = 1, headingRef }: ItemHeaderProps) {
+  const createdAt = formatInstant(item.createdAt);
+  const updatedAt = formatInstant(item.updatedAt);
   const { detail } = useProjectTable();
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   return (
@@ -51,10 +54,14 @@ export function ItemHeader({ item, headingLevel = 1, headingRef }: ItemHeaderPro
       </Heading>
       <p className={styles.meta}>
         <span>
-          建立於 <time dateTime={item.createdAt}>{formatInstant(item.createdAt)}</time>
+          <Trans>
+            建立於 <time dateTime={item.createdAt}>{createdAt}</time>
+          </Trans>
         </span>{' '}
         <span>
-          更新於 <time dateTime={item.updatedAt}>{formatInstant(item.updatedAt)}</time>
+          <Trans>
+            更新於 <time dateTime={item.updatedAt}>{updatedAt}</time>
+          </Trans>
         </span>
       </p>
     </header>

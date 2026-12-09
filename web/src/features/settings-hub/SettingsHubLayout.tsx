@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
@@ -12,8 +13,6 @@ import { SettingsHubNav, SettingsHubSelect } from './SettingsHubNav';
 import { findSettingsHubPage, visibleSettingsHubPages } from './settingsHubPages';
 import styles from './SettingsHub.module.css';
 
-const HUB_LABEL = '設定';
-const CRUMBS: readonly Crumb[] = [{ label: HUB_LABEL }];
 
 /**
  * 換到設定中心的另一頁時捲回最上面：外框不重新掛上，瀏覽器不會自己捲（從一頁的中段按黏住的次導覽，新的一頁會停在同一個高度）。
@@ -46,7 +45,9 @@ export function SettingsHubLayout() {
   const pages = visibleSettingsHubPages(user);
   const current = findSettingsHubPage(pathname);
   const context = useMemo(() => ({ headingRef, actionsHost }), [actionsHost]);
-  const title = current?.label ?? HUB_LABEL;
+  const hubLabel = t({ message: '設定', comment: '側欄與導覽的名稱：設定中心' });
+  const crumbs: readonly Crumb[] = [{ label: hubLabel }];
+  const title = current?.label ?? hubLabel;
 
   return (
     <SettingsHubProvider value={context}>
@@ -55,7 +56,7 @@ export function SettingsHubLayout() {
         bar={
           <PageBar
             title={title}
-            crumbs={CRUMBS}
+            crumbs={crumbs}
             headingRef={headingRef}
             actions={<div ref={setActionsHost} className={styles.actionsHost} />}
           />
@@ -65,7 +66,7 @@ export function SettingsHubLayout() {
         <div className={styles.hub} data-has-nav={!isBelowWide}>
           {!isBelowWide && <SettingsHubNav pages={pages} current={current} />}
           <div className={styles.main}>
-            <Suspense fallback={<LoadingState label={`正在載入${title}…`} />}>
+            <Suspense fallback={<LoadingState label={t`正在載入${title}…`} />}>
               <Outlet />
             </Suspense>
           </div>

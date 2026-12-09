@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent, type KeyboardEvent, type SyntheticEvent } from 'react';
 import type { Member } from '../../../api/types';
 import { mentionEmptyId, mentionOptionId } from './MentionList';
@@ -72,7 +73,7 @@ function useTrigger(value: string, hasMembers: boolean) {
 
 function announcementFor(isOpen: boolean, count: number): string {
   if (!isOpen) return '';
-  return count === 0 ? '沒有符合的成員' : `${String(count)} 位成員可以提及，用上下鍵選擇，Enter 確定`;
+  return count === 0 ? t`沒有符合的成員` : t`${count} 位成員可以提及，用上下鍵選擇，Enter 確定`;
 }
 
 function ariaFor(isOpen: boolean, listId: string, activeId: string): MentionAria {

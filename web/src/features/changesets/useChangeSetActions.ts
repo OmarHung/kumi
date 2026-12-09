@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -21,22 +22,21 @@ const PAGE_LEVEL_CODES = new Set(['changeset.outdated', 'changeset.apply_blocked
 
 // 等不到鎖是暫時的：留在對話框裡說明，按鈕不停用，等一下再按就好。伺服器的訊息是給開發者看的，換成固定的說法。
 const BUSY_CODE = 'changeset.busy';
-const BUSY_MESSAGE = '專案正在被修改，請稍後再試。';
 
 function dialogError(error: unknown): string | null {
   if (!isApiError(error)) return errorMessage(error);
   if (PAGE_LEVEL_CODES.has(error.code)) return null;
-  return error.code === BUSY_CODE ? BUSY_MESSAGE : error.message;
+  return error.code === BUSY_CODE ? t`專案正在被修改，請稍後再試。` : error.message;
 }
 
 function problemOf(error: ApiError): ActionProblem {
   switch (error.code) {
     case 'changeset.outdated':
-      return { message: '別的變更已經先套用，這份變更集已經過期，請到設定頁重新編輯。', reasons: [], suggestsEditing: true };
+      return { message: t`別的變更已經先套用，這份變更集已經過期，請到設定頁重新編輯。`, reasons: [], suggestsEditing: true };
     case 'changeset.apply_blocked':
-      return { message: '現在的資料讓這份變更集套用不了：', reasons: error.details.map((detail) => detail.message), suggestsEditing: false };
+      return { message: t`現在的資料讓這份變更集套用不了：`, reasons: error.details.map((detail) => detail.message), suggestsEditing: false };
     default:
-      return { message: '這份變更集已經不是等待核准，可能已經被別人套用或放棄了。', reasons: [], suggestsEditing: false };
+      return { message: t`這份變更集已經不是等待核准，可能已經被別人套用或放棄了。`, reasons: [], suggestsEditing: false };
   }
 }
 
@@ -71,7 +71,7 @@ export function useChangeSetActions(projectKey: string, number: number) {
       await queryClient.invalidateQueries({ queryKey: queryKeys.project(projectKey) });
       const version = result.changeSet.appliedVersion;
       const state: SettingsLocationState = {
-        notice: version === null ? `已套用變更集 #${String(number)}。` : `已套用變更集 #${String(number)}，藍圖是第 ${String(version)} 版。`,
+        notice: version === null ? t`已套用變更集 #${number}。` : t`已套用變更集 #${number}，藍圖是第 ${version} 版。`,
       };
       // 直接到預設的區塊（不經過設定頁本身的轉址）：提示落在那裡，只唸一次。
       await navigate(settingsSectionPath(projectKey, DEFAULT_SETTINGS_SECTION), { state });
@@ -84,7 +84,7 @@ export function useChangeSetActions(projectKey: string, number: number) {
       queryClient.setQueryData(queryKeys.changeSet(projectKey, number), result);
       forgetChangeSetDraft(queryClient, projectKey, result.changeSet.baseVersion, number);
       void queryClient.invalidateQueries({ queryKey: queryKeys.changeSets(projectKey), exact: true });
-      setNotice(`已放棄變更集 #${String(number)}，設定沒有改變。`);
+      setNotice(t`已放棄變更集 #${number}，設定沒有改變。`);
     },
   });
 

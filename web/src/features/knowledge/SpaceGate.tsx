@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { useParams } from 'react-router';
 import { isApiError } from '../../api/http';
 import type { KnowledgeSpace } from '../../api/knowledgeTypes';
@@ -20,6 +21,7 @@ interface SpaceGateProps {
 
 /** 網址上的空間：載入、找不到（或看不到，兩者一樣是 404）、讀不到可以重試；讀好才交給內容。垃圾桶與設定頁共用。 */
 export function SpaceGate({ title, loadingLabel, children }: SpaceGateProps) {
+  const { t } = useLingui();
   const { spaceKey = '' } = useParams();
   const space = useKnowledgeSpace(spaceKey);
   if (space.isPending) {
@@ -33,10 +35,10 @@ export function SpaceGate({ title, loadingLabel, children }: SpaceGateProps) {
     if (isApiError(space.error) && space.error.status === HTTP_NOT_FOUND) {
       return (
         <NotFoundPage
-          title="找不到這個空間"
-          message={`沒有代號是 ${spaceKey} 的空間，或是你沒有權限看它。`}
+          title={t`找不到這個空間`}
+          message={t`沒有代號是 ${spaceKey} 的空間，或是你沒有權限看它。`}
           backTo={KNOWLEDGE_HOME}
-          backLabel="回到知識庫"
+          backLabel={t`回到知識庫`}
         />
       );
     }
@@ -44,7 +46,7 @@ export function SpaceGate({ title, loadingLabel, children }: SpaceGateProps) {
       <StatusPage title={title}>
         <ErrorState
           error={space.error}
-          title="空間載入失敗"
+          title={t`空間載入失敗`}
           onRetry={() => {
             void space.refetch();
           }}
@@ -52,6 +54,6 @@ export function SpaceGate({ title, loadingLabel, children }: SpaceGateProps) {
       </StatusPage>
     );
   }
-  const notice = <RefetchErrorNotice query={space} message="無法更新這個空間的最新資料，畫面上可能是舊的。" />;
+  const notice = <RefetchErrorNotice query={space} message={t`無法更新這個空間的最新資料，畫面上可能是舊的。`} />;
   return children(space.data, notice);
 }

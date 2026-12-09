@@ -3,12 +3,15 @@ import type { Attachment } from '../../api/attachments';
 import { growthOf, isInlineImageType, nextPlaceholder, pastedFileName, referenceOf, stripPlaceholders } from './editorUploadText';
 import { useUploadQueue, type UploadedFile, type UploadFn, type UploadQueue } from './useUploadQueue';
 import { useUploadReporter, type UploadReporter } from './useUploadReporter';
+import { t } from '@lingui/core/macro';
+import { joinSentences } from '../../domain/listText';
 
 const BYTES_PER_MB = 1024 * 1024;
 
-export const UPLOADING_REASON = '還有檔案在上傳';
-const TEXT_TOO_LONG = '文字太長，放不下檔案的參照。';
-export const STALE_PLACEHOLDERS_REMOVED = '有沒傳完的檔案已經移除，請重新加入。';
+export function uploadingReason(): string {
+  return t`還有檔案在上傳`;
+}
+
 
 /** 拖進來的事件只用到這兩樣：外框的 React 合成事件與編輯器的原生 handleDrop 事件都符合。 */
 interface DragEventLike {
@@ -102,8 +105,17 @@ interface Screened {
 }
 
 function screenFiles(files: readonly File[], maxBytes: number): Screened {
-  const unreadable = files.filter(isUnreadable).map((file) => `不是檔案或讀不到：${file.name}`);
-  const oversized = files.filter((file) => !isUnreadable(file) && file.size > maxBytes).map((file) => `超過 ${String(maxBytes / BYTES_PER_MB)} MB：${file.name}`);
+  const maxMb = maxBytes / BYTES_PER_MB;
+  const unreadable = files.filter(isUnreadable).map((file) => {
+    const fileName = file.name;
+    return t`不是檔案或讀不到：${fileName}`;
+  });
+  const oversized = files
+    .filter((file) => !isUnreadable(file) && file.size > maxBytes)
+    .map((file) => {
+      const fileName = file.name;
+      return t`超過 ${maxMb} MB：${fileName}`;
+    });
   return {
     accepted: files.filter((file) => !isUnreadable(file) && file.size <= maxBytes),
     problems: [...unreadable, ...oversized],
@@ -223,11 +235,13 @@ function usePlaceholderQueue<T extends UploadedFile>({ upload, onUploaded, value
     upload,
     onUploaded: (attachment, entryId, file) => {
       onUploadedRef.current?.(attachment);
-      reporter.sayLater(`上傳完成：${tracked.current.get(file)?.label ?? attachment.fileName}`);
+      const doneName = tracked.current.get(file)?.label ?? attachment.fileName;
+      reporter.sayLater(t`上傳完成：${doneName}`);
       settle(file, entryId, referenceOf(attachment));
     },
     onFailed: (message, entryId, file) => {
-      const failure = `${tracked.current.get(file)?.label ?? file.name} 上傳失敗：${message}`;
+      const failedName = tracked.current.get(file)?.label ?? file.name;
+      const failure = t`${failedName} 上傳失敗：${message}`;
       reporter.showProblems([failure]);
       reporter.sayLater(failure);
       settle(file, entryId, '');
@@ -248,8 +262,9 @@ function useRemoveStalePlaceholders(value: string, onChangeRef: RefObject<(next:
     const { value: clean, removed } = stripPlaceholders(initial.current);
     if (removed === 0) return;
     onChangeRef.current(clean);
-    showProblems([STALE_PLACEHOLDERS_REMOVED]);
-    say(STALE_PLACEHOLDERS_REMOVED);
+    const message = t`有沒傳完的檔案已經移除，請重新加入。`;
+    showProblems([message]);
+    say(message);
   }, [onChangeRef, showProblems, say]);
 }
 
@@ -293,9 +308,10 @@ function useTargetRegistry(addFilesRef: RefObject<(files: readonly File[]) => vo
 function outcomeOf(plan: ReturnType<typeof planInsertion>, tracked: ReadonlyMap<File, Tracked>, maxLength: number) {
   const growth = [...tracked, ...plan.placeholders].reduce((sum, [file, item]) => sum + growthOf(file, item.placeholder), 0);
   const isTooLong = plan.accepted.length > 0 && plan.inserted.length + growth > maxLength;
-  const problems = isTooLong ? [...plan.problems, TEXT_TOO_LONG] : plan.problems;
+  const problems = isTooLong ? [...plan.problems, t`文字太長，放不下檔案的參照。`] : plan.problems;
   const isStarting = !isTooLong && plan.accepted.length > 0;
-  const spoken = isStarting ? [...problems, `開始上傳 ${String(plan.accepted.length)} 個檔案`] : problems;
+  const fileCount = plan.accepted.length;
+  const spoken = isStarting ? [...problems, t`開始上傳 ${fileCount} 個檔案`] : problems;
   return { problems, spoken, isStarting };
 }
 
@@ -305,7 +321,7 @@ function specsOf(placeholders: ReadonlyMap<File, Tracked>): UploadPlaceholderSpe
 
 function useAnnounceUploading(say: (text: string) => void) {
   return useCallback(() => {
-    say(UPLOADING_REASON);
+    say(uploadingReason());
   }, [say]);
 }
 
@@ -342,7 +358,7 @@ export function useEditorUploads<T extends UploadedFile = Attachment>(options: E
       const plan = planInsertion(files, valueRef.current, maxBytes, (candidate) => Array.from(tracked.current.values()).some((item) => item.placeholder === candidate));
       const { problems, spoken, isStarting } = outcomeOf(plan, tracked.current, maxLength);
       showProblems(problems);
-      if (spoken.length > 0) say(spoken.join('。'));
+      if (spoken.length > 0) say(joinSentences(spoken));
       if (!isStarting) return;
       plan.placeholders.forEach((item, file) => tracked.current.set(file, item));
       target.insertPlaceholders(specsOf(plan.placeholders));

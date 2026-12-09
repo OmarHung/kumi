@@ -1,3 +1,6 @@
+import { msg, t } from '@lingui/core/macro';
+import { lazyLabels } from '../i18n/lazyLabels';
+import { listSeparator } from './listText';
 import { filterKeys, knownFilterKeys } from './filterKeys';
 import type { FieldDefinition, ProjectBlueprint } from '../api/blueprint';
 import type { Cycle, Milestone } from '../api/planning';
@@ -170,35 +173,35 @@ interface NameContext {
 // 「我建立的」「某某建立的」：單獨一個「我」分不出是負責人還是建立者。
 function createdByName(createdBy: string, context: NameContext): string {
   const { members, me } = context;
-  const name = createdBy === 'me' || createdBy === me ? '我' : (members.find((member) => member.personId === createdBy)?.displayName ?? '某位成員');
-  return `${name}建立的`;
+  const name = createdBy === 'me' || createdBy === me ? t`我` : (members.find((member) => member.personId === createdBy)?.displayName ?? t`某位成員`);
+  return t`${name}建立的`;
 }
 
 function assigneeName(assignee: string, { members, me }: NameContext): string {
-  if (assignee === 'me' || assignee === me) return '我';
-  if (assignee === 'unassigned') return '沒有負責人';
-  return members.find((member) => member.personId === assignee)?.displayName ?? '某位成員';
+  if (assignee === 'me' || assignee === me) return t`我`;
+  if (assignee === 'unassigned') return t`沒有負責人`;
+  return members.find((member) => member.personId === assignee)?.displayName ?? t`某位成員`;
 }
 
 // 名稱裡單獨一個「未設定」看不出是什麼；「優先度未設定」和下拉、項目上的「未設定」是同一個詞。
 function priorityName(priority: Priority): string {
-  return priority === 'none' ? '優先度未設定' : PRIORITY_FILTER_LABELS[priority];
+  return priority === 'none' ? t`優先度未設定` : PRIORITY_FILTER_LABELS[priority];
 }
 
 function stateName(query: SavedViewQuery, blueprint: ProjectBlueprint): string | null {
   if (query.state === null) return null;
   const states = filterableStates(blueprint, query.type);
-  return filterKeys(query.state).map((key) => states.find((state) => state.key === key)?.name ?? key).join('、');
+  return filterKeys(query.state).map((key) => states.find((state) => state.key === key)?.name ?? key).join(listSeparator());
 }
 
 // 目前的週期寫「目前的週期」（檢視存的是 current，不是哪一個週期）；其他寫名稱，刪掉的寫「已刪除的週期」。
 function cycleName(cycle: string, { cycles }: NameContext): string {
-  if (cycle === CURRENT_CYCLE) return '目前的週期';
-  return cycle === NO_PLANNING ? '沒有週期' : displayCycleName(cycle, cycles);
+  if (cycle === CURRENT_CYCLE) return t`目前的週期`;
+  return cycle === NO_PLANNING ? t`沒有週期` : displayCycleName(cycle, cycles);
 }
 
 function milestoneName(milestone: string, { milestones }: NameContext): string {
-  return milestone === NO_PLANNING ? '沒有里程碑' : displayMilestoneName(milestone, milestones);
+  return milestone === NO_PLANNING ? t`沒有里程碑` : displayMilestoneName(milestone, milestones);
 }
 
 // 「客戶：ACME」「審查：我」「要收費：已勾選」：欄位名稱加上值的說法；藍圖裡不在的欄位略過（套用時也會被拿掉）。
@@ -207,15 +210,17 @@ function fieldFilterNames(fields: FieldFilters | null, context: NameContext): st
   return filterableFields(context.blueprint).flatMap((definition) => {
     const wanted = fields[definition.key];
     if (wanted === undefined) return [];
-    return [`${definition.name}：${fieldValueName(definition, wanted, context)}`];
+    const name = definition.name;
+    const valueName = fieldValueName(definition, wanted, context);
+    return [t`${name}：${valueName}`];
   });
 }
 
 function fieldValueName(definition: FieldDefinition, wanted: string, context: NameContext): string {
-  if (wanted === FIELD_NONE) return '沒有填';
+  if (wanted === FIELD_NONE) return t`沒有填`;
   switch (definition.type) {
     case 'checkbox':
-      return wanted === 'true' ? '已勾選' : '沒勾選';
+      return wanted === 'true' ? t`已勾選` : t`沒勾選`;
     case 'person':
       return assigneeName(wanted, context);
     default:
@@ -223,12 +228,21 @@ function fieldValueName(definition: FieldDefinition, wanted: string, context: Na
   }
 }
 
-export const LAYOUT_NAMES: Readonly<Record<SavedViewLayout, string>> = {
-  table: '表格',
-  board: '看板',
-  calendar: '行事曆',
-  timeline: '時間軸',
-};
+export const LAYOUT_NAMES = lazyLabels<SavedViewLayout>({
+  table: msg`表格`,
+  board: msg`看板`,
+  calendar: msg`行事曆`,
+  timeline: msg`時間軸`,
+});
+
+export function quotedQuery(q: string): string {
+  return t`「${q}」`;
+}
+
+/** 檢視名稱裡各個條件之間的分隔（中日用中點，其他語言用 ·）。 */
+export function viewNameSeparator(): string {
+  return t({ message: '・', comment: '另存檢視時，預設名稱裡各個條件之間的分隔符號' });
+}
 
 /**
  * 另存時名稱的預設：目前條件的簡短說法，例如「本週到期・高」。沒有條件時是版面的名稱（「表格」「看板」「行事曆」「時間軸」）；
@@ -238,7 +252,7 @@ export function defaultViewName(layout: SavedViewLayout, query: SavedViewQuery, 
   const due = parseDueFilter(query.due);
   const priority = parsePriority(query.priority);
   const parts = [
-    query.type === null ? null : filterKeys(query.type).map((key) => itemTypeName(context.blueprint, key)).join('、'),
+    query.type === null ? null : filterKeys(query.type).map((key) => itemTypeName(context.blueprint, key)).join(listSeparator()),
     stateName(query, context.blueprint),
     query.assignee === null ? null : assigneeName(query.assignee, context),
     query.createdBy === null ? null : createdByName(query.createdBy, context),
@@ -248,8 +262,8 @@ export function defaultViewName(layout: SavedViewLayout, query: SavedViewQuery, 
     query.milestone === null ? null : milestoneName(query.milestone, context),
     query.site == null ? null : siteLabel(query.site, context.sites ?? null),
     ...fieldFilterNames(query.fields, context),
-    query.q === null ? null : `「${query.q}」`,
+    query.q === null ? null : quotedQuery(query.q),
   ].filter((part): part is string => part !== null);
   const named = layout !== 'table' || parts.length === 0 ? [LAYOUT_NAMES[layout], ...parts] : parts;
-  return Array.from(named.join('・')).slice(0, SAVED_VIEW_NAME_MAX_LENGTH).join('');
+  return Array.from(named.join(viewNameSeparator())).slice(0, SAVED_VIEW_NAME_MAX_LENGTH).join('');
 }

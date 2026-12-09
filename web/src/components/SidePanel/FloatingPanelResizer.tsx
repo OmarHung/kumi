@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { KeyboardEvent } from 'react';
 import { resizeKeyTarget } from '../../lib/resizeKeys';
 import { useDragResize, type DragTarget } from '../../lib/useDragResize';
@@ -42,6 +43,7 @@ interface FloatingPanelResizerProps {
  * 左緣那一個只給指標，對報讀軟體隱藏、不是停駐點：兩個把手調的是同一個寬度，停駐點多一個只是多按一次 Tab。
  */
 export function FloatingPanelResizer({ api, edge }: FloatingPanelResizerProps) {
+  const width = api.width;
   const { isDragging, ...pointerHandlers } = useDragResize(dragTargetOf(api, edge));
   const isKeyboard = edge === 'end';
   return (
@@ -49,9 +51,9 @@ export function FloatingPanelResizer({ api, edge }: FloatingPanelResizerProps) {
       role="separator"
       aria-hidden={isKeyboard ? undefined : true}
       aria-orientation="vertical"
-      aria-label="調整視窗寬度"
+      aria-label={t`調整視窗寬度`}
       aria-valuenow={api.width}
-      aria-valuetext={`${String(api.width)} 像素`}
+      aria-valuetext={t`${width} 像素`}
       aria-valuemin={Math.round(api.min)}
       aria-valuemax={api.max === null ? undefined : Math.round(api.max)}
       tabIndex={isKeyboard ? 0 : undefined}

@@ -14,6 +14,7 @@ export function openAssistant(path = '/projects/SMK/assistant', options: AiOptio
 }
 
 export async function findInput() {
+  // i18n-ignore：測試輔助，對的是測試固定的繁中畫面
   return screen.findByRole('textbox', { name: '訊息' });
 }
 
@@ -46,6 +47,7 @@ export function localEngineOptions(engine: 'claude_code' | 'codex' = 'claude_cod
     connections: [
       {
         id: 'src-1',
+        // i18n-ignore：測試輔助的假資料，對的是測試固定的繁中畫面
         name: hosted ? '主機上的來源' : 'Example-PC',
         kind: engine,
         personal: false,

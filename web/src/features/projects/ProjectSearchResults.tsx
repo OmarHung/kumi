@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useProjectSearchQuery } from '../../api/queries';
 import type { ProjectSearchHit } from '../../api/types';
@@ -25,22 +26,24 @@ function useSettledMessage(message: string | null): string {
 }
 
 function Hits({ hits, isBusy }: { readonly hits: readonly ProjectSearchHit[]; readonly isBusy: boolean }) {
+  const { t } = useLingui();
+  const limit = PROJECT_SEARCH_PAGE_LIMIT;
   const projects = hits.map((hit) => hit.project);
   return (
     <div className={styles.results} aria-busy={isBusy}>
       {hits.length === 0 ? (
-        <EmptyState title="找不到符合的專案。" />
+        <EmptyState title={t`找不到符合的專案。`} />
       ) : (
         <ProjectGroup
           projects={projects}
           isFirstGroup
-          label="符合的專案"
+          label={t`符合的專案`}
           hasArchivedDate={projects.some((project) => project.archivedAt !== null)}
           snippets={new Map(hits.map((hit) => [hit.project.key, hit.snippet]))}
         />
       )}
       {hits.length >= PROJECT_SEARCH_PAGE_LIMIT && (
-        <p className={styles.limitNote}>{`只列出前 ${String(PROJECT_SEARCH_PAGE_LIMIT)} 個，可能還有更多；輸入更多字可以縮小範圍。`}</p>
+        <p className={styles.limitNote}>{t`只列出前 ${limit} 個，可能還有更多；輸入更多字可以縮小範圍。`}</p>
       )}
     </div>
   );
@@ -52,20 +55,21 @@ function Hits({ hits, isBusy }: { readonly hits: readonly ProjectSearchHit[]; re
  * 改字時先留著舊的結果（變淡、aria-busy），只有第一次沒有舊結果才是骨架。
  */
 export function ProjectSearchResults({ text }: { readonly text: string }) {
+  const { t } = useLingui();
   const search = useProjectSearchQuery(text, PROJECT_SEARCH_PAGE_LIMIT, { keepsPreviousResult: true });
   const count = search.data?.length ?? 0;
   const isCurrent = search.isSuccess && !search.isPlaceholderData;
-  const message = useSettledMessage(isCurrent ? (count > 0 ? `找到 ${String(count)} 個專案` : '找不到符合的專案') : null);
+  const message = useSettledMessage(isCurrent ? (count > 0 ? t`找到 ${count} 個專案` : t`找不到符合的專案`) : null);
   return (
     <>
       <p className="visually-hidden" aria-live="polite">
         {message}
       </p>
-      {search.isPending && <Skeleton label="正在搜尋專案…" rows={SKELETON_ROWS} />}
+      {search.isPending && <Skeleton label={t`正在搜尋專案…`} rows={SKELETON_ROWS} />}
       {search.isError && (
         <ErrorState
           error={search.error}
-          title="搜尋失敗"
+          title={t`搜尋失敗`}
           onRetry={() => {
             void search.refetch();
           }}

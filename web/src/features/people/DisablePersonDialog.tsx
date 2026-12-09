@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { errorMessage } from '../../api/http';
 import type { Person } from '../../api/types';
 import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog';
@@ -16,13 +17,15 @@ interface DisablePersonDialogProps {
  * 焦點留在它身上，失敗之後 Esc 與 Tab 照常在對話框裡（keepsFocusWhilePending）。
  */
 export function DisablePersonDialog({ person, onClose, onDisabled }: DisablePersonDialogProps) {
+  const { t } = useLingui();
   const disable = useSetPersonDisabled();
+  const name = person.displayName;
   return (
     <ConfirmDialog
-      title={`停用「${person.displayName}」的帳號？`}
-      description="停用之後，他會立刻被登出，也不能再登入。他負責的項目、留言與活動都會留著，之後可以重新啟用。"
-      confirmLabel="停用帳號"
-      pendingLabel="停用中…"
+      title={t`停用「${name}」的帳號？`}
+      description={t`停用之後，他會立刻被登出，也不能再登入。他負責的項目、留言與活動都會留著，之後可以重新啟用。`}
+      confirmLabel={t`停用帳號`}
+      pendingLabel={t`停用中…`}
       tone="danger"
       isPending={disable.isPending}
       keepsFocusWhilePending

@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
 import type { FieldDefinition } from '../../../api/blueprint';
 import type { FieldValue } from '../../../api/types';
 import { isCalendarDate } from '../../../components/DatePicker/calendarDates';
@@ -10,7 +12,7 @@ export const MAX_LONG_TEXT_LENGTH = 50_000;
 export const MAX_DESCRIPTION_LENGTH = 50_000;
 export const MAX_COMMENT_LENGTH = 10_000;
 
-export const NUMBER_MESSAGE = '請輸入數字。';
+export const NUMBER_MESSAGE = msg`請輸入數字。`;
 
 type ParsedNumber = number | null | 'invalid';
 
@@ -24,7 +26,7 @@ export function parseNumber(draft: string): ParsedNumber {
   return Number.isFinite(value) ? value : 'invalid';
 }
 
-export const DATE_MESSAGE = '日期的格式不對，請輸入像 2026/12/15 的日期。';
+export const DATE_MESSAGE = msg`日期的格式不對，請輸入像 2026/12/15 的日期。`;
 
 /**
  * 日期欄的草稿（components/DatePicker 的值）：解析得了的是 'YYYY-MM-DD'，空的是清掉，其他的是打了解析不了的字
@@ -78,14 +80,14 @@ export function fieldCommand(
   draft: string,
 ): CellCommand {
   if (definition.type === 'date') {
-    return isValidDateDraft(draft) ? fieldValueCommand(definition.key, current, dateValue(draft)) : invalidCommand(DATE_MESSAGE);
+    return isValidDateDraft(draft) ? fieldValueCommand(definition.key, current, dateValue(draft)) : invalidCommand(i18n._(DATE_MESSAGE));
   }
   if (definition.type !== 'number' && definition.type !== 'currency') {
     return fieldValueCommand(definition.key, current, textFieldValue(definition, draft));
   }
   const value = parseNumber(draft);
   return value === 'invalid'
-    ? invalidCommand(NUMBER_MESSAGE)
+    ? invalidCommand(i18n._(NUMBER_MESSAGE))
     : fieldValueCommand(definition.key, current, value);
 }
 

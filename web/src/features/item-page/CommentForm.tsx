@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FocusEvent, type RefObject, type SubmitEvent } from 'react';
 import { addComment } from '../../api/activity';
@@ -13,7 +15,7 @@ import { cellErrorMessage } from '../item-table/cells/EditableCell';
 import { appendActivity } from './activityCache';
 import { announceCommentPosted, commentMutationKey, onCommentPosted } from './commentPosting';
 import type { RichTextEditorHandle } from '../rich-text/types';
-import { CommentEditorField, SUBMIT_SHORTCUT, useCommentEditorParts, type CommentEditorParts } from './CommentEditorField';
+import { CommentEditorField, submitShortcut, useCommentEditorParts, type CommentEditorParts } from './CommentEditorField';
 import { RestoredDraftNotice } from './RestoredDraftNotice';
 import { revealInScrollParent } from './scrollToTarget';
 import styles from './ActivitySection.module.css';
@@ -118,7 +120,7 @@ interface CommentFormProps {
 /** 回覆的那一則找不到（被別的程序移除或項目不對）時，說清楚是哪裡的問題，不只是「找不到」。 */
 function postErrorMessage(error: unknown): string {
   if (isApiError(error) && error.code === 'comment.not_found') {
-    return '找不到你要回覆的那則留言，它可能已經不在這個項目裡。';
+    return t`找不到你要回覆的那則留言，它可能已經不在這個項目裡。`;
   }
   return cellErrorMessage(error, ['body']);
 }
@@ -170,17 +172,25 @@ function useCommentDraft({ itemKey, onPosted, reply }: CommentFormProps) {
 /** 最上層的留言框與回覆框用的字：回覆框的名稱帶著回覆的對象（「回覆 作者 的留言」）。 */
 function wordingOf(reply: ReplyTarget | undefined) {
   if (reply === undefined) {
-    return { label: '留言', formLabel: '新增留言', placeholder: '寫下留言…', notice: '沒送出的留言', submit: '送出留言' };
+    return {
+      label: t({ message: '留言', context: '留言框的名稱' }),
+      formLabel: t`新增留言`,
+      placeholder: t`寫下留言…`,
+      notice: t`沒送出的留言`,
+      submit: t`送出留言`,
+    };
   }
-  const name = `回覆 ${reply.authorName} 的留言`;
-  return { label: name, formLabel: name, placeholder: '寫下回覆…', notice: '沒送出的回覆', submit: '送出回覆' };
+  const { authorName } = reply;
+  const name = t`回覆 ${authorName} 的留言`;
+  return { label: name, formLabel: name, placeholder: t`寫下回覆…`, notice: t`沒送出的回覆`, submit: t`送出回覆` };
 }
 
 /** 回覆框的「取消」：收起來，打到一半的字也不要了。 */
 function CancelReply({ isDisabled, onCancel }: { readonly isDisabled: boolean; readonly onCancel: () => void }) {
+  const { t } = useLingui();
   return (
     <Button size="sm" variant="ghost" disabled={isDisabled} onClick={onCancel}>
-      取消
+      {t`取消`}
     </Button>
   );
 }
@@ -237,11 +247,12 @@ interface ComposerActionsProps {
 
 /** 編輯器下面的動作列：（回覆框的「取消」）、送出，都靠右。「插入圖片或檔案」在編輯器上方的工具列裡。 */
 function ComposerActions({ isPending, canSend, isUploading, submitLabel, onCancelReply }: ComposerActionsProps) {
+  const { t } = useLingui();
   return (
     <div className={styles.composerActions}>
       {onCancelReply !== undefined && <CancelReply isDisabled={isPending} onCancel={onCancelReply} />}
       <UploadAwareSubmit isUploading={isUploading} disabled={!canSend}>
-        {isPending ? '送出中…' : submitLabel}
+        {isPending ? t`送出中…` : submitLabel}
       </UploadAwareSubmit>
     </div>
   );
@@ -255,6 +266,8 @@ function ComposerActions({ isPending, canSend, isUploading, submitLabel, onCance
  * 回覆框是使用者特地打開的：一直展開（isExpanded），還有「取消」。
  */
 function CommentComposer(props: CommentFormProps) {
+  const { t } = useLingui();
+  const shortcut = submitShortcut();
   const comment = useCommentDraft(props);
   const focus = useFocusWithin();
   const { candidates, editorRef, uploads } = useCommentEditorParts({ itemKey: props.itemKey, value: comment.draft, onChange: comment.change, isBusy: comment.isPending });
@@ -287,7 +300,7 @@ function CommentComposer(props: CommentFormProps) {
         placeholder={words.placeholder}
         autoFocus={reply?.autoFocus}
         onCancel={reply === undefined ? undefined : escapeReply}
-        hint={`${SUBMIT_SHORTCUT} 送出`}
+        hint={t`${shortcut} 送出`}
         onSubmit={send}
         isBusy={comment.isPending}
         error={comment.error}

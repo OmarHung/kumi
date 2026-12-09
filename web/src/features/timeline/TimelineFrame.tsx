@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import type { Cycle, Milestone } from '../../api/planning';
@@ -27,7 +28,7 @@ function ScreenReaderSummary(props: { readonly text: string; readonly planning: 
         {props.text}
       </p>
       {props.planning.length > 0 && (
-        <ul aria-label="週期與里程碑" className="visually-hidden">
+        <ul aria-label={t`週期與里程碑`} className="visually-hidden">
           {props.planning.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -37,12 +38,28 @@ function ScreenReaderSummary(props: { readonly text: string; readonly planning: 
   );
 }
 
+function cycleLine(cycleName: string, range: string): string {
+  return t`週期：${cycleName}，${range}`;
+}
+
+function milestoneLine(milestoneName: string, date: string): string {
+  return t`里程碑：${milestoneName}，${date}`;
+}
+
 /** 週期與里程碑各一句（給報讀軟體）：名稱加日期。 */
 function planningLines(window: TimelineWindow, cycles: readonly CycleSegment[], milestones: readonly MilestoneMark[]): readonly string[] {
   return [
-    ...cycles.map(({ cycle, range }) => `週期：${cycle.name}，${range}`),
-    ...milestones.map(({ milestone }) => `里程碑：${milestone.name}，${formatRangeIn(window, milestone.dueDate, milestone.dueDate)}`),
+    ...cycles.map(({ cycle, range }) => cycleLine(cycle.name, range)),
+    ...milestones.map(({ milestone }) => milestoneLine(milestone.name, formatRangeIn(window, milestone.dueDate, milestone.dueDate))),
   ];
+}
+
+function summaryText(isLoading: boolean, window: TimelineWindow, rowCount: number): string {
+  if (isLoading) return t`時間軸載入中。`;
+  const from = formatDate(window.from);
+  const to = formatDate(window.to);
+  const count = String(rowCount);
+  return t`顯示 ${from} 到 ${to}，共 ${count} 個項目。`;
 }
 
 export interface TimelineFrameProps {
@@ -75,11 +92,11 @@ interface MessageInput {
 /** 表頭之外要說的事：載入中、失敗、沒有項目；都沒有時是 null，直接畫項目。 */
 function statusMessage({ blocker, isWaiting, data, hasRows }: MessageInput) {
   if (blocker !== null) return blocker;
-  if (isWaiting || data.dated.isPending) return <LoadingState label="正在載入時間軸…" />;
-  if (data.dated.isError) return <ErrorState error={data.dated.error} title="時間軸載入失敗" onRetry={data.dated.retry} />;
+  if (isWaiting || data.dated.isPending) return <LoadingState label={t`正在載入時間軸…`} />;
+  if (data.dated.isError) return <ErrorState error={data.dated.error} title={t`時間軸載入失敗`} onRetry={data.dated.retry} />;
   if (hasRows) return null;
   return (
-    <EmptyState title="這段時間沒有項目">用「往前」「往後」換一段時間，或調整上方的篩選條件。</EmptyState>
+    <EmptyState title={t`這段時間沒有項目`}>{t`用「往前」「往後」換一段時間，或調整上方的篩選條件。`}</EmptyState>
   );
 }
 
@@ -112,9 +129,9 @@ export function TimelineFrame({
   const segments = cycleSegments(cycles, window);
   const marks = milestoneMarks(milestones, window);
   const message = statusMessage({ blocker, isWaiting, data, hasRows: rows.length > 0 });
-  const summary = data.dated.isPending || isWaiting ? '時間軸載入中。' : `顯示 ${formatDate(window.from)} 到 ${formatDate(window.to)}，共 ${String(rows.length)} 個項目。`;
+  const summary = summaryText(data.dated.isPending || isWaiting, window, rows.length);
   return (
-    <div role="region" aria-label="時間軸" className={styles.view}>
+    <div role="region" aria-label={t`時間軸`} className={styles.view}>
       <ScreenReaderSummary text={summary} planning={planningLines(window, segments, marks)} />
       {isCompact ? (
         <>

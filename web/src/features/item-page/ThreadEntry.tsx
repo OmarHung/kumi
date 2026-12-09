@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import type { Activity } from '../../api/types';
 import { Button } from '../../components/Button/Button';
@@ -23,6 +24,8 @@ interface ReplyBoxProps {
  * 有沒送出的草稿時一開始就是開的（草稿依「項目＋那一則」存，回覆框不開，使用者就不知道有草稿）。
  */
 function ReplyBox({ itemKey, comment, onPosted }: ReplyBoxProps) {
+  const { t } = useLingui();
+  const authorName = comment.actor.displayName;
   const [state, setState] = useState<ReplyBoxState>(() =>
     readDraft(draftKey('comment', itemKey, comment.id)) === null ? 'closed' : 'restored',
   );
@@ -41,12 +44,12 @@ function ReplyBox({ itemKey, comment, onPosted }: ReplyBoxProps) {
           ref={buttonRef}
           size="sm"
           variant="ghost"
-          aria-label={`回覆 ${comment.actor.displayName} 的留言`}
+          aria-label={t`回覆 ${authorName} 的留言`}
           onClick={() => {
             setState('opened');
           }}
         >
-          回覆
+          {t({ message: '回覆', context: '留言的回覆按鈕' })}
         </Button>
       </div>
     );
@@ -81,7 +84,9 @@ interface ThreadEntryProps {
 
 /** 時間軸的一筆最上層活動；是留言的話，底下依時間列出它的回覆，最下面是「回覆」。 */
 export function ThreadEntry({ itemKey, thread, contextOf, now, flash, canComment, onPosted }: ThreadEntryProps) {
+  const { t } = useLingui();
   const { activity, replies } = thread;
+  const authorName = activity.actor.displayName;
   // 刪除的留言復原之前不能回覆（伺服器也是 409 comment.deleted）。
   const canReply = canComment && activity.kind === 'commented' && activity.replyToId === null && activity.deletedAt === null;
   const phaseOf = (entry: Activity) => (entry.id === flash?.id ? flash.phase : undefined);
@@ -96,7 +101,7 @@ export function ThreadEntry({ itemKey, thread, contextOf, now, flash, canComment
       group={thread.group}
     >
       {replies.length > 0 && (
-        <ol className={styles.replies} aria-label={`回覆 ${activity.actor.displayName} 的留言的回覆`}>
+        <ol className={styles.replies} aria-label={t`回覆 ${authorName} 的留言的回覆`}>
           {replies.map((reply) => (
             <ActivityEntry key={reply.id} itemKey={itemKey} activity={reply} context={contextOf(reply)} now={now} highlight={phaseOf(reply)} isReply />
           ))}

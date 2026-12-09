@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SubmitEvent } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router';
 import { createSpace, KNOWLEDGE_SPACE_DESCRIPTION_MAX, KNOWLEDGE_SPACE_NAME_MAX } from '../../api/knowledge';
 import type { NewKnowledgeSpace } from '../../api/knowledgeTypes';
@@ -13,7 +15,7 @@ import { knowledgeSpaceUrl } from './knowledgeLinks';
 import {
   SPACE_ERROR_MAPPING,
   SPACE_FIELDS,
-  SPACE_KEY_HINT,
+  spaceKeyHint,
   SPACE_KEY_MAX_LENGTH,
   suggestSpaceKey,
   validateSpaceDescription,
@@ -63,7 +65,7 @@ function useDraft(creation: SpaceCreation) {
 
 function validate(request: NewKnowledgeSpace, description: string): FieldErrors<SpaceField> {
   return {
-    projectKey: request.projectKey === '' ? '請選擇專案。' : undefined,
+    projectKey: request.projectKey === '' ? t`請選擇專案。` : undefined,
     name: validateSpaceName(request.name),
     key: validateSpaceKey(request.key),
     description: validateSpaceDescription(description),
@@ -121,6 +123,7 @@ interface FieldsProps {
 }
 
 function KindFields({ creation, state, create, onEdit }: FieldsProps) {
+  const { t } = useLingui();
   const { draft, projectKey } = state;
   const { projectKeyRef } = create;
   const canChooseKind = creation.canCreateOrganizationSpace && creation.projectChoices.length > 0;
@@ -128,11 +131,11 @@ function KindFields({ creation, state, create, onEdit }: FieldsProps) {
     <>
       {canChooseKind && (
         <SegmentedControl
-          label="種類"
+          label={t`種類`}
           value={draft.kind}
           options={[
-            { value: 'organization', label: '組織空間' },
-            { value: 'project', label: '專案空間' },
+            { value: 'organization', label: t`組織空間` },
+            { value: 'project', label: t`專案空間` },
           ]}
           onChange={(kind) => { onEdit('projectKey', { kind }); }}
         />
@@ -140,11 +143,11 @@ function KindFields({ creation, state, create, onEdit }: FieldsProps) {
       {draft.kind === 'project' && (
         <SelectField
           ref={projectKeyRef}
-          label="專案"
+          label={t`專案`}
           value={projectKey}
           options={creation.projectChoices.map((project) => ({ value: project.key, label: `${project.key} ${project.name}` }))}
           error={create.fieldErrors.projectKey}
-          hint="專案空間的成員就是專案的成員；一個專案只能有一個空間。"
+          hint={t`專案空間的成員就是專案的成員；一個專案只能有一個空間。`}
           onChange={(value) => { onEdit('projectKey', { projectKey: value }); }}
         />
       )}
@@ -153,12 +156,13 @@ function KindFields({ creation, state, create, onEdit }: FieldsProps) {
 }
 
 function TextFields({ state, create, onEdit }: Omit<FieldsProps, 'creation'>) {
+  const { t } = useLingui();
   const { nameRef, keyRef, descriptionRef, fieldErrors: errors } = create;
   return (
     <>
       <TextField
         ref={nameRef}
-        label="名稱"
+        label={t`名稱`}
         value={state.draft.name}
         maxLength={KNOWLEDGE_SPACE_NAME_MAX}
         autoComplete="off"
@@ -167,16 +171,16 @@ function TextFields({ state, create, onEdit }: Omit<FieldsProps, 'creation'>) {
       />
       <TextField
         ref={keyRef}
-        label="代號"
+        label={t`代號`}
         value={state.key}
         maxLength={SPACE_KEY_MAX_LENGTH}
         autoComplete="off"
         spellCheck={false}
-        hint={SPACE_KEY_HINT}
+        hint={spaceKeyHint()}
         error={errors.key}
         onChange={(event) => { onEdit('key', { key: event.target.value.toUpperCase() }); }}
       />
-      <FieldShell label="簡介" hint="可以不填：這個空間放什麼、給誰看。" error={errors.description}>
+      <FieldShell label={t`簡介`} hint={t`可以不填：這個空間放什麼、給誰看。`} error={errors.description}>
         {(control) => (
           <textarea
             ref={descriptionRef}
@@ -200,6 +204,7 @@ function TextFields({ state, create, onEdit }: Omit<FieldsProps, 'creation'>) {
  * 專案空間的代號預設帶專案代號（空間的網址與專案對得起來），組織空間的名稱就是英文字時帶名稱。建立後直接進到那個空間。
  */
 export function CreateSpaceDialog({ creation, onClose }: CreateSpaceDialogProps) {
+  const { t } = useLingui();
   const state = useDraft(creation);
   const create = useCreateSpace();
   const { isPending, clearError } = create;
@@ -216,12 +221,12 @@ export function CreateSpaceDialog({ creation, onClose }: CreateSpaceDialogProps)
   const close = isPending ? () => undefined : onClose;
 
   return (
-    <Dialog title="新增空間" description="空間放一組相關的頁面：組織的手冊、某個專案的文件。" onClose={close}>
+    <Dialog title={t`新增空間`} description={t`空間放一組相關的頁面：組織的手冊、某個專案的文件。`} onClose={close}>
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
         <FormAlert message={create.formError} />
         <KindFields creation={creation} state={state} create={create} onEdit={onEdit} />
         <TextFields state={state} create={create} onEdit={onEdit} />
-        <DialogFormActions submitLabel="建立" pendingLabel="建立中…" isPending={isPending} onCancel={close} />
+        <DialogFormActions submitLabel={t`建立`} pendingLabel={t`建立中…`} isPending={isPending} onCancel={close} />
       </form>
     </Dialog>
   );

@@ -1,41 +1,40 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, type SubmitEvent } from 'react';
-import type { AiEffort, AiMonthUsage, AiSettings } from '../../api/aiTypes';
+import type { AiEffort, AiSettings } from '../../api/aiTypes';
 import { Button } from '../../components/Button/Button';
 import { CheckboxField } from '../../components/CheckboxField/CheckboxField';
 import { SelectField, TextField } from '../../components/Field/Field';
 import { SettingsSection } from '../../components/SettingsSection/SettingsSection';
 import { effortOptions } from './aiSelection';
 import { ConnectionList } from './ConnectionList';
-import { LIMIT_FIELDS, usageText, type LimitField } from './usageLimits';
+import { LIMIT_FIELDS, limitHint, limitLabel } from './usageLimits';
 import { useAiSettingsForm, type AiSettingsFormState } from './useAiSettingsForm';
 import styles from './AiSettings.module.css';
 
-const NO_MODELS = '先在上面新增 API 金鑰、開放至少一個模型';
-const NO_EFFORT = '這個模型不能選思考深度';
-
 function DefaultSelection({ form }: { readonly form: AiSettingsFormState }) {
+  const { t } = useLingui();
   const hasModels = form.choices.length > 0;
   const hasEfforts = (form.choice?.efforts.length ?? 0) > 0;
   const modelOptions = form.choices.map((choice) => ({ value: choice.value, label: choice.label }));
   return (
     <div className={styles.defaults}>
-      <h3 className={styles.sectionTitle}>預設</h3>
+      <h3 className={styles.sectionTitle}>{t({ message: '預設', context: 'AI 的預設模型' })}</h3>
       <div className={styles.fields}>
         <SelectField
-          label="模型"
+          label={t`模型`}
           value={form.choice?.value ?? ''}
           options={modelOptions}
           disabled={!hasModels}
-          placeholder="不指定"
-          hint={hasModels ? undefined : NO_MODELS}
+          placeholder={t`不指定`}
+          hint={hasModels ? undefined : t`先在上面新增 API 金鑰、開放至少一個模型`}
           onChange={form.chooseModel}
         />
         <SelectField
-          label="思考深度"
+          label={t`思考深度`}
           value={form.selection?.effort ?? ''}
           options={effortOptions(form.choice)}
           disabled={!hasModels || !hasEfforts}
-          hint={hasModels && form.choice !== undefined && !hasEfforts ? NO_EFFORT : undefined}
+          hint={hasModels && form.choice !== undefined && !hasEfforts ? t`這個模型不能選思考深度` : undefined}
           onChange={(value) => {
             form.chooseEffort(value === '' ? null : (value as AiEffort));
           }}
@@ -45,39 +44,20 @@ function DefaultSelection({ form }: { readonly form: AiSettingsFormState }) {
   );
 }
 
-const LIMIT_LABELS: Readonly<Record<LimitField, string>> = {
-  dailyRequestsPerPerson: '每人每天最多（則）',
-  monthlyRequests: '全組織每月最多（則）',
-  monthlyTokens: '全組織每月 token 上限',
-};
-
-const LIMITS_NOTE = '只算組織的 API 金鑰。成員自己的 API 金鑰與本機代理不算，主機 AI 代理在各來源自己設上限。留白是不限。';
-
-function limitHint(field: LimitField, settings: AiSettings): string | undefined {
-  const usage: AiMonthUsage = settings.monthUsage;
-  switch (field) {
-    case 'dailyRequestsPerPerson':
-      return '依組織的時區算一天';
-    case 'monthlyRequests':
-      return usageText(usage.requests, settings.limits.monthlyRequests, '則');
-    case 'monthlyTokens':
-      return `${usageText(usage.tokens, settings.limits.monthlyTokens, 'token')}；到了上限之後的下一則才擋`;
-  }
-}
-
 function UsageLimits({ form, settings }: { readonly form: AiSettingsFormState; readonly settings: AiSettings }) {
+  const { t } = useLingui();
   return (
     <div className={styles.defaults}>
-      <h3 className={styles.sectionTitle}>用量上限</h3>
-      <p className={styles.note}>{LIMITS_NOTE}</p>
+      <h3 className={styles.sectionTitle}>{t`用量上限`}</h3>
+      <p className={styles.note}>{t`只算組織的 API 金鑰。成員自己的 API 金鑰與本機代理不算，主機 AI 代理在各來源自己設上限。留白是不限。`}</p>
       <div className={styles.fields}>
         {LIMIT_FIELDS.map((field) => (
           <TextField
             key={field}
-            label={LIMIT_LABELS[field]}
+            label={limitLabel(field)}
             inputMode="numeric"
             autoComplete="off"
-            placeholder="不限"
+            placeholder={t`不限`}
             hint={limitHint(field, settings)}
             value={form.limits[field]}
             error={form.limitErrors[field]}
@@ -90,12 +70,6 @@ function UsageLimits({ form, settings }: { readonly form: AiSettingsFormState; r
     </div>
   );
 }
-
-const ASSISTANT_DESCRIPTION = '全組織共用。打開後，成員在 AI 助理選得到上面開放的模型。';
-const CONNECTIONS_DESCRIPTION = '全組織共用。供應商的 API 金鑰（Anthropic、OpenAI、Gemini、OpenRouter 等），按用量計費；不能接訂閱。';
-const POLICY_DESCRIPTION = '全組織的政策，管成員自己的 API 金鑰與本機代理。關掉時已經接的只能刪除。';
-const POLICY_SAVE_NAME = '儲存（成員自己的 AI）';
-const NEED_MODELS_TO_ENABLE = '先在上面新增 API 金鑰、開放至少一個模型才能打開。';
 
 /** 每次送出後有欄位出錯（focusCount 加一）就把焦點移到第一個有問題的欄位。 */
 function useFocusFirstInvalid(focusCount: number) {
@@ -118,10 +92,11 @@ interface SaveActionsProps {
 
 /** 結果和按鈕同一列、寫在按鈕旁邊：不佔額外高度，下面的區塊不被推開。狀態那個一直掛著：之後才填進來的字，報讀軟體才唸得到。 */
 function SaveActions({ isSaving, isBlocked, message, formError, accessibleName }: SaveActionsProps) {
+  const { t } = useLingui();
   return (
     <div className={styles.actions}>
       <Button variant="primary" type="submit" aria-disabled={isSaving || isBlocked || undefined} aria-label={accessibleName}>
-        {isSaving ? '儲存中…' : '儲存'}
+        {isSaving ? t`儲存中…` : t({ message: '儲存', context: '按鈕' })}
       </Button>
       <span className={styles.result} data-tone="success" role="status">
         {message}
@@ -137,6 +112,7 @@ function SaveActions({ isSaving, isBlocked, message, formError, accessibleName }
 
 /** 「開放給成員」：組織的 API 金鑰開不開、預設與用量上限。沒有開放任何模型時不能打開（已經開著的照樣能關）。 */
 function AssistantSection({ form, settings }: { readonly form: AiSettingsFormState; readonly settings: AiSettings }) {
+  const { t } = useLingui();
   const formRef = useFocusFirstInvalid(form.focusCount);
   const canEnable = form.enabled || form.choices.length > 0;
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -144,12 +120,12 @@ function AssistantSection({ form, settings }: { readonly form: AiSettingsFormSta
     form.save();
   }
   return (
-    <SettingsSection title="開放給成員" description={<p>{ASSISTANT_DESCRIPTION}</p>}>
+    <SettingsSection title={t`開放給成員`} description={<p>{t`全組織共用。打開後，成員在 AI 助理選得到上面開放的模型。`}</p>}>
       {/* 表單不另外取名：外面的區塊已經是有名稱的 region，再取一樣的名字報讀軟體會列兩個同名的地標。 */}
       <form ref={formRef} className={styles.form} noValidate aria-busy={form.isSaving} onSubmit={handleSubmit}>
         <CheckboxField
-          label="開放組織的 API 金鑰給成員使用"
-          hint={canEnable ? undefined : NEED_MODELS_TO_ENABLE}
+          label={t`開放組織的 API 金鑰給成員使用`}
+          hint={canEnable ? undefined : t`先在上面新增 API 金鑰、開放至少一個模型才能打開。`}
           checked={form.enabled}
           disabled={!canEnable}
           onChange={(event) => {
@@ -166,22 +142,23 @@ function AssistantSection({ form, settings }: { readonly form: AiSettingsFormSta
 
 /** 「成員自己的 AI」：允不允許成員接自己的 API 金鑰與電腦上的 Claude Code／Codex。自己一個表單、自己儲存。 */
 function PolicySection({ form }: { readonly form: AiSettingsFormState }) {
+  const { t } = useLingui();
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     form.savePolicy();
   }
   return (
-    <SettingsSection title="成員自己的 AI" description={<p>{POLICY_DESCRIPTION}</p>}>
+    <SettingsSection title={t`成員自己的 AI`} description={<p>{t`全組織的政策，管成員自己的 API 金鑰與本機代理。關掉時已經接的只能刪除。`}</p>}>
       <form className={styles.form} noValidate aria-busy={form.isPolicySaving} onSubmit={handleSubmit}>
         <CheckboxField
-          label="允許成員使用自己的 AI 帳號"
-          hint="成員在「我的 AI 助理」接自己的 API 金鑰，或用自己電腦上的 Claude Code／Codex（本機代理，可以用自己的訂閱）。只有本人能用、費用算本人的帳號；專案的設定會送到他們選的供應商。"
+          label={t`允許成員使用自己的 AI 帳號`}
+          hint={t`成員在「我的 AI 助理」接自己的 API 金鑰，或用自己電腦上的 Claude Code／Codex（本機代理，可以用自己的訂閱）。只有本人能用、費用算本人的帳號；專案的設定會送到他們選的供應商。`}
           checked={form.allowPersonal}
           onChange={(event) => {
             form.setAllowPersonal(event.target.checked);
           }}
         />
-        <SaveActions isSaving={form.isPolicySaving} isBlocked={form.isAnySaving} message={form.policyMessage} formError={form.policyFormError} accessibleName={POLICY_SAVE_NAME} />
+        <SaveActions isSaving={form.isPolicySaving} isBlocked={form.isAnySaving} message={form.policyMessage} formError={form.policyFormError} accessibleName={t`儲存（成員自己的 AI）`} />
       </form>
     </SettingsSection>
   );
@@ -192,10 +169,14 @@ function PolicySection({ form }: { readonly form: AiSettingsFormState }) {
  * API 金鑰排在開放前面：要先有開放的模型才能打開，照做的順序由上往下。
  */
 export function AiSettingsForm({ settings }: { readonly settings: AiSettings }) {
+  const { t } = useLingui();
   const form = useAiSettingsForm(settings);
   return (
     <>
-      <ConnectionList connections={settings.connections} description={CONNECTIONS_DESCRIPTION} />
+      <ConnectionList
+        connections={settings.connections}
+        description={t`全組織共用。供應商的 API 金鑰（Anthropic、OpenAI、Gemini、OpenRouter 等），按用量計費；不能接訂閱。`}
+      />
       <AssistantSection form={form} settings={settings} />
       <PolicySection form={form} />
       {form.guardDialog}

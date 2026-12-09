@@ -1,3 +1,5 @@
+import { lazyLabels } from '../i18n/lazyLabels';
+import { msg, t } from '@lingui/core/macro';
 import { i18n } from '@lingui/core';
 import { BUILD_HEADER } from '../config/buildId';
 import { realLocaleOf } from '../i18n/localeResolution';
@@ -17,12 +19,12 @@ export const ClientErrorCodes = {
 
 export const AUTH_REQUIRED_CODE = 'auth.required';
 
-const MESSAGES = {
-  network: '連不上伺服器，請確認網路連線後再試。',
-  invalidResponse: '伺服器的回應格式不正確。',
-  rateLimited: '請求太頻繁，請等幾秒再試。',
-  serverError: '伺服器暫時無法處理，請稍後再試。',
-} as const;
+const MESSAGES = lazyLabels<'network' | 'invalidResponse' | 'rateLimited' | 'serverError'>({
+  network: msg`連不上伺服器，請確認網路連線後再試。`,
+  invalidResponse: msg`伺服器的回應格式不正確。`,
+  rateLimited: msg`請求太頻繁，請等幾秒再試。`,
+  serverError: msg`伺服器暫時無法處理，請稍後再試。`,
+});
 
 const HTTP_OK_MIN = 200;
 const HTTP_OK_MAX = 300;
@@ -67,7 +69,7 @@ export function isApiError(error: unknown): error is ApiError {
 
 /** 給畫面顯示的訊息。ApiError 的訊息已經是給人看的；其他例外是程式的問題，不把內容露給使用者。 */
 export function errorMessage(error: unknown): string {
-  return isApiError(error) ? error.message : '發生未預期的錯誤，請重新整理頁面再試。';
+  return isApiError(error) ? error.message : t`發生未預期的錯誤，請重新整理頁面再試。`;
 }
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -163,7 +165,7 @@ function parseRetryAfter(header: string | null | undefined): number | null {
 /** 429 的說明：有 Retry-After 時寫出要等幾秒（登入與改密碼共用）。 */
 export function tooManyAttemptsMessage(error: unknown): string {
   const seconds = isApiError(error) ? error.retryAfterSeconds : null;
-  return seconds === null ? '嘗試太多次，請稍後再試。' : `嘗試太多次，請在 ${String(seconds)} 秒後再試。`;
+  return seconds === null ? t`嘗試太多次，請稍後再試。` : t`嘗試太多次，請在 ${seconds} 秒後再試。`;
 }
 
 /**

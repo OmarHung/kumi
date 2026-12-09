@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Link } from 'react-router';
 import { Notice } from '../../components/Notice/Notice';
 import { TIMELINE_ITEM_LIMIT } from './useTimelineData';
@@ -20,15 +21,17 @@ interface TimelineNotesProps {
 export function TimelineNotes({ undatedHref, undatedCount, isUndatedTruncated, isTruncated, isMoreFailed }: TimelineNotesProps) {
   if (undatedCount === 0 && !isTruncated && !isMoreFailed) return null;
   const limit = formatNumber(TIMELINE_ITEM_LIMIT);
+  const count = String(undatedCount);
+  const undatedText = isUndatedTruncated ? t`${count} 個以上的項目沒有開始日也沒有到期日` : t`${count} 個項目沒有開始日也沒有到期日`;
   return (
     <div className={styles.notes}>
       {undatedCount > 0 && (
         <p>
-          <Link to={undatedHref}>{`${String(undatedCount)} 個${isUndatedTruncated ? '以上的' : ''}項目沒有開始日也沒有到期日`}</Link>
+          <Link to={undatedHref}>{undatedText}</Link>
         </p>
       )}
-      {isTruncated && <Notice tone="warning">{`這段時間的項目超過 ${limit} 個，只顯示前 ${limit} 個；用篩選縮小範圍。`}</Notice>}
-      {isMoreFailed && <Notice tone="danger">後面的項目載入失敗，只顯示已經讀到的。重新整理再試一次。</Notice>}
+      {isTruncated && <Notice tone="warning">{t`這段時間的項目超過 ${limit} 個，只顯示前 ${limit} 個；用篩選縮小範圍。`}</Notice>}
+      {isMoreFailed && <Notice tone="danger">{t`後面的項目載入失敗，只顯示已經讀到的。重新整理再試一次。`}</Notice>}
     </div>
   );
 }

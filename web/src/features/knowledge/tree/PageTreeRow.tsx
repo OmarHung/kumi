@@ -1,4 +1,6 @@
 import { useId } from 'react';
+import { t } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Link } from 'react-router';
 import { KNOWLEDGE_MAX_DEPTH } from '../../../api/knowledge';
@@ -26,16 +28,16 @@ function menuItemsOf(row: TreeRow, actions: RowActions): readonly MenuItem[] {
   return [
     {
       key: 'add',
-      label: '新增子頁面',
+      label: t`新增子頁面`,
       icon: 'add',
-      disabledReason: row.level >= KNOWLEDGE_MAX_DEPTH ? '已經是最深的一層' : undefined,
+      disabledReason: row.level >= KNOWLEDGE_MAX_DEPTH ? t`已經是最深的一層` : undefined,
       onSelect: () => {
         actions.onAddChild(node);
       },
     },
     {
       key: 'move',
-      label: '搬移…',
+      label: t`搬移…`,
       icon: 'move',
       onSelect: () => {
         actions.onMove(node);
@@ -44,7 +46,7 @@ function menuItemsOf(row: TreeRow, actions: RowActions): readonly MenuItem[] {
     ...(actions.extraItems?.(node) ?? []),
     {
       key: 'delete',
-      label: '刪除…',
+      label: t`刪除…`,
       icon: 'delete',
       tone: 'danger',
       startsGroup: true,
@@ -63,15 +65,17 @@ interface RowButtonsProps {
 }
 
 function RowButtons({ row, actions, isTabStop }: RowButtonsProps) {
+  const { t } = useLingui();
   const { node } = row;
+  const pageTitle = node.title;
   const tabIndex = isTabStop ? 0 : -1;
-  const moreLabel = `「${node.title}」的更多動作`;
+  const moreLabel = t`「${pageTitle}」的更多動作`;
   return (
     <div className={styles.actions}>
       <IconButton
         size="sm"
         icon="add"
-        label={`在「${node.title}」底下新增頁面`}
+        label={t`在「${pageTitle}」底下新增頁面`}
         tabIndex={tabIndex}
         disabled={row.level >= KNOWLEDGE_MAX_DEPTH}
         onClick={() => {
@@ -106,13 +110,15 @@ export interface PageTreeRowProps {
 
 /** 展開的箭頭：只給滑鼠與觸控（tabindex -1），鍵盤用 → 與 ←。沒有子頁面的列只留同寬的空位，標題才對得齊。 */
 function RowToggle({ row, onToggle }: { readonly row: TreeRow; readonly onToggle: (pageNumber: number) => void }) {
+  const { t } = useLingui();
+  const pageTitle = row.node.title;
   if (!row.hasChildren) return <span className={styles.toggleSpacer} aria-hidden="true" />;
   return (
     <button
       type="button"
       tabIndex={-1}
       className={styles.toggle}
-      aria-label={`${row.isExpanded ? '收合' : '展開'}「${row.node.title}」`}
+      aria-label={row.isExpanded ? t`收合「${pageTitle}」` : t`展開「${pageTitle}」`}
       onClick={() => {
         onToggle(row.node.number);
       }}
@@ -132,6 +138,7 @@ interface RowLinkProps {
 }
 
 function RowLink({ row, spaceKey, titleId, restrictedId, onOpen }: RowLinkProps) {
+  const { t } = useLingui();
   return (
     <Link to={knowledgePageUrl(spaceKey, row.node.number)} tabIndex={-1} className={styles.link} onClick={onOpen}>
       <span id={titleId} className={styles.title}>
@@ -140,9 +147,9 @@ function RowLink({ row, spaceKey, titleId, restrictedId, onOpen }: RowLinkProps)
       {row.node.isRestricted && (
         <>
           <span id={restrictedId} className="visually-hidden">
-            （限制）
+            {t`（限制）`}
           </span>
-          <span role="img" aria-label="限制" className={styles.restricted}>
+          <span role="img" aria-label={t`限制`} className={styles.restricted}>
             <Icon name={RESTRICTED_ICON} />
           </span>
         </>
