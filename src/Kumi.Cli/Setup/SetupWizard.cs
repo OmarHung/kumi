@@ -24,6 +24,8 @@ internal sealed class SetupWizard(CommandCall call)
         var server = await ResolveServerAsync();
         await Out.WriteLineAsync($"Kumi 設定精靈　{server}");
         await Out.WriteLineAsync();
+        // 連不上時登入、MCP 的授權與本機代理都會失敗：問題問完、改了引擎的設定才發現就太晚了。
+        await ServerReachability.EnsureAsync(Context.Http, server, call.CancellationToken);
 
         var engines = await DetectAsync();
         var prompt = new SetupPrompt(Context, call.CancellationToken);

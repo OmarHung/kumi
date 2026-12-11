@@ -42,6 +42,29 @@ public sealed class SetupCommandTests
         });
 
     [Test]
+    public async Task Setup_WhenThisComputerCannotReachTheServer_StopsBeforeAskingOrChangingAnything()
+    {
+        // Arrange（連不上時登入、MCP 的授權、本機代理全都會失敗；問完五題才知道太晚）
+        using var kit = Kit("\n\n\ny\n");
+        kit.Cli.Server.Failure = new HttpRequestException("Connection timed out (pm.example.com:443)");
+
+        // Act
+        var result = await kit.RunAsync("setup", "--server", CliHarness.ServerUrl);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Error));
+            Assert.That(result.Error, Does.Contain($"這台電腦連不上 {CliHarness.ServerUrl}").And.Contain("HTTPS_PROXY"));
+            Assert.That(result.Out, Does.Not.Contain("要設定哪些"));
+            Assert.That(kit.Browser.Urls, Is.Empty);
+            Assert.That(_engines.Calls("claude"), Is.Empty);
+            Assert.That(_engines.Calls("codex"), Is.Empty);
+            Assert.That(kit.SubCommands, Is.Empty);
+        }
+    }
+
+    [Test]
     public async Task Setup_AnsweringYesToEverything_LogsInOnceAndSetsUpBothEnginesAndTheAgent()
     {
         // Arrange（claude、codex、本機代理用預設，開機自動啟動預設是「否」所以明講要）

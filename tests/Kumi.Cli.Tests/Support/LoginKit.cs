@@ -79,7 +79,8 @@ internal sealed class FakeBrowser
 
 /// <summary>
 /// 登入與精靈的測試環境：在 <see cref="CliHarness"/> 之上換上假的瀏覽器、短的逾時、記錄下來的子指令，
-/// 並登記一個假的 <c>POST /v1/cli-login/token</c>，檢查 PKCE 的 verifier 對得上瀏覽器收到的 challenge。
+/// 並登記一個假的 <c>POST /v1/cli-login/token</c>，檢查 PKCE 的 verifier 對得上瀏覽器收到的 challenge；
+/// 開瀏覽器之前確認連線用的 <c>GET /health</c> 一律登記好。
 /// </summary>
 internal sealed class LoginKit : IDisposable
 {
@@ -88,7 +89,12 @@ internal sealed class LoginKit : IDisposable
 
     private readonly List<JsonNode> _redeems = [];
 
-    public LoginKit() => Browser = new FakeBrowser();
+    public LoginKit()
+    {
+        Browser = new FakeBrowser();
+        // 開瀏覽器之前 kumi 先確認連得到伺服器；任何回應都算，測試照真的伺服器回 200。
+        Cli.Server.On("GET", "/health", _ => new HttpResponseMessage(HttpStatusCode.OK));
+    }
 
     public CliHarness Cli { get; } = new();
 

@@ -39,8 +39,9 @@ public sealed class BrowserLoginCommandTests
             Assert.That(kit.Browser.Query("scope"), Is.EqualTo("items:read items:write blueprint:read"));
             Assert.That(kit.Browser.Query("challenge"), Has.Length.EqualTo(43), "S256 的 base64url");
             Assert.That((stored.Server, stored.Token, stored.AgentToken), Is.EqualTo((CliHarness.ServerUrl, LoginKit.CliSecret, (string?)null)));
-            Assert.That(kit.Cli.Server.Requests.Single().Authorization, Is.Null, "兌換不用登入，不帶 Authorization");
+            Assert.That(kit.Cli.Server.To("POST", "/v1/cli-login/token").Single().Authorization, Is.Null, "兌換不用登入，不帶 Authorization");
             Assert.That(result.Error, Does.Contain("正在開瀏覽器").And.Contain("/cli/authorize"));
+            Assert.That(result.Error, Does.Contain("正在向伺服器換權杖"), "瀏覽器回來之後終端機要說它收到了，不然換權杖慢的時候看起來像卡住");
         }
     }
 
@@ -103,7 +104,7 @@ public sealed class BrowserLoginCommandTests
         {
             Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Error));
             Assert.That(result.Error, Does.Contain("拒絕"));
-            Assert.That(kit.Cli.Server.Requests, Is.Empty, "沒有碼就不呼叫伺服器");
+            Assert.That(kit.Cli.Server.To("POST", "/v1/cli-login/token"), Is.Empty, "沒有碼就不兌換");
             Assert.That(File.Exists(kit.Cli.ConfigPath), Is.False);
         }
     }
@@ -123,6 +124,61 @@ public sealed class BrowserLoginCommandTests
         Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Error));
         Assert.That(result.Error, Does.Contain("沒有回應"));
         Assert.That(File.Exists(kit.Cli.ConfigPath), Is.False);
+    }
+
+    [Test]
+    public async Task Login_WhenThisComputerCannotReachTheServer_SaysSoBeforeOpeningTheBrowser()
+    {
+        // Arrange（瀏覽器走了 VPN 或代理、終端機沒有：不先確認的話，按完「允許」才在換權杖那一步卡住）
+        using var kit = Kit();
+        kit.Cli.Server.Failure = new HttpRequestException("Connection timed out (pm.example.com:443)");
+
+        // Act
+        var result = await kit.RunAsync("auth", "login", "--server", CliHarness.ServerUrl);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Error));
+            Assert.That(result.Error, Does.Contain($"這台電腦連不上 {CliHarness.ServerUrl}").And.Contain("Connection timed out"));
+            Assert.That(result.Error, Does.Contain("VPN").And.Contain("HTTPS_PROXY"));
+            Assert.That(kit.Browser.Urls, Is.Empty);
+            Assert.That(File.Exists(kit.Cli.ConfigPath), Is.False);
+        }
+    }
+
+    [Test]
+    public async Task Login_WhenTheServerDoesNotAnswerInTime_SaysSoBeforeOpeningTheBrowser()
+    {
+        // Arrange（macOS 連不上的位址要 75 秒才放棄；確認連線有自己的時限）
+        using var kit = Kit();
+        kit.Cli.Server.Failure = new TaskCanceledException();
+
+        // Act
+        var result = await kit.RunAsync("auth", "login", "--server", CliHarness.ServerUrl);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Error));
+            Assert.That(result.Error, Does.Contain($"這台電腦連不上 {CliHarness.ServerUrl}").And.Contain("秒內沒有回應"));
+            Assert.That(kit.Browser.Urls, Is.Empty);
+        }
+    }
+
+    [Test]
+    public async Task Login_AnyAnswerToTheReachabilityCheck_CountsAsReachable()
+    {
+        // Arrange（舊的伺服器或前面的代理回 404 也代表連得到；只有連線本身失敗才擋）
+        using var kit = Kit();
+        kit.Cli.Server.On("GET", "/health", _ => new HttpResponseMessage(HttpStatusCode.NotFound));
+
+        // Act
+        var result = await kit.RunAsync("auth", "login", "--server", CliHarness.ServerUrl);
+
+        // Assert
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Success), result.Error);
+        Assert.That(kit.Cli.Server.To("GET", "/health").Single().Authorization, Is.Null, "確認連線不帶權杖");
     }
 
     [Test]

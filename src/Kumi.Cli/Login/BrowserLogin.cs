@@ -41,6 +41,7 @@ internal sealed class BrowserLogin(CliContext context)
 
     public async Task<BrowserLoginResult> RunAsync(BrowserLoginRequest request, TextWriter messages, CancellationToken cancellation)
     {
+        await ServerReachability.EnsureAsync(context.Http, request.Server, cancellation);
         var state = Pkce.RandomToken();
         var verifier = Pkce.RandomToken();
         using var receiver = new LoopbackReceiver(state);
@@ -66,6 +67,12 @@ internal sealed class BrowserLogin(CliContext context)
         }
 
         var outcome = await receiver.WaitAsync(context.Login.Timeout, cancellation);
+        if (outcome.Kind == LoopbackKind.Code)
+        {
+            // 瀏覽器已經顯示「完成了」；換權杖慢的時候，終端機要看得出它收到了，不是還在等瀏覽器。
+            await messages.WriteLineAsync("瀏覽器已經允許，正在向伺服器換權杖…");
+        }
+
         return outcome.Kind switch
         {
             LoopbackKind.Code => await RedeemAsync(request, outcome.Code!, verifier, cancellation),
