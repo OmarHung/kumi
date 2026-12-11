@@ -28,6 +28,9 @@ internal sealed class CliHarness : IDisposable
 
     public FakeServer Server { get; } = new();
 
+    /// <summary>指令看到的時間；預設是固定的起點，測試自己往後撥。</summary>
+    internal ManualClock Clock { get; } = new(new DateTimeOffset(2026, 12, 11, 2, 0, 0, TimeSpan.Zero));
+
     public string ConfigPath { get; }
 
     public Dictionary<string, string?> Environment { get; } = new();
@@ -98,6 +101,7 @@ internal sealed class CliHarness : IDisposable
             HostOptions = HostOptions,
             Update = Update,
             Autostart = Autostart,
+            Clock = Clock,
         };
         var exitCode = await CliRunner.RunAsync(args, context, CancellationToken.None);
         return new CliResult(exitCode, output.ToString(), error.ToString());

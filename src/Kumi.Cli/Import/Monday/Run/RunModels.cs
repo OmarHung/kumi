@@ -10,7 +10,16 @@ internal sealed record RunOptions(bool DryRun, bool AddMembers, string MemberRol
     public const string DefaultMemberRole = "editor";
 }
 
-/// <summary>要匯入的一個項目：送給伺服器的那一列（週期的編號等到寫入時才知道）、原始資料、建立的人。</summary>
+/// <summary>負責人的基準：上一次記下的負責人欄（monday 人員編號，排序過）與當時算出的負責人（見 <c>ItemRowBuilder</c> 的 KeepBaseline）。</summary>
+/// <param name="Owners">記下的負責人欄。</param>
+/// <param name="AssigneeId">當時的負責人（Kumi 上的人員編號）。</param>
+/// <param name="OwnersKnown">false 是不知道當時的欄（只知道 Kumi 現在的負責人）：欄一律當作變過，負責人還在可選的人裡才留著。</param>
+internal sealed record AssigneeBaseline(IReadOnlyList<string> Owners, Guid? AssigneeId, bool OwnersKnown = true);
+
+/// <summary>
+/// 要匯入的一個項目：送給伺服器的那一列（週期的編號等到寫入時才知道）、原始資料、建立的人。
+/// <paramref name="Settings"/> 是算這一列用的設定（依標題規則換過類型之後的），呼叫端要重算同一列的值時用。
+/// </summary>
 internal sealed record PlannedItem(
     string ExternalId,
     string ProjectKey,
@@ -18,7 +27,8 @@ internal sealed record PlannedItem(
     JsonObject Row,
     string? CycleName,
     MondayItem Source,
-    ResolvedPerson Creator);
+    ResolvedPerson Creator,
+    ItemSettings? Settings = null);
 
 /// <summary>一個專案要匯的東西：項目（上層在前）、要用的週期、需要是成員的人。</summary>
 internal sealed class ProjectPlan(ProjectInfo info)
@@ -49,6 +59,12 @@ internal sealed class ImportPlan(PersonDirectory people, Notes issues, Notes rem
 
     /// <summary>專案代號 → 要匯的東西，照第一次出現的順序。</summary>
     public Dictionary<string, ProjectPlan> Projects { get; } = [];
+
+    /// <summary>寬鬆模式才有：因為自己的問題（對不上的人、狀態）而略過的項目（編號 → 問題的種類），問題已經記成提醒。</summary>
+    public Dictionary<string, string> SkippedItems { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>寬鬆模式才有：讀不到（403、404）而略過的專案。</summary>
+    public HashSet<string> UnreadableProjects { get; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>一個群組實際要怎麼匯：看板、對應、專案與類型、狀態對應（看板的被群組的蓋過）。</summary>

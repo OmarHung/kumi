@@ -22,6 +22,7 @@ internal static class ApiRoutes
             .MapItemRecoveryEndpoints()
             .MapItemImportEndpoints()
             .MapHistoryImportEndpoints()
+            .MapHistorySyncEndpoints()
             .MapItemActivityEndpoints()
             .MapAttachmentEndpoints()
             .MapKnowledgeSpaceEndpoints()

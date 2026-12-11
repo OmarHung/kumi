@@ -9,7 +9,8 @@ namespace Kumi.Cli.Import.Monday.Run;
 /// 每一步的結果即時記在 <see cref="ImportReport"/>，中途失敗時報告裡就是已經完成的部分。
 /// </summary>
 internal sealed class ImportWriter(
-    HistoryApi api, ImportPlan plan, RunOptions options, ImportReport report, Action<string> progress)
+    HistoryApi api, ImportPlan plan, RunOptions options, ImportReport report, Action<string> progress,
+    ImportState? state = null, Action<ImportedComment>? onComment = null)
 {
     // 每列都在伺服器的交易裡，批次大了慢；200～500 列一批。
     private const int ItemBatchSize = 300;
@@ -17,7 +18,8 @@ internal sealed class ImportWriter(
     // 乾跑不寫入，後面的批次看不到前面批次的項目，所以一批放到伺服器的上限，盡量不拆。
     private const int DryRunBatchSize = 1_000;
 
-    private readonly ImportState _state = new();
+    // 呼叫端要在寫完之後知道哪些項目是新建的、項目編號是什麼時，狀態由外面交進來。
+    private readonly ImportState _state = state ?? new();
     private readonly Dictionary<(string Project, string Name), Guid> _cycleIds = [];
 
     public async Task RunAsync()
@@ -44,7 +46,7 @@ internal sealed class ImportWriter(
             }
         }
 
-        var content = new ContentImporter(api, plan.People, plan, options, report, _state, progress);
+        var content = new ContentImporter(api, plan.People, plan, options, report, _state, progress, onComment);
         foreach (var project in active)
         {
             await content.ImportAsync(project);

@@ -88,30 +88,8 @@ internal sealed partial class ItemActivityService
         return row.ActorId == actor.PersonId ? null : CommentNotAuthor("只能編輯自己的留言。");
     }
 
-    /// <summary>
-    /// 把現在的內容存成舊版本。現在的版本不在版本表裡，所以舊版本的數量加一才是現在的版本號；現在是第 100 版就不能再改。
-    /// </summary>
-    private async Task<Failure?> KeepRevisionAsync(WorkDbContext db, ItemActivityEntity row, string previous, CancellationToken cancellationToken)
-    {
-        var revisionCount = await db.CommentRevisions.CountAsync(
-            r => r.OrganizationId == row.OrganizationId && r.CommentId == row.Id, cancellationToken);
-        if (revisionCount >= WorkRules.MaxCommentRevisions - 1)
-        {
-            return new Failure(FailureKind.Conflict, WorkErrorCodes.CommentTooManyEdits, "這則留言已經改過太多次，請另外留一則。");
-        }
-
-        db.CommentRevisions.Add(new CommentRevisionEntity
-        {
-            Id = WorkClock.NewId(time),
-            OrganizationId = row.OrganizationId,
-            ItemId = row.ItemId,
-            CommentId = row.Id,
-            Number = revisionCount + 1,
-            Body = previous,
-            WrittenAt = row.EditedAt ?? row.At,
-        });
-        return null;
-    }
+    private Task<Failure?> KeepRevisionAsync(WorkDbContext db, ItemActivityEntity row, string previous, CancellationToken cancellationToken) =>
+        CommentRevisions.KeepAsync(db, time, row, previous, cancellationToken);
 
     public async Task<Result<ItemActivity>> DeleteCommentAsync(Actor actor, string itemKey, Guid commentId, CancellationToken cancellationToken)
     {

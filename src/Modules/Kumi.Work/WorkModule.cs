@@ -63,6 +63,7 @@ public static class WorkModule
         services.TryAddScoped<IBulkItemService, BulkItemService>();
         services.TryAddScoped<IItemImportService, ItemImportService>();
         services.TryAddScoped<IHistoryImportService, HistoryImportService>();
+        services.TryAddScoped<IHistorySyncService, History.Sync.HistorySyncService>();
         services.TryAddScoped<IItemActivityService, ItemActivityService>();
         services.TryAddScoped<ISavedViewService, SavedViewService>();
         services.TryAddScoped<IPlanningService, PlanningService>();

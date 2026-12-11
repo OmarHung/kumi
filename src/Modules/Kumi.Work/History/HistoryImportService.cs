@@ -72,7 +72,7 @@ internal sealed partial class HistoryImportService(
 
         return import.Rows is null or { Count: 0 } || import.Rows.Count > HistoryItems.MaxRows
             ? HistoryRules.CountProblem("rows", HistoryItems.MaxRows, import.Rows?.Count ?? 0)
-            : null;
+            : HistoryRules.EmptyRowProblem("rows", import.Rows);
     }
 
     public async Task<Result<HistoryCommentsResult>> ImportCommentsAsync(
@@ -114,6 +114,6 @@ internal sealed partial class HistoryImportService(
 
         return import.Comments is null or { Count: 0 } || import.Comments.Count > HistoryComments.MaxComments
             ? HistoryRules.CountProblem("comments", HistoryComments.MaxComments, import.Comments?.Count ?? 0)
-            : null;
+            : HistoryRules.EmptyRowProblem("comments", import.Comments);
     }
 }

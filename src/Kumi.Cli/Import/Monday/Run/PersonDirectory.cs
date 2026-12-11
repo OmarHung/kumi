@@ -43,6 +43,10 @@ internal sealed class PersonDirectory
     public ServerPerson? Match(string? mondayId) =>
         mondayId is not null && _mapping.TryGetValue(mondayId, out var email) && email is not null ? _byEmail.GetValueOrDefault(email) : null;
 
+    /// <summary>對應檔裡有沒有任何一個 monday 的人對得到這個人。</summary>
+    public bool IsMapped(Guid personId) =>
+        _mapping.Values.Any(email => email is not null && _byEmail.TryGetValue(email, out var person) && person.Id == personId);
+
     public string NameOf(Guid personId) => _byId.TryGetValue(personId, out var person) ? person.DisplayName : personId.ToString();
 
     /// <summary>這個 monday 的人為什麼對不上，寫給使用者看的一句話（對應檔沒寫、寫 null，還是 Email 在這裡找不到）。</summary>

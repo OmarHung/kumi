@@ -53,14 +53,22 @@ internal static class NotificationPlanner
     // 從別的系統搬過來的歷史：一則通知都不發（幾年前的留言、提及、指派不是現在發生的事）。
     // 只有建立項目會建立關注：負責人與匯入時指定的人；不自動關注建立的人，原本的建立者常常是 PM，一次匯入上千個項目會讓他關注全部。
     // 留言、附件與其他事件什麼都不做：留言的作者不因為匯入而關注。
+    // 歷史同步改了負責人時，新的負責人也要關注（不通知）：沒關注就收不到這個項目之後在 Kumi 上的留言與變動；舊負責人的關注不動。
     private static EventPlan PlanHistory(WorkEvent workEvent)
     {
+        var item = workEvent.Item;
+        if (workEvent.Kind == WorkEventKind.ItemUpdated)
+        {
+            var assignee = new Follows();
+            assignee.Add(item.AssigneeChanged ? item.AssigneeId : null, SubscriptionReason.Assignee);
+            return new EventPlan([], assignee.ToList(), false);
+        }
+
         if (workEvent.Kind != WorkEventKind.ItemCreated)
         {
             return EventPlan.Nothing;
         }
 
-        var item = workEvent.Item;
         var follows = new Follows();
         follows.Add(item.AssigneeId, SubscriptionReason.Assignee);
         follows.AddAll(item.Followers, SubscriptionReason.Manual);

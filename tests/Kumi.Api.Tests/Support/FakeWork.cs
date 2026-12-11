@@ -485,3 +485,56 @@ internal sealed class FakeHistoryImportService : IHistoryImportService
         return Task.FromResult(OnLookup(actor, lookup));
     }
 }
+
+internal sealed class FakeHistorySyncService : IHistorySyncService
+{
+    private static readonly Guid SampleTarget = Guid.Parse("0190a000-0000-7000-8000-0000000000e1");
+
+    public Func<Actor, string, HistoryItemUpdates, Result<HistoryItemUpdatesResult>> OnUpdates { get; set; } =
+        (_, _, updates) => new HistoryItemUpdatesResult(
+            [.. updates.Updates.Select((u, i) => new HistoryItemChange(u.ExternalId, $"WEB-{i + 1}", []))], [], [], []);
+
+    public Func<Actor, string, HistoryDeletions, Result<HistoryDeletionsResult>> OnItemDeletions { get; set; } =
+        (_, _, deletions) => new HistoryDeletionsResult(
+            [.. deletions.Deletions.Select((d, i) => new HistoryTargetRef(d.ExternalId, $"WEB-{i + 1}", SampleTarget))], [], [], []);
+
+    public Func<Actor, string, HistoryCommentEdits, Result<HistoryCommentEditsResult>> OnEdits { get; set; } =
+        (_, _, edits) => new HistoryCommentEditsResult(
+            [.. edits.Edits.Select(e => new HistoryTargetRef(e.ExternalId, "WEB-1", SampleTarget))], [], [], []);
+
+    public Func<Actor, string, HistoryDeletions, Result<HistoryDeletionsResult>> OnCommentDeletions { get; set; } =
+        (_, _, deletions) => new HistoryDeletionsResult(
+            [.. deletions.Deletions.Select(d => new HistoryTargetRef(d.ExternalId, "WEB-1", SampleTarget))], [], [], []);
+
+    public ConcurrentQueue<(Actor Actor, string ProjectKey, HistoryItemUpdates Updates)> UpdateCalls { get; } = new();
+
+    public ConcurrentQueue<(Actor Actor, string ProjectKey, HistoryDeletions Deletions)> ItemDeletionCalls { get; } = new();
+
+    public ConcurrentQueue<(Actor Actor, string ProjectKey, HistoryCommentEdits Edits)> EditCalls { get; } = new();
+
+    public ConcurrentQueue<(Actor Actor, string ProjectKey, HistoryDeletions Deletions)> CommentDeletionCalls { get; } = new();
+
+    public Task<Result<HistoryItemUpdatesResult>> UpdateItemsAsync(Actor actor, string projectKey, HistoryItemUpdates updates, CancellationToken cancellationToken)
+    {
+        UpdateCalls.Enqueue((actor, projectKey, updates));
+        return Task.FromResult(OnUpdates(actor, projectKey, updates));
+    }
+
+    public Task<Result<HistoryDeletionsResult>> DeleteItemsAsync(Actor actor, string projectKey, HistoryDeletions deletions, CancellationToken cancellationToken)
+    {
+        ItemDeletionCalls.Enqueue((actor, projectKey, deletions));
+        return Task.FromResult(OnItemDeletions(actor, projectKey, deletions));
+    }
+
+    public Task<Result<HistoryCommentEditsResult>> EditCommentsAsync(Actor actor, string projectKey, HistoryCommentEdits edits, CancellationToken cancellationToken)
+    {
+        EditCalls.Enqueue((actor, projectKey, edits));
+        return Task.FromResult(OnEdits(actor, projectKey, edits));
+    }
+
+    public Task<Result<HistoryDeletionsResult>> DeleteCommentsAsync(Actor actor, string projectKey, HistoryDeletions deletions, CancellationToken cancellationToken)
+    {
+        CommentDeletionCalls.Enqueue((actor, projectKey, deletions));
+        return Task.FromResult(OnCommentDeletions(actor, projectKey, deletions));
+    }
+}

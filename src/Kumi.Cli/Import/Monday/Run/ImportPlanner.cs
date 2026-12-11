@@ -7,7 +7,8 @@ namespace Kumi.Cli.Import.Monday.Run;
 /// 不寫任何東西；所有問題收在 <see cref="ImportPlan.Issues"/>，一次說完。
 /// </summary>
 internal sealed class ImportPlanner(
-    MondayMapping mapping, MondayDump dump, PersonDirectory people, RunOptions options, HistoryApi api, Notes issues, Notes reminders)
+    MondayMapping mapping, MondayDump dump, PersonDirectory people, RunOptions options, HistoryApi api, Notes issues, Notes reminders,
+    bool tolerant = false)
 {
     private readonly HashSet<string> _checkedFields = [];
     private readonly Dictionary<string, IReadOnlySet<string>> _unavailable = [];
@@ -23,7 +24,8 @@ internal sealed class ImportPlanner(
     public async Task<ImportPlan> BuildAsync()
     {
         var plan = new ImportPlan(people, issues, reminders) { SkippedFiles = dump.SkippedFiles };
-        MappingChecks.Run(mapping, dump, plan.Issues, plan.Reminders);
+        // 寬鬆模式的 dump 只有有動靜的看板，不會有每個看板；沒抓到的看板不是對應檔的錯。
+        MappingChecks.Run(tolerant ? OnlyBoardsIn(dump) : mapping, dump, plan.Issues, plan.Reminders, tolerant);
         if (mapping.FallbackPerson is not null && people.Fallback is null)
         {
             plan.Issues.Add(NoteKinds.Person, $"fallbackPerson {mapping.FallbackPerson} 在這個伺服器上找不到。");
@@ -42,6 +44,11 @@ internal sealed class ImportPlanner(
         ReportRules(plan.Reminders);
         return plan;
     }
+
+    private MondayMapping OnlyBoardsIn(MondayDump present) => mapping with
+    {
+        Boards = mapping.Boards.Where(pair => present.Boards.Any(board => board.Id == pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value),
+    };
 
     /// <summary>欄位對應到的自訂欄位只在部分目標有是正常的；所有目標都沒有，多半是打錯字。</summary>
     private sealed class FieldUse(string field)
@@ -136,7 +143,13 @@ internal sealed class ImportPlanner(
 
                 plan.Projects[key] = new ProjectPlan(info);
             }
-            catch (CliException exception)
+            catch (CliException exception) when (tolerant && exception.HttpStatus is 403 or 404)
+            {
+                // 寬鬆模式：專案讀不到（沒權限、被刪）只略過那個專案；暫時性的錯誤（5xx、連線）往上丟，讓呼叫端整個重來。
+                plan.UnreadableProjects.Add(key);
+                plan.Reminders.Add(NoteKinds.Project, $"專案 {key} 讀不到（{exception.Message}），對應到它的項目這次略過。");
+            }
+            catch (CliException exception) when (!tolerant)
             {
                 plan.Issues.Add(NoteKinds.Project, $"專案 {key}：{exception.Message}");
             }
@@ -159,6 +172,8 @@ internal sealed class ImportPlanner(
         }
 
         var builder = new ItemRowBuilder(mapping, people, project, options, plan.Issues, plan.Reminders);
+        PlannedItem? Build(MondayItem item, ItemSettings itemSettings, string? parent, string? cycle) =>
+            BuildItem(builder, item, itemSettings, parent, cycle, project, plan);
         CheckStale(work.BoardMapping, project.Info, work.TypeKey, $"群組「{work.Title}」", plan.Issues);
         var settings = GroupSettings(work) with
         {
@@ -168,7 +183,7 @@ internal sealed class ImportPlanner(
         foreach (var item in work.Items.Where(item => _seenItems.Add(item.Id)))
         {
             var cycleName = CycleNameFor(work, project, item);
-            if (builder.Build(item, settings, null, cycleName) is not { } planned)
+            if (Build(item, settings, null, cycleName) is not { } planned)
             {
                 continue;
             }
@@ -184,7 +199,7 @@ internal sealed class ImportPlanner(
 
             foreach (var subitem in item.Subitems.Where(subitem => ShouldImport(subitem.State) && _seenItems.Add(subitem.Id)))
             {
-                if (builder.Build(subitem, subitemSettings, item.Id, cycleName) is { } plannedSubitem)
+                if (Build(subitem, subitemSettings, item.Id, cycleName) is { } plannedSubitem)
                 {
                     project.Items.Add(plannedSubitem);
                     CountMonthly(work, project, cycleName);
@@ -193,6 +208,36 @@ internal sealed class ImportPlanner(
         }
 
         MergeCounts(builder);
+    }
+
+    /// <summary>
+    /// 平常（run）一個項目有問題就整個匯入停下。寬鬆模式給反覆執行的呼叫端：新的群組、對不上的人或狀態隨時會出現，
+    /// 只略過那個項目，問題改記成提醒，其他照做。
+    /// </summary>
+    private PlannedItem? BuildItem(
+        ItemRowBuilder shared, MondayItem item, ItemSettings settings, string? parent, string? cycle, ProjectPlan project, ImportPlan plan)
+    {
+        if (!tolerant)
+        {
+            return shared.Build(item, settings, parent, cycle);
+        }
+
+        var local = new Notes();
+        var builder = new ItemRowBuilder(mapping, people, project, options, local, plan.Reminders);
+        var planned = builder.Build(item, settings, parent, cycle);
+        MergeCounts(builder);
+        if (!local.Any)
+        {
+            return planned;
+        }
+
+        foreach (var note in local.ToList())
+        {
+            plan.Reminders.AddMany(note.Kind, $"monday 的項目 {item.Id} 略過：{note.Message}", note.Count);
+        }
+
+        plan.SkippedItems[item.Id] = local.ToList()[0].Kind;
+        return null;
     }
 
     private void RemindSkippedSubitems(GroupWork work, MondayItem item, Notes reminders)
@@ -393,7 +438,15 @@ internal sealed class ImportPlanner(
         foreach (var (key, project) in plan.Projects.Where(pair => pair.Value.MissingMembers.Count > 0))
         {
             var names = string.Join("、", project.MissingMembers.Select(people.NameOf));
-            plan.Issues.Add(NoteKinds.Member, $"專案 {key} 要有這些人當成員：{names}（先在網頁上加進專案，或加 --add-members）。");
+            var message = $"專案 {key} 要有這些人當成員：{names}（先在網頁上加進專案，或加 --add-members）。";
+            if (tolerant)
+            {
+                plan.Reminders.Add(NoteKinds.Member, message);
+            }
+            else
+            {
+                plan.Issues.Add(NoteKinds.Member, message);
+            }
         }
     }
 }

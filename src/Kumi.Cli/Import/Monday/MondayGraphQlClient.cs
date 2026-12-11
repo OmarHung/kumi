@@ -35,6 +35,7 @@ internal sealed class MondayGraphQlClient
     private readonly string _token;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
     private TimeSpan _budgetWait = TimeSpan.Zero;
+    private int _callCount;
 
     public MondayGraphQlClient(HttpClient http, string url, string token, Func<TimeSpan, CancellationToken, Task>? delay = null)
     {
@@ -43,6 +44,9 @@ internal sealed class MondayGraphQlClient
         _url = ParseUrl(url);
         _delay = delay ?? Task.Delay;
     }
+
+    /// <summary>送出過幾個請求（失敗與重試的也算：monday 的每日上限就是這樣數的）。</summary>
+    public int CallCount => _callCount;
 
     /// <summary>一個請求的時限；可以換掉，測試才不必真的等。</summary>
     internal TimeSpan RequestTimeout { get; init; } = HttpSettings.Timeout;
@@ -111,6 +115,7 @@ internal sealed class MondayGraphQlClient
 
     private async Task<Outcome> SendOnceAsync(string query, JsonObject? variables, int attempt, CancellationToken outerToken)
     {
+        Interlocked.Increment(ref _callCount);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(outerToken);
         timeout.CancelAfter(RequestTimeout);
         var body = new JsonObject { ["query"] = query, ["variables"] = variables?.DeepClone() };

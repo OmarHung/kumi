@@ -57,6 +57,9 @@ public sealed class CliContext
     /// <summary>本機代理的開機自動啟動（kumi agent enable／disable／status）碰得到的外部環境；測試換成假的。</summary>
     internal Agent.Autostart.AutostartEnvironment Autostart { get; init; } = Agent.Autostart.AutostartEnvironment.Current();
 
+    /// <summary>現在的時間；照時間決定要做什麼的指令從這裡拿，測試換成手動撥的。</summary>
+    internal TimeProvider Clock { get; init; } = TimeProvider.System;
+
     /// <summary>輸出換成會濾掉控制字元的版本；其他不變。</summary>
     internal CliContext WithSafeOutput() => WithWriters(new Output.SafeTextWriter(Out), new Output.SafeTextWriter(Error));
 
@@ -79,6 +82,7 @@ public sealed class CliContext
         Update = Update,
         Login = Login,
         Autostart = Autostart,
+        Clock = Clock,
     };
 
     private sealed class NoRegistration : IDisposable

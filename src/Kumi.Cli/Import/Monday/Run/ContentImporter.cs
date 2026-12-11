@@ -16,12 +16,16 @@ internal sealed class ImportState
     public HashSet<string> Excluded { get; } = new(StringComparer.Ordinal);
 }
 
+/// <summary>匯進（乾跑時是「會匯」）的一則留言；呼叫端要列出匯了哪些留言時用。</summary>
+internal sealed record ImportedComment(string ExternalId, string ItemExternalId, Guid AuthorId, string? ReplyToExternalId, DateTimeOffset At);
+
 /// <summary>
 /// 一個專案的檔案與留言（交接第 6.5、6.6 節）：每個項目先上傳要搬的檔案、再組出留言送出。
 /// 已經匯入過的（用 lookup 問過）不再處理，所以重跑只補新的、也不重傳檔案。
 /// </summary>
 internal sealed class ContentImporter(
-    HistoryApi api, PersonDirectory people, ImportPlan plan, RunOptions options, ImportReport report, ImportState state, Action<string> progress)
+    HistoryApi api, PersonDirectory people, ImportPlan plan, RunOptions options, ImportReport report, ImportState state, Action<string> progress,
+    Action<ImportedComment>? onComment = null)
 {
     private const int CommentBatchSize = 500;
     private const int MaxAttachmentsPerItem = 100;
@@ -73,6 +77,8 @@ internal sealed class ContentImporter(
             {
                 json["replyToExternalId"] = comment.ReplyToId;
             }
+
+            onComment?.Invoke(new ImportedComment(comment.Id, item.ExternalId, author.Person.Id, comment.ReplyToId, comment.At));
 
             if (options.DryRun)
             {

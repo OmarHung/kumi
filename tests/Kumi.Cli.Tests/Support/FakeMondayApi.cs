@@ -8,7 +8,7 @@ namespace Kumi.Cli.Tests;
 /// 假的 monday：接在 <see cref="FakeServer"/> 上，依查詢的形狀回事先放好的看板、項目、留言。
 /// 資料全是假名（Example 公司、example.com）；檔案的簽章網址故意帶著「SECRET_SIG」，用來確認它不會進 dump。
 /// </summary>
-internal sealed class FakeMondayApi
+internal sealed partial class FakeMondayApi
 {
     public const string Token = "mon_example_token_value";
     public const string Url = "https://monday.example.test/v2";
@@ -101,6 +101,13 @@ internal sealed class FakeMondayApi
         var query = request["query"]!.GetValue<string>();
         var variables = request["variables"];
         Variables.Add(variables?.DeepClone() ?? new JsonObject());
+        JsonObject? handled = null;
+        HandleExternal(query, variables, ref handled);
+        if (handled is not null)
+        {
+            return handled;
+        }
+
         if (query.Contains("users(", StringComparison.Ordinal))
         {
             return Parse("""
@@ -176,6 +183,9 @@ internal sealed class FakeMondayApi
               { "id": "files", "title": "Files", "type": "file", "settings_str": "{}" },
               { "id": "subitems", "title": "Subitems", "type": "subtasks", "settings_str": "{\"boardIds\":[{{{SubitemBoardId}}}]}" } ] } ] }
         """;
+
+    // 不在這個 repo、另外編進來的測試接自己的查詢（每個請求都先問它；設了 handled 就用它當回應）。沒有實作時編譯器把呼叫拿掉。
+    partial void HandleExternal(string query, JsonNode? variables, ref JsonObject? handled);
 }
 
 internal static class JsonObjectExtensions

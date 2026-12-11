@@ -54,6 +54,10 @@ public sealed class AccessTokenScopeTests
         yield return Case("POST", "/v1/projects/WEB/items/import", ItemsWrite);
         yield return Case("POST", "/v1/projects/WEB/history/items", ItemsWrite);
         yield return Case("POST", "/v1/projects/WEB/history/comments", ItemsWrite);
+        yield return Case("POST", "/v1/projects/WEB/history/item-updates", ItemsWrite);
+        yield return Case("POST", "/v1/projects/WEB/history/item-deletions", ItemsWrite);
+        yield return Case("POST", "/v1/projects/WEB/history/comment-edits", ItemsWrite);
+        yield return Case("POST", "/v1/projects/WEB/history/comment-deletions", ItemsWrite);
         yield return Case("POST", "/v1/items/WEB-1/history/attachments", ItemsWrite);
         yield return Case("POST", "/v1/history/lookup", ItemsRead);
         yield return Case("PUT", "/v1/projects/WEB/members/00000000-0000-0000-0000-000000000001", BlueprintWrite);

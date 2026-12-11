@@ -25,7 +25,8 @@ internal static class MondayQueries
         + "... on PeopleValue { persons_and_teams { id kind } } "
         + "... on BoardRelationValue { linked_items { id name } } }";
 
-    private static readonly string ItemFields =
+    // 一個項目要讀的欄位；別的依編號讀項目的查詢也用同一份，讀出來的形狀才一樣。
+    internal static readonly string ItemFields =
         $"id name state created_at creator_id url group {{ id }} {ColumnValues} {Asset} {Updates}";
 
     public const string UsersDeclarations = "$limit: Int, $page: Int";

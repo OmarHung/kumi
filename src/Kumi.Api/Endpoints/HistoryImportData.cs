@@ -46,7 +46,7 @@ internal sealed record HistoryItemsRequest(string? Source = null, IReadOnlyList<
     public HistoryItems ToHistoryItems() => new()
     {
         Source = Source ?? string.Empty,
-        Rows = [.. (Rows ?? []).Select(row => row.ToHistoryItem())],
+        Rows = [.. (Rows ?? []).Select(row => row?.ToHistoryItem()!)],
         DryRun = DryRun,
     };
 }
@@ -70,7 +70,7 @@ internal sealed record HistoryCommentsRequest(string? Source = null, IReadOnlyLi
     public HistoryComments ToHistoryComments() => new()
     {
         Source = Source ?? string.Empty,
-        Comments = [.. (Comments ?? []).Select(comment => comment.ToHistoryComment())],
+        Comments = [.. (Comments ?? []).Select(comment => comment?.ToHistoryComment()!)],
     };
 }
 

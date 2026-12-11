@@ -11,7 +11,11 @@ internal static partial class MappingChecks
 
     private static readonly string[] PriorityNames = ["none", "low", "medium", "high", "urgent"];
 
-    public static void Run(MondayMapping mapping, MondayDump dump, Notes issues, Notes reminders)
+    /// <param name="tolerant">
+    /// 寬鬆模式（反覆執行的呼叫端用）：對應檔寫好之後，monday 上的群組常被刪掉（例如清掉空的群組）；這時只提醒、照樣做，
+    /// 不然每一次都會停在「對應檔有問題」直到有人改對應檔。欄不一樣：欄不見了算不出項目的值，照舊擋下。
+    /// </param>
+    public static void Run(MondayMapping mapping, MondayDump dump, Notes issues, Notes reminders, bool tolerant = false)
     {
         if (!SourcePattern().IsMatch(mapping.Source))
         {
@@ -27,7 +31,7 @@ internal static partial class MappingChecks
                 continue;
             }
 
-            CheckBoard(board, boardMapping, issues);
+            CheckBoard(board, boardMapping, issues, tolerant ? reminders : null);
         }
 
         foreach (var board in dump.Boards.Where(board => !mapping.Boards.ContainsKey(board.Id)))
@@ -36,7 +40,7 @@ internal static partial class MappingChecks
         }
     }
 
-    private static void CheckBoard(MondayBoard board, BoardMapping mapping, Notes issues)
+    private static void CheckBoard(MondayBoard board, BoardMapping mapping, Notes issues, Notes? goneGroups)
     {
         var where = $"看板 {board.Id}";
         CheckColumn(issues, board.Columns, mapping.StatusColumn, "status", $"{where} 的 statusColumn");
@@ -57,7 +61,7 @@ internal static partial class MappingChecks
         CheckSubitems(board, mapping, issues, where);
         foreach (var (groupId, group) in mapping.Groups)
         {
-            CheckGroup(board, groupId, group, issues, where);
+            CheckGroup(board, groupId, group, issues, goneGroups, where);
         }
     }
 
@@ -81,9 +85,15 @@ internal static partial class MappingChecks
         CheckColumn(issues, board.SubitemColumns, subitems.TimelineColumn, "timeline", label + " timelineColumn");
     }
 
-    private static void CheckGroup(MondayBoard board, string groupId, GroupMapping group, Notes issues, string where)
+    private static void CheckGroup(MondayBoard board, string groupId, GroupMapping group, Notes issues, Notes? goneGroups, string where)
     {
         var title = board.Groups.FirstOrDefault(candidate => candidate.Id == groupId)?.Title;
+        if (title is null && goneGroups is not null)
+        {
+            goneGroups.Add(NoteKinds.Mapping, $"{where} 的群組 {groupId} 在 monday 上已經沒有了，略過；對應檔可以拿掉它。");
+            return;
+        }
+
         if (title is null)
         {
             issues.Add(NoteKinds.Mapping, $"{where} 的群組 {groupId} 不在 dump 裡。");

@@ -57,6 +57,8 @@ internal sealed class WorkTestHost : IAsyncDisposable
 
     public IHistoryImportService History => _scope.ServiceProvider.GetRequiredService<IHistoryImportService>();
 
+    public IHistorySyncService HistorySync => _scope.ServiceProvider.GetRequiredService<IHistorySyncService>();
+
     public IItemActivityService Activity => _scope.ServiceProvider.GetRequiredService<IItemActivityService>();
 
     public ISavedViewService SavedViews => _scope.ServiceProvider.GetRequiredService<ISavedViewService>();

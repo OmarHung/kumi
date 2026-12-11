@@ -94,7 +94,7 @@ internal sealed class MondayFetcher(MondayGraphQlClient client, HttpClient http,
         return [.. board.Groups.Where(pair => !pair.Value.Skip).Select(pair => pair.Key)];
     }
 
-    private async Task<int> FetchUsersAsync(string temporary, CancellationToken cancellationToken)
+    internal async Task<int> FetchUsersAsync(string temporary, CancellationToken cancellationToken)
     {
         var users = new JsonArray();
         for (var page = 1; ; page++)
@@ -118,14 +118,21 @@ internal sealed class MondayFetcher(MondayGraphQlClient client, HttpClient http,
         return users.Count;
     }
 
-    private async Task<MondayBoardSummary> FetchBoardAsync(
-        string temporary, string boardId, IReadOnlyList<string>? groups, MondayFileDownloader? downloader, CancellationToken cancellationToken)
+    /// <summary>看板的結構（群組、欄）與子項目看板的欄，存進 dump；回傳看板本身。只要結構、不抓項目的呼叫端也用得到，所以獨立出來。</summary>
+    internal async Task<JsonNode> FetchBoardMetaAsync(string temporary, string boardId, CancellationToken cancellationToken)
     {
         var data = await client.QueryAsync(MondayQueries.BoardDeclarations, MondayQueries.BoardSelection, IdVariables(boardId), cancellationToken);
         var board = MondayJson.Items(data["boards"]).FirstOrDefault()
             ?? throw new CliException(ExitCodes.Error, $"找不到看板 {boardId}：編號不對，或這把權杖看不到它。");
         MondayDumpLayout.WriteJson(MondayDumpLayout.BoardPath(temporary, boardId), data);
         await FetchSubitemBoardAsync(temporary, boardId, board, cancellationToken);
+        return board;
+    }
+
+    private async Task<MondayBoardSummary> FetchBoardAsync(
+        string temporary, string boardId, IReadOnlyList<string>? groups, MondayFileDownloader? downloader, CancellationToken cancellationToken)
+    {
+        var board = await FetchBoardMetaAsync(temporary, boardId, cancellationToken);
         var name = MondayJson.Text(board["name"]) ?? boardId;
         if (groups is { Count: 0 })
         {
@@ -190,7 +197,7 @@ internal sealed class MondayFetcher(MondayGraphQlClient client, HttpClient http,
         return (pages, items, subitems);
     }
 
-    private async Task StoreItemPageAsync(
+    internal async Task StoreItemPageAsync(
         string temporary, string boardId, int pageNumber, JsonObject data, IReadOnlyList<JsonNode> items,
         MondayFileDownloader? downloader, CancellationToken cancellationToken)
     {

@@ -87,6 +87,13 @@ internal static partial class HistoryRules
             ? WorkFailures.Invalid(WorkErrorCodes.HistoryInvalid, path, "沒有要匯入的東西。")
             : WorkFailures.Invalid(WorkErrorCodes.HistoryInvalid, path, $"一次最多 {max} 筆，這次有 {actual} 筆。請分成幾份。");
 
+    /// <summary>JSON 陣列裡有 null 的一筆（<c>[null]</c>）：回請求本身的問題，路徑指到那一筆，不讓後面的程式碰到 null。</summary>
+    public static Failure? EmptyRowProblem<T>(string path, IReadOnlyList<T> rows)
+    {
+        var empty = Enumerable.Range(0, rows.Count).FirstOrDefault(i => rows[i] is null, -1);
+        return empty < 0 ? null : WorkFailures.Invalid(WorkErrorCodes.HistoryInvalid, $"{path}/{empty}", "這一筆是空的。");
+    }
+
     [GeneratedRegex(HistorySource.Pattern, RegexOptions.CultureInvariant)]
     private static partial Regex SourceName();
 }

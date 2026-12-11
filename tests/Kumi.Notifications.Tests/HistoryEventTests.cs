@@ -71,6 +71,62 @@ public sealed class HistoryEventTests : ConsumerTestBase
     }
 
     [Test]
+    public async Task CommentEditedByHistory_SendsNothingEvenWithMentionsAndKeepsExistingNotifications()
+    {
+        // Arrange
+        var (item, creator, assignee, author, mentioned) = NewItem();
+        await HandleAsync(item.CreatedByHistory(creator, assignee, []));
+        var commentId = Guid.CreateVersion7();
+        var before = (await Host.AllNotificationsAsync()).Where(n => n.ItemId == item.ItemId).Count();
+
+        // Act
+        await HandleAsync(item.CommentEditedByHistory(commentId, author, "同步來的新內容"));
+        await HandleAsync(item.CommentEditedByHistory(commentId, author, "同步來的新內容", mentioned));
+
+        // Assert
+        Assert.That((await Host.AllNotificationsAsync()).Where(n => n.ItemId == item.ItemId).Count(), Is.EqualTo(before));
+    }
+
+    [Test]
+    public async Task UpdatedByHistory_NewAssignee_FollowsWithoutNotifyingAndKeepsTheOldAssignee()
+    {
+        // Arrange
+        var (item, creator, oldAssignee, newAssignee, mentioned) = NewItem();
+        await HandleAsync(item.CreatedByHistory(creator, oldAssignee, []));
+        Host.Access.Allow(item.ProjectId, [newAssignee]);
+
+        // Act
+        await HandleAsync(item.UpdatedByHistory(creator, newAssignee, assigneeChanged: true, mentioned));
+
+        // Assert
+        var subscriptions = (await Host.AllSubscriptionsAsync()).Where(s => s.ItemId == item.ItemId).Select(s => s.PersonId);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That((await Host.AllNotificationsAsync()).Where(n => n.ItemId == item.ItemId), Is.Empty);
+            Assert.That(subscriptions, Is.EquivalentTo(new[] { oldAssignee, newAssignee }));
+        }
+    }
+
+    [Test]
+    public async Task UpdatedByHistory_AssigneeNotChanged_AddsNoFollowerAndSendsNothing()
+    {
+        // Arrange
+        var (item, creator, assignee, other, _) = NewItem();
+        await HandleAsync(item.CreatedByHistory(creator, assignee, []));
+
+        // Act
+        await HandleAsync(item.UpdatedByHistory(creator, other, assigneeChanged: false));
+
+        // Assert
+        var subscriptions = (await Host.AllSubscriptionsAsync()).Where(s => s.ItemId == item.ItemId).Select(s => s.PersonId);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That((await Host.AllNotificationsAsync()).Where(n => n.ItemId == item.ItemId), Is.Empty);
+            Assert.That(subscriptions, Is.EquivalentTo(new[] { assignee }));
+        }
+    }
+
+    [Test]
     public async Task AttachmentAddedByHistory_SendsNothing()
     {
         // Arrange

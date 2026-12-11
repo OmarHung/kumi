@@ -46,6 +46,8 @@ internal sealed class FakeModules
 
     public FakeHistoryImportService History { get; } = new();
 
+    public FakeHistorySyncService HistorySync { get; } = new();
+
     public FakeItemActivityService Activity { get; } = new();
 
     public FakeAttachmentService Attachments { get; } = new();

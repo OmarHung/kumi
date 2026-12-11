@@ -76,6 +76,18 @@ internal sealed class EventBuilder(Guid organizationId, Guid projectId, Guid ite
             ChangedFields = ["assignee"],
         });
 
+    /// <summary>同步（<c>History</c>）帶來的項目修改；<c>assigneeChanged</c> 是 true 時 <c>newAssignee</c> 是新的負責人。</summary>
+    public WorkEvent UpdatedByHistory(Guid actor, Guid? newAssignee = null, bool assigneeChanged = false, params Guid[] mentioned) =>
+        Build(WorkEventKind.ItemUpdated, actor, actor, item => item with
+        {
+            AssigneeId = newAssignee,
+            AssigneeChanged = assigneeChanged,
+            MentionedPersonIds = mentioned,
+            ChangedFields = ["assignee"],
+            Imported = true,
+            History = true,
+        });
+
     public WorkEvent Transitioned(Guid actor, string from = "待辦", string to = "進行中") =>
         Build(WorkEventKind.ItemTransitioned, actor, actor, item => item with
         {
@@ -106,6 +118,17 @@ internal sealed class EventBuilder(Guid organizationId, Guid projectId, Guid ite
             ActivityId = commentId,
             CommentExcerpt = excerpt,
             MentionedPersonIds = mentioned,
+        });
+
+    /// <summary>同步（<c>History</c>）帶來的留言編輯：作者署名、提及一律是空的。</summary>
+    public WorkEvent CommentEditedByHistory(Guid commentId, Guid author, string excerpt, params Guid[] mentioned) =>
+        Build(WorkEventKind.ItemCommentEdited, author, author, item => item with
+        {
+            ActivityId = commentId,
+            CommentExcerpt = excerpt,
+            MentionedPersonIds = mentioned,
+            Imported = true,
+            History = true,
         });
 
     public WorkEvent CommentDeleted(Guid commentId, Guid actor) =>

@@ -323,6 +323,7 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
         services.AddSingleton<IBulkItemService>(Modules.Bulk);
         services.AddSingleton<IItemImportService>(Modules.Import);
         services.AddSingleton<IHistoryImportService>(Modules.History);
+        services.AddSingleton<IHistorySyncService>(Modules.HistorySync);
         services.AddSingleton<IItemActivityService>(Modules.Activity);
         services.AddSingleton<IAttachmentService>(Modules.Attachments);
         services.AddSingleton<IStorageQuota>(Modules.StorageQuota);

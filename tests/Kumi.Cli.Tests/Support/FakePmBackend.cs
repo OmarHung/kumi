@@ -77,7 +77,13 @@ internal sealed partial class FakePmBackend
 
         server.On("POST", "/v1/history/lookup", Lookup);
         server.OnPattern("POST", "/v1/items/[A-Z]+-\\d+/history/attachments", UploadAttachment);
+        AttachExternal(server);
     }
+
+    // 不在這個 repo、另外編進來的測試接自己的端點與狀態。沒有實作時編譯器把呼叫拿掉。
+    partial void AttachExternal(FakeServer server);
+
+    partial void OnItemImported(string projectKey, string itemKey, string externalId, JsonObject row);
 
     private static object Person(Guid id, string name, string email) =>
         new { personId = id, displayName = name, email, role = "member", disabled = false };
@@ -186,6 +192,7 @@ internal sealed partial class FakePmBackend
             {
                 var itemKey = $"{key}-{Items.Count(item => item.Value.Project == key) + 1}";
                 Items[externalId] = (key, itemKey);
+                OnItemImported(key, itemKey, externalId, row!.AsObject());
                 created.Add(new { externalId, itemKey });
             }
         }

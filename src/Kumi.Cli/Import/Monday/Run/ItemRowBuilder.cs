@@ -22,7 +22,8 @@ internal sealed record ItemSettings(
 
 /// <summary>把一個 monday 項目轉成 <c>history/items</c> 的一列（交接第 6.2、6.3 節）。問題與提醒記在傳進來的 <see cref="Notes"/>。</summary>
 internal sealed class ItemRowBuilder(
-    MondayMapping mapping, PersonDirectory people, ProjectPlan project, RunOptions options, Notes issues, Notes reminders)
+    MondayMapping mapping, PersonDirectory people, ProjectPlan project, RunOptions options, Notes issues, Notes reminders,
+    AssigneeBaseline? assigneeBaseline = null)
 {
     private const int MaxTitleLength = 300;
     private const int MaxFollowers = 50;
@@ -78,7 +79,7 @@ internal sealed class ItemRowBuilder(
 
         return creator is null || !participants
             ? null
-            : new PlannedItem(item.Id, project.Info.Key, parentExternalId, row, cycleName, item, creator);
+            : new PlannedItem(item.Id, project.Info.Key, parentExternalId, row, cycleName, item, creator, settings);
     }
 
     /// <summary>
@@ -268,11 +269,14 @@ internal sealed class ItemRowBuilder(
 
     private void AddPeople(JsonObject row, MondayItem item, ItemSettings settings)
     {
-        var (assignee, followers) = Pick(item, settings);
+        var (assignee, followers, assigneeKept) = Pick(item, settings);
         if (assignee is not null)
         {
             row["assigneeId"] = assignee.Id.ToString();
-            project.Required.Add(assignee.Id);
+            if (!assigneeKept)
+            {
+                project.Required.Add(assignee.Id);
+            }
         }
 
         if (followers.Count > MaxFollowers)
@@ -293,7 +297,7 @@ internal sealed class ItemRowBuilder(
     /// 去掉 exclude（去掉之後沒人時還是用他），取在這個項目留言最多的，一樣多取欄位裡排前面的；
     /// 其他人和留過言的人（followCommenters）變成關注的人。
     /// </summary>
-    private (ServerPerson? Assignee, IReadOnlyList<ServerPerson> Followers) Pick(MondayItem item, ItemSettings settings)
+    private (ServerPerson? Assignee, IReadOnlyList<ServerPerson> Followers, bool Kept) Pick(MondayItem item, ItemSettings settings)
     {
         var owners = settings.OwnerColumn is null ? [] : Value(item, settings.OwnerColumn)?.PersonIds.Distinct().ToArray() ?? [];
         var eligible = new List<(string Id, ServerPerson Person)>();
@@ -318,7 +322,8 @@ internal sealed class ItemRowBuilder(
 
         var counts = CommentThreads.Flatten(item).Where(comment => comment.CreatorId is not null)
             .GroupBy(comment => comment.CreatorId!).ToDictionary(group => group.Key, group => group.Count());
-        var assignee = pool.Select((candidate, index) => (candidate, index))
+        var (kept, baseAssignee) = KeepBaseline(owners, pool);
+        var assignee = kept ? baseAssignee : pool.Select((candidate, index) => (candidate, index))
             .OrderByDescending(entry => counts.GetValueOrDefault(entry.candidate.Id))
             .ThenBy(entry => entry.index)
             .Select(entry => entry.candidate.Person)
@@ -331,8 +336,39 @@ internal sealed class ItemRowBuilder(
             .Where(person => person.Id != assignee?.Id)
             .DistinctBy(person => person.Id)
             .ToArray();
-        return (assignee, followers);
+        return (assignee, followers, kept);
     }
+
+    /// <summary>
+    /// 有基準時（反覆執行的呼叫端拿上一次的結果當基準）：負責人欄沒變，或原本的負責人還在可選的人裡，就維持原本的（留言數會一直變，不能讓負責人跟著跳）。
+    /// 欄清空、或原本的人不在了才照原本的規則重選。基準裡沒有負責人而且欄沒變時，維持沒有負責人（不因為留言數變了就選一個）。<c>run</c> 沒有基準，不會走到這裡。
+    /// </summary>
+    private (bool Kept, ServerPerson? Person) KeepBaseline(IReadOnlyList<string> owners, List<(string Id, ServerPerson Person)> pool)
+    {
+        if (assigneeBaseline is null)
+        {
+            return (false, null);
+        }
+
+        var sameOwners = assigneeBaseline.OwnersKnown && Sorted(owners).SequenceEqual(assigneeBaseline.Owners, StringComparer.Ordinal);
+        if (assigneeBaseline.AssigneeId is not { } baseId)
+        {
+            return (sameOwners, null);
+        }
+
+        if (pool.Select(candidate => candidate.Person).FirstOrDefault(person => person.Id == baseId) is { } inPool)
+        {
+            return (true, inPool);
+        }
+
+        return sameOwners ? (true, new ServerPerson(baseId, string.Empty, string.Empty)) : (false, null);
+    }
+
+    internal static IReadOnlyList<string> Sorted(IEnumerable<string> ids) => [.. ids.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+
+    /// <summary>負責人欄裡的 monday 人員編號（排序過，存成基準、判斷欄有沒有變用）。</summary>
+    internal static IReadOnlyList<string> OwnerIds(MondayItem item, ItemSettings settings) =>
+        settings.OwnerColumn is null ? [] : Sorted(Value(item, settings.OwnerColumn)?.PersonIds ?? []);
 
     private ServerPerson? Eligible(string mondayId) =>
         people.Match(mondayId) is { } person && (options.AddMembers || project.Info.Members.Contains(person.Id)) ? person : null;

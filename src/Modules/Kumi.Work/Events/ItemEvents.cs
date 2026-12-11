@@ -58,7 +58,9 @@ internal static class ItemEvents
         ItemEntity after,
         IReadOnlyList<FieldChange> described,
         IReadOnlyList<Guid> mentioned,
-        Guid activityId)
+        Guid activityId,
+        bool history = false,
+        DateTimeOffset? at = null)
     {
         var assigneeChanged = before.AssigneeId != after.AssigneeId;
         var data = Data(access, after, mentioned) with
@@ -68,11 +70,19 @@ internal static class ItemEvents
             ChangedFields = [.. described.Select(c => c.Field)],
             ActivityId = activityId,
         };
-        return New(WorkEventKind.ItemUpdated, actor, after.UpdatedAt, data);
+        return New(WorkEventKind.ItemUpdated, actor, at ?? after.UpdatedAt, MarkHistory(data, history));
     }
 
+    /// <param name="history">歷史同步：事件標 History，時間是來源上的時間（<paramref name="at"/>）。</param>
     public static WorkEventEntity Transitioned(
-        Actor actor, ProjectAccess access, ItemType itemType, ItemEntity before, ItemEntity after, Guid activityId)
+        Actor actor,
+        ProjectAccess access,
+        ItemType itemType,
+        ItemEntity before,
+        ItemEntity after,
+        Guid activityId,
+        bool history = false,
+        DateTimeOffset? at = null)
     {
         var data = Data(access, after, []) with
         {
@@ -80,7 +90,7 @@ internal static class ItemEvents
             ToState = Snapshot(after.State, access.Schema.StateOf(itemType, after.State)?.Name),
             ActivityId = activityId,
         };
-        return New(WorkEventKind.ItemTransitioned, actor, after.UpdatedAt, data);
+        return New(WorkEventKind.ItemTransitioned, actor, at ?? after.UpdatedAt, MarkHistory(data, history));
     }
 
     public static WorkEventEntity Commented(
@@ -108,21 +118,30 @@ internal static class ItemEvents
 
     /// <param name="newMentions">這一版新加的提及（前一版沒有的），已經過濾。摘要是編輯之後的內容。</param>
     public static WorkEventEntity CommentEdited(
-        Actor actor, ProjectAccess access, ItemEntity item, DateTimeOffset at, string body, IReadOnlyList<Guid> newMentions, Guid activityId) =>
-        New(WorkEventKind.ItemCommentEdited, actor, at, Data(access, item, newMentions) with
+        Actor actor,
+        ProjectAccess access,
+        ItemEntity item,
+        DateTimeOffset at,
+        string body,
+        IReadOnlyList<Guid> newMentions,
+        Guid activityId,
+        bool history = false) =>
+        New(WorkEventKind.ItemCommentEdited, actor, at, MarkHistory(Data(access, item, newMentions) with
         {
             CommentExcerpt = Mentions.Excerpt(body),
             ActivityId = activityId,
-        });
+        }, history));
 
-    public static WorkEventEntity CommentDeleted(Actor actor, ProjectAccess access, ItemEntity item, DateTimeOffset at, Guid activityId) =>
-        New(WorkEventKind.ItemCommentDeleted, actor, at, Data(access, item, []) with { ActivityId = activityId });
+    public static WorkEventEntity CommentDeleted(
+        Actor actor, ProjectAccess access, ItemEntity item, DateTimeOffset at, Guid activityId, bool history = false) =>
+        New(WorkEventKind.ItemCommentDeleted, actor, at, MarkHistory(Data(access, item, []) with { ActivityId = activityId }, history));
 
     public static WorkEventEntity CommentRestored(Actor actor, ProjectAccess access, ItemEntity item, DateTimeOffset at, Guid activityId) =>
         New(WorkEventKind.ItemCommentRestored, actor, at, Data(access, item, []) with { ActivityId = activityId });
 
-    public static WorkEventEntity Deleted(Actor actor, ProjectAccess access, ItemEntity item, DateTimeOffset at, Guid activityId) =>
-        New(WorkEventKind.ItemDeleted, actor, at, Data(access, item, []) with { ActivityId = activityId });
+    public static WorkEventEntity Deleted(
+        Actor actor, ProjectAccess access, ItemEntity item, DateTimeOffset at, Guid activityId, bool history = false) =>
+        New(WorkEventKind.ItemDeleted, actor, at, MarkHistory(Data(access, item, []) with { ActivityId = activityId }, history));
 
     /// <summary>附件的新增與刪除：項目本身沒變，事件帶項目現在的樣子，改了什麼寫在 <see cref="ItemEventData.ChangedFields"/>。</summary>
     public static WorkEventEntity AttachmentAdded(
@@ -190,6 +209,9 @@ internal static class ItemEvents
         WorkEventKind.ItemCommentRestored => "item_comment_restored",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "不認得的事件種類。"),
     };
+
+    /// <summary>歷史同步的事件：Imported 與 History 都是 true，讀的人不通知、不自動關注。</summary>
+    private static ItemEventData MarkHistory(ItemEventData data, bool history) => history ? data with { Imported = true, History = true } : data;
 
     private static ItemEventData AttachmentData(ProjectAccess access, ItemEntity item, Guid activityId) =>
         Data(access, item, []) with { ChangedFields = [AttachmentsField], ActivityId = activityId };
