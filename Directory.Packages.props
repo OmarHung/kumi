@@ -18,12 +18,12 @@
     <!-- 寄信（SMTP）。MIT，可以用在另外賣商業授權的產品；帶進來的 MimeKit、BouncyCastle.Cryptography 也是 MIT。
          微軟自己的 System.Net.Mail.SmtpClient 文件寫明不建議新開發用。5.0 剛出（2026-11-10），先用 4.x。 -->
     <PackageVersion Include="MailKit" Version="4.18.2" />
-    <PackageVersion Include="Microsoft.AspNetCore.DataProtection" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.DataProtection" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <!-- 即時連線（SignalR）的 .NET 用戶端，只給測試專案連 hub 用，不進正式的程式。MIT，可以用在另外賣商業授權的產品。 -->
-    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
     <!-- MCP 伺服器（官方 C# SDK，2026-07-28 版規格、無狀態的 Streamable HTTP）。Apache-2.0。2.3.1 相依的
          Microsoft.Extensions.AI.Abstractions 剛好是上面釘的 10.11.0；2.4.0 剛出，先用 2.3.x。 -->
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.3.1" />
@@ -34,9 +34,9 @@
     <PackageVersion Include="Microsoft.Extensions.AI" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>

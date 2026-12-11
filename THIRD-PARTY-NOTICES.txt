@@ -43,23 +43,23 @@ NuGet packages: the server and the kumi command-line tool (39)
 - MailKit 4.18.2 (MIT) [L001]
   .NET Foundation and Contributors
   http://www.mimekit.net/
-- Microsoft.AspNetCore.OpenApi 10.0.15 (MIT) [L001]
+- Microsoft.AspNetCore.OpenApi 10.0.16 (MIT) [L001]
   © Microsoft Corporation. All rights reserved.
   https://asp.net/
   Additional notices: [N001]
 - Microsoft.Bcl.AsyncInterfaces 6.0.0 (MIT) [L069]
   https://dot.net/
   Additional notices: [N002]
-- Microsoft.EntityFrameworkCore 10.0.15 (MIT) [L001]
+- Microsoft.EntityFrameworkCore 10.0.16 (MIT) [L001]
   © Microsoft Corporation. All rights reserved.
   https://docs.microsoft.com/ef/core/
-- Microsoft.EntityFrameworkCore.Abstractions 10.0.15 (MIT) [L001]
+- Microsoft.EntityFrameworkCore.Abstractions 10.0.16 (MIT) [L001]
   © Microsoft Corporation. All rights reserved.
   https://docs.microsoft.com/ef/core/
-- Microsoft.EntityFrameworkCore.Analyzers 10.0.15 (MIT) [L001]
+- Microsoft.EntityFrameworkCore.Analyzers 10.0.16 (MIT) [L001]
   © Microsoft Corporation. All rights reserved.
   https://docs.microsoft.com/ef/core/
-- Microsoft.EntityFrameworkCore.Relational 10.0.15 (MIT) [L001]
+- Microsoft.EntityFrameworkCore.Relational 10.0.16 (MIT) [L001]
   © Microsoft Corporation. All rights reserved.
   https://docs.microsoft.com/ef/core/
 - Microsoft.Extensions.AI 10.11.0 (MIT) [L001]
@@ -678,11 +678,11 @@ npm packages: the web application (268)
   - @microsoft/signalr 10.0.11 (MIT.txt)
   - AngleSharp 1.10.5 (MIT.txt)
   - MailKit 4.18.2 (MIT.txt)
-  - Microsoft.AspNetCore.OpenApi 10.0.15 (MIT.txt)
-  - Microsoft.EntityFrameworkCore 10.0.15 (MIT.txt)
-  - Microsoft.EntityFrameworkCore.Abstractions 10.0.15 (MIT.txt)
-  - Microsoft.EntityFrameworkCore.Analyzers 10.0.15 (MIT.txt)
-  - Microsoft.EntityFrameworkCore.Relational 10.0.15 (MIT.txt)
+  - Microsoft.AspNetCore.OpenApi 10.0.16 (MIT.txt)
+  - Microsoft.EntityFrameworkCore 10.0.16 (MIT.txt)
+  - Microsoft.EntityFrameworkCore.Abstractions 10.0.16 (MIT.txt)
+  - Microsoft.EntityFrameworkCore.Analyzers 10.0.16 (MIT.txt)
+  - Microsoft.EntityFrameworkCore.Relational 10.0.16 (MIT.txt)
   - Microsoft.Extensions.AI 10.11.0 (MIT.txt)
   - Microsoft.Extensions.AI.Abstractions 10.11.0 (MIT.txt)
   - Microsoft.Extensions.AI.OpenAI 10.11.0 (MIT.txt)
@@ -4749,7 +4749,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------
 [N001] Shipped with:
-  - Microsoft.AspNetCore.OpenApi 10.0.15 (THIRD-PARTY-NOTICES.TXT)
+  - Microsoft.AspNetCore.OpenApi 10.0.16 (THIRD-PARTY-NOTICES.TXT)
 ------------------------------------------------------------------------
 
 .NET Core uses third-party libraries or other resources that may be
