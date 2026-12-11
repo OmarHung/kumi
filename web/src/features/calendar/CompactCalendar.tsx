@@ -14,6 +14,7 @@ import { cycleEndText, cycleStartText, dayItemsLabel } from './dayText';
 import { MilestoneMarker } from './DayEntries';
 import { ItemListRow } from '../work-items/ItemListRow';
 import type { WeekStart } from '../../lib/weekStart';
+import type { TodayFlash } from './useTodayFlash';
 import styles from './CompactCalendar.module.css';
 
 const NO_ITEMS: readonly Item[] = [];
@@ -28,6 +29,8 @@ interface CompactCalendarProps {
   readonly markers: ReadonlyMap<CalendarDate, DayMarkers>;
   /** 「N 個項目沒有到期日」：放在最下面。 */
   readonly noDue: ReactNode;
+  /** 剛按了「今天」時今天那一格的閃爍（useTodayFlash.ts）；沒有是 null。 */
+  readonly todayFlash: TodayFlash | null;
 }
 
 interface MonthProps extends Omit<CompactCalendarProps, 'noDue'> {
@@ -39,7 +42,7 @@ interface MonthProps extends Omit<CompactCalendarProps, 'noDue'> {
  * 小月曆：週幾的一列加整個月的格子。選的那一格 aria-pressed（它是「選一天」的按鈕，不是切換頁面，所以不用 aria-current）。
  * 只有選的那一格在 Tab 的順序裡，方向鍵在格子之間移動（左右一天、上下一週，Home、End 到月初月底），選與焦點一起走。
  */
-function MiniMonth({ month, title, grid, weekStart, todayDate, days, markers, selected, onSelect }: MonthProps) {
+function MiniMonth({ month, title, grid, weekStart, todayDate, days, markers, todayFlash, selected, onSelect }: MonthProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -59,7 +62,17 @@ function MiniMonth({ month, title, grid, weekStart, todayDate, days, markers, se
       </div>
       <div className={styles.grid}>
         {grid.weeks.flat().map((date) => (
-          <DayCell key={date} date={date} isInMonth={date.startsWith(month)} todayDate={todayDate} isSelected={date === selected} items={days.get(date) ?? NO_ITEMS} markers={markersOf(markers, date)} onSelect={onSelect} />
+          <DayCell
+            key={date}
+            date={date}
+            isInMonth={date.startsWith(month)}
+            todayDate={todayDate}
+            isSelected={date === selected}
+            items={days.get(date) ?? NO_ITEMS}
+            markers={markersOf(markers, date)}
+            flash={date === todayDate ? todayFlash : null}
+            onSelect={onSelect}
+          />
         ))}
       </div>
     </div>
@@ -73,10 +86,12 @@ interface DayCellProps {
   readonly isSelected: boolean;
   readonly items: readonly Item[];
   readonly markers: DayMarkers;
+  /** 剛按了「今天」：今天那一格閃一下（只有今天那一格會拿到值）。 */
+  readonly flash: TodayFlash | null;
   readonly onSelect: (date: CalendarDate, isFromKeyboard: boolean) => void;
 }
 
-function DayCell({ date, isInMonth, todayDate, isSelected, items, markers, onSelect }: DayCellProps) {
+function DayCell({ date, isInMonth, todayDate, isSelected, items, markers, flash, onSelect }: DayCellProps) {
   const dayOfMonth = Number(date.slice(8));
   if (!isInMonth) {
     return (
@@ -95,6 +110,7 @@ function DayCell({ date, isInMonth, todayDate, isSelected, items, markers, onSel
       className={cx(styles.cell, date === todayDate && styles.today, isSelected && styles.selected)}
       aria-pressed={isSelected}
       aria-label={dayButtonName(date, todayDate, items.length, markerCount)}
+      data-flash={flash ?? undefined}
       tabIndex={isSelected ? 0 : -1}
       onClick={() => {
         onSelect(date, false);

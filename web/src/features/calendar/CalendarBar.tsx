@@ -83,6 +83,8 @@ function DateModeSwitch() {
 interface CalendarBarProps {
   readonly month: MonthKey;
   readonly todayDate: CalendarDate;
+  /** 按了「今天」：月曆把今天那一格閃一下（已經在當月時網址不變，只靠這個讓人找到今天）。 */
+  readonly onToday: () => void;
 }
 
 /**
@@ -90,8 +92,9 @@ interface CalendarBarProps {
  * 寬螢幕換月按鈕旁多「排法」（到期日／期間）的切換與「一週從」的下拉：都是同一列的控制項，這一列本來就有按鈕，所以不會變高，
  * contentStart 的預算不受影響（1440 是 165、預算 176）；窄螢幕的小月曆依到期日排，和排法、一週從哪天開始都無關，不放。
  * 月份是網址的一部分，所以切換是連結（不多一筆瀏覽紀錄：和換篩選條件一樣，上一頁回到上一個畫面，不是上一個月）。
+ * 「今天」另外通知月曆把今天那一格閃一下：月曆一格只有 1/7 寬，回到當月之後還要找一下今天在哪。
  */
-export function CalendarBar({ month, todayDate }: CalendarBarProps) {
+export function CalendarBar({ month, todayDate, onToday }: CalendarBarProps) {
   const [searchParams] = useSearchParams();
   // 窄螢幕三顆按鈕要排進標題同一行（觸控時每顆至少 44px 高、寬度也要夠）：文字縮短，名稱與看到的一致。
   const isCompact = useIsCompact();
@@ -108,7 +111,7 @@ export function CalendarBar({ month, todayDate }: CalendarBarProps) {
           <Link replace to={link(shiftMonth(month, -1))} className={buttonClassName('secondary', 'sm')}>
             {isCompact ? t`‹ 上月` : t`‹ 上個月`}
           </Link>
-          <Link replace to={link(todayDate.slice(0, 7))} className={buttonClassName('secondary', 'sm')}>
+          <Link replace to={link(todayDate.slice(0, 7))} className={buttonClassName('secondary', 'sm')} onClick={onToday}>
             {t`今天`}
           </Link>
           <Link replace to={link(shiftMonth(month, 1))} className={buttonClassName('secondary', 'sm')}>

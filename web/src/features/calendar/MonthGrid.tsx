@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
+import { useEffect, useRef } from 'react';
 import { Popover } from '../../components/Popover/Popover';
 import type { CalendarDate, Item } from '../../api/types';
 import { cx } from '../../lib/cx';
+import { prefersReducedMotion } from '../../lib/prefersReducedMotion';
+import { revealInScrollParent } from '../item-page/scrollToTarget';
 import { markersOf, type DayMarkers } from './calendarData';
 import { dayHeading, type MonthGrid as Grid, type MonthKey, weekdayHeaders } from './calendarMonth';
 import type { WeekStart } from '../../lib/weekStart';
@@ -10,6 +13,7 @@ import { markerRowsOfDay, rowsOfDay, rowsOfSpanDay, splitRows, splitSpanRows, ty
 import { DayRows } from './DayEntries';
 import { dayItemsLabel, todayHeading } from './dayText';
 import { SpanLanes } from './SpanLanes';
+import type { TodayFlash } from './useTodayFlash';
 import styles from './Calendar.module.css';
 
 const NO_ITEMS: readonly Item[] = [];
@@ -28,6 +32,8 @@ interface DayCellProps {
   readonly markers: DayMarkers;
   /** 期間排法；null 是依到期日。 */
   readonly span: SpanDay | null;
+  /** 剛按了「今天」：今天那一格閃一下（只有今天那一格會拿到值）。 */
+  readonly flash: TodayFlash | null;
 }
 
 interface MoreRowsProps {
@@ -72,13 +78,32 @@ function entriesOf(markers: DayMarkers, items: readonly Item[], span: SpanDay | 
   return { rows: rowsOfSpanDay(markers, span.cover.entries), split: splitSpanRows(markerRowsOfDay(markers), span.cover.hiddenCount) };
 }
 
-function DayCell({ date, isOutside, isToday, items, markers, span }: DayCellProps) {
+/**
+ * 按了「今天」之後把今天那一格捲進看得到的地方（捲最少，已經看得到就不動）：六週的月曆比內容區高時，今天可能在捲出去的那幾列。
+ * 只捲月曆自己捲動的那一層，不連帶捲整頁（scrollToTarget.ts）。
+ */
+function useRevealWhenFlashed(flash: TodayFlash | null) {
+  const cellRef = useRef<HTMLTableCellElement>(null);
+  useEffect(() => {
+    if (flash === null || cellRef.current === null) return;
+    revealInScrollParent(cellRef.current, prefersReducedMotion() ? 'auto' : 'smooth');
+  }, [flash]);
+  return cellRef;
+}
+
+function DayCell({ date, isOutside, isToday, items, markers, span, flash }: DayCellProps) {
   const dayOfMonth = Number(date.slice(8));
   const { rows, split } = entriesOf(markers, items, span);
   const { shown, hiddenCount } = split;
+  const cellRef = useRevealWhenFlashed(flash);
   return (
-    <td className={cx(styles.day, span !== null && styles.daySpan, isOutside && styles.outside, isToday && styles.today)} aria-current={isToday ? 'date' : undefined}>
-      {/* 格子上只看得到日期的數字（今天多一圈外框，形狀不靠顏色）；標題是完整的「11 月 18 日（週三）」，報讀軟體靠它知道在哪一天。 */}
+    <td
+      ref={cellRef}
+      className={cx(styles.day, span !== null && styles.daySpan, isOutside && styles.outside, isToday && styles.today)}
+      aria-current={isToday ? 'date' : undefined}
+      data-flash={flash ?? undefined}
+    >
+      {/* 格子上只看得到日期的數字（今天是實心的圓，形狀不靠顏色）；標題是完整的「11 月 18 日（週三）」，報讀軟體靠它知道在哪一天。 */}
       <h3 className={styles.dayNumber}>
         <span className={styles.dayNumberText} aria-hidden="true">
           {dayOfMonth}
@@ -110,6 +135,8 @@ export interface MonthTableProps {
   readonly markers: ReadonlyMap<CalendarDate, DayMarkers>;
   /** 期間排法每一週的條；null 是依到期日排（days 才有用）。 */
   readonly spanLayout: readonly WeekLayout[] | null;
+  /** 剛按了「今天」時今天那一格的閃爍（useTodayFlash.ts）；沒有是 null。 */
+  readonly todayFlash: TodayFlash | null;
 }
 
 function spanDayOf(week: WeekLayout | undefined, dayIndex: number): SpanDay | null {
@@ -118,7 +145,7 @@ function spanDayOf(week: WeekLayout | undefined, dayIndex: number): SpanDay | nu
 }
 
 /** 月曆：<table>，表頭照一週從哪天開始排；頭尾補的上下個月的日子字淡一點。 */
-export function MonthTable({ month, title, grid, weekStart, todayDate, days, markers, spanLayout }: MonthTableProps) {
+export function MonthTable({ month, title, grid, weekStart, todayDate, days, markers, spanLayout, todayFlash }: MonthTableProps) {
   return (
     <table className={styles.month} aria-label={title} data-content-start>
       <thead>
@@ -142,6 +169,7 @@ export function MonthTable({ month, title, grid, weekStart, todayDate, days, mar
                 items={days.get(date) ?? NO_ITEMS}
                 markers={markersOf(markers, date)}
                 span={spanDayOf(spanLayout?.[weekIndex], dayIndex)}
+                flash={date === todayDate ? todayFlash : null}
               />
             ))}
           </tr>

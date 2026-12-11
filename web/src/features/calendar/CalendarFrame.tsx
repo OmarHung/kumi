@@ -18,6 +18,7 @@ import type { DateViewSource } from './dateViewSource';
 import { CompactCalendar } from './CompactCalendar';
 import { MonthTable, type MonthTableProps } from './MonthGrid';
 import { useAllItems } from './useAllItems';
+import { useTodayFlash } from './useTodayFlash';
 import { formatNumber } from '../../i18n/format';
 import styles from './Calendar.module.css';
 
@@ -123,6 +124,7 @@ export function CalendarFrame({
   const spanLayout = useMemo(() => (mode === 'span' ? layoutWeeks(grid.weeks, spanItems) : null), [mode, grid.weeks, spanItems]);
   const markers = useMemo(() => markersByDay(cycles, milestones), [cycles, milestones]);
   const regionRef = useRef<HTMLDivElement>(null);
+  const [todayFlash, flashToday] = useTodayFlash();
   const scope = useMemo<CalendarScope>(() => ({ todayDate, projectKey, isAssigneeShown }), [todayDate, projectKey, isAssigneeShown]);
   // 面板裡的「上一個、下一個」走行事曆上的順序：依到期日排時日期由早到晚、同一天依優先度與編號；期間排法照開始日、再照編號。
   useItemSequence(
@@ -130,12 +132,12 @@ export function CalendarFrame({
     regionRef,
   );
   const isFirstLoad = isWaiting || (all.isLoading && all.items.length === 0 && !all.isStale);
-  const content = { month, grid, weekStart, todayDate, days, markers, spanLayout };
+  const content = { month, grid, weekStart, todayDate, days, markers, spanLayout, todayFlash };
   const noDue = !isWaiting && problem === null ? renderNoDue(isCompact ? 'bottom' : 'top', mode) : null;
   return (
     <CalendarScopeContext value={scope}>
       <div ref={regionRef} role="region" aria-label={t`行事曆`} className={styles.view}>
-        <CalendarBar month={month} todayDate={todayDate} />
+        <CalendarBar month={month} todayDate={todayDate} onToday={flashToday} />
         {all.isTruncated && <TruncatedNotice />}
         {!isCompact && noDue}
         <CalendarBody problem={problem} all={all} isFirstLoad={isFirstLoad} isCompact={isCompact} noDue={noDue} content={content} title={monthTitle(month)} />

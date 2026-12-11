@@ -63,3 +63,55 @@ describe('期間排法的條', () => {
     for (const rule of barRules) expect(rule).not.toMatch(/border:|background:/);
   });
 });
+
+describe('今天那一格', () => {
+  const compactCss = readFileSync(resolve(process.cwd(), 'src/features/calendar/CompactCalendar.module.css'), 'utf8');
+
+  /** 取出某個 keyframes 的內容（到下一個只有 } 的行為止）。 */
+  function keyframes(source: string, name: string): string {
+    const start = source.indexOf(`@keyframes ${name} {`);
+    expect(start, `找不到 @keyframes ${name}`).toBeGreaterThan(-1);
+    const body = source.slice(start + name.length + 13);
+    return body.slice(0, body.indexOf('\n}\n'));
+  }
+
+  // 閃到一半再按「今天」時 data-flash 換成另一個值，動畫靠換名字重來：兩份內容不一樣，交替的兩次就閃得不一樣。
+  it.each([
+    ['寬螢幕的月曆', css],
+    ['窄螢幕的小月曆', compactCss],
+  ])('%s：閃一下的 a、b 兩份 keyframes 內容一樣，時間是 --duration-target', (_, source) => {
+    // Arrange / Act
+    const a = keyframes(source, 'today-flash-a');
+    const b = keyframes(source, 'today-flash-b');
+
+    // Assert
+    expect(a).toBe(b);
+    expect(source).toMatch(/\[data-flash='a'\]\s*\{\s*animation:\s*today-flash-a var\(--duration-target\) linear;/);
+    expect(source).toMatch(/\[data-flash='b'\]\s*\{\s*animation:\s*today-flash-b var\(--duration-target\) linear;/);
+  });
+
+  // 減少動態效果時全域樣式把動畫縮成一閃而過；強制色彩時自訂的顏色都被換掉：兩種都要改成不用動畫的外框。
+  it.each([
+    ['寬螢幕的月曆', css],
+    ['窄螢幕的小月曆', compactCss],
+  ])('%s：減少動態效果與強制色彩時不用動畫', (_, source) => {
+    // Arrange / Act
+    const reduced = source.slice(source.indexOf('@media (prefers-reduced-motion: reduce)'));
+    const forced = source.slice(source.indexOf('@media (forced-colors: active)'));
+
+    // Assert
+    expect(reduced).toMatch(/\[data-flash\]\s*\{\s*animation:\s*none;/);
+    expect(forced).toMatch(/\[data-flash\]\s*\{\s*animation:\s*none;\s*outline-color:\s*Highlight;/);
+  });
+
+  // 今天落在頭尾補的上下個月的日子（例如 12 月 2 日看 11 月）時，兩個類別都在：同樣的權重，後寫的贏。
+  it('今天的淡底寫在補的日子的底色後面', () => {
+    // Arrange / Act
+    const outside = css.search(/\n\.outside\s*\{/);
+    const today = css.search(/\n\.today\s*\{/);
+
+    // Assert
+    expect(outside).toBeGreaterThan(-1);
+    expect(today).toBeGreaterThan(outside);
+  });
+});

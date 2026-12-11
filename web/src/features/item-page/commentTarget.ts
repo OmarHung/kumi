@@ -2,10 +2,12 @@
  * 指向時間軸上某一則留言的網址 hash（#comment-<活動編號>）：由留言產生的通知帶著它，
  * 項目頁與面板的時間軸讀它捲過去並閃一下（docs/design/08-interaction.md 收件匣）。
  */
+import { TARGET_HIGHLIGHT_MS } from '../../lib/targetHighlight';
+
 const COMMENT_HASH_PREFIX = '#comment-';
 
-/** 標出目標那一筆多久（毫秒）；和 CSS 的 --duration-target 同一個數字。 */
-export const HIGHLIGHT_MS = 2400;
+/** 標出目標那一筆多久（毫秒）：被帶到的目標閃一下共用的時間，和 CSS 的 --duration-target 同一個數字。 */
+export const HIGHLIGHT_MS = TARGET_HIGHLIGHT_MS;
 
 export function commentHash(commentId: string): string {
   return `${COMMENT_HASH_PREFIX}${commentId}`;

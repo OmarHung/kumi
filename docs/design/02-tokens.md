@@ -96,7 +96,7 @@
   --duration-normal: 200ms;
   --duration-spin: 0.8s; /* 載入指示轉一圈：唯一允許無限循環的動態 */
   --duration-highlight: 1.4s; /* 剛移好的卡片閃一下：要慢到看得出落在哪裡 */
-  --duration-target: 2.4s; /* 點通知後被標出來的那一筆留言淡出：和 features/item-page/commentTarget.ts 的 HIGHLIGHT_MS 同一個數字 */
+  --duration-target: 2.4s; /* 被帶到的目標閃一下再淡出（點通知後的那一筆留言、行事曆按「今天」之後的今天那一格）：和 lib/targetHighlight.ts 的 TARGET_HIGHLIGHT_MS 同一個數字 */
   --duration-pulse: 1.6s; /* 骨架明暗變化一次：慢到不搶眼，看得出還在載入 */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -130,6 +130,7 @@
   --color-accent: light-dark(#5a4ae3, #a99eff);
   --color-accent-hover: light-dark(#4837d0, #c2baff);
   --color-accent-soft: light-dark(#e6e2ff, #322d63);
+  --color-today-soft: light-dark(#eeebfd, #2a2a4e); /* 行事曆今天那一格的淡底：比 --color-accent-soft（＝selected）淡一階，格子裡選取的項目還分得出來 */
   /*
    * 實心的強調色（主要按鈕、反白的選項、勾選的方框、選的日期）：深色模式不用 --color-accent 的淡紫，
    * 否則實心按鈕像糖果；用飽和的紫藍配白字。--color-accent 留給連結、文字、焦點外框這些「線與字」。
@@ -266,7 +267,8 @@
   | `danger`、`warning`、`success` 對各自的 `-soft`（提示的圖示與標題、標籤） | 4.84／5.22／4.73 | 5.92／6.84／6.60 | 4.5 |
   | `option-blue`、`option-purple` 對各自的 `-soft`（藍圖選項的標籤） | 5.20／5.38 | 6.11／6.52 | 4.5 |
   | `state-active` 對 `state-active-soft`／`surface` | 5.1／5.4 | 5.1／6.3 | 4.5 |
-  | `accent-contrast`（白）對 `accent-solid`／`accent-solid-hover`（主要按鈕、反白的選項、勾選的方框、日曆選的那一天） | 5.96／7.68 | 5.30／6.43 | 4.5 |
+  | `accent-contrast`（白）對 `accent-solid`／`accent-solid-hover`（主要按鈕、反白的選項、勾選的方框、日曆選的那一天、行事曆的今天） | 5.96／7.68 | 5.30／6.43 | 4.5 |
+  | `text`／`text-muted`／`accent`／`danger` 對 `today-soft`（行事曆今天那一格裡的項目、標示、「還有 N 個」、過期的標題） | 15.0／5.79／5.09／4.58 | 11.6／6.17／5.86／6.00 | 4.5 |
   | `accent-contrast`（白）對 `danger-solid`／`danger-solid-hover`（危險的按鈕、危險選單項目的反白） | 5.36／7.31 | 5.16／6.47 | 4.5 |
   | `control-border` 對 `surface`／`canvas`／`surface-sunken`／`sidebar` | 4.0／3.7／3.4／3.6 | 4.0／4.3／4.6／4.2 | 3.0 |
   | `control-border` 對 `neutral-soft`／`warning-soft`（淡底上的控制項） | 3.23／3.82 | 3.42／3.22 | 3.0 |
@@ -279,10 +281,11 @@
 - `--color-border` 與 `--color-border-strong` 只用在分隔線與裝飾（對比不到 3:1）。**輸入框、下拉選單、勾選框、次要按鈕的外框一定用 `--color-control-border`**：外框是使用者認出「這裡可以輸入」的唯一線索。
 - `--color-focus-ring` 是輸入框、多行文字框、`Select` 的按鈕取得焦點時外框外面那一圈 3px 的光暈（第 9 節）。它淡（對紙 1.4／1.8），只是讓焦點在一整排欄位裡好找；焦點本身靠外框換成 2px 的 `--color-focus`（1px 的外框加 1px 同色的內環線，對紙 6.0／7.6；和原本全域的焦點外框一樣粗，只換外框色的話 1px 對平常的灰框只有 1.6:1，太難看出來）表示，強制色彩時靠透明的 `outline`。**不要**把它當成唯一的焦點線索用在別的元件上。
 - 頭像的色調（`--color-avatar-1`～`6` 與各自的 `-soft`）只用在 `Avatar`：照名稱算出固定的一種（第 4 節），不拿來表示狀態或分類。改色時六組的字對底都要重算；淡底也不要和別的變數同色（深色的 `avatar-2-soft` 原本和 `state-active-soft` 一模一樣，進行中的標籤旁邊的頭像看起來像同一塊）。
-- **實心的底一定用 `-solid`**（`--color-accent-solid`、`--color-danger-solid` 與它們的 `-hover`）：主要與危險的按鈕、`Select`／`Menu` 的反白、危險項目的反白、勾選的方框、日曆選的那一天；上面的字是 `--color-accent-contrast`（兩種模式都是白色）。`--color-accent`、`--color-danger` 留給線與字（連結、焦點外框、今天的環線、錯誤的字）。理由：深色的 `--color-accent` 是淡紫（#a99eff，當字和線對深色的紙夠亮），當實心的底像糖果、只能配深色字。
+- **實心的底一定用 `-solid`**（`--color-accent-solid`、`--color-danger-solid` 與它們的 `-hover`）：主要與危險的按鈕、`Select`／`Menu` 的反白、危險項目的反白、勾選的方框、日曆選的那一天、行事曆的今天；上面的字是 `--color-accent-contrast`（兩種模式都是白色）。`--color-accent`、`--color-danger` 留給線與字（連結、焦點外框、小月曆今天的環線、錯誤的字）。理由：深色的 `--color-accent` 是淡紫（#a99eff，當字和線對深色的紙夠亮），當實心的底像糖果、只能配深色字。
 - `--color-surface-raised` 是浮在紙上的小塊（分段切換目前的那一格）：淺色就是紙；深色比紙亮一階——深色模式的陰影看不到，紙和頁面又同色，不亮一階看不出浮起來。
 - 淺色的 `--color-neutral-soft` 是 #e0deeb：要比紙（#f7f6fb）深一階，放在凹下去的底上（看板欄頂「待辦」的標籤）才看得出是一個膠囊（更早的版本比 #e6e8f0 還淡，就是這樣看不出來）。深色的 `--color-warning-soft` 是 #39342a：原本偏橄欖褐，看起來髒。
 - **紙與桌面明暗都不用純白與近黑**（2026-11-23，使用者要求；品牌定名 Kumi 的同一輪）：淺色是帶紫的藤灰（紙 #f7f6fb、桌面 #eeedf5、側欄 #ebe9f3），深色是深藍紫的鐵紺（紙 #232438、桌面 #1c1d2e、側欄 #1f2033），強調色、狀態色、危險、警告、成功的字色都不變。深色的淡底（`-soft`：選取、中性、危險、警告、成功、進行中、頭像、藍圖選項）**一定**比紙亮一階：原本是照近黑的紙調的，紙變亮以後原樣會比紙暗、看起來像凹洞，所以保持色相與飽和度、把亮度調到和紙的亮度比與原本一樣（1.13～1.29）。之後再改深色的紙，淡底照同樣的比例重算。淺色的選取色換成 #e6e2ff（原本 #efedff 放在藤灰的側欄上幾乎看不出來）；強調色放在它上面是 4.74，是這一輪最接近門檻的一組。
 - **捲軸**〔2026-11-24，使用者要「全域的 scrollbar 改成客製的」：側欄的專案清單出現作業系統那條灰色的捲軸，和紙、桌面的色調不搭〕：全站的捲軸在 `global.css` 一份。Chrome、Edge、Safari 用 `::-webkit-scrollbar`：寬（橫向是高）`--scrollbar-size`，軌道與角落透明，把手是 `--radius-pill` 的膠囊、`--color-scrollbar-thumb`，兩邊用透明的框線讓出 `--space-0-5`（`background-clip: padding-box`），滑過與拖曳中換成 `--color-scrollbar-thumb-hover`。Firefox 沒有 `::-webkit-scrollbar`，改用標準的 `scrollbar-width: thin` 與 `scrollbar-color`（`@supports not selector(::-webkit-scrollbar)`，只給它；Chrome 同時有兩種寫法時標準的會蓋掉 `::-webkit-scrollbar`，就不能是膠囊）。顏色是半透明的字色，不是實心的灰：同一個把手放在紙、側欄、凹下去的底與對話框上看起來一樣深。平常淡一點（對紙約 2:1，看得出位置、不搶內容），要操作時（滑過、拖曳）到 3:1 以上。強制色彩時把手畫成 `CanvasText`、軌道 `Canvas`（不然系統拿掉作者的顏色後把手可能和軌道同色）。觸控的瀏覽器照樣用系統自己浮起來的捲軸（它們不理 `::-webkit-scrollbar`）。
 - 藍圖選項的藍與紫有自己的變數（`--color-option-blue`／`-purple` 與 `-soft`），不借強調色：強調色是紫藍，借它畫「藍」會變紫、和「紫」分不出來。
+- `--color-today-soft`（2026-12-11，使用者回報行事曆的今天很難找）只用在行事曆今天那一格的底：不借 `--color-accent-soft`（＝`selected`），因為今天那一格裡面板開著的那一筆用的就是它，同色就看不出選了哪一筆；所以它比 `accent-soft` 淡一階、比紙深一點點（對紙與對 `accent-soft` 都約 1.1），只負責讓眼睛先落在那一格，今天的主要線索是日期數字的實心圓（形狀）。上面的字、標示、過期的紅都要過 4.5（見上表）。
 - **版型比例**（2026-11-28，使用者要「優化整體版型、字體／區塊／元件比例，包含手機、電腦與平板」，看過設計稿後採用）：字級改成 12／13／14／16／18／22／28（比例約 1.2）——`--text-lg` 20 → 18 給頁列的標題與手機的項目標題、`--text-xl` 24 → 22 給內容區的大標題、新增 `--text-2xl` 28 給總覽與統計的數字；`--leading-tight` 1.3 → 1.36（中文的標題要多一點行高）。觸控時 `--text-base` 15px、`--icon-size` 20px：14px 的中文與 16px 的圖示在手機與平板上太小，控制項的高度（36px）不變。留白 `--page-gutter` 分三段：48rem 以下 16、48～80rem 20、80rem 以上 24；`--sidebar-width` 80rem 以上 15rem（224 時專案名稱只露出五、六個字），48～64rem 是 `--rail-width` 4.5rem 的圖示列（6.1）。理由：原本頁列的標題和內文、區塊標題一樣是 16px，層次只靠字重；平板直向的側欄佔掉 27% 的寬。

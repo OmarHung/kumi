@@ -69,6 +69,63 @@
   color: var(--color-accent-contrast);
 }
 
+/*
+ * 按了「今天」：今天那一格閃兩下再淡回，和寬螢幕的月曆同一套（Calendar.module.css 的 .today[data-flash]，
+ * keyframes 在 CSS Modules 裡各檔案各自的名字，所以這裡另寫一份）。格子平常沒有圓角，閃的時候和焦點外框同一個圓角。
+ */
+.cell[data-flash] {
+  border-radius: var(--radius-md);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.cell[data-flash='a'] {
+  animation: today-flash-a var(--duration-target) linear;
+}
+
+.cell[data-flash='b'] {
+  animation: today-flash-b var(--duration-target) linear;
+}
+
+@keyframes today-flash-a {
+  0%,
+  15%,
+  40%,
+  55% {
+    outline-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  27% {
+    outline-color: transparent;
+    background-color: transparent;
+  }
+}
+
+@keyframes today-flash-b {
+  0%,
+  15%,
+  40%,
+  55% {
+    outline-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  27% {
+    outline-color: transparent;
+    background-color: transparent;
+  }
+}
+
+/* 減少動態效果：不用動畫，標著的整段時間維持外框與底色（全域樣式會把動畫縮成一閃而過）。 */
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-flash] {
+    animation: none;
+    outline-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+}
+
 /* 點的位置永遠留著，有沒有點格子都一樣高。 */
 .dots {
   display: flex;
@@ -144,6 +201,11 @@
 
   .today .number {
     border-color: Highlight;
+  }
+
+  .cell[data-flash] {
+    animation: none;
+    outline-color: Highlight;
   }
 
   .dot {

@@ -83,7 +83,7 @@
   --duration-normal: 200ms;
   --duration-spin: 0.8s; /* 載入指示轉一圈：唯一允許無限循環的動態 */
   --duration-highlight: 1.4s; /* 剛移好的卡片閃一下：要慢到看得出落在哪裡 */
-  --duration-target: 2.4s; /* 點通知後被標出來的那一筆留言淡出：和 features/item-page/commentTarget.ts 的 HIGHLIGHT_MS 同一個數字 */
+  --duration-target: 2.4s; /* 被帶到的目標閃一下再淡出（點通知後的那一筆留言、行事曆按「今天」之後的今天那一格）：和 lib/targetHighlight.ts 的 TARGET_HIGHLIGHT_MS 同一個數字 */
   --duration-pulse: 1.6s; /* 骨架明暗變化一次：慢到不搶眼，看得出還在載入 */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -117,6 +117,7 @@
   --color-accent: light-dark(#5a4ae3, #a99eff);
   --color-accent-hover: light-dark(#4837d0, #c2baff);
   --color-accent-soft: light-dark(#e6e2ff, #322d63);
+  --color-today-soft: light-dark(#eeebfd, #2a2a4e); /* 行事曆今天那一格的淡底：比 --color-accent-soft（＝selected）淡一階，格子裡選取的項目還分得出來 */
   /*
    * 實心的強調色（主要按鈕、反白的選項、勾選的方框、選的日期）：深色模式不用 --color-accent 的淡紫，
    * 否則實心按鈕像糖果；用飽和的紫藍配白字。--color-accent 留給連結、文字、焦點外框這些「線與字」。

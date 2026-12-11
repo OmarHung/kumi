@@ -1,7 +1,8 @@
 /*
  * 行事曆（docs/DESIGN.md 6.2 的工作區頁、docs/design/08-interaction.md 的「行事曆」）：
  * 內容區撐滿頁列與工具列以下的高度，上面一列是月份與切換，下面的月曆自己捲。
- * 沒有色條或底色帶：週期與里程碑是文字，今天是日期數字外面一圈細框（形狀，不只靠顏色）。
+ * 沒有色條或底色帶：週期與里程碑是文字。今天是例外：日期數字是實心的圓、整格一層淡底（--color-today-soft），
+ * 按「今天」之後那一格再閃一下（2026-12-11 使用者回報細框太難找）。
  *
  * 月曆格子的高度固定（--day-height）：一天最多 3 行（里程碑、週期標示、項目、「還有 N 個」都算一行，dayRows.ts 的
  * DAY_ROW_BUDGET），每一行最高 --day-row（= --target-min，滑鼠 24px、觸控 44px，項目與里程碑的連結都至少這麼高）。
@@ -149,13 +150,13 @@ tr:last-child > .day {
   color: var(--color-text);
 }
 
-/* 日期數字放在一個固定大小的圈裡：今天只是把圈的邊框畫出來，格子的高度不變。 */
+/* 日期數字放在一個固定大小的圈裡（和日期那一行一樣高）：今天只是把圈填滿，格子的高度不變。 */
 .dayNumberText {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
+  min-width: var(--day-number-height);
+  height: var(--day-number-height);
   padding-inline: var(--space-0-5);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
@@ -170,11 +171,81 @@ tr:last-child > .day {
   background: var(--color-surface-sunken);
 }
 
-/* 今天：日期數字外面一圈 1px 的細框加強調色與粗體，不加色條與底色（這是有意義的指示，不是裝飾）；框是形狀，不只靠顏色。 */
+/*
+ * 今天：整格一層淡底，日期數字是實心的強調色圓、白字粗體。原本只有數字外面 1px 的細框，整個月的格子一密就找不到
+ * （2026-12-11 使用者回報）。實心的圓是形狀（不只靠顏色），淡底讓人一眼看出是哪一格；淡底比選取的項目（--color-selected）
+ * 淡一階，今天那一格裡面板開著的那一筆照樣看得出來。不是色條：沒有貼邊的那一條。
+ * 規則放在 .outside 後面：今天落在頭尾補的上下個月的日子時，淡底蓋過凹下去的底。
+ */
+.today {
+  /* 按「今天」捲過來時（MonthGrid.tsx 的 useRevealWhenFlashed）留出黏住的週幾表頭（約 35px），日期那一行不被它蓋住。 */
+  scroll-margin-block-start: var(--space-10);
+  background: var(--color-today-soft);
+}
+
 .today .dayNumberText {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-accent-solid);
+  background: var(--color-accent-solid);
+  color: var(--color-accent-contrast);
   font-weight: var(--weight-bold);
+}
+
+/*
+ * 按了「今天」：那一格閃兩下再淡回（外框換成強調色、底色換成 --color-accent-soft），讓人一眼看到今天在哪。
+ * 和點通知捲到留言的閃一下同一個時間（--duration-target）與同一套顏色，只動顏色、外框畫在格子裡面（outline-offset 負的），
+ * 不推動版面。data-flash 的值在 a、b 之間交替，兩個 keyframes 內容一樣、名字不同：閃到一半再按，換名字動畫才會重來。
+ * 曲線用 linear：亮、暗、亮的節奏照百分比走，不要 --ease-out 前段陡的曲線把第一下吃掉。
+ */
+.today[data-flash] {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.today[data-flash='a'] {
+  animation: today-flash-a var(--duration-target) linear;
+}
+
+.today[data-flash='b'] {
+  animation: today-flash-b var(--duration-target) linear;
+}
+
+@keyframes today-flash-a {
+  0%,
+  15%,
+  40%,
+  55% {
+    outline-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  27% {
+    outline-color: transparent;
+    background-color: var(--color-today-soft);
+  }
+}
+
+@keyframes today-flash-b {
+  0%,
+  15%,
+  40%,
+  55% {
+    outline-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  27% {
+    outline-color: transparent;
+    background-color: var(--color-today-soft);
+  }
+}
+
+/* 減少動態效果：全域樣式會把動畫縮成 0.01ms（一閃而過）；改成不用動畫，標著的整段時間維持外框與底色。 */
+@media (prefers-reduced-motion: reduce) {
+  .today[data-flash] {
+    animation: none;
+    outline-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
 }
 
 .entries {
@@ -404,7 +475,7 @@ a.marker:hover {
 
 /*
  * 強制色彩（Windows 高對比）：背景色與文字色都被換掉，只剩形狀與系統色。
- * 選取的項目（面板開著的那一筆）本來只靠底色，改畫外框；今天的外框用 Highlight；
+ * 選取的項目（面板開著的那一筆）本來只靠底色，改畫外框；今天的圓用 Highlight 填滿，按「今天」之後格子畫 Highlight 的外框（不用動畫）；
  * 過期的靠標題前的「!」，顏色拿掉了也看得到。
  */
 @media (forced-colors: active) {
@@ -415,7 +486,13 @@ a.marker:hover {
 
   .today .dayNumberText {
     border-color: Highlight;
-    border-width: 2px;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .today[data-flash] {
+    animation: none;
+    outline-color: Highlight;
   }
 
   .overdueMark {
