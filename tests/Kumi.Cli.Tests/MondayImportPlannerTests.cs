@@ -20,8 +20,8 @@ public sealed class MondayImportPlannerTests
 
     private static string[] Messages(Notes notes) => [.. notes.ToList().Select(note => note.Message)];
 
-    private async Task<ImportPlan> PlanAsync(MondayDump dump, MondayMapping? mapping = null, bool addMembers = false) =>
-        await ImportFixtures.PlanAsync(_server, dump, mapping ?? Mapping(), addMembers);
+    private async Task<ImportPlan> PlanAsync(MondayDump dump, MondayMapping? mapping = null, bool addMembers = false, bool tolerant = false) =>
+        await ImportFixtures.PlanAsync(_server, dump, mapping ?? Mapping(), addMembers, tolerant: tolerant);
 
 
     [Test]
@@ -445,6 +445,29 @@ public sealed class MondayImportPlannerTests
 
         // Assert
         Assert.That(Messages(plan.Issues), Has.Some.Contain("欄位「actual_hours」在所有目標（CASE 的類型「change」）都沒有"));
+    }
+
+    [Test]
+    public async Task Tolerant_FieldMissingFromEveryTargetOfThisRound_OnlyRemindsAndKeepsTheItem()
+    {
+        // Arrange：寬鬆模式（反覆執行的呼叫端）的一輪只有這一輪動過的項目；剛好只動到沒有這個欄位的類型時，不代表對應檔打錯字
+        var mapping = Mapping(board => board with
+        {
+            Groups = new Dictionary<string, GroupMapping> { ["g1"] = new() { Project = "CASE", Type = "change" } },
+            Fields = new Dictionary<string, FieldMapping> { ["numbers7"] = new() { Field = "actual_hours" } },
+        });
+        var item = Item("1", extra: [Text("numbers7", "numbers", "12.5")]);
+
+        // Act
+        var plan = await PlanAsync(Dump(item), mapping, tolerant: true);
+
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Messages(plan.Issues), Is.Empty);
+            Assert.That(Messages(plan.Reminders), Has.Some.Contain("類型「change」沒有欄位「actual_hours」，項目的值略過"));
+            Assert.That(plan.Projects["CASE"].Items.Select(planned => planned.ExternalId), Is.EqualTo(new[] { "1" }));
+        }
     }
 
     [Test]

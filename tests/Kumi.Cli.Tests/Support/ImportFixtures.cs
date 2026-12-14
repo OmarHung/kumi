@@ -138,12 +138,13 @@ internal static class ImportFixtures
     public static HistoryApi Api(FakeServer server, string source = "monday") =>
         new(new ApiClient(new HttpClient(server, disposeHandler: false), CliHarness.ServerUrl, CliHarness.Token), source, CancellationToken.None);
 
-    /// <summary>跑完檢查與計畫，不寫任何東西。</summary>
+    /// <summary>跑完檢查與計畫，不寫任何東西。<paramref name="tolerant"/> 是反覆執行的呼叫端用的寬鬆模式。</summary>
     public static async Task<ImportPlan> PlanAsync(
-        FakeServer server, MondayDump dump, MondayMapping mapping, bool addMembers = false, string memberRole = "editor")
+        FakeServer server, MondayDump dump, MondayMapping mapping, bool addMembers = false, string memberRole = "editor", bool tolerant = false)
     {
         var api = Api(server, mapping.Source);
         var people = new PersonDirectory(mapping, dump, await api.PeopleAsync());
-        return await new ImportPlanner(mapping, dump, people, new RunOptions(DryRun: false, addMembers, memberRole), api, new Notes(), new Notes()).BuildAsync();
+        var options = new RunOptions(DryRun: false, addMembers, memberRole);
+        return await new ImportPlanner(mapping, dump, people, options, api, new Notes(), new Notes(), tolerant).BuildAsync();
     }
 }

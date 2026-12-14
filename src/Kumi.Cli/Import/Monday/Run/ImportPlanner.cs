@@ -62,6 +62,13 @@ internal sealed class ImportPlanner(
 
     private void CheckFieldsExistSomewhere(ImportPlan plan)
     {
+        // 寬鬆模式的 dump 只有這一輪動過的項目，看得到的目標只是一部分：剛好只動到沒有這個欄位的類型時，
+        // 會把正常的對應當成打錯字、整輪停下。整份對應檔在第一次匯入時檢查過；真的打錯字時每個項目照樣會提醒值被略過。
+        if (tolerant)
+        {
+            return;
+        }
+
         foreach (var ((board, column), use) in _fieldUse.Where(pair => !pair.Value.IsAvailableSomewhere))
         {
             plan.Issues.Add(
