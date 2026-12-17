@@ -5,7 +5,7 @@
 
 # 建置階段：只發佈 CLI（framework-dependent）與它引用的藍圖模組。
 # .NET SDK 10.0.404（和根目錄 Dockerfile 同一個 digest）
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:2a660309f71c98a08ed4f643fa97af262918c1ceb692121c05b08ad9b5e36e01 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY src/Kumi.Cli/Kumi.Cli.csproj src/Kumi.Cli/
@@ -23,11 +23,11 @@ RUN dotnet publish src/Kumi.Cli/Kumi.Cli.csproj -c Release --no-restore -o /app 
 
 # node 與 npm：只為了裝兩個引擎的 CLI。從固定 digest 的 node 映像檔複製（glibc 版，和下面的執行環境相容）。
 # Node.js 24（2026-11-24 查的）
-FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS node
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS node
 
 # 執行階段：.NET 執行環境（不含 ASP.NET，CLI 用不到）。
 # .NET 執行環境 10.0（2026-11-24 查的）
-FROM mcr.microsoft.com/dotnet/runtime:10.0@sha256:521b9fe16b7ddb58d74c6b8c2a9a5cce1c1b75cfa9a76a51086a88362a10f4d8 AS final
+FROM mcr.microsoft.com/dotnet/runtime:11.0@sha256:2fc7f5d84632998be6127d62c7dc5ce1957153f2a2ef2ad005bee59143c5d41a AS final
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
